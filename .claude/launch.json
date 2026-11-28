@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "otoy-splat-viewer",
+      "runtimeExecutable": "C:\\Users\\josia\\Blender\\blender-5.3.0-windows-x64\\5.3\\python\\bin\\python.exe",
+      "runtimeArgs": ["-I", "C:/Users/josia/thanksgiving/Captures/otoy_1128/viewer/server.py", "C:/Users/josia/thanksgiving/Captures/otoy_1128", "8765"],
+      "port": 8765
+    }
+  ]
+}
