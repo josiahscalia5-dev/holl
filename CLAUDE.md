@@ -5,6 +5,16 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-11-28 ~13:17 AUTHORIZATION (NEWEST; lifts the 13:20 pause for these two tests only; verbatim private
+  Captures/agents/_shared/OWNER_BRIEF_1317_rodin_worldgen_mira_scene.txt): two PARALLEL investigations + controlled tests, ONE lead
+  coordinates, each result reported on its own as soon as it is ready. (A) Hyper3D Rodin WorldGen (hyper3d.ai/features/worldgen): latest
+  Complete Scene generation, Agentic Mode, CLI, integrations; check the owner's EXISTING account + credits; browser automation or a
+  supported integration; generate from the exact approved Google Flow scenery only if no real money is needed; ask the owner only for
+  authentication or upload consent. (B) Mira-Scene (github.com/VAST-AI-Research/Mira-Scene): editable 3D scene reconstruction - model
+  availability, licence, GPU needs, free hosted execution, Unity-compatible mesh export; no big installs before compatibility is proven.
+  Working dirs Captures/hyper3d_1128/ and Captures/mirascene_1128/. Needs real textured 3D geometry, accurate proportions, machinery,
+  stars, brushes, an independently animated character; actual previews vs the original, 8.5/10 minimum incl. continuous camera movement.
+  No repeat of failed technologies, no manual scenery reconstruction, no purchases; main game, protected scenes, checkpoints, ONE autosave kept.
 - OWNER 2026-11-28 ~13:20 DECISION (NEWEST, PAUSED): the single-image Marble 2 Draft method (OTOY) is REJECTED for this game - soft, ~6/10 at the best view, blurs 2-4 units forward, re-proportions the scene, not editable (log: Captures/otoy_1128/OTOY_TEST_LOG.md; world + sheets kept there and in Downloads/BWK_OTOY_Marble2_world_1128). Do NOT install UnitySplats, generate another world or spend the remaining 54 OTOY credits; never repeat single-image world generation. Requirement: genuine, editable, interactive 3D matching the approved Google Flow artwork at 8.5/10+ THROUGHOUT continuous gameplay. Everything is PAUSED until the owner approves a genuinely different approach.
 - OWNER 2026-11-28 ~10:15 STRICT DIRECTIVE (NEWEST, supersedes the 10:05 stop for these four corrections only): ONE protected scenery correction pass on a copy of DRUM02 - (1) tunnel structure (size, opening proportions, curved architecture, thick purple structures, perforated panels, inner ring spacing), (2) glossy pink + purple rails, (3) neon stars at their actual positions / sizes / angles / shapes / glow, (4) fluffy pink + pale white bristle brush (upper left); previews after each correction; no shader / bloom / grading experiments, rebuild, specialists or workflows; stop if no substantial improvement. Progress: newest STATE block.
 - OWNER 2026-11-28 10:05 STOP ORDER (NEWEST): DRUM02 (Scenes/Private/S2v1_Test_drum02.unity) is the BEST PROTECTED version but NOT approved as finished scenery; ARTISTIC DEVELOPMENT IS STOPPED until I approve a GENUINELY DIFFERENT production method - no further refinement, no repeat of the same shader / material adjustments, no agent, specialist, investigation or rendering experiment; keep everything and the automatic recovery system.
