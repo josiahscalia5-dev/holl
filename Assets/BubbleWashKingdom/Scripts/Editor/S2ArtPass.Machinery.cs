@@ -112,11 +112,19 @@ namespace BubbleWash.EditorTools
             // BRISTLE TIPS: the ORIGINAL's lower edge is a ragged fringe of pointed hot-pink tufts with pale tips hanging over the
             // dark machinery; ours ends in a dark violet mottled underside -> longer drooping pile with per-tuft length variation
             // (ragged fringe), pointier, crisper strand tips, pale-pink tips, less root occlusion
+            // (bp_B_1: thinning .8 made the fringe sparser -> back to the lead's .55; the rest kept)
             Swap("mach door roller", m => Named(m, "M_RollerFur_s2"), m =>
             {
                 F(m, "_FurLength", 0.76f); F(m, "_Gravity", 0.34f); F(m, "_LenNoise", 0.65f); F(m, "_LenNoiseScale", 0.5f);
-                F(m, "_Thinning", 0.8f); F(m, "_EdgeSoft", 0.12f); F(m, "_AO", 0.34f);
+                F(m, "_EdgeSoft", 0.12f); F(m, "_AO", 0.34f);
                 C(m, "_TipColor", "#FFDCEC"); F(m, "_Glow", 1.0f); F(m, "_RimSelf", 0.3f);
+            }, c.log);
+            // "above gold side machinery": the housing under the roller is DARK SLATE NAVY in the ORIGINAL (R2 0-200 x 150-230
+            // median #494460, hue 251, V .38); ours #73506E (hue 309 mauve, V .45: the glossy paint mirrors the violet drum) ->
+            // darker blue paint, matte, so the pink bristle tips and the gold pipe stand out against it
+            Swap("mach door machine wall", m => Named(m, "M_DoorMachineBlue_s2"), m =>
+            {
+                C(m, "_BaseColor", "#1A2242"); F(m, "_Smoothness", 0.3f); F(m, "_Metallic", 0.2f); C(m, "_EmissionColor", "#0A1026");
             }, c.log);
         }
 
@@ -189,15 +197,11 @@ namespace BubbleWash.EditorTools
         {
             // P6.2 / P5.1: the ORIGINAL liquid tubes are clear glass with a rich BLUE liquid (bright flowing highlights, deep
             // blue body); ours = pale opaque light-blue tubes (M_PipeWaterCyan #1FC8FF / #9AF6FF x 1.8 tonemaps to pale cyan)
+            // (bp_B_1: #0E6EE8 / #6EE2FF x 1.3 + a brighter glass rim read GREYER: 08 pipe #A9CAD5 S .21 -> #ADB7C9 S .14 ->
+            // the pipe glass stays as it was, the liquid gets a stronger saturated blue)
             Swap("mach cyan liquid", m => Named(m, "M_PipeWaterCyan"), m =>
             {
-                C(m, "_ColorA", "#0E6EE8"); C(m, "_ColorB", "#6EE2FF"); F(m, "_Intensity", 1.3f); F(m, "_Scale", 2.6f);
-            }, c.log);
-            // P4.2 pipe glass: crisper glassy edges (Fresnel rim + a little iridescence) so the tube reads transparent
-            Swap("mach glass", m => Named(m, "M_Glass"), m =>
-            {
-                C(m, "_Tint", "#C4E8FF"); F(m, "_Alpha", 0.06f); F(m, "_FresnelPower", 3.0f); F(m, "_Reflectivity", 1.3f);
-                F(m, "_Glow", 0.28f); F(m, "_Iridescence", 0.22f);
+                C(m, "_ColorA", "#1070F0"); C(m, "_ColorB", "#4CD2FF"); F(m, "_Intensity", 1.6f); F(m, "_Scale", 2.6f);
             }, c.log);
             // window glass discs (part of the WashDoor LOD meshes): the grazing rear view reflected the bright lavender probe as a
             // white veil over the chamber -> own variant with a weak, tighter reflection so the rainbow interior reads clearly
@@ -215,9 +219,10 @@ namespace BubbleWash.EditorTools
                     if (MachSrcName(mats[i]) != "M_Glass") continue;
                     if (win == null)
                     {
+                        // bp_B_1 (.45 / alpha .03): interior #C8B1BE -> #B5A1C3 only = the glass still veils it -> nearly clear
                         win = new Material(mats[i]) { name = "M_Glass_window_mach" };
-                        F(win, "_Reflectivity", 0.45f); F(win, "_FresnelPower", 4.0f); F(win, "_Alpha", 0.03f); F(win, "_Glow", 0.12f);
-                        F(win, "_Iridescence", 0.1f);
+                        F(win, "_Reflectivity", 0.12f); F(win, "_FresnelPower", 5.0f); F(win, "_Alpha", 0.0f); F(win, "_Glow", 0.04f);
+                        F(win, "_Iridescence", 0.05f);
                     }
                     mats[i] = win; ch = true; n++;
                 }
