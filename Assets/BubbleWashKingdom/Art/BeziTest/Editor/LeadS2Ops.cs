@@ -139,6 +139,32 @@ namespace BubbleWash.LeadLive
                             log.AppendLine($"light {f[1]}: {n}");
                             break;
                         }
+                        case "dupat":
+                        {
+                            // dupat|<source path>|<pose path>|<new name>|scale|axial offset m (along the pose's forward)
+                            var src = all.FirstOrDefault(t => PathOf(t) == f[1]);
+                            var pose = all.FirstOrDefault(t => PathOf(t) == f[2]);
+                            if (src == null || pose == null) { log.AppendLine("dupat missing " + line); break; }
+                            var oldGo = all.FirstOrDefault(t => t != null && t.name == f[3] && t.parent == src.parent);
+                            if (oldGo != null) Object.DestroyImmediate(oldGo.gameObject);
+                            var go = Object.Instantiate(src.gameObject, src.parent);
+                            go.name = f[3];
+                            go.SetActive(true);
+                            float sc = f.Length > 4 && f[4] != "-" ? float.Parse(f[4], IC) : 1f;
+                            float off = f.Length > 5 && f[5] != "-" ? float.Parse(f[5], IC) : 0f;
+                            // match the source's own axis convention: keep its rotation relative to the tunnel by copying the pose's world rotation
+                            go.transform.SetPositionAndRotation(pose.position + pose.forward * off, pose.rotation);
+                            go.transform.localScale = src.localScale * sc;
+                            log.AppendLine($"dupat {f[1]} at {f[2]} -> {f[3]} scale {sc} off {off}");
+                            all = Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+                            break;
+                        }
+                        case "info":
+                        {
+                            foreach (var t in all.Where(t => PathOf(t) == f[1]))
+                                log.AppendLine(string.Format(IC, "info {0}: pos={1} rot={2} scale={3} fwd={4} active={5}", f[1], t.position.ToString("F2"), t.eulerAngles.ToString("F1"), t.localScale.ToString("F2"), t.forward.ToString("F2"), t.gameObject.activeSelf));
+                            break;
+                        }
                         default: log.AppendLine("UNKNOWN " + line); break;
                     }
                 }
