@@ -108,19 +108,12 @@ namespace BubbleWash.EditorTools
                 return res;
             }, "bandsx", c.log);
 
-            // P3.1 door roller (SM_RollerFur_s2): colour already close (312 / 58 / 64 vs ORIGINAL 312 / 51 / 62), missing = DISTINCT
-            // BRISTLE TIPS: the ORIGINAL's lower edge is a ragged fringe of pointed hot-pink tufts with pale tips hanging over the
-            // dark machinery; ours ends in a dark violet mottled underside -> longer drooping pile with per-tuft length variation
-            // (ragged fringe), pointier, crisper strand tips, pale-pink tips, less root occlusion
-            // (bp_B_1: thinning .8 made the fringe sparser -> back to the lead's .55; the rest kept)
-            Swap("mach door roller", m => Named(m, "M_RollerFur_s2"), m =>
-            {
-                F(m, "_FurLength", 0.76f); F(m, "_Gravity", 0.34f); F(m, "_LenNoise", 0.65f); F(m, "_LenNoiseScale", 0.5f);
-                F(m, "_EdgeSoft", 0.12f); F(m, "_AO", 0.34f);
-                C(m, "_TipColor", "#FFDCEC"); F(m, "_Glow", 1.0f); F(m, "_RimSelf", 0.3f);
-            }, c.log);
-            // (bp_B_2 tried the housing under the roller as darker matte slate navy, ORIGINAL R2 0-200 x 150-230 #494460: no
-            // measurable change (#73506E -> #77526E, the box is dominated by the roller's own fringe) -> removed)
+            // P3.1 door roller (SM_RollerFur_s2) - NOT changed here (bp_B_1 / bp_B_2 judged, both REVERTED): the ORIGINAL's distinct
+            // bristle tips are the roller's lower FRINGE seen in profile over the dark machinery; the R2 / gameplay camera sees our
+            // roller's UNDERSIDE (a magenta carpet), so longer drooping fur (.62 -> .76 m, gravity .2 -> .34), per-tuft length
+            // noise .65, pale tips, rim self-light and thinner tips moved the corner by ~1 % (R2 0-200 x 60-200 #A43D91 ->
+            // #A63E92) = no visible gain; a darker slate-navy housing under it (#494460 in the ORIGINAL) measured no change either
+            // (#73506E -> #77526E). Real fix = roller placement / a hanging-fringe mesh (hall builder / lead camera domain).
         }
 
         // ------------------------------------------------------------------------------------------------ P3.3 coin
@@ -140,6 +133,10 @@ namespace BubbleWash.EditorTools
         }
 
         // ------------------------------------------------------------------------------------------------ P3.2 foam banks
+        // REJECTED (bp_B_2, ref_match): not in the recommended step list. The class numbers moved AWAY from the original
+        // (P2 R2 white_foam hue 296 -> 306 deg vs 256, cover 14.6 -> 15.4 vs 10.2 %; P1 white 18.5 -> 21.8 vs 10.2 %) and the
+        // images show no bubble cells: BWK/Soft mode 5 only has a value-noise micro-bump, so "overlapping white bubbles of
+        // varied sizes" needs real geometry (smaller bubble lumps on the bank meshes), not a material change.
         [ArtStep("mach_foam")]
         static void MachFoam(Ctx c)
         {
