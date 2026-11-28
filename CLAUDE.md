@@ -5,6 +5,7 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-11-28 10:05 STOP ORDER (NEWEST): DRUM02 (Scenes/Private/S2v1_Test_drum02.unity) is the BEST PROTECTED version but NOT approved as finished scenery; ARTISTIC DEVELOPMENT IS STOPPED until I approve a GENUINELY DIFFERENT production method - no further refinement, no repeat of the same shader / material adjustments, no agent, specialist, investigation or rendering experiment; keep everything and the automatic recovery system.
 - OWNER 2026-11-28 08:29 STRICT - S2 RED-X TUNNEL ONLY (verbatim, private: Captures/agents/_shared/OWNER_BRIEF_0829_tunnel_only.md + red-X
   sheet OWNER_0829_redX_26846.webp; NEWEST, overrides every older assignment / automatic queue; TEMPLATE item 00): the ONLY artistic task is the
   upper perforated curved drum / arch above and around the gold bulb ring of the 3.00 s frame (google_flow_pack_1735 authoritative): saturated
