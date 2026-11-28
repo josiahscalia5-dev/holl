@@ -285,16 +285,16 @@ MonoBehaviour:
   active: 1
   color:
     m_OverrideState: 1
-    m_Value: {r: 0.1, g: 0.2, b: 0.4, a: 1}
+    m_Value: {r: 0.055, g: 0.015, b: 0.12, a: 1}
   center:
     m_OverrideState: 1
     m_Value: {x: 0.5, y: 0.5}
   intensity:
     m_OverrideState: 1
-    m_Value: 0.22
+    m_Value: 0.16
   smoothness:
     m_OverrideState: 1
-    m_Value: 0.48
+    m_Value: 0.56
   rounded:
     m_OverrideState: 1
     m_Value: 0
@@ -403,10 +403,10 @@ MonoBehaviour:
     m_Value: 150
   gaussianMaxRadius:
     m_OverrideState: 1
-    m_Value: 0.5
+    m_Value: 0.25
   highQualitySampling:
     m_OverrideState: 1
-    m_Value: 1
+    m_Value: 0
   focusDistance:
     m_OverrideState: 1
     m_Value: 10
@@ -463,10 +463,10 @@ MonoBehaviour:
   active: 1
   postExposure:
     m_OverrideState: 1
-    m_Value: -0.25
+    m_Value: -0.1
   contrast:
     m_OverrideState: 1
-    m_Value: 12
+    m_Value: 18
   colorFilter:
     m_OverrideState: 1
     m_Value: {r: 1, g: 1, b: 1, a: 1}
@@ -475,7 +475,7 @@ MonoBehaviour:
     m_Value: 0
   saturation:
     m_OverrideState: 1
-    m_Value: 4
+    m_Value: 14
 --- !u!114 &3290203975043243192
 MonoBehaviour:
   m_ObjectHideFlags: 3
@@ -495,7 +495,7 @@ MonoBehaviour:
     dimension: 1
   contribution:
     m_OverrideState: 1
-    m_Value: 1
+    m_Value: 0.65
 --- !u!114 &3922994275817543150
 MonoBehaviour:
   m_ObjectHideFlags: 3
@@ -548,13 +548,13 @@ MonoBehaviour:
     m_Value: 1
   threshold:
     m_OverrideState: 1
-    m_Value: 1
+    m_Value: 1.2
   intensity:
     m_OverrideState: 1
-    m_Value: 1.93
+    m_Value: 1.05
   scatter:
     m_OverrideState: 1
-    m_Value: 0.82
+    m_Value: 0.68
   clamp:
     m_OverrideState: 1
     m_Value: 65472
@@ -563,16 +563,16 @@ MonoBehaviour:
     m_Value: {r: 1, g: 1, b: 1, a: 1}
   highQualityFiltering:
     m_OverrideState: 1
-    m_Value: 1
+    m_Value: 0
   filter:
     m_OverrideState: 1
     m_Value: 0
   downscale:
     m_OverrideState: 1
-    m_Value: 0
+    m_Value: 1
   maxIterations:
     m_OverrideState: 1
-    m_Value: 8
+    m_Value: 5
   dirtTexture:
     m_OverrideState: 1
     m_Value: {fileID: 0}
