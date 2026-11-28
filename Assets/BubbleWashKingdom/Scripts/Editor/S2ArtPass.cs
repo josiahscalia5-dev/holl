@@ -531,6 +531,7 @@ namespace BubbleWash.EditorTools
             foreach (var m in newMeshes) Persist(m, $"{AssetDir}/Meshes/{m.name}.asset");
             if (milkArt != null) Persist(milkArt, $"{AssetDir}/Materials/{milkArt.name}.mat");
             foreach (var c in cloneOf.Values) Persist(c, $"{AssetDir}/Materials/{c.name}.mat");
+            foreach (var c in tunMats) Persist(c, $"{AssetDir}/Materials/{c.name}.mat");   // tun_redx copies (owner 08:29 tunnel pass)
             foreach (var vol in Object.FindObjectsByType<Volume>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
                 string pp = vol.sharedProfile != null ? AssetDatabase.GetAssetPath(vol.sharedProfile) : "";
