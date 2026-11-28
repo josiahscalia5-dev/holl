@@ -39,66 +39,6 @@ namespace BubbleWash.EditorTools
             return v;
         }
 
-        // R2 pixels around the rail banks / water / chevron (which surface is the lavender band beside the water?)
-        static readonly (string tag, int u, int v)[] WLPickPixels =
-        {
-            ("bankR lavender", 960, 660), ("bankR upper", 1040, 590), ("bankR low", 1000, 712), ("waterR", 830, 620),
-            ("bankL", 120, 640), ("bankL low", 60, 705), ("laneC", 700, 700), ("chevron L", 400, 650), ("splash R", 900, 560),
-        };
-
-        static void WLPick(Ctx c)
-        {
-            S2v1TestScene.PoseR2(c.runner, c.cam);
-            var cam = c.cam;
-            float aspect = cam.aspect;
-            cam.aspect = 1280f / 720f;
-            var cands = Object.FindObjectsByType<MeshRenderer>(FindObjectsInactive.Exclude, FindObjectsSortMode.None)
-                .Where(r => r.enabled && r.gameObject.activeInHierarchy && r.GetComponent<MeshFilter>() != null && r.GetComponent<MeshFilter>().sharedMesh != null).ToList();
-            foreach (var (tag, u, v) in WLPickPixels)
-            {
-                var ray = cam.ViewportPointToRay(new Vector3(u / 1280f, 1f - v / 720f, 0f));
-                float best = float.MaxValue; string hit = "-";
-                foreach (var r in cands)
-                {
-                    if (!r.bounds.IntersectRay(ray, out float bd) || bd > best) continue;
-                    var mesh = r.GetComponent<MeshFilter>().sharedMesh;
-                    var l2w = r.transform.localToWorldMatrix;
-                    using (var ro = Mesh.AcquireReadOnlyMeshData(mesh))
-                    {
-                        var md = ro[0];
-                        var va = new NativeArray<Vector3>(md.vertexCount, Allocator.Temp);
-                        md.GetVertices(va);
-                        bool hasUv = md.HasVertexAttribute(VertexAttribute.TexCoord0);
-                        var ua = new NativeArray<Vector2>(hasUv ? md.vertexCount : 0, Allocator.Temp);
-                        if (hasUv) md.GetUVs(0, ua);
-                        for (int s = 0; s < md.subMeshCount; s++)
-                        {
-                            var desc = md.GetSubMesh(s);
-                            if (desc.topology != MeshTopology.Triangles) continue;
-                            var ia = new NativeArray<int>(desc.indexCount, Allocator.Temp);
-                            md.GetIndices(ia, s, true);
-                            for (int t = 0; t + 2 < ia.Length; t += 3)
-                            {
-                                Vector3 a = l2w.MultiplyPoint3x4(va[ia[t]]), b = l2w.MultiplyPoint3x4(va[ia[t + 1]]), cc = l2w.MultiplyPoint3x4(va[ia[t + 2]]);
-                                if (RayTri(ray, a, b, cc, out float d) && d < best)
-                                {
-                                    best = d;
-                                    var mats = r.sharedMaterials;
-                                    string uvs = hasUv ? string.Format(IC, " uv0 ({0:0.00},{1:0.0})", ua[ia[t]].x, ua[ia[t]].y) : "";
-                                    hit = string.Format(IC, "{0} | sub {1} | {2} | {3:0.0} m{4}", TPath(r.transform), s, s < mats.Length && mats[s] ? mats[s].name : "-", d, uvs);
-                                }
-                            }
-                            ia.Dispose();
-                        }
-                        ua.Dispose();
-                        va.Dispose();
-                    }
-                }
-                c.log.AppendLine($"  wl pick {tag,-15} ({u},{v}): {hit}");
-            }
-            cam.aspect = aspect;
-        }
-
         // ------------------------------------------------------------------------------------------------ P1.4 P3.6 P5.4 P4.5 water
         /// <summary>One water look per section on the EXISTING slide chunks (Slide_NN = 30 m each from 0 m): V1 (Slide_00 / 01)
         /// keeps the S2 door zone (29-52 m) and the hall look outside it; V2 (Slide_02+) continues V1's outside look at 60 m and
@@ -107,7 +47,6 @@ namespace BubbleWash.EditorTools
         [ArtStep("wl_water")]
         static void WLWater(Ctx c)
         {
-            WLPick(c);
             Swap("wl water", m => Named(m, "M_Water"), m =>
             {
                 // zone-independent: less grazing probe reflection (the lavender drum turned the lane grey-lilac), a little more self
@@ -194,6 +133,8 @@ namespace BubbleWash.EditorTools
             // stronger long racing highlights (the golden-orange stripe = the original's "pink / gold rails" stays)
             // bp_C_1 / 2 (streaks 2.3 / 2.1, clear coat .85 / 1.05): the PICK showed the lavender band is the WATER's outer third, and
             // the stronger streaks drew crisp thin white lines over the rails (ORIGINAL = SOFT broad highlights) -> mild version
+            // bp_C_3 JUDGED: no visible gain, and with wl_bloom the rails read OVERSATURATED (calib R2 right rail S 55 vs ORIGINAL 45,
+            // art05 48) -> NOT in the final step list (kept here only as the record of what was tried)
             Swap("wl rail bank", m => Named(m, "M_RailBand_r8"), m =>
             {
                 C(m, "_ColorA", "#FF3E98"); F(m, "_ReflectBoost", 1.1f); F(m, "_Glow", 0.32f); F(m, "_StreakAmount", 1.9f);
@@ -254,8 +195,10 @@ namespace BubbleWash.EditorTools
             // lavender + flat, lead: no extra pink haze / glow on the ceiling or upper tunnel -> that boost is DROPPED)
         }
 
+        /// <summary>Intermediate R2 + one portrait rig render (opt-in -bwkWLMid 1; bp_C_3 used it for the pre-bloom R2).</summary>
         static void WLMid(Ctx c, string tag)
         {
+            if (Arg("-bwkWLMid") != "1") return;
             string vd = $"{c.outDir}/wl_mid_{tag}";
             Directory.CreateDirectory(vd);
             S2v1TestScene.PoseR2(c.runner, c.cam);
