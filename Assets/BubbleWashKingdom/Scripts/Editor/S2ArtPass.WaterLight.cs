@@ -117,11 +117,15 @@ namespace BubbleWash.EditorTools
                 F(m, "_FresnelBoost", 0.18f); F(m, "_ReflectBoost", 0.30f); F(m, "_Glow", 0.22f); F(m, "_Absorb", 0.85f);
                 F(m, "_DepthContrast", 0.85f); F(m, "_Translucency", 0.40f); F(m, "_ChevronGlow", 0.55f);
                 C(m, "_ShallowColor", "#16A4E2"); C(m, "_TurquoiseColor", "#2CBCEA"); F(m, "_PatchAmount", 0.46f);
-                // S2 door zone (R2 / rig): richer blue-cyan, saturated reflection tint (ORIGINAL lane #4ac2e5 S .68 vs ours #64a6d4 S .54)
-                C(m, "_DeepColor", "#0864D4"); C(m, "_CrestColor", "#2EBCF2"); C(m, "_ReflectTint", "#5CB4FF");
+                // S2 door zone (R2 / rig): richer blue-cyan, saturated reflection tint (ORIGINAL lane #4ac2e5 S .68 vs ours #64a6d4 S .54);
+                // bp_C_1 -> 2: still milky (soft foam streaks .9 = wide whitish bands over the whole lane) -> half the foam bands,
+                // deeper saturated troughs, a slightly more cyan lock (ORIGINAL lane hue 197-204)
+                C(m, "_DeepColor", "#0558D8"); C(m, "_CrestColor", "#20B4F4"); C(m, "_ReflectTint", "#5CB4FF");
+                F(m, "_FoamStreaks", 0.55f); F(m, "_HueTarget", 208f);
                 // hall 0-26 m (P1 ORIGINAL turquoise 195 / 56 / 86 vs art05 196 / 44 / 86): more saturated turquoise, less milky
-                C(m, "_OutDeepColor", "#0776C8"); C(m, "_OutCrestColor", "#22C4EE"); C(m, "_OutReflectTint", "#4CD4FF");
-                F(m, "_OutNearBrighten", 0.08f);
+                // (bp_C_1: turquoise 44 % sat unchanged -> stronger)
+                C(m, "_OutDeepColor", "#067ED0"); C(m, "_OutCrestColor", "#14C8F0"); C(m, "_OutReflectTint", "#4CD4FF");
+                F(m, "_OutNearBrighten", 0.04f); F(m, "_OutFlowLines", 0.34f); F(m, "_OutHueTarget", 200f);
             }, c.log);
             Material v1 = null;
             var slots = new List<(Renderer r, int slot, int k)>();
@@ -152,9 +156,11 @@ namespace BubbleWash.EditorTools
             // V50 .67-.75, bright highlights 25-40 %): deeper saturated blue troughs, azure crests, blue (not cyan) reflections,
             // the lit lane hue-locked to the original's blue on both sides (linear hue 222 ~ sRGB 212), long glossy crest
             // highlights + a few soft foam streaks along the flow (P5.4 "long highlights ... deep blue water")
-            C(v2, "_OutDeepColor", "#0A4AB4"); C(v2, "_OutCrestColor", "#2E88DA"); C(v2, "_OutReflectTint", "#5C9CFF");
-            C(v2, "_OutCausticColor", "#6AAEFF"); F(v2, "_OutHueTarget", 222f); F(v2, "_OutHueLockLow", 1f); F(v2, "_OutHueLowStart", 172f);
-            F(v2, "_OutNearBrighten", 0f); F(v2, "_OutGlossLines", 0.65f); F(v2, "_OutStreakAmount", 0.25f); F(v2, "_OutFoamStreaks", 0.35f);
+            // bp_C_1 measured: C2 deep-blue class 5.8 -> 9.9 % (ORIGINAL 25.4, hue 232 vs 228 = right hue, V 70 vs 55 = still light),
+            // gameplay 04 / 07 = blue with many white lines -> a little deeper body, fewer gloss lines, some turquoise kept (low lock .7)
+            C(v2, "_OutDeepColor", "#093FA6"); C(v2, "_OutCrestColor", "#2E88DA"); C(v2, "_OutReflectTint", "#5C9CFF");
+            C(v2, "_OutCausticColor", "#6AAEFF"); F(v2, "_OutHueTarget", 222f); F(v2, "_OutHueLockLow", 0.7f); F(v2, "_OutHueLowStart", 172f);
+            F(v2, "_OutNearBrighten", 0f); F(v2, "_OutGlossLines", 0.55f); F(v2, "_OutStreakAmount", 0.25f); F(v2, "_OutFoamStreaks", 0.25f);
             int n1 = 0, n2 = 0;
             var info = new List<string>();
             foreach (var (r, slot, k) in slots)
@@ -188,7 +194,7 @@ namespace BubbleWash.EditorTools
             // stronger long racing highlights (the golden-orange stripe = the original's "pink / gold rails" stays)
             Swap("wl rail bank", m => Named(m, "M_RailBand_r8"), m =>
             {
-                C(m, "_ColorA", "#FF3E98"); F(m, "_ReflectBoost", 0.85f); F(m, "_Glow", 0.36f); F(m, "_StreakAmount", 2.3f);
+                C(m, "_ColorA", "#FF3E98"); F(m, "_ReflectBoost", 0.85f); F(m, "_Glow", 0.32f); F(m, "_StreakAmount", 2.3f);
             }, c.log);
             Swap("wl rail tube", m => Named(m, "M_RailTube_r8"), m => { F(m, "_ReflectBoost", 1.05f); F(m, "_StreakAmount", 2.1f); }, c.log);
             Swap("wl rails hall", m => Named(m, "M_RailPink", "M_RailRainbow"), m => { Mul(m, "_ReflectBoost", 0.6f); Mul(m, "_StreakAmount", 1.3f); }, c.log);
@@ -199,10 +205,11 @@ namespace BubbleWash.EditorTools
         static void WLChevrons(Ctx c)
         {
             // ORIGINAL 3.00 s: ONE glowing saturated cyan chevron (median #a0e1ec S .70 V .93, 55 % of its pixels > .9) whose light
-            // spills into the water; ours = a crisp cyan edge around a pale mint fill -> saturated aqua fill, a little hotter (blooms)
+            // spills into the water; ours = a crisp cyan edge around a pale mint fill -> saturated aqua fill (bp_C_1 #74EAF2 x glow .5
+            // clipped to a pale white-cyan slab in the front views: C2 chevron S .53 -> .32 vs ORIGINAL .51) -> deeper aqua, base glow
             Swap("wl chevrons", m => Named(m, "M_Arrow"), m =>
             {
-                C(m, "_ColorA", "#74EAF2"); F(m, "_Glow", 0.5f); F(m, "_ArrowFillAlpha", 1f);
+                C(m, "_ColorA", "#50DCEC"); F(m, "_Glow", 0.42f); F(m, "_ArrowFillAlpha", 1f);
             }, c.log);
         }
 
@@ -213,10 +220,12 @@ namespace BubbleWash.EditorTools
             // the lead's art05 milk crowns (shape kept, beside the feet): ORIGINAL splash = BLUE-white (hue 204 / S 18 %), ours
             // lavender-white (292 / 10 %: violet hall light + lavender probe reflection) -> bluer shade / thin film / water bounce,
             // a faintly blue core, less lavender reflection, slightly more see-through thin edges; bright wet glints kept
+            // bp_C_1 (#EAF5FF core) measured crowns R2 R #e7ddec hue 274 S .07 / L #e3ecf4 217 / .07 vs ORIGINAL #c8e4ed 202 / .17 and
+            // #c8d5e6 222 / .15 = still chalk / lavender white -> a clearly light-blue milk body
             var m = MilkArt();
-            C(m, "_ColorA", "#EAF5FF"); C(m, "_ShadowColor", "#8CB4E8"); C(m, "_ColorB", "#5FB6F2"); C(m, "_MilkThin", "#90CAF4");
+            C(m, "_ColorA", "#D6EAFA"); C(m, "_ShadowColor", "#7EA8E2"); C(m, "_ColorB", "#50B0F0"); C(m, "_MilkThin", "#84C0F2");
             F(m, "_ReflectBoost", 0.2f); F(m, "_MilkEdgeAlpha", 0.62f);
-            c.log.AppendLine($"  wl splash: {m.name} blue-white (core #EAF5FF, shade #8CB4E8, film #90CAF4, edge alpha .62, reflect .2)");
+            c.log.AppendLine($"  wl splash: {m.name} blue-white (core #D6EAFA, shade #7EA8E2, film #84C0F2, edge alpha .62, reflect .2)");
         }
 
         // ------------------------------------------------------------------------------------------------ P2.5 P5.3 P6.4 P4.4 neon
@@ -225,18 +234,32 @@ namespace BubbleWash.EditorTools
         {
             // cyan tubes white-hot (ORIGINAL V 88 / S 55 vs ours 99 / 38): smaller, cyan-tinted core, fully saturated edge, a little
             // less HDR (the glow step's x2.1 tonemapped them to white)
+            // (bp_C_1 x.72: door cyan tube S .33 -> .44 but still V 1.00 vs ORIGINAL S .54 / V .84 -> x.62, smaller core)
             Swap("wl neon cyan", m => Named(m, "M_Neon_Cyan"), m =>
             {
-                F(m, "_CoreWhite", 0.18f); C(m, "_CoreColor", "#58F2FF"); F(m, "_EdgeSaturate", 1f); Mul(m, "_Intensity", 0.72f);
+                F(m, "_CoreWhite", 0.12f); C(m, "_CoreColor", "#40EAFF"); F(m, "_EdgeSaturate", 1f); Mul(m, "_Intensity", 0.62f);
             }, c.log);
-            // yellow lemon (hue 57 vs ORIGINAL warm golden 46): more orange source + warm amber-cream core
+            // yellow lemon (calibration hue 57 vs ORIGINAL warm golden 46; bp_C_1 tube pixels hue 53 / V 1.00 vs ORIGINAL 24-29 / .88:
+            // the glow step's x2.1 tonemaps the orange tube to lemon-white) -> less HDR, orange source, amber core, warmer halo
             Swap("wl neon yellow", m => Named(m, "M_Neon_Yellow"), m =>
             {
-                C(m, "_Color", "#FF8800"); C(m, "_CoreColor", "#FFD070"); F(m, "_CoreWhite", 0.5f);
+                C(m, "_Color", "#FF7A00"); C(m, "_CoreColor", "#FFB850"); F(m, "_CoreWhite", 0.4f); Mul(m, "_Intensity", 0.62f);
             }, c.log);
+            Swap("wl star glow door yellow", m => Named(m, "M_StarGlowDoor_Yellow"), m => { C(m, "_Color", "#FF9418"); }, c.log);
             // P4.4 "pink star glow ... reflected light": the pink stars' soft spill on the drum wall a little stronger
             // (tunnel stars only: the door's pink star already measures close to the ORIGINAL 3.00 s)
             Swap("wl star glow pink", m => Named(m, "M_StarGlow_Pink"), m => { Mul(m, "_Strength", 1.3f); }, c.log);
+        }
+
+        // ------------------------------------------------------------------------------------------------ P6.3 portal radiance
+        [ArtStep("wl_portal")]
+        static void WLPortal(Ctx c)
+        {
+            // ORIGINAL 14.00 s: radiant golden rays reaching the bulb ring + many small twinkling gold stars; ours (09_portal /
+            // 10_finale) = shorter orange rays over a dark violet field -> longer / brighter golden rays and sparkles, more gold
+            // stars (the cream centre is NOT raised: the owner rejected a white sun before; the gold ring itself belongs to bp_A)
+            Swap("wl portal rays", m => Named(m, "M_DestRays"), m => { Mul(m, "_Strength", 1.25f); }, c.log);
+            Swap("wl portal sparkles", m => Named(m, "M_DestSparkle", "M_DestStarGold"), m => { Mul(m, "_Strength", 1.25f); }, c.log);
         }
     }
 }
