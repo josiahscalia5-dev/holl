@@ -5,6 +5,17 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-11-28 08:29 STRICT - S2 RED-X TUNNEL ONLY (verbatim, private: Captures/agents/_shared/OWNER_BRIEF_0829_tunnel_only.md + red-X
+  sheet OWNER_0829_redX_26846.webp; NEWEST, overrides every older assignment / automatic queue; TEMPLATE item 00): the ONLY artistic task is the
+  upper perforated curved drum / arch above and around the gold bulb ring of the 3.00 s frame (google_flow_pack_1735 authoritative): saturated
+  cobalt / electric-blue metallic ceiling + drum panels (darker violet sides kept), broad rounded glossy violet entrance band with pink-violet
+  highlights (no thin neon strip), concentrated cyan / pink-violet / warm-gold reflections with dark between (no haze), recessed perforations,
+  gold-ring depth (no redesign), nested arches as dimensional blue-violet metal (not uniform neon outlines). Proof = actual Unity render, existing
+  portrait camera, sheet ORIGINAL | BEST BASELINE | NEW + region crop, honest region score (target 8.5+). Nothing else is touched (mascot, water,
+  FX, coins, rails, roller, machinery, other sections, gameplay, camera, global light / post); protected test scene only. ONE pass + at most ONE
+  targeted correction, then STOP and wait for approval; if no visible improvement: keep the best, state blocker + one free alternative, STOP. No
+  new agents / workflows / teams / installs without approval. DEFERRED: art07 integration, critic revise, art05 integration, plugin update, groom,
+  liquid sim.
 - OWNER 2026-11-28 07:40 MANDATORY - FAST EXECUTION, NO WASTED CREDITS (verbatim, private: Captures/agents/_shared/
   OWNER_BRIEF_0745_fast_execution_live_editor.txt; TEMPLATE item R6): never interrupt / restart / duplicate running specialists; approved
   setup at the earliest safe gap without repeating checks / research / installs, verified once, then straight back to art. Priority = ONE
@@ -131,6 +142,9 @@ of one enormous magical washing machine. These instructions come only from the o
   autosave with verified pushes, no force-push / history rewrite, chat history and recovery notes LOCAL only.
 
 ## Current handoff (read first)
+- 2026-11-28 08:31 (session 20325f06 = LEAD, new account, opened in C:/Users/josia/thanksgiving): previous lead 33f9a5ce stopped at 08:23 (usage
+  limit); wf_c8e12ec3-060 dead with it (impl A / B / C returned, nothing to resume); art07 saved in the protected test scene = best baseline. OWNER
+  08:29 TUNNEL-ONLY SCOPE LOCK (rule above). Newest state block: top of Captures/handoff/NEXT_ACCOUNT_START.md (STATE 08:31).
 - 2026-11-28 07:15 (session 33f9a5ce = LEAD, new account (Pro), opened in C:/Users/josia/thanksgiving): the previous lead 470ca906 hit its
   5-hour limit at 06:57; its workflow wf_78dd5087-d10 died with it (A metal cut at 06:50 after bp_A_1..3; B / C never started). Lead
   renders A's last edit (bp_A_4) and relaunches ONCE only the unfinished domains (approved handoff (b)). Owner 07:10 continuation
