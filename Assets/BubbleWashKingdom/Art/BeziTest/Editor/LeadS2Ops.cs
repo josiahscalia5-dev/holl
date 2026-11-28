@@ -187,6 +187,62 @@ namespace BubbleWash.LeadLive
                             log.AppendLine($"post {f[1]}.{f[2]} = {f[3]}");
                             break;
                         }
+                        case "import":
+                        {
+                            // import|<source file outside Assets (fbx/png)>|<file name under Art/BeziTest/Studio/>
+                            const string dir = "Assets/BubbleWashKingdom/Art/BeziTest/Studio";
+                            if (!AssetDatabase.IsValidFolder(dir)) AssetDatabase.CreateFolder("Assets/BubbleWashKingdom/Art/BeziTest", "Studio");
+                            string dstPath = $"{dir}/{f[2]}";
+                            File.Copy(f[1], dstPath, true);
+                            AssetDatabase.ImportAsset(dstPath, ImportAssetOptions.ForceUpdate);
+                            log.AppendLine($"import {f[1]} -> {dstPath}");
+                            break;
+                        }
+                        case "placed":
+                        {
+                            // placed|<model asset path>|<group name>|d0|step|count|lateral|height|scale|roll deg|slotmap "Slot=asset.mat;Slot2=asset2.mat" (substring match on slot name)
+                            var model = AssetDatabase.LoadAssetAtPath<GameObject>(f[1]);
+                            var track = Object.FindFirstObjectByType<TrackPath>();
+                            if (model == null || track == null) { log.AppendLine("placed: missing model/track " + f[1]); break; }
+                            var env = all.First(t => PathOf(t) == "/Level01_RainbowRush/Environment");
+                            var old = env.Find(f[2]);
+                            if (old != null) Object.DestroyImmediate(old.gameObject);
+                            var group = new GameObject(f[2]).transform; group.SetParent(env, false);
+                            float d0 = float.Parse(f[3], IC), step = float.Parse(f[4], IC); int count = int.Parse(f[5], IC);
+                            float lat = float.Parse(f[6], IC), h = float.Parse(f[7], IC), sc = float.Parse(f[8], IC), roll = float.Parse(f[9], IC);
+                            var map = new List<(string slot, Material m)>();
+                            if (f.Length > 10)
+                                foreach (var kv in f[10].Split(';').Where(x => x.Contains("=")))
+                                {
+                                    var p = kv.Split('=');
+                                    var mm = AssetDatabase.LoadAssetAtPath<Material>(p[1].Trim());
+                                    if (mm != null) map.Add((p[0].Trim(), mm)); else log.AppendLine("  slotmap missing " + p[1]);
+                                }
+                            for (int k = 0; k < count; k++)
+                            {
+                                var fr = track.Evaluate(d0 + k * step);
+                                var go = (GameObject)PrefabUtility.InstantiatePrefab(model, group);
+                                PrefabUtility.UnpackPrefabInstance(go, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+                                go.name = $"{f[2]}_{k:00}";
+                                go.transform.SetPositionAndRotation(fr.FlatPoint(lat, h), fr.FlatRotation * Quaternion.Euler(0f, 0f, roll));
+                                go.transform.localScale = Vector3.one * sc;
+                                foreach (var r in go.GetComponentsInChildren<Renderer>(true))
+                                {
+                                    var mats = r.sharedMaterials;
+                                    for (int i = 0; i < mats.Length; i++)
+                                    {
+                                        if (mats[i] == null) continue;
+                                        var hit = map.FirstOrDefault(x => mats[i].name.Contains(x.slot));
+                                        if (hit.m != null) mats[i] = hit.m;
+                                    }
+                                    r.sharedMaterials = mats;
+                                    r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                                }
+                            }
+                            log.AppendLine($"placed {f[1]} x{count} as {f[2]} d0={d0} step={step}");
+                            all = Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+                            break;
+                        }
                         case "info":
                         {
                             foreach (var t in all.Where(t => PathOf(t) == f[1]))
