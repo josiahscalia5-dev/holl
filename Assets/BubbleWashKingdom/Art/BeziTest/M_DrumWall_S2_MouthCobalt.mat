@@ -84,7 +84,7 @@ Material:
     - _HoleAO: 0.55
     - _HoleAOWidth: 0.07
     - _HoleBand: 1
-    - _HoleDarken: 0.16
+    - _HoleDarken: 0.1
     - _HoleDepth: 0.16
     - _HoleRadius: 0.19
     - _HoleSpacing: 0.6
@@ -128,7 +128,7 @@ Material:
     - _Sparkle: 0
     - _VTile: 4
     m_Colors:
-    - _BaseColor: {r: 0.2, g: 0.3, b: 0.86, a: 1}
+    - _BaseColor: {r: 0.38, g: 0.4, b: 0.92, a: 1}
     - _BaySheenColor: {r: 0.04, g: 0.5, b: 1, a: 1}
     - _CeilingColor: {r: 0.025, g: 0.16, b: 0.7, a: 1}
     - _DeepEdgeGlow: {r: 0.29999998, g: 0.39999998, b: 0.7, a: 1}
@@ -136,9 +136,9 @@ Material:
     - _DepthTintColor: {r: 0.30588233, g: 0.35294116, b: 0.5490196, a: 1}
     - _DoorDeepTint: {r: 0.62, g: 0.65999997, b: 0.92, a: 1}
     - _DoorRampCeil: {r: 0.043137256, g: 0.24313726, b: 0.8392157, a: 1}
-    - _DoorRampDark: {r: 0.003921569, g: 0.019607844, b: 0.16470589, a: 1}
-    - _DoorRampHigh: {r: 0.16, g: 0.64, b: 1, a: 1}
-    - _DoorRampMid: {r: 0.050980393, g: 0.20392157, b: 0.7372549, a: 1}
+    - _DoorRampDark: {r: 0.1, g: 0.06, b: 0.32, a: 1}
+    - _DoorRampHigh: {r: 0.62, g: 0.78, b: 1, a: 1}
+    - _DoorRampMid: {r: 0.3, g: 0.34, b: 0.9, a: 1}
     - _DoorSheenColor: {r: 0.11764703, g: 0.47843128, b: 0.8784314, a: 1}
     - _DoorTint: {r: 1.02, g: 1, b: 1.16, a: 1}
     - _DoorWarmColor: {r: 0.29019606, g: 0.14117643, b: 0.03137255, a: 1}
@@ -147,7 +147,7 @@ Material:
     - _GlowColorA: {r: 1.7, g: 0.85, b: 1.6, a: 1}
     - _GlowColorB: {r: 0.75, g: 1.35, b: 1.9, a: 1}
     - _HighlightColor: {r: 0.8039216, g: 0.7137255, b: 0.96078426, a: 1}
-    - _HoleColor: {r: 0.011764706, g: 0.019607844, b: 0.101960756, a: 1}
+    - _HoleColor: {r: 0.06, g: 0.04, b: 0.2, a: 1}
     - _HoleGlow: {r: 0.039215688, g: 0.07058821, b: 0.2196078, a: 1}
     - _LitTint: {r: 0.6039216, g: 0.6431373, b: 1, a: 1}
     - _MirrorCore: {r: 0.039215688, g: 0.16470589, b: 0.5647059, a: 1}

@@ -84,7 +84,7 @@ Material:
     - _HoleAO: 0.55
     - _HoleAOWidth: 0.07
     - _HoleBand: 1
-    - _HoleDarken: 0.3
+    - _HoleDarken: 0.15
     - _HoleDepth: 0.16
     - _HoleRadius: 0.19
     - _HoleSpacing: 0.6
@@ -112,7 +112,7 @@ Material:
     - _SeamHighlight: 0.5
     - _SeamMargin: 0.06
     - _ShadowTint: 0.4
-    - _SheenStrength: 0.14
+    - _SheenStrength: 0.22
     - _SideRowPitch: 1.1
     - _SideSlotLength: 0.46
     - _SideSlotPitch: 0.6
@@ -128,9 +128,9 @@ Material:
     - _Sparkle: 0.32
     - _VTile: 4
     m_Colors:
-    - _BaseColor: {r: 0.36, g: 0.23, b: 0.74, a: 1}
+    - _BaseColor: {r: 0.5, g: 0.36, b: 0.84, a: 1}
     - _BaySheenColor: {r: 0.04, g: 0.38, b: 1, a: 1}
-    - _CeilingColor: {r: 0.025, g: 0.12, b: 0.58, a: 1}
+    - _CeilingColor: {r: 0.22, g: 0.3, b: 0.86, a: 1}
     - _DeepEdgeGlow: {r: 0.29999998, g: 0.39999998, b: 0.7, a: 1}
     - _DeepTint: {r: 0.5333333, g: 0.5960784, b: 0.9490196, a: 1}
     - _DepthTintColor: {r: 0.30588233, g: 0.35294116, b: 0.5490196, a: 1}
@@ -147,7 +147,7 @@ Material:
     - _GlowColorA: {r: 1.7, g: 0.85, b: 1.6, a: 1}
     - _GlowColorB: {r: 0.75, g: 1.35, b: 1.9, a: 1}
     - _HighlightColor: {r: 0.58, g: 0.7, b: 1, a: 1}
-    - _HoleColor: {r: 0.008, g: 0.012, b: 0.065, a: 1}
+    - _HoleColor: {r: 0.07, g: 0.035, b: 0.19, a: 1}
     - _HoleGlow: {r: 0.02, g: 0.04, b: 0.18, a: 1}
     - _LitTint: {r: 0.42, g: 0.58, b: 1, a: 1}
     - _MirrorCore: {r: 0.16, g: 0.09, b: 0.42, a: 1}
