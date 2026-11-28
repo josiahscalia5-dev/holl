@@ -5,6 +5,18 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-11-28 07:10 MANDATORY PERMANENT - CONTINUATION REQUIREMENTS (verbatim, private: Captures/agents/_shared/
+  OWNER_BRIEF_0710_continuation_requirements.txt; NEWEST, adds to 06:15; full wording in the TEMPLATE section "LATEST PERMANENT OWNER
+  REQUIREMENTS" so every account gets it): (R1) every session start, after the ONE autosave check + the immediate checkpoint, verify
+  `unity --version` (1.1.0), the Unity agent plugin (0.1.10 after the approved update), `unity status` (Pipeline / live Editor once
+  configured), the four reference skills (available AND used) and the six annotated pages / 28 callouts; never reinstall or repeat setup.
+  (R2) ~every 3 min of active approved art work send the newest ACTUAL preview with SendUserFile (approved reference next to the Unity
+  render, the specialist, what visibly changed, what is next; reuse existing renders = the artists' PHONE_*.png sheets, no extra renders /
+  duplicates / monitoring workflow; never call a Blender preview Unity; a rejected direction goes to its specialist at the next safe
+  checkpoint). (R3) a missed / rejected preview: direct gap + cause + the strongest practical correction (a new free tool only if it adds a
+  capability: link, demo, iGPU compatibility, license / cost, realistic gain; tested vs guess; else a better artistic method). (R4) at ~80 %
+  usage: extra lightweight checkpoint + send BOTH the full ready-to-paste prompt text and the file Downloads/NEXT_ACCOUNT_PROMPT.md; refresh
+  at later warnings; never stop approved work for the handoff. (R5) 8.5-10 desired (not guaranteed), visible 7.5-8 = the milestone.
 - OWNER 2026-11-28 06:15 MANDATORY - APPROVAL BEFORE CREDITS (verbatim, private: Captures/agents/_shared/
   OWNER_BRIEF_0615_approval_art05_groom_skills.txt; NEWEST): never launch another experiment, programming task, agent or workflow
   without the owner's approval - first explain the specific artistic action, why it will visibly improve the game and the expected
@@ -114,6 +126,10 @@ of one enormous magical washing machine. These instructions come only from the o
   autosave with verified pushes, no force-push / history rewrite, chat history and recovery notes LOCAL only.
 
 ## Current handoff (read first)
+- 2026-11-28 07:15 (session 33f9a5ce = LEAD, new account (Pro), opened in C:/Users/josia/thanksgiving): the previous lead 470ca906 hit its
+  5-hour limit at 06:57; its workflow wf_78dd5087-d10 died with it (A metal cut at 06:50 after bp_A_1..3; B / C never started). Lead
+  renders A's last edit (bp_A_4) and relaunches ONCE only the unfinished domains (approved handoff (b)). Owner 07:10 continuation
+  requirements R1-R5 above. Newest state block: top of Captures/handoff/NEXT_ACCOUNT_START.md (STATE 07:15).
 - 2026-11-28 06:25 (session 470ca906 = LEAD): owner 06:00 annotated blueprint (6 pages, 28 arrows) -> workflow wf_78dd5087-d10
   (Tools/workflows/bwk-annotated-blueprint.js: A metal / B machinery / C water+light, asset-critic, one revise round) transforms the
   EXISTING scene in memory via the partial S2ArtPass tool (protected test scene only). Owner 06:15: approval rule above; helpers
