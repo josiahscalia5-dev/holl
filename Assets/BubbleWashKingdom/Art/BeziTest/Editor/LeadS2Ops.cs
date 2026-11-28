@@ -159,6 +159,34 @@ namespace BubbleWash.LeadLive
                             all = Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None);
                             break;
                         }
+                        case "post":
+                        {
+                            // post|<VolumeComponent type name>|<parameter field>|<value: float | bool | r,g,b,a | x,y,z,w>   (BeziTest profile only)
+                            const string profPath = "Assets/BubbleWashKingdom/Art/BeziTest/PostFX_Art.asset";
+                            var prof = AssetDatabase.LoadAssetAtPath<UnityEngine.Rendering.VolumeProfile>(profPath);
+                            var comp = prof == null ? null : prof.components.FirstOrDefault(c => c.GetType().Name == f[1]);
+                            if (comp == null) { log.AppendLine("post: no " + f[1]); break; }
+                            var fld = comp.GetType().GetField(f[2]);
+                            var par = fld?.GetValue(comp) as UnityEngine.Rendering.VolumeParameter;
+                            if (par == null) { log.AppendLine("post: no field " + f[2]); break; }
+                            var vp = par.GetType().GetProperty("value");
+                            var vt = vp.PropertyType;
+                            object val;
+                            if (vt == typeof(float)) val = float.Parse(f[3], IC);
+                            else if (vt == typeof(int)) val = int.Parse(f[3], IC);
+                            else if (vt == typeof(bool)) val = f[3] == "1" || f[3] == "true";
+                            else
+                            {
+                                var p4 = f[3].Split(',').Select(x => float.Parse(x.Trim(), IC)).ToArray();
+                                if (vt == typeof(Color)) val = new Color(p4[0], p4[1], p4[2], p4.Length > 3 ? p4[3] : 1f);
+                                else val = new Vector4(p4[0], p4[1], p4.Length > 2 ? p4[2] : 0f, p4.Length > 3 ? p4[3] : 0f);
+                            }
+                            par.overrideState = true;
+                            vp.SetValue(par, val);
+                            EditorUtility.SetDirty(comp); EditorUtility.SetDirty(prof);
+                            log.AppendLine($"post {f[1]}.{f[2]} = {f[3]}");
+                            break;
+                        }
                         case "info":
                         {
                             foreach (var t in all.Where(t => PathOf(t) == f[1]))
