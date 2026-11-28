@@ -192,11 +192,13 @@ namespace BubbleWash.EditorTools
             // clear-coat probe reflection (x1.6 at grazing angles) mirrors the lavender drum. ORIGINAL 3.00 / 7.50 / 10.00 s =
             // saturated hot-pink candy rails with long white highlight streaks -> half the clear coat, more pink self light,
             // stronger long racing highlights (the golden-orange stripe = the original's "pink / gold rails" stays)
+            // bp_C_1 / 2 (streaks 2.3 / 2.1, clear coat .85 / 1.05): the PICK showed the lavender band is the WATER's outer third, and
+            // the stronger streaks drew crisp thin white lines over the rails (ORIGINAL = SOFT broad highlights) -> mild version
             Swap("wl rail bank", m => Named(m, "M_RailBand_r8"), m =>
             {
-                C(m, "_ColorA", "#FF3E98"); F(m, "_ReflectBoost", 0.85f); F(m, "_Glow", 0.32f); F(m, "_StreakAmount", 2.3f);
+                C(m, "_ColorA", "#FF3E98"); F(m, "_ReflectBoost", 1.1f); F(m, "_Glow", 0.32f); F(m, "_StreakAmount", 1.9f);
             }, c.log);
-            Swap("wl rail tube", m => Named(m, "M_RailTube_r8"), m => { F(m, "_ReflectBoost", 1.05f); F(m, "_StreakAmount", 2.1f); }, c.log);
+            Swap("wl rail tube", m => Named(m, "M_RailTube_r8"), m => { F(m, "_ReflectBoost", 1.3f); F(m, "_StreakAmount", 1.7f); }, c.log);
             Swap("wl rails hall", m => Named(m, "M_RailPink", "M_RailRainbow"), m => { Mul(m, "_ReflectBoost", 0.6f); Mul(m, "_StreakAmount", 1.3f); }, c.log);
         }
 
@@ -222,10 +224,12 @@ namespace BubbleWash.EditorTools
             // a faintly blue core, less lavender reflection, slightly more see-through thin edges; bright wet glints kept
             // bp_C_1 (#EAF5FF core) measured crowns R2 R #e7ddec hue 274 S .07 / L #e3ecf4 217 / .07 vs ORIGINAL #c8e4ed 202 / .17 and
             // #c8d5e6 222 / .15 = still chalk / lavender white -> a clearly light-blue milk body
+            // (bp_C_2 #D6EAFA: crowns still S .07-.08, hue 264-283 - the albedo barely shows through the violet / pink light -> the
+            // milk's own light-blue self glow carries the tint, thin edges a little more see-through to the blue water)
             var m = MilkArt();
-            C(m, "_ColorA", "#D6EAFA"); C(m, "_ShadowColor", "#7EA8E2"); C(m, "_ColorB", "#50B0F0"); C(m, "_MilkThin", "#84C0F2");
-            F(m, "_ReflectBoost", 0.2f); F(m, "_MilkEdgeAlpha", 0.62f);
-            c.log.AppendLine($"  wl splash: {m.name} blue-white (core #D6EAFA, shade #7EA8E2, film #84C0F2, edge alpha .62, reflect .2)");
+            C(m, "_ColorA", "#CDE4FA"); C(m, "_ShadowColor", "#7AA4E0"); C(m, "_ColorB", "#50B0F0"); C(m, "_MilkThin", "#84C0F2");
+            F(m, "_ReflectBoost", 0.2f); F(m, "_MilkEdgeAlpha", 0.55f); F(m, "_Glow", 0.16f);
+            c.log.AppendLine($"  wl splash: {m.name} blue-white (core #CDE4FA, shade #7AA4E0, film #84C0F2, edge alpha .55, reflect .2, glow .16)");
         }
 
         // ------------------------------------------------------------------------------------------------ P2.5 P5.3 P6.4 P4.4 neon
@@ -237,7 +241,7 @@ namespace BubbleWash.EditorTools
             // (bp_C_1 x.72: door cyan tube S .33 -> .44 but still V 1.00 vs ORIGINAL S .54 / V .84 -> x.62, smaller core)
             Swap("wl neon cyan", m => Named(m, "M_Neon_Cyan"), m =>
             {
-                F(m, "_CoreWhite", 0.12f); C(m, "_CoreColor", "#40EAFF"); F(m, "_EdgeSaturate", 1f); Mul(m, "_Intensity", 0.62f);
+                F(m, "_CoreWhite", 0.12f); C(m, "_CoreColor", "#40EAFF"); F(m, "_EdgeSaturate", 1f); Mul(m, "_Intensity", 0.55f);
             }, c.log);
             // yellow lemon (calibration hue 57 vs ORIGINAL warm golden 46; bp_C_1 tube pixels hue 53 / V 1.00 vs ORIGINAL 24-29 / .88:
             // the glow step's x2.1 tonemaps the orange tube to lemon-white) -> less HDR, orange source, amber core, warmer halo
@@ -246,9 +250,36 @@ namespace BubbleWash.EditorTools
                 C(m, "_Color", "#FF7A00"); C(m, "_CoreColor", "#FFB850"); F(m, "_CoreWhite", 0.4f); Mul(m, "_Intensity", 0.62f);
             }, c.log);
             Swap("wl star glow door yellow", m => Named(m, "M_StarGlowDoor_Yellow"), m => { C(m, "_Color", "#FF9418"); }, c.log);
-            // P4.4 "pink star glow ... reflected light": the pink stars' soft spill on the drum wall a little stronger
-            // (tunnel stars only: the door's pink star already measures close to the ORIGINAL 3.00 s)
-            Swap("wl star glow pink", m => Named(m, "M_StarGlow_Pink"), m => { Mul(m, "_Strength", 1.3f); }, c.log);
+            // (bp_C_1 / 2 also raised the tunnel pink star glow x1.3 for P4.4; OWNER 08:12 red mark on the bp_C_1 R2 ceiling = pale
+            // lavender + flat, lead: no extra pink haze / glow on the ceiling or upper tunnel -> that boost is DROPPED)
+        }
+
+        static void WLMid(Ctx c, string tag)
+        {
+            string vd = $"{c.outDir}/wl_mid_{tag}";
+            Directory.CreateDirectory(vd);
+            S2v1TestScene.PoseR2(c.runner, c.cam);
+            CaptureTools.Render(c.cam, 1280, 720, $"{vd}/R2_16x9.png");
+            S2v1TestScene.PoseRig(c.runner, c.cam, 38.5f, 720f / 1280f);
+            CaptureTools.Render(c.cam, 720, 1280, $"{vd}/rig_d38.5_9x16.png");
+            c.log.AppendLine($"  wl mid render {vd}");
+        }
+
+        // ------------------------------------------------------------------------------------------------ bloom (whole frame)
+        [ArtStep("wl_bloom")]
+        static void WLBloom(Ctx c)
+        {
+            // bp_A: the glow step's wide bloom (2.2 / scatter .88) lifts the darkest wall pixels and desaturates the walls; OWNER
+            // 08:12 red mark = the upper tunnel reads pale lavender + flat. Back to the OWNER-APPROVED video-grade bloom (05:28:
+            // intensity 1.93 / scatter .82), threshold 1.0 kept: halos stay soft, the veil over the upper walls gets thinner.
+            WLMid(c, "prebloom");
+            foreach (var vol in Object.FindObjectsByType<Volume>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (vol.sharedProfile == null || !vol.sharedProfile.TryGet<Bloom>(out var b)) continue;
+                c.log.AppendLine(string.Format(IC, "  wl bloom {0}: threshold {1}, intensity {2} -> 1.93, scatter {3} -> 0.82",
+                    vol.name, b.threshold.value, b.intensity.value, b.scatter.value));
+                b.intensity.Override(1.93f); b.scatter.Override(0.82f);
+            }
         }
 
         // ------------------------------------------------------------------------------------------------ P6.3 portal radiance
