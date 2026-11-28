@@ -5,6 +5,11 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-11-28 07:40 MANDATORY - FAST EXECUTION, NO WASTED CREDITS (verbatim, private: Captures/agents/_shared/
+  OWNER_BRIEF_0745_fast_execution_live_editor.txt; TEMPLATE item R6): never interrupt / restart / duplicate running specialists; approved
+  setup at the earliest safe gap without repeating checks / research / installs, verified once, then straight back to art. Priority = ONE
+  genuinely impressive approved Unity scene (S2) at 8.5/10+ before expanding; actual visual improvements, not technical activity; frequent
+  phone previews; say directly when something fails + recommend an evidence-backed better solution. Pipeline + live Editor DONE 07:39.
 - OWNER 2026-11-28 07:10 MANDATORY PERMANENT - CONTINUATION REQUIREMENTS (verbatim, private: Captures/agents/_shared/
   OWNER_BRIEF_0710_continuation_requirements.txt; NEWEST, adds to 06:15; full wording in the TEMPLATE section "LATEST PERMANENT OWNER
   REQUIREMENTS" so every account gets it): (R1) every session start, after the ONE autosave check + the immediate checkpoint, verify
@@ -254,8 +259,10 @@ of one enormous magical washing machine. These instructions come only from the o
   `claude mcp add worldlabs` (the plugin already has it). User MCP servers in ~/.claude.json: `unity-editor-mcp` (Unity CLI
   1.1.0 since 2026-11-27 21:48, owner-approved self-update, previous binary kept as unity.exe.previous
   `C:\Users\josia\AppData\Local\Unity\bin\unity.exe mcp --tool-groups --cli-tools`; Editor tools need the Unity
-  Pipeline package in this project + an open Editor - NOT added: it changes Packages/manifest.json and an open Editor would
-  block the batchmode pipeline; owner decision) and `blender` (`uvx mcp-for-blender`, DISABLE_TELEMETRY=true; add-on
+  Pipeline package in this project + an open Editor - ADDED 2026-11-28 07:33 (owner-approved): com.unity.pipeline 1.0.1 in
+  Packages/manifest.json; live Editor = `unity open "C:/Users/josia/thanksgiving" --batchmode` (windowless) -> `unity status` ready
+  + the MCP Editor tools; close with `unity close "C:/Users/josia/thanksgiving"`; an open Editor blocks every batch run, so hold
+  Tools/heavy_lock.sh with a "lead_" label while it is open (< 30 min) and never open it while artists' previews are queued) and `blender` (`uvx mcp-for-blender`, DISABLE_TELEMETRY=true; add-on
   blender_mcp v2.0 enabled in Blender 5.3 user prefs, localhost:9876, auto-starts only in the Blender GUI). Atlas Blender
   extension 0.1.4 (`bl_ext.user_default.worldlabs_atlas`, online access ON; key only in its own settings or WLT_API_KEY).
   Project Blender scripts run with --factory-startup, so these add-ons never affect builds. Meshy not installed (any

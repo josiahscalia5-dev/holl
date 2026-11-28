@@ -119,13 +119,8 @@ namespace BubbleWash.EditorTools
                 F(m, "_EdgeSoft", 0.12f); F(m, "_AO", 0.34f);
                 C(m, "_TipColor", "#FFDCEC"); F(m, "_Glow", 1.0f); F(m, "_RimSelf", 0.3f);
             }, c.log);
-            // "above gold side machinery": the housing under the roller is DARK SLATE NAVY in the ORIGINAL (R2 0-200 x 150-230
-            // median #494460, hue 251, V .38); ours #73506E (hue 309 mauve, V .45: the glossy paint mirrors the violet drum) ->
-            // darker blue paint, matte, so the pink bristle tips and the gold pipe stand out against it
-            Swap("mach door machine wall", m => Named(m, "M_DoorMachineBlue_s2"), m =>
-            {
-                C(m, "_BaseColor", "#1A2242"); F(m, "_Smoothness", 0.3f); F(m, "_Metallic", 0.2f); C(m, "_EmissionColor", "#0A1026");
-            }, c.log);
+            // (bp_B_2 tried the housing under the roller as darker matte slate navy, ORIGINAL R2 0-200 x 150-230 #494460: no
+            // measurable change (#73506E -> #77526E, the box is dominated by the roller's own fringe) -> removed)
         }
 
         // ------------------------------------------------------------------------------------------------ P3.3 coin
