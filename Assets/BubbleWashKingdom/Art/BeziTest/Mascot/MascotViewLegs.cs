@@ -140,17 +140,21 @@ namespace BubbleWash.BeziTest
         void LateUpdate()
         {
             if (!Application.isPlaying || bones == null) return;
-            // the Animator rewrites the leg bones every frame; if it did not (disabled / culled), undo last frame's offset so it never stacks
+            // lead 265ec023 2026-11-29 FIX (owner: long white diagonal lines + giant white triangles in real gameplay): the Animator rewrites
+            // only the channels its clips animate - the leg ROTATIONS, not their position / scale. The old all-or-nothing check saw the fresh
+            // rotation, skipped the undo, and the position delta + the 1.2x foot scale stacked EVERY frame (feet x1.2^n, legs drifting away ->
+            // giant soles at the run start, then stretched white sole / leg skin across the screen). Now every channel the Animator did not
+            // rewrite since our last write is undone on its own before the new delta is applied, so nothing can ever stack.
             if (applied)
             {
-                bool untouched = true;
-                for (int i = 0; i < bones.Length && untouched; i++)
+                for (int i = 0; i < bones.Length; i++)
                 {
                     var b = bones[i];
                     if (b == null) continue;
-                    if (b.localRotation != setR[i] || b.localPosition != setP[i] || b.localScale != setS[i]) untouched = false;
+                    if (b.localRotation == setR[i]) b.localRotation = preR[i];
+                    if (b.localPosition == setP[i]) b.localPosition = preP[i];
+                    if (b.localScale == setS[i]) b.localScale = preS[i];
                 }
-                if (untouched) Restore();
                 applied = false;
             }
             var cam = Camera.main;
