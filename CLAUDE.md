@@ -5,6 +5,13 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-11-29 ~13:45 + ~13:55 (NEWEST; verbatim private Captures/agents/_shared/OWNER_BRIEF_1345_conclude_echo2_lines_s1s2.txt +
+  OWNER_BRIEF_1355_gsplat_blender_nodes_plugin.txt): the Echo-2 GLB is REJECTED (never re-test / convert / repair it); S1 + S2 artistic
+  production toward an honest 8/10 each - deep glossy blue / purple tunnel materials, premium gold rings + machinery, natural flowing water +
+  connected splashes, fluffy mascot + roller textures, rich cinematic light + reflections, accurate environmental proportions; no excessive
+  diagnostics / repeated sheets / failed experiments, no rebuild, no spending. PRIORITY when its data exists: the project skill
+  gaussian-splat-to-blender-nodes (World to World Mapping) on his ORIGINAL Echo-2 environment (PLY + calibrated views) for editable textured
+  S1 scenery - test ONE S1 region first, keep only a visible gain. Keep NEXT_ACCOUNT_START.md + the prompt current at all times.
 - OWNER 2026-11-29 ~11:50 CORRECTION (NEWEST; verbatim private Captures/agents/_shared/OWNER_BRIEF_1155_S1_spatial_composition.txt): the ENTIRE
   spatial composition must match, not single machines - correct real 3D geometry / proportions: oversized pink rail, slide width + curvature,
   machinery proportions, golden doorway size, mascot scale, depth, cinematic light; one integrated composition; no new camera calibration.
