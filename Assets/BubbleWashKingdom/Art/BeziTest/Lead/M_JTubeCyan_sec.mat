@@ -26,7 +26,7 @@ Material:
     m_Ints: []
     m_Floats:
     - _DstBlend: 0
-    - _Intensity: 1
+    - _Intensity: 1.1
     - _Mode: 0
     - _RayCount: 14
     - _Scale: 1.6
@@ -34,7 +34,7 @@ Material:
     - _SrcBlend: 1
     - _ZWrite: 1
     m_Colors:
-    - _ColorA: {r: 0.31, g: 0.765, b: 0.918, a: 1}
-    - _ColorB: {r: 0.76, g: 0.953, b: 1, a: 1}
+    - _ColorA: {r: 0.2, g: 0.7, b: 0.92, a: 1}
+    - _ColorB: {r: 0.62, g: 0.92, b: 1, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
