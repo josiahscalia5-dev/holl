@@ -30,6 +30,7 @@ namespace BubbleWash.LeadLive
         [System.Serializable] class RB
         {
             public string slideMat0;
+            public string chevMat;
             public Vector3 chevLocalPos;
             public bool chevMoved;
             public int camColor, camDepth;
@@ -147,7 +148,9 @@ namespace BubbleWash.LeadLive
                 mats[0] = wMat; mr.sharedMaterials = mats;
                 PrefabUtility.RecordPrefabInstancePropertyModifications(mr);
 
-                // (3) chevrons under the surface
+                // (3) chevrons under the surface; their material (transparent queue 3000 in the spec clone) becomes an OPAQUE
+                //     clone so the arrows are part of the opaque texture the water refracts (a transparent arrow below the
+                //     water surface is hidden by the water's depth)
                 var chev = Find(ChevPath);
                 if (chev != null && rb.chevMoved)
                 {
@@ -156,6 +159,28 @@ namespace BubbleWash.LeadLive
                     chev.transform.position -= Vector3.up * p["chev_drop"];
                     PrefabUtility.RecordPrefabInstancePropertyModifications(chev.transform);
                     log.AppendLine($"chevrons lowered {p["chev_drop"]} m");
+                    var cr = chev.GetComponent<MeshRenderer>();
+                    if (cr != null && cr.sharedMaterial != null)
+                    {
+                        if (string.IsNullOrEmpty(rb.chevMat))
+                        {
+                            rb.chevMat = AssetDatabase.GetAssetPath(cr.sharedMaterial);
+                            File.WriteAllText(Rollback, JsonUtility.ToJson(rb, true));
+                        }
+                        var aPath = Dir + "/M_W01_Arrow.mat";
+                        var aMat = AssetDatabase.LoadAssetAtPath<Material>(aPath);
+                        if (aMat == null)
+                        {
+                            aMat = new Material(AssetDatabase.LoadAssetAtPath<Material>(rb.chevMat)) { name = "M_W01_Arrow" };
+                            aMat.SetFloat("_SrcBlend", 1f); aMat.SetFloat("_DstBlend", 0f); aMat.SetFloat("_ZWrite", 1f);
+                            aMat.renderQueue = 2450;
+                            AssetDatabase.CreateAsset(aMat, aPath);
+                            log.AppendLine("arrow material: opaque clone of " + rb.chevMat);
+                        }
+                        Undo.RecordObject(cr, "W01 arrow");
+                        cr.sharedMaterial = aMat;
+                        PrefabUtility.RecordPrefabInstancePropertyModifications(cr);
+                    }
                 }
 
                 // (4) camera depth + opaque textures for this scene's camera only
@@ -197,6 +222,12 @@ namespace BubbleWash.LeadLive
                 if (bedT != null) Object.DestroyImmediate(bedT.gameObject);
                 var chev = Find(ChevPath);
                 if (chev != null && rb.chevMoved) { chev.transform.localPosition = rb.chevLocalPos; PrefabUtility.RecordPrefabInstancePropertyModifications(chev.transform); }
+                if (chev != null && !string.IsNullOrEmpty(rb.chevMat))
+                {
+                    var cr = chev.GetComponent<MeshRenderer>();
+                    cr.sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>(rb.chevMat);
+                    PrefabUtility.RecordPrefabInstancePropertyModifications(cr);
+                }
                 var cd = Camera.main ? Camera.main.GetComponent<UniversalAdditionalCameraData>() : null;
                 if (cd != null) { cd.requiresColorOption = (CameraOverrideOption)rb.camColor; cd.requiresDepthOption = (CameraOverrideOption)rb.camDepth; PrefabUtility.RecordPrefabInstancePropertyModifications(cd); }
                 EditorSceneManager.MarkSceneDirty(scene);
