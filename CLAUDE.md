@@ -5,6 +5,14 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-11-29 ~17:54 (NEWEST; verbatim private Captures/agents/_shared/OWNER_BRIEF_1754_s1s2_8_whole_screen.txt): the S1 gameplay
+  video is ~6.5/10 -> push S1, then S2, to >= 8/10 as WHOLE SCREENS; keep the Splat2Mesh machinery (bezi01 root EchoS1Set_1129). Corrections:
+  realistic flowing turquoise-blue water + translucent curved splash sheets + natural foam / droplets (no white stick splashes); remove the
+  washed-out pastel look (rich vibrant colour, contrast, depth, controlled cinematic glow); tunnel = deep cobalt-blue + purple perforated metal,
+  luminous violet bands, reflective gold rings, distant blue glow; slimmer glossy HOT-PINK rails; better metal reflections / textures /
+  placement around the Splat2Mesh sections; mascot = premium plush fur, realistic knitted hat, proportions, natural (seated) swimming motion.
+  Focused specialists without duplication / laptop overload; previews every few minutes; prove in real Play Mode; no main-game merge
+  without approval; no rebuild; gameplay preserved.
 - OWNER 2026-11-29 ~13:45 + ~13:55 (NEWEST; verbatim private Captures/agents/_shared/OWNER_BRIEF_1345_conclude_echo2_lines_s1s2.txt +
   OWNER_BRIEF_1355_gsplat_blender_nodes_plugin.txt): the Echo-2 GLB is REJECTED (never re-test / convert / repair it); S1 + S2 artistic
   production toward an honest 8/10 each - deep glossy blue / purple tunnel materials, premium gold rings + machinery, natural flowing water +
