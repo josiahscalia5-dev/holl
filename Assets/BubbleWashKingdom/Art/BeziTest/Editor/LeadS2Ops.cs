@@ -289,6 +289,15 @@ namespace BubbleWash.LeadLive
                             all = Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None);
                             break;
                         }
+                        case "turn":
+                        {
+                            // lead a76fe2fb: turn|<hierarchy path>|x,y,z|self or world  - extra rotation (Transform.Rotate) on every match
+                            int n = 0; var e = V3(f[2]).Value;
+                            foreach (var t in all.Where(t => PathOf(t) == f[1]))
+                            { t.Rotate(e, f.Length > 3 && f[3] == "world" ? Space.World : Space.Self); n++; }
+                            log.AppendLine($"turn {f[1]} {f[2]}: {n}");
+                            break;
+                        }
                         case "info":
                         {
                             foreach (var t in all.Where(t => PathOf(t) == f[1]))
