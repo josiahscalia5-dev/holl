@@ -31,7 +31,7 @@ Material:
     - _CausticAmount: 0.15
     - _CenterGlow: 0.06
     - _ChevronEndX: 0.38
-    - _ChevronGlow: 0.95
+    - _ChevronGlow: 0.45
     - _ChevronHalfLen: 0.25
     - _ChevronHalfWidth: 0.5
     - _ChevronOffset: 0
