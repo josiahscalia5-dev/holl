@@ -25,6 +25,29 @@ namespace BubbleWash.LeadLive
         static void Call(string method, params object[] args) =>
             typeof(S2v1TestScene).GetMethod(method, BF).Invoke(null, args);
 
+        // lead 3e03275e 2026-11-29: in real play the mascot COLLECTS every coin / gem of its own lane that it has reached
+        // (TrackItemRegistry.CheckHits: |dLat| <= HitHalfWidth, height window, then Consume -> fly to him -> hidden). Edit-mode posing left those
+        // coins standing as giant gold discs between the camera and the mascot, which no player ever sees. Captures hide exactly those
+        // (other lanes and everything ahead stay); Restore() re-shows them before the next pose. The scene is re-opened after every set anyway.
+        static readonly System.Collections.Generic.List<GameObject> hidden = new System.Collections.Generic.List<GameObject>();
+        static void HideCollected(RunnerController r)
+        {
+            RestoreCollected();
+            foreach (var it in Object.FindObjectsByType<TrackItem>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+            {
+                if (it.kind != TrackItemKind.Coin && it.kind != TrackItemKind.Gem) continue;
+                if (it.distance > r.Distance) continue;
+                if (Mathf.Abs(it.lateral - r.Lateral) > TrackItemRegistry.HitHalfWidth(it, r.laneWidth)) continue;
+                if (it.height > r.Height + 1.3f || it.height < r.Height - 0.4f) continue;
+                it.gameObject.SetActive(false); hidden.Add(it.gameObject);
+            }
+        }
+        static void RestoreCollected()
+        {
+            foreach (var g in hidden) if (g) g.SetActive(true);
+            hidden.Clear();
+        }
+
         [MenuItem("Bubble Wash/Lead Live/Render Set (bezi01)")]
         public static void RenderSetMenu() => RenderSetFrom(TagFile, "Captures/lead_1128b/");
 
@@ -44,7 +67,7 @@ namespace BubbleWash.LeadLive
 
         // lead d22c6cff 2026-11-29 (owner 10:05 "complete composition at equivalent framing"): matched 16:9 views for ANY screen, same
         // formula as S2v1TestScene.PoseR2. Captures/lead_1128b/matched_views.txt: line 1 = output folder name (under Captures/lead_1128b/),
-        // then one view per line: name|track d|back|height|lat|pitch|yaw|vfov  ('#' = comment) -> <folder>/M_<name>_16x9.png
+        // then one view per line: name|track d|back|height|lat|pitch|yaw|vfov[|runner lateral m]  ('#' = comment) -> <folder>/M_<name>_16x9.png
         [MenuItem("Bubble Wash/Lead Live/Render Matched (bezi01)")]
         public static void RenderMatchedMenu()
         {
@@ -65,6 +88,8 @@ namespace BubbleWash.LeadLive
                     var f = l.Split('|');
                     float P(int i) => float.Parse(f[i].Trim(), IC);
                     Call("PoseRunner", runner, P(1));
+                    if (f.Length > 8) runner.TeleportTo(P(1), P(8));   // lead 3e03275e: optional runner lane offset (m, + = right)
+                    HideCollected(runner);
                     var fr = runner.Frame;
                     Vector3 fwd = Vector3.ProjectOnPlane(fr.forward, Vector3.up).normalized, right = Vector3.Cross(Vector3.up, fwd);
                     Vector3 cp = runner.transform.position - fwd * P(2) + Vector3.up * P(3) + right * P(4);
@@ -75,7 +100,7 @@ namespace BubbleWash.LeadLive
                 File.WriteAllText($"{outDir}/DONE.txt", "matched views rendered " + System.DateTime.Now.ToString(IC));
             }
             catch (System.Exception e) { File.WriteAllText($"{outDir}/ERROR.txt", e.ToString()); Debug.LogException(e); }
-            finally { EditorSceneManager.OpenScene(BeziScene, OpenSceneMode.Single); }
+            finally { RestoreCollected(); EditorSceneManager.OpenScene(BeziScene, OpenSceneMode.Single); }
         }
 
         static void RenderSetFrom(string tagFile, string outRoot)
@@ -97,10 +122,12 @@ namespace BubbleWash.LeadLive
                 if (brain) brain.enabled = false;
                 var mascot = (System.Collections.Generic.List<Renderer>)typeof(S2v1TestScene).GetMethod("MascotRenderers", BF).Invoke(null, new object[] { runner });
                 Call("PoseR2", runner, cam);
+                HideCollected(runner);
                 CaptureTools.Render(cam, 1280, 720, $"{outDir}/R2_16x9.png");
                 foreach (float d in dists)
                 {
                     Call("PoseRig", runner, cam, d, 720f / 1280f);
+                    HideCollected(runner);
                     CaptureTools.Render(cam, 720, 1280, string.Format(IC, "{0}/rig_d{1:0.0}_9x16.png", outDir, d));
                 }
                 var fdists = lines.Length > 2 ? lines[2].Split(',').Select(s => s.Trim()).Where(s => s.Length > 0 && s != "-").Select(s => float.Parse(s, IC)).ToArray() : new float[0];
@@ -109,6 +136,7 @@ namespace BubbleWash.LeadLive
                 foreach (float d in fdists)
                 {
                     Call("PoseRig", runner, cam, d, 16f / 9f);
+                    HideCollected(runner);
                     var fr = runner.Frame;
                     Vector3 fwd = Vector3.ProjectOnPlane(fr.forward, Vector3.up).normalized;
                     Vector3 tgt = runner.transform.position + Vector3.up * fp[2];
@@ -120,7 +148,7 @@ namespace BubbleWash.LeadLive
                 File.WriteAllText($"{outDir}/DONE.txt", string.Format(IC, "rendered {0:0} s at {1}", (System.DateTime.Now - t0).TotalSeconds, System.DateTime.Now));
             }
             catch (System.Exception e) { File.WriteAllText($"{outDir}/ERROR.txt", e.ToString()); Debug.LogException(e); }
-            finally { EditorSceneManager.OpenScene(BeziScene, OpenSceneMode.Single); }
+            finally { RestoreCollected(); EditorSceneManager.OpenScene(BeziScene, OpenSceneMode.Single); }
         }
     }
 }
