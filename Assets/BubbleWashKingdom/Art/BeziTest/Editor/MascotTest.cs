@@ -1,0 +1,663 @@
+// Mascot pose artist (workflow 7f86ccfe, OWNER 21:10 on PHONE_S3_v1.png: "I want him like the original: the pink character sitting on
+// his booty ... like 8 out of 10"): a VERSIONED seated pose "sit v6" for the protected test scene
+// Assets/BubbleWashKingdom/Scenes/Private/S2v1_Test_bezi01.unity ONLY. Live-Editor menu items (run through Captures/lead_1128b/invoke.sh):
+//  - Diagnose: which mascot / controller / clips the bezi01 runner uses, the posed "Slide" (0.25 s) bone layout in runner space,
+//    the posed mesh parts (per material / per bone) bounds and the water surface under the runner pivot
+//    -> Captures/mascot_1128/diag_<name>.txt (Captures/mascot_1128/diag_tag.txt: line 1 name, line 2 distances).
+//  - Build Sit v6: copies the base controller's clips listed in Captures/mascot_1128/pose.txt into Art/BeziTest/Mascot/sit_v6/ with the
+//    SAME clip names (the render tools and the runtime arm hold look "Slide" up by name), adds the pose of pose.txt as per-bone LOCAL
+//    deltas measured on Slide at t0 (every clip keeps its own motion), routes them through Art/BeziTest/Mascot/Mascot_sit_v6
+//    .overrideController assigned ONLY to the bezi01 mascot Animator, sets the visual offset (the Animator's own transform = the model
+//    root inside SK_Mascot) and optional MascotAnimatorDriver fields -> Captures/mascot_1128/build_log.txt.
+//  - Render Clip Check: rear rig + front eval renders of any clip at any time (lean / turn / jump checks), no save.
+//  - Mascot Views: CaptureTools' mascot-alone M1..M4 renders (for Tools/mascot_owner_sheet.py --accept), no save.
+//  - Revert: shared controller back, offset 0, driver fields back to the values before v6.
+// Never edits the shared clips / controller / FBX / materials or the main game scenes; v4 / v5 stay the complete fallback.
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Text;
+using BubbleWash.EditorTools;
+using Unity.Cinemachine;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+namespace BubbleWash.MascotLive
+{
+    public static class MascotTest
+    {
+        const string BeziScene = "Assets/BubbleWashKingdom/Scenes/Private/S2v1_Test_bezi01.unity";
+        const string ArtRoot = "Assets/BubbleWashKingdom/Art/BeziTest";
+        const string Dir = ArtRoot + "/Mascot";
+        const string ClipDir = Dir + "/sit_v6";
+        const string OverridePath = Dir + "/Mascot_sit_v6.overrideController";
+        const string BaseCtrlPath = "Assets/BubbleWashKingdom/Animation/Mascot.controller";
+        const string Out = "Captures/mascot_1128";
+        static readonly CultureInfo IC = CultureInfo.InvariantCulture;
+        const BindingFlags BF = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+
+        // the driver values before v6 (diagnosed 21:25): restored by Revert
+        static readonly (string field, float value)[] DriverDefaults =
+            { ("seatedArmsRide", 1f), ("seatedArmsAction", 0.5f), ("armHoldRide", 0.7f), ("armHoldAction", 0.55f) };
+
+        static readonly Dictionary<string, string> PreferredChild = new Dictionary<string, string>
+        {
+            { "root", "body" }, { "body", "head" }, { "head", "hat" }, { "hat", "hat_tip" }, { "hat_tip", "pompom" },
+            { "arm.L", "hand.L" }, { "arm.R", "hand.R" }, { "leg.L", "foot.L" }, { "leg.R", "foot.R" },
+        };
+
+        // ------------------------------------------------------------------------------------------------ helpers
+        static string F(float v) => v.ToString("0.000", IC);
+        static string V(Vector3 v) => "(" + F(v.x) + "," + F(v.y) + "," + F(v.z) + ")";
+        static float Wrap(float a) => a > 180f ? a - 360f : a;
+        static string E(Quaternion q) { var e = q.eulerAngles; return string.Format(IC, "({0:0.0},{1:0.0},{2:0.0})", Wrap(e.x), Wrap(e.y), Wrap(e.z)); }
+
+        static Vector3 V3(string s)
+        {
+            var p = s.Split(',').Select(x => float.Parse(x.Trim(), IC)).ToArray();
+            return new Vector3(p[0], p[1], p[2]);
+        }
+
+        static string PathOf(Transform t)
+        {
+            var sb = new StringBuilder(t.name);
+            for (var p = t.parent; p != null; p = p.parent) sb.Insert(0, p.name + "/");
+            return "/" + sb;
+        }
+
+        static bool InBezi()
+        {
+            var s = EditorSceneManager.GetActiveScene();
+            if (s.path == BeziScene) return true;
+            Debug.LogError("[MASCOT] active scene is not bezi01: " + s.path);
+            return false;
+        }
+
+        static RunnerController Runner() => Object.FindFirstObjectByType<RunnerController>();
+        static Animator MascotAnimator(RunnerController r) => r != null ? r.GetComponentInChildren<Animator>(true) : null;
+
+        static void CallS2(string method, params object[] args) =>
+            typeof(S2v1TestScene).GetMethod(method, BF).Invoke(null, args);
+
+        static string[] ReadLines(string path) =>
+            File.Exists(path) ? File.ReadAllLines(path).Select(x => x.Trim()).Where(x => x.Length > 0 && !x.StartsWith("#")).ToArray() : new string[0];
+
+        // ------------------------------------------------------------------------------------------------ model measurement
+        class Model
+        {
+            public Transform root;                     // the Animator's transform (clip paths are relative to it)
+            public Transform[] bones = new Transform[0];
+            public readonly Dictionary<string, Transform> byName = new Dictionary<string, Transform>();
+            public SkinnedMeshRenderer[] smrs = new SkinnedMeshRenderer[0];
+            public readonly Dictionary<Transform, Vector3> tipLocal = new Dictionary<Transform, Vector3>();    // centroid of the bone's verts
+            public readonly Dictionary<Transform, Vector3> padNormal = new Dictionary<Transform, Vector3>();   // avg PawPad normal (bone-local)
+            public readonly Dictionary<Transform, Vector3> padCentre = new Dictionary<Transform, Vector3>();   // PawPad centroid (bone-local)
+        }
+
+        static Model Measure(Transform animRoot)
+        {
+            var m = new Model { root = animRoot };
+            var arm = animRoot.Find("Armature");
+            if (arm != null) m.bones = arm.GetComponentsInChildren<Transform>(true);
+            foreach (var b in m.bones) if (!m.byName.ContainsKey(b.name)) m.byName[b.name] = b;
+            m.smrs = animRoot.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+            var sum = new Dictionary<Transform, Vector3>(); var cnt = new Dictionary<Transform, int>();
+            var nsum = new Dictionary<Transform, Vector3>(); var psum = new Dictionary<Transform, Vector3>(); var pcnt = new Dictionary<Transform, int>();
+            foreach (var smr in m.smrs)
+            {
+                var mesh = smr.sharedMesh;
+                if (mesh == null) continue;
+                var bones = smr.bones; var bp = mesh.bindposes; var bw = mesh.boneWeights; var v = mesh.vertices; var nr = mesh.normals;
+                if (bw.Length != v.Length || bp.Length != bones.Length) continue;
+                for (int i = 0; i < v.Length; i++)
+                {
+                    int bi = bw[i].boneIndex0;
+                    if (bi < 0 || bi >= bones.Length || bones[bi] == null || bw[i].weight0 < 0.5f) continue;
+                    var t = bones[bi];
+                    sum[t] = (sum.TryGetValue(t, out var s0) ? s0 : Vector3.zero) + bp[bi].MultiplyPoint3x4(v[i]);
+                    cnt[t] = (cnt.TryGetValue(t, out var c0) ? c0 : 0) + 1;
+                }
+                if (nr.Length != v.Length) continue;
+                var mats = smr.sharedMaterials;
+                for (int k = 0; k < mesh.subMeshCount && k < mats.Length; k++)
+                {
+                    if (mats[k] == null || mats[k].name.IndexOf("PawPad", System.StringComparison.OrdinalIgnoreCase) < 0) continue;
+                    var seen = new HashSet<int>();
+                    foreach (int i in mesh.GetTriangles(k))
+                    {
+                        if (!seen.Add(i)) continue;
+                        int bi = bw[i].boneIndex0;
+                        if (bi < 0 || bi >= bones.Length || bones[bi] == null) continue;
+                        var t = bones[bi];
+                        nsum[t] = (nsum.TryGetValue(t, out var n0) ? n0 : Vector3.zero) + bp[bi].MultiplyVector(nr[i]);
+                        psum[t] = (psum.TryGetValue(t, out var p0) ? p0 : Vector3.zero) + bp[bi].MultiplyPoint3x4(v[i]);
+                        pcnt[t] = (pcnt.TryGetValue(t, out var q0) ? q0 : 0) + 1;
+                    }
+                }
+            }
+            foreach (var kv in sum) m.tipLocal[kv.Key] = kv.Value / cnt[kv.Key];
+            foreach (var kv in nsum) if (kv.Value.sqrMagnitude > 1e-12f) m.padNormal[kv.Key] = kv.Value.normalized;
+            foreach (var kv in psum) m.padCentre[kv.Key] = kv.Value / pcnt[kv.Key];
+            return m;
+        }
+
+        /// <summary>World direction of a bone: to its preferred child, else to the centroid of its dominantly weighted vertices.</summary>
+        static Vector3 Dir(Model m, Transform b)
+        {
+            if (PreferredChild.TryGetValue(b.name, out var cn) && m.byName.TryGetValue(cn, out var c) && (c.position - b.position).sqrMagnitude > 1e-10f)
+                return (c.position - b.position).normalized;
+            if (m.tipLocal.TryGetValue(b, out var tl))
+            {
+                var d = b.TransformPoint(tl) - b.position;
+                if (d.sqrMagnitude > 1e-10f) return d.normalized;
+            }
+            return b.up;
+        }
+
+        static void BonesTable(Model m, Transform frame, StringBuilder sb)
+        {
+            sb.AppendLine("  bone          parent       pos(runner)                dir(runner)                pad normal(runner)    local euler          len");
+            foreach (var b in m.bones)
+            {
+                Vector3 p = frame.InverseTransformPoint(b.position), d = frame.InverseTransformDirection(Dir(m, b));
+                string pad = m.padNormal.TryGetValue(b, out var pn) ? V(frame.InverseTransformDirection(b.TransformDirection(pn)).normalized) : "-";
+                float len = 0f;
+                if (PreferredChild.TryGetValue(b.name, out var cn) && m.byName.TryGetValue(cn, out var c)) len = (c.position - b.position).magnitude;
+                else if (m.tipLocal.TryGetValue(b, out var tl)) len = (b.TransformPoint(tl) - b.position).magnitude;
+                sb.AppendLine(string.Format(IC, "  {0,-13} {1,-12} {2,-26} {3,-26} {4,-21} {5,-20} {6:0.000}", b.name, b.parent != null ? b.parent.name : "-",
+                    V(p), V(d), pad, E(b.localRotation), len));
+            }
+        }
+
+        /// <summary>Posed mesh bounds in runner space: per renderer sub-mesh (material) and per dominant bone.</summary>
+        static void PartBounds(Model m, Transform frame, StringBuilder sb)
+        {
+            var boneMin = new Dictionary<string, Vector3>(); var boneMax = new Dictionary<string, Vector3>(); var boneN = new Dictionary<string, int>();
+            Vector3 allMin = Vector3.one * 1e9f, allMax = -Vector3.one * 1e9f;
+            foreach (var smr in m.smrs)
+            {
+                var mesh = smr.sharedMesh;
+                if (mesh == null) continue;
+                var baked = new Mesh();
+                smr.BakeMesh(baked, true);
+                var v = baked.vertices;
+                var bw = mesh.boneWeights; var bones = smr.bones; var mats = smr.sharedMaterials;
+                var rp = new Vector3[v.Length];
+                for (int i = 0; i < v.Length; i++) rp[i] = frame.InverseTransformPoint(smr.transform.position + smr.transform.rotation * v[i]);
+                sb.AppendLine(string.Format(IC, "  renderer {0} mesh {1} verts {2} submeshes {3} lossyScale {4} enabled {5}", PathOf(smr.transform), mesh.name,
+                    v.Length, mesh.subMeshCount, V(smr.transform.lossyScale), smr.enabled && smr.gameObject.activeInHierarchy));
+                for (int k = 0; k < baked.subMeshCount; k++)
+                {
+                    var seen = new HashSet<int>(baked.GetTriangles(k));
+                    if (seen.Count == 0) continue;
+                    Vector3 mn = Vector3.one * 1e9f, mx = -Vector3.one * 1e9f, c = Vector3.zero;
+                    foreach (int i in seen) { mn = Vector3.Min(mn, rp[i]); mx = Vector3.Max(mx, rp[i]); c += rp[i]; }
+                    c /= seen.Count;
+                    allMin = Vector3.Min(allMin, mn); allMax = Vector3.Max(allMax, mx);
+                    sb.AppendLine(string.Format(IC, "    sub {0} {1,-22} verts {2,6} min {3} max {4} centre {5}", k, k < mats.Length && mats[k] != null ? mats[k].name : "-",
+                        seen.Count, V(mn), V(mx), V(c)));
+                }
+                if (bw.Length == v.Length)
+                    for (int i = 0; i < v.Length; i++)
+                    {
+                        int bi = bw[i].boneIndex0;
+                        if (bi < 0 || bi >= bones.Length || bones[bi] == null || bw[i].weight0 < 0.5f) continue;
+                        string n = bones[bi].name;
+                        boneMin[n] = boneMin.TryGetValue(n, out var a) ? Vector3.Min(a, rp[i]) : rp[i];
+                        boneMax[n] = boneMax.TryGetValue(n, out var b) ? Vector3.Max(b, rp[i]) : rp[i];
+                        boneN[n] = (boneN.TryGetValue(n, out var c0) ? c0 : 0) + 1;
+                    }
+                Object.DestroyImmediate(baked);
+            }
+            sb.AppendLine("  whole mascot min " + V(allMin) + " max " + V(allMax) + " size " + V(allMax - allMin));
+            foreach (var n in boneN.Keys.OrderBy(x => x))
+                sb.AppendLine(string.Format(IC, "    bone verts {0,-10} n {1,6} min {2} max {3}", n, boneN[n], V(boneMin[n]), V(boneMax[n])));
+        }
+
+        static void WaterUnder(Transform frame, StringBuilder sb)
+        {
+            var p = frame.position;
+            foreach (var mr in Object.FindObjectsByType<MeshRenderer>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+            {
+                if (!mr.enabled) continue;
+                bool water = mr.name.IndexOf("Water", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
+                             mr.sharedMaterials.Any(x => x != null && x.name.IndexOf("Water", System.StringComparison.OrdinalIgnoreCase) >= 0);
+                if (!water) continue;
+                var b = mr.bounds;
+                if (p.x < b.min.x - 1f || p.x > b.max.x + 1f || p.z < b.min.z - 1f || p.z > b.max.z + 1f) continue;
+                var mf = mr.GetComponent<MeshFilter>();
+                if (mf == null || mf.sharedMesh == null) continue;
+                var mesh = mf.sharedMesh;
+                if (!mesh.isReadable) { sb.AppendLine("    (mesh not readable) " + PathOf(mr.transform)); continue; }
+                var v = mesh.vertices; var l2w = mr.transform.localToWorldMatrix;
+                float top = float.MinValue, bot = float.MaxValue; int n = 0;
+                for (int i = 0; i < v.Length; i++)
+                {
+                    var r = frame.InverseTransformPoint(l2w.MultiplyPoint3x4(v[i]));
+                    if (Mathf.Abs(r.x) > 0.5f || Mathf.Abs(r.z) > 1.0f || Mathf.Abs(r.y) > 1.5f) continue;
+                    top = Mathf.Max(top, r.y); bot = Mathf.Min(bot, r.y); n++;
+                }
+                if (n > 0)
+                    sb.AppendLine(string.Format(IC, "    water {0} mats [{1}] verts near pivot {2}: y {3} .. {4}", PathOf(mr.transform),
+                        string.Join(",", mr.sharedMaterials.Select(x => x != null ? x.name : "null")), n, F(bot), F(top)));
+            }
+        }
+
+        // ------------------------------------------------------------------------------------------------ Diagnose
+        [MenuItem("Bubble Wash/Mascot Test/Diagnose (bezi01)")]
+        public static void DiagnoseMenu()
+        {
+            if (!InBezi()) return;
+            var scene = EditorSceneManager.GetActiveScene();
+            if (scene.isDirty) EditorSceneManager.SaveScene(scene);
+            Directory.CreateDirectory(Out);
+            var tag = ReadLines(Out + "/diag_tag.txt");
+            string name = tag.Length > 0 ? tag[0] : "now";
+            var dists = (tag.Length > 1 ? tag[1] : "130").Split(',').Select(s => float.Parse(s.Trim(), IC)).ToArray();
+            var sb = new StringBuilder();
+            try
+            {
+                var runner = Runner();
+                var animator = MascotAnimator(runner);
+                sb.AppendLine("MASCOT DIAG " + name + " at " + System.DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", IC) + " scene " + scene.path);
+                if (runner == null || animator == null) { sb.AppendLine("runner / animator missing"); return; }
+                var modelRoot = animator.transform.parent;
+                sb.AppendLine("runner " + PathOf(runner.transform) + "  visual " + (runner.visual != null ? PathOf(runner.visual) : "-"));
+                sb.AppendLine("animator object " + PathOf(animator.transform) + "  model root " + (modelRoot != null ? PathOf(modelRoot) : "-"));
+                sb.AppendLine("prefab source " + PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(animator.gameObject) + "  AnimatorBuilder.FbxPath " +
+                              AnimatorBuilder.FbxPath + "  UseMascotV5 " + AnimatorBuilder.UseMascotV5);
+                foreach (var t in new[] { runner.visual, modelRoot, animator.transform })
+                    if (t != null) sb.AppendLine(string.Format(IC, "  local {0}: pos {1} rot {2} scale {3}", t.name, V(t.localPosition), E(t.localRotation), V(t.localScale)));
+                var ctrl = animator.runtimeAnimatorController;
+                sb.AppendLine("controller " + (ctrl != null ? ctrl.name + " [" + ctrl.GetType().Name + "] " + AssetDatabase.GetAssetPath(ctrl) : "null") +
+                              "  applyRootMotion " + animator.applyRootMotion + "  avatar " + (animator.avatar != null ? animator.avatar.name : "null"));
+                if (ctrl is AnimatorOverrideController oc) sb.AppendLine("  override base " + AssetDatabase.GetAssetPath(oc.runtimeAnimatorController));
+                if (ctrl != null)
+                    foreach (var c in ctrl.animationClips.Where(c => c != null).Distinct())
+                        sb.AppendLine(string.Format(IC, "  clip {0,-12} len {1:0.00} loop {2} bindings {3} path {4}", c.name, c.length, c.isLooping,
+                            AnimationUtility.GetCurveBindings(c).Length, AssetDatabase.GetAssetPath(c)));
+                var drv = runner.GetComponent<MascotAnimatorDriver>();
+                if (drv != null)
+                {
+                    var so = new SerializedObject(drv);
+                    var it = so.GetIterator();
+                    var parts = new List<string>();
+                    for (bool enter = true; it.NextVisible(enter); enter = it.propertyType == SerializedPropertyType.Generic)
+                        if (it.propertyType == SerializedPropertyType.Float) parts.Add(it.propertyPath + "=" + it.floatValue.ToString("0.###", IC));
+                    sb.AppendLine("driver " + string.Join(" ", parts));
+                }
+                var m = Measure(animator.transform);
+                sb.AppendLine("bones " + m.bones.Length + "  skinned renderers " + m.smrs.Length + "  pad normals on [" + string.Join(",", m.padNormal.Keys.Select(k => k.name)) + "]");
+                foreach (float d in dists)
+                {
+                    CallS2("PoseRunner", runner, d);
+                    var frame = runner.transform;
+                    sb.AppendLine();
+                    sb.AppendLine(string.Format(IC, "== d {0:0.0}: runner pos {1} fwd {2} up {3}  visual local rot {4} slope {5:0.0} curvature {6:0.000}", d,
+                        V(frame.position), V(frame.forward), V(frame.up), runner.visual != null ? E(runner.visual.localRotation) : "-", runner.Frame.slope, runner.Frame.curvature));
+                    sb.AppendLine(" water surface under the pivot (runner space y, |x|<0.5, |z|<1.0):");
+                    WaterUnder(frame, sb);
+                    sb.AppendLine(" bones (Slide @0.25):");
+                    BonesTable(m, frame, sb);
+                    sb.AppendLine(" posed mesh bounds (runner space):");
+                    PartBounds(m, frame, sb);
+                }
+            }
+            catch (System.Exception e) { sb.AppendLine("ERROR " + e); Debug.LogException(e); }
+            finally
+            {
+                File.WriteAllText(Out + "/diag_" + name + ".txt", sb.ToString());
+                EditorSceneManager.OpenScene(BeziScene, OpenSceneMode.Single);   // drop the capture pose, never saved
+            }
+        }
+
+        // ------------------------------------------------------------------------------------------------ Build Sit v6
+        static Dictionary<Transform, (Vector3 p, Quaternion r, Vector3 s)> Snap(IEnumerable<Transform> bones) =>
+            bones.ToDictionary(b => b, b => (b.localPosition, b.localRotation, b.localScale));
+
+        static void Restore(Dictionary<Transform, (Vector3 p, Quaternion r, Vector3 s)> snap)
+        {
+            foreach (var kv in snap) { kv.Key.localPosition = kv.Value.p; kv.Key.localRotation = kv.Value.r; kv.Key.localScale = kv.Value.s; }
+        }
+
+        static void ApplyOp(string[] a, Model m, StringBuilder log)
+        {
+            if (a.Length < 3 || !m.byName.TryGetValue(a[1], out var b)) { log.AppendLine("  op skipped (bone / args): " + string.Join("|", a)); return; }
+            Vector3 d0 = Dir(m, b), p0 = b.position;
+            switch (a[0])
+            {
+                case "rot":     // world (= runner) axes about the bone pivot, Quaternion.Euler(x,y,z) pre-multiplied
+                    b.rotation = Quaternion.Euler(V3(a[2])) * b.rotation; break;
+                case "lrot":    // the bone's own local axes
+                    b.localRotation = b.localRotation * Quaternion.Euler(V3(a[2])); break;
+                case "aim":     // point the bone (to its child / vertex centroid) along a runner-space direction; optional weight
+                {
+                    var q = Quaternion.FromToRotation(d0, V3(a[2]).normalized);
+                    float w = a.Length > 3 ? float.Parse(a[3], IC) : 1f;
+                    b.rotation = Quaternion.Slerp(Quaternion.identity, q, w) * b.rotation;
+                    break;
+                }
+                case "twist":   // roll about the bone's own direction (deg)
+                    b.rotation = Quaternion.AngleAxis(float.Parse(a[2], IC), d0) * b.rotation; break;
+                case "sole":    // turn the PawPad normal of this bone onto a runner-space direction (full rotation)
+                case "face":    // the same, but only by rolling about the bone direction (keeps the aim)
+                {
+                    if (!m.padNormal.TryGetValue(b, out var nl)) { log.AppendLine("  op skipped (no PawPad verts on " + b.name + ")"); return; }
+                    Vector3 n = b.TransformDirection(nl).normalized, tgt = V3(a[2]).normalized;
+                    if (a[0] == "sole") b.rotation = Quaternion.FromToRotation(n, tgt) * b.rotation;
+                    else
+                    {
+                        Vector3 n2 = Vector3.ProjectOnPlane(n, d0), t2 = Vector3.ProjectOnPlane(tgt, d0);
+                        if (n2.sqrMagnitude > 1e-8f && t2.sqrMagnitude > 1e-8f) b.rotation = Quaternion.AngleAxis(Vector3.SignedAngle(n2, t2, d0), d0) * b.rotation;
+                    }
+                    break;
+                }
+                case "move":    // translate the bone pivot in runner space (m)
+                    b.position += V3(a[2]); break;
+                case "scale":   // multiply the bone's local scale
+                    b.localScale = Vector3.Scale(b.localScale, V3(a[2])); break;
+                default:
+                    log.AppendLine("  unknown op: " + string.Join("|", a)); return;
+            }
+            string pad = m.padNormal.TryGetValue(b, out var pn) ? " pad " + V(b.TransformDirection(pn).normalized) : "";
+            log.AppendLine("  " + string.Join("|", a) + "  dir " + V(d0) + " -> " + V(Dir(m, b)) + "  pos " + V(p0) + " -> " + V(b.position) + pad);
+        }
+
+        static AnimationClip BuildClip(AnimationClip src, GameObject go, Dictionary<string, Transform> byPath,
+                                       Dictionary<Transform, (Vector3 p, Quaternion r, Vector3 s)> rest,
+                                       Dictionary<string, (Quaternion r, Vector3 p, Vector3 s)> delta)
+        {
+            var clip = new AnimationClip { name = src.name, frameRate = src.frameRate };
+            foreach (var b in AnimationUtility.GetCurveBindings(src))
+            {
+                bool tr = b.type == typeof(Transform) && delta.ContainsKey(b.path) &&
+                          (b.propertyName.StartsWith("m_LocalRotation") || b.propertyName.StartsWith("m_LocalPosition") ||
+                           b.propertyName.StartsWith("m_LocalScale") || b.propertyName.StartsWith("localEulerAngles"));
+                if (!tr) AnimationUtility.SetEditorCurve(clip, b, AnimationUtility.GetEditorCurve(src, b));
+            }
+            foreach (var b in AnimationUtility.GetObjectReferenceCurveBindings(src))
+                AnimationUtility.SetObjectReferenceCurve(clip, b, AnimationUtility.GetObjectReferenceCurve(src, b));
+            int n = Mathf.Max(2, Mathf.RoundToInt(src.length * 30f));
+            var paths = delta.Keys.Where(byPath.ContainsKey).ToArray();
+            var keys = new List<Keyframe>[paths.Length, 10];
+            for (int i = 0; i < paths.Length; i++) for (int c = 0; c < 10; c++) keys[i, c] = new List<Keyframe>();
+            var prev = new Quaternion[paths.Length];
+            for (int k = 0; k <= n; k++)
+            {
+                float t = src.length * k / n;
+                Restore(rest);
+                src.SampleAnimation(go, t);
+                for (int i = 0; i < paths.Length; i++)
+                {
+                    var tr = byPath[paths[i]]; var d = delta[paths[i]];
+                    Quaternion q = tr.localRotation * d.r;
+                    if (k > 0 && Quaternion.Dot(prev[i], q) < 0f) q = new Quaternion(-q.x, -q.y, -q.z, -q.w);
+                    prev[i] = q;
+                    Vector3 p = tr.localPosition + d.p, s = Vector3.Scale(tr.localScale, d.s);
+                    float[] val = { q.x, q.y, q.z, q.w, p.x, p.y, p.z, s.x, s.y, s.z };
+                    for (int c = 0; c < 10; c++) keys[i, c].Add(new Keyframe(t, val[c]));
+                }
+            }
+            string[] props = { "m_LocalRotation.x", "m_LocalRotation.y", "m_LocalRotation.z", "m_LocalRotation.w",
+                               "m_LocalPosition.x", "m_LocalPosition.y", "m_LocalPosition.z", "m_LocalScale.x", "m_LocalScale.y", "m_LocalScale.z" };
+            for (int i = 0; i < paths.Length; i++)
+                for (int c = 0; c < 10; c++)
+                {
+                    var cv = new AnimationCurve(keys[i, c].ToArray());
+                    for (int j = 0; j < cv.length; j++) cv.SmoothTangents(j, 0f);
+                    AnimationUtility.SetEditorCurve(clip, EditorCurveBinding.FloatCurve(paths[i], typeof(Transform), props[c]), cv);
+                }
+            AnimationUtility.SetAnimationClipSettings(clip, AnimationUtility.GetAnimationClipSettings(src));
+            AnimationUtility.SetAnimationEvents(clip, AnimationUtility.GetAnimationEvents(src));
+            clip.EnsureQuaternionContinuity();
+            return clip;
+        }
+
+        static AnimationClip SaveClip(AnimationClip clip, string path)
+        {
+            var existing = AssetDatabase.LoadAssetAtPath<AnimationClip>(path);
+            if (existing == null) { AssetDatabase.CreateAsset(clip, path); return AssetDatabase.LoadAssetAtPath<AnimationClip>(path); }
+            EditorUtility.CopySerialized(clip, existing);
+            existing.name = Path.GetFileNameWithoutExtension(path);
+            EditorUtility.SetDirty(existing);
+            Object.DestroyImmediate(clip);
+            return existing;
+        }
+
+        [MenuItem("Bubble Wash/Mascot Test/Build Sit v6 (bezi01)")]
+        public static void BuildMenu()
+        {
+            if (!InBezi()) return;
+            var log = new StringBuilder();
+            log.AppendLine("BUILD sit_v6 at " + System.DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", IC));
+            GameObject tmp = null;
+            try
+            {
+                var scene = EditorSceneManager.GetActiveScene();
+                if (scene.isDirty) EditorSceneManager.SaveScene(scene);
+                var runner = Runner();
+                var animator = MascotAnimator(runner);
+                var baseCtrl = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(BaseCtrlPath);
+                if (runner == null || animator == null || baseCtrl == null) { log.AppendLine("runner / animator / base controller missing"); return; }
+                float t0 = 0.25f;
+                var clipNames = new List<string> { "Slide", "LeanLeft", "LeanRight", "TurnLeft", "TurnRight", "Accelerate", "Splash", "Bump", "Jump", "Idle" };
+                Vector3? offset = null;
+                var driverSets = new List<(string f, float v)>();
+                var ops = new List<string[]>();
+                foreach (var l in ReadLines(Out + "/pose.txt"))
+                {
+                    var a = l.Split('|').Select(x => x.Trim()).ToArray();
+                    switch (a[0])
+                    {
+                        case "t0": t0 = float.Parse(a[1], IC); break;
+                        case "clips": clipNames = a[1].Split(',').Select(x => x.Trim()).Where(x => x.Length > 0).ToList(); break;
+                        case "offset": offset = V3(a[1]); break;
+                        case "driver": driverSets.Add((a[1], float.Parse(a[2], IC))); break;
+                        default: ops.Add(a); break;
+                    }
+                }
+                log.AppendLine("t0 " + t0 + "  clips " + string.Join(",", clipNames) + "  ops " + ops.Count + "  offset " + (offset.HasValue ? V(offset.Value) : "-"));
+
+                // temporary copy of the scene model (never saved) at the origin, rotated like SK_Mascot under Visual: runner space = world
+                var modelRoot = animator.transform.parent;
+                tmp = Object.Instantiate(modelRoot.gameObject);
+                tmp.hideFlags = HideFlags.HideAndDontSave;
+                tmp.transform.SetPositionAndRotation(Vector3.zero, modelRoot.localRotation);
+                tmp.transform.localScale = modelRoot.localScale;
+                var tAnim = tmp.transform.Find(animator.transform.name);
+                tAnim.localPosition = Vector3.zero;
+                tAnim.localRotation = animator.transform.localRotation;
+                var m = Measure(tAnim);
+                var rest = Snap(m.bones);
+                var byPath = m.bones.ToDictionary(b => AnimationUtility.CalculateTransformPath(b, tAnim), b => b);
+                var srcClips = baseCtrl.animationClips.Where(c => c != null).Distinct().ToList();
+                var slide = srcClips.FirstOrDefault(c => c.name == "Slide");
+                if (slide == null) { log.AppendLine("no Slide clip in the base controller"); return; }
+
+                Restore(rest);
+                slide.SampleAnimation(tAnim.gameObject, t0);
+                var before = Snap(m.bones);
+                log.AppendLine("ops on Slide @" + t0.ToString(IC) + " (runner space: +x right, +y up, +z forward):");
+                foreach (var op in ops) ApplyOp(op, m, log);
+                var after = Snap(m.bones);
+                var delta = new Dictionary<string, (Quaternion r, Vector3 p, Vector3 s)>();
+                foreach (var b in m.bones)
+                {
+                    var o = before[b]; var nw = after[b];
+                    bool same = Quaternion.Angle(o.r, nw.r) < 0.01f && (nw.p - o.p).sqrMagnitude < 1e-12f && (nw.s - o.s).sqrMagnitude < 1e-12f;
+                    if (same) continue;
+                    var ds = new Vector3(Mathf.Abs(o.s.x) > 1e-6f ? nw.s.x / o.s.x : 1f, Mathf.Abs(o.s.y) > 1e-6f ? nw.s.y / o.s.y : 1f, Mathf.Abs(o.s.z) > 1e-6f ? nw.s.z / o.s.z : 1f);
+                    string path = AnimationUtility.CalculateTransformPath(b, tAnim);
+                    delta[path] = (Quaternion.Inverse(o.r) * nw.r, nw.p - o.p, ds);
+                    log.AppendLine(string.Format(IC, "  delta {0,-44} rot {1:0.0} deg {2}  pos {3}  scale {4}", path, Quaternion.Angle(o.r, nw.r), E(Quaternion.Inverse(o.r) * nw.r), V(nw.p - o.p), V(ds)));
+                }
+                log.AppendLine(" posed v6 (temp copy, runner space, before the visual offset):");
+                BonesTable(m, tmp.transform, log);
+                PartBounds(m, tmp.transform, log);
+
+                if (!AssetDatabase.IsValidFolder(Dir)) AssetDatabase.CreateFolder(ArtRoot, "Mascot");
+                if (!AssetDatabase.IsValidFolder(ClipDir)) AssetDatabase.CreateFolder(Dir, "sit_v6");
+                var built = new Dictionary<AnimationClip, AnimationClip>();
+                foreach (var cn in clipNames)
+                {
+                    var src = srcClips.FirstOrDefault(c => c.name == cn);
+                    if (src == null) { log.AppendLine("  clip " + cn + " not in the base controller - skipped"); continue; }
+                    var nc = BuildClip(src, tAnim.gameObject, byPath, rest, delta);
+                    var saved = SaveClip(nc, ClipDir + "/" + cn + ".anim");
+                    built[src] = saved;
+                    log.AppendLine(string.Format(IC, "  built {0} <- {1} ({2:0.00} s)", AssetDatabase.GetAssetPath(saved), AssetDatabase.GetAssetPath(src), src.length));
+                }
+                Object.DestroyImmediate(tmp); tmp = null;
+
+                var ov = AssetDatabase.LoadAssetAtPath<AnimatorOverrideController>(OverridePath);
+                if (ov == null)
+                {
+                    ov = new AnimatorOverrideController(baseCtrl) { name = "Mascot_sit_v6" };
+                    AssetDatabase.CreateAsset(ov, OverridePath);
+                }
+                else ov.runtimeAnimatorController = baseCtrl;
+                var list = new List<KeyValuePair<AnimationClip, AnimationClip>>(ov.overridesCount);
+                ov.GetOverrides(list);
+                for (int i = 0; i < list.Count; i++)
+                    list[i] = new KeyValuePair<AnimationClip, AnimationClip>(list[i].Key, built.TryGetValue(list[i].Key, out var nc2) ? nc2 : null);
+                ov.ApplyOverrides(list);
+                EditorUtility.SetDirty(ov);
+                AssetDatabase.SaveAssets();
+
+                animator.runtimeAnimatorController = ov;
+                EditorUtility.SetDirty(animator);
+                var seen = ov.animationClips.Where(c => c != null && c.name == "Slide").Distinct().ToList();
+                log.AppendLine("override " + OverridePath + " assigned to " + PathOf(animator.transform) + "; name lookup 'Slide' -> " +
+                               string.Join(", ", seen.Select(c => AssetDatabase.GetAssetPath(c))));
+                if (offset.HasValue)
+                {
+                    log.AppendLine("visual offset " + PathOf(animator.transform) + " localPosition " + V(animator.transform.localPosition) + " -> " + V(offset.Value));
+                    animator.transform.localPosition = offset.Value;
+                    EditorUtility.SetDirty(animator.transform);
+                }
+                var drv = runner.GetComponent<MascotAnimatorDriver>();
+                if (drv != null && driverSets.Count > 0)
+                {
+                    var so = new SerializedObject(drv);
+                    foreach (var (f, v) in driverSets)
+                    {
+                        var p = so.FindProperty(f);
+                        if (p == null || p.propertyType != SerializedPropertyType.Float) { log.AppendLine("driver field not found: " + f); continue; }
+                        log.AppendLine(string.Format(IC, "driver {0}: {1} -> {2}", f, p.floatValue, v));
+                        p.floatValue = v;
+                    }
+                    so.ApplyModifiedPropertiesWithoutUndo();
+                }
+                EditorSceneManager.MarkSceneDirty(scene);
+                EditorSceneManager.SaveScene(scene);
+                log.AppendLine("scene saved");
+            }
+            catch (System.Exception e) { log.AppendLine("ERROR " + e); Debug.LogException(e); }
+            finally
+            {
+                if (tmp != null) Object.DestroyImmediate(tmp);
+                Directory.CreateDirectory(Out);
+                File.WriteAllText(Out + "/build_log.txt", log.ToString());
+            }
+        }
+
+        // ------------------------------------------------------------------------------------------------ Revert
+        [MenuItem("Bubble Wash/Mascot Test/Revert to shared controller (bezi01)")]
+        public static void RevertMenu()
+        {
+            if (!InBezi()) return;
+            var log = new StringBuilder("REVERT at " + System.DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", IC) + "\n");
+            var scene = EditorSceneManager.GetActiveScene();
+            var runner = Runner();
+            var animator = MascotAnimator(runner);
+            if (animator != null)
+            {
+                animator.runtimeAnimatorController = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(BaseCtrlPath);
+                animator.transform.localPosition = Vector3.zero;
+                EditorUtility.SetDirty(animator); EditorUtility.SetDirty(animator.transform);
+                log.AppendLine("controller -> " + BaseCtrlPath + ", offset -> 0");
+            }
+            var drv = runner != null ? runner.GetComponent<MascotAnimatorDriver>() : null;
+            if (drv != null)
+            {
+                var so = new SerializedObject(drv);
+                foreach (var (f, v) in DriverDefaults) { var p = so.FindProperty(f); if (p != null) { log.AppendLine(f + " " + p.floatValue + " -> " + v); p.floatValue = v; } }
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            Directory.CreateDirectory(Out);
+            File.WriteAllText(Out + "/revert_log.txt", log.ToString());
+        }
+
+        // ------------------------------------------------------------------------------------------------ Render Clip Check
+        // Captures/mascot_1128/check_tag.txt: line 1 output folder, line 2 distance, line 3 "Clip@time,Clip@time,..." (from the Animator's
+        // current controller incl. overrides), optional line 4 front camera "ahead,height,lookY,fov" (default = LeadS2Live's 2.9,0.85,0.55,58).
+        [MenuItem("Bubble Wash/Mascot Test/Render Clip Check (bezi01)")]
+        public static void RenderCheckMenu()
+        {
+            if (!InBezi()) return;
+            var scene = EditorSceneManager.GetActiveScene();
+            if (scene.isDirty) EditorSceneManager.SaveScene(scene);
+            var lines = ReadLines(Out + "/check_tag.txt");
+            if (lines.Length < 3) { Debug.LogError("[MASCOT] check_tag.txt needs 3 lines"); return; }
+            string outDir = Out + "/" + lines[0];
+            Directory.CreateDirectory(outDir);
+            float d = float.Parse(lines[1], IC);
+            var fp = lines.Length > 3 ? lines[3].Split(',').Select(s => float.Parse(s.Trim(), IC)).ToArray() : new[] { 2.9f, 0.85f, 0.55f, 58f };
+            try
+            {
+                var runner = Runner();
+                var cam = Camera.main;
+                var brain = cam.GetComponent<CinemachineBrain>();
+                if (brain) brain.enabled = false;
+                var animator = MascotAnimator(runner);
+                var clips = animator.runtimeAnimatorController.animationClips;
+                foreach (var item in lines[2].Split(',').Select(x => x.Trim()).Where(x => x.Length > 0))
+                {
+                    var p = item.Split('@');
+                    float t = p.Length > 1 ? float.Parse(p[1], IC) : 0.25f;
+                    var clip = clips.FirstOrDefault(c => c != null && c.name == p[0]);
+                    if (clip == null) { File.AppendAllText(outDir + "/missing.txt", item + "\n"); continue; }
+                    CallS2("PoseRig", runner, cam, d, 720f / 1280f);
+                    clip.SampleAnimation(animator.gameObject, t);
+                    CaptureTools.Render(cam, 720, 1280, string.Format(IC, "{0}/rig_{1}_{2:0.00}_9x16.png", outDir, p[0], t));
+                    CallS2("PoseRig", runner, cam, d, 16f / 9f);
+                    clip.SampleAnimation(animator.gameObject, t);
+                    Vector3 fwd = Vector3.ProjectOnPlane(runner.Frame.forward, Vector3.up).normalized;
+                    Vector3 tgt = runner.transform.position + Vector3.up * fp[2];
+                    Vector3 cp = runner.transform.position + fwd * fp[0] + Vector3.up * fp[1];
+                    cam.transform.SetPositionAndRotation(cp, Quaternion.LookRotation(tgt - cp, Vector3.up));
+                    cam.fieldOfView = fp[3];
+                    CaptureTools.Render(cam, 1280, 720, string.Format(IC, "{0}/front_{1}_{2:0.00}_16x9.png", outDir, p[0], t));
+                }
+                File.WriteAllText(outDir + "/DONE.txt", "done " + System.DateTime.Now.ToString("HH:mm:ss", IC));
+            }
+            catch (System.Exception e) { File.WriteAllText(outDir + "/ERROR.txt", e.ToString()); Debug.LogException(e); }
+            finally { EditorSceneManager.OpenScene(BeziScene, OpenSceneMode.Single); }
+        }
+
+        // ------------------------------------------------------------------------------------------------ Mascot Views (M1..M4)
+        // Captures/mascot_1128/views_tag.txt: line 1 output folder -> CaptureTools' mascot-alone M1 rear / M2 side / M3 front / M4 three-quarter
+        // (S2 hero spot, Slide @0.25, neutral backdrop) for Tools/mascot_owner_sheet.py --accept. No save.
+        [MenuItem("Bubble Wash/Mascot Test/Mascot Views (bezi01)")]
+        public static void ViewsMenu()
+        {
+            if (!InBezi()) return;
+            var scene = EditorSceneManager.GetActiveScene();
+            if (scene.isDirty) EditorSceneManager.SaveScene(scene);
+            var lines = ReadLines(Out + "/views_tag.txt");
+            string outDir = Out + "/" + (lines.Length > 0 ? lines[0] : "views");
+            try
+            {
+                typeof(CaptureTools).GetMethod("CaptureMascotViews", BF).Invoke(null, new object[] { outDir + "/mascot" });
+                File.WriteAllText(outDir + "/DONE.txt", "done " + System.DateTime.Now.ToString("HH:mm:ss", IC));
+            }
+            catch (System.Exception e) { Directory.CreateDirectory(outDir); File.WriteAllText(outDir + "/ERROR.txt", e.ToString()); Debug.LogException(e); }
+            finally { EditorSceneManager.OpenScene(BeziScene, OpenSceneMode.Single); }
+        }
+    }
+}
