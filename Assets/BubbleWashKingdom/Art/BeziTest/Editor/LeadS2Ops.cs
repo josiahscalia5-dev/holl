@@ -62,14 +62,20 @@ namespace BubbleWash.LeadLive
         }
 
         [MenuItem("Bubble Wash/Lead Live/Apply Ops (bezi01)")]
-        public static void Apply()
+        public static void Apply() => ApplyFrom(OpsFile, "Captures/lead_1128b/ops_log.txt");
+
+        // lead a76fe2fb 19:40: the SECTIONS specialist's own ops file / log (never shares the lead's ops.txt)
+        [MenuItem("Bubble Wash/Lead Live/Apply Ops SECTIONS (bezi01)")]
+        public static void ApplySections() => ApplyFrom("Captures/sections_1128/ops.txt", "Captures/sections_1128/ops_log.txt");
+
+        static void ApplyFrom(string opsFile, string logFile)
         {
             var scene = EditorSceneManager.GetActiveScene();
             if (scene.path != LeadS2Live.BeziScene) { Debug.LogError("[LEAD] not bezi01"); return; }
             var log = new StringBuilder();
             if (!AssetDatabase.IsValidFolder(MatDir)) AssetDatabase.CreateFolder("Assets/BubbleWashKingdom/Art/BeziTest", "Lead");
             var all = Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None);
-            foreach (var raw in File.ReadAllLines(OpsFile))
+            foreach (var raw in File.ReadAllLines(opsFile))
             {
                 var line = raw.Trim();
                 if (line.Length == 0 || line.StartsWith("#")) continue;
@@ -297,7 +303,7 @@ namespace BubbleWash.LeadLive
             AssetDatabase.SaveAssets();
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
-            File.WriteAllText("Captures/lead_1128b/ops_log.txt", log.ToString());
+            File.WriteAllText(logFile, log.ToString());
         }
     }
 }

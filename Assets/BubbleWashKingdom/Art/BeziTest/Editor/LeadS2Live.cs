@@ -26,14 +26,22 @@ namespace BubbleWash.LeadLive
             typeof(S2v1TestScene).GetMethod(method, BF).Invoke(null, args);
 
         [MenuItem("Bubble Wash/Lead Live/Render Set (bezi01)")]
-        public static void RenderSetMenu()
+        public static void RenderSetMenu() => RenderSetFrom(TagFile, "Captures/lead_1128b/");
+
+        // lead a76fe2fb 19:40: separate channel for the SECTIONS specialist (S3-S7) so it never shares the lead's tag / output files.
+        // Tag file lines: 1 = output folder name, 2 = rear gameplay rig distances, 3 (optional) = FRONT evaluation-camera distances
+        // (camera 3.4 m in front of the mascot, 1.35 m up, looking back at it, 55 deg, 16:9 - evaluation only, like the video's front shots).
+        [MenuItem("Bubble Wash/Lead Live/Render Set SECTIONS (bezi01)")]
+        public static void RenderSetSectionsMenu() => RenderSetFrom("Captures/sections_1128/render_tag.txt", "Captures/sections_1128/");
+
+        static void RenderSetFrom(string tagFile, string outRoot)
         {
             var scene = EditorSceneManager.GetActiveScene();
             if (scene.path != BeziScene) { Debug.LogError("[LEAD] active scene is not bezi01: " + scene.path); return; }
             if (scene.isDirty) EditorSceneManager.SaveScene(scene);   // keep art edits, never the capture poses below
-            string tag = File.Exists(TagFile) ? File.ReadAllText(TagFile).Trim() : "render";
+            string tag = File.Exists(tagFile) ? File.ReadAllText(tagFile).Trim() : "render";
             var lines = tag.Split('\n').Select(x => x.Trim()).Where(x => x.Length > 0).ToArray();
-            string outDir = "Captures/lead_1128b/" + lines[0];
+            string outDir = outRoot + lines[0];
             var dists = (lines.Length > 1 ? lines[1] : "33.5,38.5,44").Split(',').Select(s => float.Parse(s, IC)).ToArray();
             Directory.CreateDirectory(outDir);
             var t0 = System.DateTime.Now;
@@ -50,6 +58,20 @@ namespace BubbleWash.LeadLive
                 {
                     Call("PoseRig", runner, cam, d, 720f / 1280f);
                     CaptureTools.Render(cam, 720, 1280, string.Format(IC, "{0}/rig_d{1:0.0}_9x16.png", outDir, d));
+                }
+                var fdists = lines.Length > 2 ? lines[2].Split(',').Select(s => s.Trim()).Where(s => s.Length > 0 && s != "-").Select(s => float.Parse(s, IC)).ToArray() : new float[0];
+                // optional line 4 = front camera "distance ahead, height, look-at height, vertical fov" (default 2.9, 0.85, 0.55, 58 = the video's low front shots)
+                var fp = lines.Length > 3 ? lines[3].Split(',').Select(s => float.Parse(s.Trim(), IC)).ToArray() : new[] { 2.9f, 0.85f, 0.55f, 58f };
+                foreach (float d in fdists)
+                {
+                    Call("PoseRig", runner, cam, d, 16f / 9f);
+                    var fr = runner.Frame;
+                    Vector3 fwd = Vector3.ProjectOnPlane(fr.forward, Vector3.up).normalized;
+                    Vector3 tgt = runner.transform.position + Vector3.up * fp[2];
+                    Vector3 cp = runner.transform.position + fwd * fp[0] + Vector3.up * fp[1];
+                    cam.transform.SetPositionAndRotation(cp, Quaternion.LookRotation(tgt - cp, Vector3.up));
+                    cam.fieldOfView = fp[3];
+                    CaptureTools.Render(cam, 1280, 720, string.Format(IC, "{0}/front_d{1:0.0}_16x9.png", outDir, d));
                 }
                 File.WriteAllText($"{outDir}/DONE.txt", string.Format(IC, "rendered {0:0} s at {1}", (System.DateTime.Now - t0).TotalSeconds, System.DateTime.Now));
             }
