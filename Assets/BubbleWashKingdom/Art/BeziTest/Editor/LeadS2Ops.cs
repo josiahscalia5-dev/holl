@@ -68,6 +68,10 @@ namespace BubbleWash.LeadLive
         [MenuItem("Bubble Wash/Lead Live/Apply Ops SECTIONS (bezi01)")]
         public static void ApplySections() => ApplyFrom("Captures/sections_1128/ops.txt", "Captures/sections_1128/ops_log.txt");
 
+        // lead 0abea002 20:15: the HALL specialist's own ops file / log (S1 entrance hall, track < 40 m)
+        [MenuItem("Bubble Wash/Lead Live/Apply Ops HALL (bezi01)")]
+        public static void ApplyHall() => ApplyFrom("Captures/hall_1128/ops.txt", "Captures/hall_1128/ops_log.txt");
+
         static void ApplyFrom(string opsFile, string logFile)
         {
             var scene = EditorSceneManager.GetActiveScene();

@@ -34,6 +34,10 @@ namespace BubbleWash.LeadLive
         [MenuItem("Bubble Wash/Lead Live/Render Set SECTIONS (bezi01)")]
         public static void RenderSetSectionsMenu() => RenderSetFrom("Captures/sections_1128/render_tag.txt", "Captures/sections_1128/");
 
+        // lead 0abea002 20:15: separate channel for the HALL specialist (S1 entrance hall, P01), same tag-file format.
+        [MenuItem("Bubble Wash/Lead Live/Render Set HALL (bezi01)")]
+        public static void RenderSetHallMenu() => RenderSetFrom("Captures/hall_1128/render_tag.txt", "Captures/hall_1128/");
+
         static void RenderSetFrom(string tagFile, string outRoot)
         {
             var scene = EditorSceneManager.GetActiveScene();
