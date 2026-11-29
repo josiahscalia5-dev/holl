@@ -374,6 +374,8 @@ def main():
         write_atomic(prompt, tpl)
         if os.path.isdir(os.path.dirname(DOWNLOADS_PROMPT)):
             write_atomic(DOWNLOADS_PROMPT, tpl)
+            # owner 2026-11-29 07:35: keep the .txt he received for his other account fresh too (same content)
+            write_atomic(os.path.join(os.path.dirname(DOWNLOADS_PROMPT), "BWK_PROMPT_OTHER_ACCOUNT_1129_0730.txt"), tpl)
     except OSError as e:
         print("recovery_checkpoint: prompt not updated:", e)
     print(f"recovery_checkpoint {gen}: {len([r for r in runs if r['state'] == 'RUNNING'])} running run(s), {len(watchers)} watcher(s), "
