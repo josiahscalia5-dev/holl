@@ -213,8 +213,62 @@ namespace BubbleWash.MascotLive
                 Object.DestroyImmediate(baked);
             }
             sb.AppendLine("  whole mascot min " + V(allMin) + " max " + V(allMax) + " size " + V(allMax - allMin));
+            FaceMetrics(m, frame, sb);
             foreach (var n in boneN.Keys.OrderBy(x => x))
                 sb.AppendLine(string.Format(IC, "    bone verts {0,-10} n {1,6} min {2} max {3}", n, boneN[n], V(boneMin[n]), V(boneMax[n])));
+        }
+
+        /// <summary>Front-view face metrics in runner space (+z = toward the front eval camera): the cuff's lower edge above each eye vs the
+        /// iris top, the mouth top between the eyes, the iris inner / lower edge and the paw pads (where they face, how far in front of the fur).</summary>
+        static void FaceMetrics(Model m, Transform frame, StringBuilder sb)
+        {
+            foreach (var smr in m.smrs)
+            {
+                var mesh = smr.sharedMesh;
+                if (mesh == null) continue;
+                var baked = new Mesh();
+                smr.BakeMesh(baked, true);
+                var v = baked.vertices; var nr = baked.normals; var mats = smr.sharedMaterials;
+                var rp = new Vector3[v.Length];
+                for (int i = 0; i < v.Length; i++) rp[i] = frame.InverseTransformPoint(smr.transform.position + smr.transform.rotation * v[i]);
+                HashSet<int> Sub(string matName)
+                {
+                    var hs = new HashSet<int>();
+                    for (int k = 0; k < baked.subMeshCount && k < mats.Length; k++)
+                        if (mats[k] != null && mats[k].name.StartsWith(matName)) hs.UnionWith(baked.GetTriangles(k));
+                    return hs;
+                }
+                var cuff = Sub("M_HatCuff"); var iris = Sub("M_EyeIris"); var mouth = Sub("M_Mouth"); var fur = Sub("M_Fur"); var pad = Sub("M_PawPad");
+                foreach (int side in new[] { -1, 1 })
+                {
+                    string s = side < 0 ? "L(-x)" : "R(+x)";
+                    float cuffLow = 9f, irisTop = -9f, irisLow = 9f, irisIn = 9f, irisZ = -9f, cuffZ = -9f;
+                    foreach (int i in cuff) { var p = rp[i]; if (p.x * side > 0.07f && p.x * side < 0.33f && p.z > 0.15f) { cuffLow = Mathf.Min(cuffLow, p.y); cuffZ = Mathf.Max(cuffZ, p.z); } }
+                    foreach (int i in iris) { var p = rp[i]; if (p.x * side > 0f) { irisTop = Mathf.Max(irisTop, p.y); irisLow = Mathf.Min(irisLow, p.y); irisIn = Mathf.Min(irisIn, p.x * side); irisZ = Mathf.Max(irisZ, p.z); } }
+                    sb.AppendLine(string.Format(IC, "  face {0}: cuff lower edge above the eye y {1} (front z {2}) | iris y {3}..{4} inner |x| {5} front z {6} | covered by the brim {7}",
+                        s, F(cuffLow), F(cuffZ), F(irisLow), F(irisTop), F(irisIn), F(irisZ), F(Mathf.Max(0f, irisTop - cuffLow))));
+                }
+                float mouthTop = -9f, mouthLow = 9f, mouthHalfW = 0f;
+                foreach (int i in mouth) { var p = rp[i]; if (Mathf.Abs(p.x) < 0.16f && p.y < 0.6f) { mouthTop = Mathf.Max(mouthTop, p.y); mouthLow = Mathf.Min(mouthLow, p.y); mouthHalfW = Mathf.Max(mouthHalfW, Mathf.Abs(p.x)); } }
+                sb.AppendLine(string.Format(IC, "  face mouth (|x|<0.16, y<0.6): y {0}..{1} half width {2}", F(mouthLow), F(mouthTop), F(mouthHalfW)));
+                // fur front surface per height band (to see whether the paws stand in front of the ball)
+                var bands = new[] { 0.0f, 0.1f, 0.2f, 0.3f };
+                var parts = new List<string>();
+                foreach (float y0 in bands)
+                {
+                    float zf = -9f, xw = 0f;
+                    foreach (int i in fur) { var p = rp[i]; if (p.y >= y0 && p.y < y0 + 0.1f && Mathf.Abs(p.x) < 0.6f) { zf = Mathf.Max(zf, p.z); xw = Mathf.Max(xw, Mathf.Abs(p.x)); } }
+                    parts.Add(string.Format(IC, "y{0:0.0}: front z {1} half width {2}", y0, F(zf), F(xw)));
+                }
+                sb.AppendLine("  fur bands " + string.Join(" | ", parts));
+                foreach (int side in new[] { -1, 1 })
+                {
+                    Vector3 c = Vector3.zero, n = Vector3.zero; int cnt = 0; Vector3 mn = Vector3.one * 9f, mx = -Vector3.one * 9f;
+                    foreach (int i in pad) { var p = rp[i]; if (p.y < 0.45f && p.x * side > 0.1f) { c += p; n += frame.InverseTransformDirection(smr.transform.rotation * nr[i]); cnt++; mn = Vector3.Min(mn, p); mx = Vector3.Max(mx, p); } }
+                    if (cnt > 0) sb.AppendLine(string.Format(IC, "  foot pads {0}: n {1} centre {2} min {3} max {4} facing {5}", side < 0 ? "L(-x)" : "R(+x)", cnt, V(c / cnt), V(mn), V(mx), V(n.normalized)));
+                }
+                Object.DestroyImmediate(baked);
+            }
         }
 
         static void WaterUnder(Transform frame, StringBuilder sb)
