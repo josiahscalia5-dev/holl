@@ -25,7 +25,7 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _Absorb: 0.55
+    - _Absorb: 0.6
     - _CausticAmount: 0.26
     - _CenterGlow: 0.06
     - _ChevronEndX: 0.38
@@ -84,13 +84,13 @@ Material:
     - _WeaveZero: 103.09
     - _Width: 3.6
     m_Colors:
-    - _CausticColor: {r: 0.6509804, g: 0.8784314, b: 1, a: 1}
+    - _CausticColor: {r: 0.72, g: 0.82, b: 1, a: 1}
     - _ChevronColor: {r: 0.12, g: 0.86, b: 0.96, a: 1}
-    - _CrestColor: {r: 0.5254902, g: 0.8156863, b: 0.9647059, a: 1}
-    - _DeepColor: {r: 0.04, g: 0.34, b: 0.88, a: 1}
+    - _CrestColor: {r: 0.54, g: 0.7, b: 0.98, a: 1}
+    - _DeepColor: {r: 0.1, g: 0.3, b: 0.82, a: 1}
     - _EdgeTint: {r: 0.9019608, g: 0.41568628, b: 0.78431374, a: 1}
     - _FoamStreakColor: {r: 0.9019608, g: 0.9490196, b: 1, a: 1}
-    - _OutCausticColor: {r: 0.41568628, g: 0.68235296, b: 1, a: 1}
+    - _OutCausticColor: {r: 0.5, g: 0.66, b: 1, a: 1}
     - _OutCrestColor: {r: 0.18039216, g: 0.53333336, b: 0.85490197, a: 1}
     - _OutDeepColor: {r: 0.03529412, g: 0.24705882, b: 0.6509804, a: 1}
     - _OutReflectTint: {r: 0.36078432, g: 0.6117647, b: 1, a: 1}
