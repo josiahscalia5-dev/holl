@@ -5,6 +5,20 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-11-28 ~19:00 PERMANENT (NEWEST; verbatim private Captures/agents/_shared/OWNER_BRIEF_1900_entire_game_computer_use.md + master
+  file BWK_MASTER_CONTINUATION_1900.md; TEMPLATE item 0000000000000000). (a) The ENTIRE original approved Google Flow video (Downloads/25982.mp4,
+  4K export Reference/video4k/) is the blueprint for the ENTIRE game: every scene, tunnel, chamber, transition, machine, brush, obstacle,
+  texture, reflection, lighting, water effect and character appearance matched exactly or as closely as technically achievable, as genuine
+  interactive 3D in Unity (not merely similar scenery); 8.0 next, then 8.5-10 for EVERY section; strongest models + parallel production
+  specialists + Video to Blender + Bezi + Unity; quality and speed over credit conservation; no real money, no unnecessary research, no
+  repeated failed methods; preserve gameplay, important files, productive specialists, the recovery system; show actual Unity gameplay.
+  (b) PERMANENT COMPUTER-USE AUTHORIZATION: computer use / desktop automation / Windows commands whenever necessary (operate + configure
+  apps, install + enable useful authorized FREE plugins / skills / connectors, troubleshoot, close unnecessary apps / background processes,
+  remove verified unnecessary files / unused apps, monitor RAM + disk, safe preventative cleanup); aim for 15-25 GB free disk and 2 GB free
+  RAM when safely achievable; never interrupt productive specialists, active tasks or the autosave; protect projects, personal files,
+  credentials, backups, required software, Windows system files + security protections; routine safe operations need no repeated asking;
+  ASK before irreversible or uncertain deletions, security changes or purchases; lightweight automated commands, no screenshot loops or
+  lengthy maintenance investigations.
 - OWNER 2026-11-28 ~13:17 AUTHORIZATION (NEWEST; lifts the 13:20 pause for these two tests only; verbatim private
   Captures/agents/_shared/OWNER_BRIEF_1317_rodin_worldgen_mira_scene.txt): two PARALLEL investigations + controlled tests, ONE lead
   coordinates, each result reported on its own as soon as it is ready. (A) Hyper3D Rodin WorldGen (hyper3d.ai/features/worldgen): latest
