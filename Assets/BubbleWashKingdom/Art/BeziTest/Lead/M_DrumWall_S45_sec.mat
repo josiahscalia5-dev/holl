@@ -109,10 +109,10 @@ Material:
     - _RimPhase: 0.4
     - _RowPitch: 0.95
     - _Rows: 5
-    - _SeamHighlight: 0.5
+    - _SeamHighlight: 0.65
     - _SeamMargin: 0.06
     - _ShadowTint: 0.35
-    - _SheenStrength: 0.22
+    - _SheenStrength: 0.35
     - _SideRowPitch: 1.1
     - _SideSlotLength: 0.46
     - _SideSlotPitch: 0.6
@@ -128,9 +128,9 @@ Material:
     - _Sparkle: 0.32
     - _VTile: 4
     m_Colors:
-    - _BaseColor: {r: 0.49, g: 0.45, b: 0.69, a: 1}
+    - _BaseColor: {r: 0.43, g: 0.4, b: 0.64, a: 1}
     - _BaySheenColor: {r: 0.55, g: 0.62, b: 0.95, a: 1}
-    - _CeilingColor: {r: 0.44, g: 0.44, b: 0.72, a: 1}
+    - _CeilingColor: {r: 0.39, g: 0.39, b: 0.66, a: 1}
     - _DeepEdgeGlow: {r: 0.5, g: 0.32, b: 0.72, a: 1}
     - _DeepTint: {r: 0.98, g: 0.98, b: 1.04, a: 1}
     - _DepthTintColor: {r: 0.42, g: 0.42, b: 0.66, a: 1}

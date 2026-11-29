@@ -59,12 +59,12 @@ Material:
     - _WobbleFreq: 3
     - _Wrap: 0.5
     - _ZDeep: 0.5
-    - _ZGlow: 0.1
+    - _ZGlow: 0.14
     - _ZLipBias: 0.3
     - _ZLipPower: 10
-    - _ZLipStrength: 0.9
-    - _ZReflectBoost: 0.45
-    - _ZRimStrength: 0.3
+    - _ZLipStrength: 1.2
+    - _ZReflectBoost: 0.25
+    - _ZRimStrength: 0.25
     - _ZStreakAmount: 0.3
     - _ZWrite: 1
     - _ZoneEnd: 234
@@ -77,9 +77,9 @@ Material:
     - _ColorC: {r: 0.93333334, g: 0.41568628, b: 0.6666667, a: 1}
     - _MilkThin: {r: 0.49, g: 0.75, b: 0.91, a: 1}
     - _ShadowColor: {r: 0.62, g: 0.62, b: 0.95, a: 1}
-    - _ZColorA: {r: 0.98, g: 0.52, b: 0.62, a: 1}
-    - _ZColorB: {r: 1, g: 0.62, b: 0.68, a: 1}
-    - _ZColorC: {r: 0.72, g: 0.3, b: 0.48, a: 1}
+    - _ZColorA: {r: 1, g: 0.6, b: 0.62, a: 1}
+    - _ZColorB: {r: 1, g: 0.68, b: 0.66, a: 1}
+    - _ZColorC: {r: 0.78, g: 0.36, b: 0.46, a: 1}
     - _ZLipColor: {r: 1, g: 0.7, b: 0.42, a: 1}
     - _ZShadowColor: {r: 0.62, g: 0.62, b: 0.95, a: 1}
     - _ZonePlaneA: {r: 0, g: 0, b: 1, a: 0}

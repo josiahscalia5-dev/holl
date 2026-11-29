@@ -49,7 +49,7 @@ Material:
     - _FoamStreakDensity: 0.9
     - _FoamStreaks: 0.05
     - _FresnelBoost: 0.18
-    - _GlossLines: 0.8
+    - _GlossLines: 0.55
     - _Glow: 0.3
     - _HueLock: 0.85
     - _HueLockLow: 0.7

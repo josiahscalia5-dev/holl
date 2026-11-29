@@ -100,12 +100,12 @@ Material:
     - _DstBlend: 0
     - _DstBlendAlpha: 0
     - _Emission: 0.05
-    - _EnvReflect: 0.26
+    - _EnvReflect: 0.42
     - _EnvRoughness: 0.14
     - _EnvTint: 1
     - _EnvironmentReflections: 1
     - _FogAmount: 0.3
-    - _GlintStrength: 4.76
+    - _GlintStrength: 6
     - _GlossMapScale: 0
     - _Glossiness: 0
     - _GlossyReflections: 0
@@ -121,7 +121,7 @@ Material:
     - _Sparkle: 0
     - _SparkleScale: 18
     - _SpecPower: 260
-    - _SpecStrength: 3.8
+    - _SpecStrength: 5
     - _SpecularHighlights: 1
     - _SrcBlend: 1
     - _SrcBlendAlpha: 1
