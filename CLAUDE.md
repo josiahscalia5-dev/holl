@@ -5,6 +5,9 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-11-29 ~11:50 CORRECTION (NEWEST; verbatim private Captures/agents/_shared/OWNER_BRIEF_1155_S1_spatial_composition.txt): the ENTIRE
+  spatial composition must match, not single machines - correct real 3D geometry / proportions: oversized pink rail, slide width + curvature,
+  machinery proportions, golden doorway size, mascot scale, depth, cinematic light; one integrated composition; no new camera calibration.
 - OWNER 2026-11-29 ~11:10 PERMANENT - SINGLE S1 PRODUCTION ASSIGNMENT + STOP TECHNICAL PREPARATION (NEWEST; verbatim private
   Captures/agents/_shared/OWNER_BRIEF_1110_S1_single_production_assignment.txt): ONE coordinated artistic production of the WHOLE S1 hall to the
   original 0.00 / 1.00 s frames (specialists by expertise toward ONE result, Opus 5.5 Max), genuine 8/10 at equivalent framing, then the
