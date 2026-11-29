@@ -25,17 +25,17 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _Alpha: 0.08
+    - _Alpha: 0.05
     - _Bubble: 0
-    - _FilmStrength: 0.5
-    - _FresnelPower: 3
-    - _Glow: 0.2
+    - _FilmStrength: 0.25
+    - _FresnelPower: 3.5
+    - _Glow: 0.12
     - _Iridescence: 0.04
     - _IridescenceScale: 1.6
-    - _Reflectivity: 0.6
+    - _Reflectivity: 0.35
     - _RimWidth: 5
     - _Smoothness: 0.95
-    - _WindowStrength: 0.8
+    - _WindowStrength: 0.5
     m_Colors:
     - _Tint: {r: 0.92, g: 0.97, b: 1, a: 1}
   m_BuildTextureStacks: []
