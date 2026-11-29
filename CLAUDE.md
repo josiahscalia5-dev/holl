@@ -5,6 +5,16 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-11-29 ~08:55 PERMANENT DEVELOPMENT PRIORITY - MAJOR VISUAL IMPROVEMENTS FIRST (NEWEST; verbatim private
+  Captures/agents/_shared/OWNER_BRIEF_0855_major_visual_first.txt): always work on the LARGEST, most noticeable differences between the Unity
+  game and the approved Google Flow screens first, ranked by their actual visual impact on each screen: (1) the entire water system - water
+  quality, reflections, splashes, foam; (2) the premium mascot - appearance, fur, proportions, face, swimming pose; (3) the complete tunnel
+  scenery - architecture, geometry, materials; (4) large machinery, fluffy rollers, illuminated golden frames, major environment assets;
+  (5) cinematic lighting, reflections, shadows, depth. No credits on small decorations, minor tweaks, repetitive diagnostics or nearly
+  invisible changes while major gaps remain; every step must be immediately noticeable in PREVIOUS | IMPROVED | ORIGINAL sheets. Target
+  >= 9/10, never claimed without visual proof. Resource checks stay minimal (only to prevent crashes / data loss / unsafe memory pressure;
+  one heavy local job at a time when RAM is short); no computer-optimization projects, no Windows / process changes, never interrupt
+  specialists or the autosave; strongest models / agents / tools, no quality downgrade to save credits, no money.
 - OWNER 2026-11-29 ~08:15 (NEWEST; verbatim private Captures/agents/_shared/OWNER_BRIEF_0815_official_screens_direct_3d.txt): the approved
   Google Flow screens ARE the final game designs - translate them into playable editable 3D in the EXISTING Unity game, no redesign; prefer
   whole-scene / automated generation where viable; free resources only; verify hardware / storage / licence before installing; test the

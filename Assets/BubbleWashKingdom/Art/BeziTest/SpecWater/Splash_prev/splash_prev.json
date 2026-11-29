@@ -1,0 +1,103 @@
+{
+    "frames": [
+        "Assets/BubbleWashKingdom/Art/BeziTest/SpecWater/Splash_prev/SM_FX_SplashArt_L_f0.asset",
+        "Assets/BubbleWashKingdom/Art/BeziTest/SpecWater/Splash_prev/SM_FX_SplashArt_L_f1.asset",
+        "Assets/BubbleWashKingdom/Art/BeziTest/SpecWater/Splash_prev/SM_FX_SplashArt_L_f2.asset",
+        "Assets/BubbleWashKingdom/Art/BeziTest/SpecWater/Splash_prev/SM_FX_SplashArt_L_f3.asset",
+        "Assets/BubbleWashKingdom/Art/BeziTest/SpecWater/Splash_prev/SM_FX_SplashArt_L_f4.asset",
+        "Assets/BubbleWashKingdom/Art/BeziTest/SpecWater/Splash_prev/SM_FX_SplashArt_L_f5.asset"
+    ],
+    "framesRight": [
+        "Assets/BubbleWashKingdom/Art/BeziTest/SpecWater/Splash_prev/SM_FX_SplashArt_R_f0.asset",
+        "Assets/BubbleWashKingdom/Art/BeziTest/SpecWater/Splash_prev/SM_FX_SplashArt_R_f1.asset",
+        "Assets/BubbleWashKingdom/Art/BeziTest/SpecWater/Splash_prev/SM_FX_SplashArt_R_f2.asset",
+        "Assets/BubbleWashKingdom/Art/BeziTest/SpecWater/Splash_prev/SM_FX_SplashArt_R_f3.asset",
+        "Assets/BubbleWashKingdom/Art/BeziTest/SpecWater/Splash_prev/SM_FX_SplashArt_R_f4.asset",
+        "Assets/BubbleWashKingdom/Art/BeziTest/SpecWater/Splash_prev/SM_FX_SplashArt_R_f5.asset"
+    ],
+    "crownMesh": [
+        "Assets/BubbleWashKingdom/Art/BeziTest/SpecWater/Splash_prev/SM_FX_SplashArt_L_f0.asset",
+        "Assets/BubbleWashKingdom/Art/BeziTest/SpecWater/Splash_prev/SM_FX_SplashArt_R_f3.asset"
+    ],
+    "mats0": [
+        "Assets/BubbleWashKingdom/Art/BeziTest/Lead/M_FX_Milk_w01.mat",
+        "Assets/BubbleWashKingdom/Art/BeziTest/Lead/M_FX_Milk_w01.mat"
+    ],
+    "mats1": [
+        "Assets/BubbleWashKingdom/Art/Materials/M_FX_Bubble.mat",
+        "Assets/BubbleWashKingdom/Art/Materials/M_FX_Bubble.mat"
+    ],
+    "pos": [
+        {
+            "x": -0.5491920709609985,
+            "y": 1.6763806343078614e-7,
+            "z": -0.07711315900087357
+        },
+        {
+            "x": 0.5164381265640259,
+            "y": -4.4517219066619875e-7,
+            "z": -0.0872841626405716
+        }
+    ],
+    "scale": [
+        {
+            "x": 1.149999976158142,
+            "y": 1.1200000047683716,
+            "z": 1.149999976158142
+        },
+        {
+            "x": 1.149999976158142,
+            "y": 1.1200000047683716,
+            "z": 1.149999976158142
+        }
+    ],
+    "baseScale": [
+        {
+            "x": 1.149999976158142,
+            "y": 1.1200000047683716,
+            "z": 1.149999976158142
+        },
+        {
+            "x": 1.149999976158142,
+            "y": 1.1200000047683716,
+            "z": 1.149999976158142
+        }
+    ],
+    "rot": [
+        {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+        },
+        {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+        }
+    ],
+    "baseRotation": [
+        {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+        },
+        {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+        }
+    ],
+    "phase": [
+        0,
+        3
+    ],
+    "fps": 12.0,
+    "enabled": [
+        true,
+        true
+    ]
+}
