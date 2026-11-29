@@ -57,9 +57,6 @@ namespace BubbleWash.BeziTest
         {
             Resolve();
             bool edit = !Application.isPlaying && editModeCaptures;
-            if (animator != null)
-                foreach (var s in animator.GetComponentsInChildren<SkinnedMeshRenderer>(true))
-                    if (s != null) s.forceMatrixRecalculationPerRender = edit;
             if (edit && !hooked)
             {
                 RenderPipelineManager.beginCameraRendering += OnBeginCamera;
@@ -79,8 +76,6 @@ namespace BubbleWash.BeziTest
             if (applied) Restore();
         }
 
-        void OnValidate() { if (isActiveAndEnabled) Resolve(); }
-
         public void Resolve()
         {
             int n = rear != null ? rear.Length : 0;
@@ -90,6 +85,10 @@ namespace BubbleWash.BeziTest
             applied = false;
             if (animator == null) return;
             for (int i = 0; i < n; i++) bones[i] = animator.transform.Find(rear[i].path);
+            // edit mode: re-skin per render so each capture camera shows its own leg pose; Play Mode: off (LateUpdate is before skinning)
+            bool edit = !Application.isPlaying && editModeCaptures;
+            foreach (var s in animator.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+                if (s != null) s.forceMatrixRecalculationPerRender = edit;
         }
 
         /// <summary>0 = the clips' front pose, 1 = the full rear pose, for a camera at camPos.</summary>
