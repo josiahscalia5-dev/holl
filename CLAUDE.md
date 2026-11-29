@@ -5,6 +5,15 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-11-29 ~09:45 PERMANENT FOCUS RULE - ONE OR TWO SCREENS AT A TIME (NEWEST; verbatim private
+  Captures/agents/_shared/OWNER_BRIEF_0945_focus_two_screens.txt): never improve all screens at once; work on only 1-2 screens until each
+  genuinely reaches >= 8/10 vs its original approved frame ("TWO excellent screens beat several partial ones"). Active focus (lead decision
+  09:50): S2 (3.00 s) first, then S1 (0.0-2.0 s hall = the same continuous rear shot, so mascot / water / splash / foam / roller / gold door
+  carry over). Inside them: major visual systems first (mascot, tunnel materials + geometry, water, splashes, foam, major machinery, cinematic
+  light), polish only after. Strongest models / specialists by expertise, honest ratings, no repeated failed experiments / duplicated work /
+  excessive diagnostics, never lower quality to save credits; keep working independently until the enforced limit (no extra charges).
+  System checks stay lightweight and never interrupt specialists, Unity, Blender or the autosave; delete nothing that is not clearly
+  disposable (never project files, artwork, assets, backups, recovery files, chats, plugins, specialist data, handoff files) - ask first.
 - OWNER 2026-11-29 ~08:55 PERMANENT DEVELOPMENT PRIORITY - MAJOR VISUAL IMPROVEMENTS FIRST (NEWEST; verbatim private
   Captures/agents/_shared/OWNER_BRIEF_0855_major_visual_first.txt): always work on the LARGEST, most noticeable differences between the Unity
   game and the approved Google Flow screens first, ranked by their actual visual impact on each screen: (1) the entire water system - water
