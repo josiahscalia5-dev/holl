@@ -69,13 +69,31 @@ namespace BubbleWash.LeadLive
         // formula as S2v1TestScene.PoseR2. Captures/lead_1128b/matched_views.txt: line 1 = output folder name (under Captures/lead_1128b/),
         // then one view per line: name|track d|back|height|lat|pitch|yaw|vfov[|runner lateral m]  ('#' = comment) -> <folder>/M_<name>_16x9.png
         [MenuItem("Bubble Wash/Lead Live/Render Matched (bezi01)")]
-        public static void RenderMatchedMenu()
+        public static void RenderMatchedMenu() => RenderMatchedFrom("Captures/lead_1128b/matched_views.txt", "Captures/lead_1128b/");
+
+        // lead 3e03275e 2026-11-29 (owner 11:10 S1 production assignment): one matched-view + render-set + ops channel per specialist
+        [MenuItem("Bubble Wash/Lead Live/Render Matched HALL (bezi01)")]
+        public static void RenderMatchedHallMenu() => RenderMatchedFrom("Captures/hall_1128/matched_views.txt", "Captures/hall_1128/");
+        [MenuItem("Bubble Wash/Lead Live/Render Matched LOOK (bezi01)")]
+        public static void RenderMatchedLookMenu() => RenderMatchedFrom("Captures/look_1129/matched_views.txt", "Captures/look_1129/");
+        [MenuItem("Bubble Wash/Lead Live/Render Set LOOK (bezi01)")]
+        public static void RenderSetLookMenu() => RenderSetFrom("Captures/look_1129/render_tag.txt", "Captures/look_1129/");
+        [MenuItem("Bubble Wash/Lead Live/Render Matched FX (bezi01)")]
+        public static void RenderMatchedFxMenu() => RenderMatchedFrom("Captures/fx_1129/matched_views.txt", "Captures/fx_1129/");
+        [MenuItem("Bubble Wash/Lead Live/Render Set FX (bezi01)")]
+        public static void RenderSetFxMenu() => RenderSetFrom("Captures/fx_1129/render_tag.txt", "Captures/fx_1129/");
+        [MenuItem("Bubble Wash/Lead Live/Render Matched CRITIC (bezi01)")]
+        public static void RenderMatchedCriticMenu() => RenderMatchedFrom("Captures/critic_1129/matched_views.txt", "Captures/critic_1129/");
+        [MenuItem("Bubble Wash/Lead Live/Render Set CRITIC (bezi01)")]
+        public static void RenderSetCriticMenu() => RenderSetFrom("Captures/critic_1129/render_tag.txt", "Captures/critic_1129/");
+
+        static void RenderMatchedFrom(string viewsFile, string outRoot)
         {
             var scene = EditorSceneManager.GetActiveScene();
             if (scene.path != BeziScene) { Debug.LogError("[LEAD] active scene is not bezi01: " + scene.path); return; }
             if (scene.isDirty) EditorSceneManager.SaveScene(scene);
-            var lines = File.ReadAllLines("Captures/lead_1128b/matched_views.txt").Select(x => x.Trim()).Where(x => x.Length > 0 && !x.StartsWith("#")).ToArray();
-            string outDir = "Captures/lead_1128b/" + lines[0];
+            var lines = File.ReadAllLines(viewsFile).Select(x => x.Trim()).Where(x => x.Length > 0 && !x.StartsWith("#")).ToArray();
+            string outDir = outRoot + lines[0];
             Directory.CreateDirectory(outDir);
             try
             {

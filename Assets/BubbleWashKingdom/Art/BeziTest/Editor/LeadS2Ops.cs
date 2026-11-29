@@ -76,6 +76,12 @@ namespace BubbleWash.LeadLive
         [MenuItem("Bubble Wash/Lead Live/Apply Ops MASCOT (bezi01)")]
         public static void ApplyMascot() => ApplyFrom("Captures/mascot_1128/ops.txt", "Captures/mascot_1128/ops_log.txt");
 
+        // lead 3e03275e 2026-11-29: S1 production channels (LOOK = lighting / materials, FX = splash / water FX)
+        [MenuItem("Bubble Wash/Lead Live/Apply Ops LOOK (bezi01)")]
+        public static void ApplyLook() => ApplyFrom("Captures/look_1129/ops.txt", "Captures/look_1129/ops_log.txt");
+        [MenuItem("Bubble Wash/Lead Live/Apply Ops FX (bezi01)")]
+        public static void ApplyFx() => ApplyFrom("Captures/fx_1129/ops.txt", "Captures/fx_1129/ops_log.txt");
+
         static void ApplyFrom(string opsFile, string logFile)
         {
             var scene = EditorSceneManager.GetActiveScene();
