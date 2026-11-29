@@ -224,8 +224,10 @@ namespace BubbleWash.LeadLive
                                 var go = (GameObject)PrefabUtility.InstantiatePrefab(model, group);
                                 PrefabUtility.UnpackPrefabInstance(go, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
                                 go.name = $"{f[2]}_{k:00}";
-                                go.transform.SetPositionAndRotation(fr.FlatPoint(lat, h), fr.FlatRotation * Quaternion.Euler(0f, 0f, roll));
-                                go.transform.localScale = Vector3.one * sc;
+                                // lead a76fe2fb 19:15: keep the model's own root rotation / scale (an FBX imported outside Art/Models keeps
+                                // Blender's axis conversion on its root; overwriting it laid the ARCH rings flat as a horizontal bar)
+                                go.transform.SetPositionAndRotation(fr.FlatPoint(lat, h), fr.FlatRotation * Quaternion.Euler(0f, 0f, roll) * model.transform.localRotation);
+                                go.transform.localScale = Vector3.Scale(model.transform.localScale, Vector3.one * sc);
                                 foreach (var r in go.GetComponentsInChildren<Renderer>(true))
                                 {
                                     var mats = r.sharedMaterials;
