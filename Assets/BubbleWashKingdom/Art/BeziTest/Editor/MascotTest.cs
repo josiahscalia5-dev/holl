@@ -14,6 +14,9 @@
 //  - Revert: shared controller back, offset 0, driver fields back to the values before v6, scene bone pose back from scene_pose_backup.json.
 //  - Bake Pose Into Scene (22:50): the live captures show the SAVED bone pose (no re-skin between SampleAnimation and Render), so Build and
 //    this menu sample the effective Slide@0.25 into the scene bones and save; Render Clip Check renders a BakeMesh copy (true pose).
+//  - v7 (2026-11-29, lead d22c6cff): Build View Legs v7 / Remove View Legs v7 = the view-dependent legs (Art/BeziTest/Mascot/MascotViewLegs.cs:
+//    rear camera -> soles + pads to the rear camera like the original's rear shots, front camera -> the sit v6b-2 legs); Revert removes it too;
+//    Render Clip Check renders the skinned mesh with per-render re-skinning instead of the BakeMesh swap (shows the view legs per camera).
 // Never edits the shared clips / controller / FBX / materials or the main game scenes; v4 / v5 stay the complete fallback.
 using System.Collections.Generic;
 using System.Globalization;
@@ -751,6 +754,7 @@ namespace BubbleWash.MascotLive
                 EditorUtility.SetDirty(animator); EditorUtility.SetDirty(animator.transform);
                 log.AppendLine("controller -> " + BaseCtrlPath + ", offset -> 0");
                 log.AppendLine(RestoreScenePose(animator));
+                log.AppendLine(RemoveViewLegs(animator));
             }
             var drv = runner != null ? runner.GetComponent<MascotAnimatorDriver>() : null;
             if (drv != null)
@@ -790,7 +794,149 @@ namespace BubbleWash.MascotLive
             finally { Directory.CreateDirectory(Out); File.WriteAllText(Out + "/bake_log.txt", log.ToString()); }
         }
 
+        // ------------------------------------------------------------------------------------------------ View Legs v7 (2026-11-29)
+        // Mascot v7 (lead d22c6cff): the REAR pose of the view-dependent legs (Art/BeziTest/Mascot/MascotViewLegs.cs, bezi01 mascot only).
+        // Captures/mascot_1128/pose_rear_v7.txt: settings "t0|0.25", "from|base" (ops start from the SHARED controller's Slide = the v5 legs
+        // backward, like the v7 variant tests) or "from|current", optional "strength|1", "rearFullCos|-0.5", "frontFullCos|-0.1",
+        // "blendSpeed|3", "pivotHeight|0.4"; every other line = a pose.txt op (aim / move / sole / rot / scale ...). The legs' REAR locals
+        // minus the current controller's Slide@t0 (= sit v6b-2, the FRONT pose) become per-bone local deltas on the component; scene saved.
+        const string RearPoseFile = Out + "/pose_rear_v7.txt";
+        static readonly string[] ViewLegBones = { "leg.L", "foot.L", "leg.R", "foot.R" };
+
+        [MenuItem("Bubble Wash/Mascot Test/Build View Legs v7 (bezi01)")]
+        public static void BuildViewLegsMenu()
+        {
+            if (!InBezi()) return;
+            var log = new StringBuilder("BUILD VIEW LEGS v7 at " + System.DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", IC) + "\n");
+            GameObject tmp = null;
+            try
+            {
+                var scene = EditorSceneManager.GetActiveScene();
+                if (scene.isDirty) EditorSceneManager.SaveScene(scene);
+                var runner = Runner();
+                var animator = MascotAnimator(runner);
+                var baseCtrl = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(BaseCtrlPath);
+                if (runner == null || animator == null || baseCtrl == null || animator.runtimeAnimatorController == null) { log.AppendLine("runner / animator / controller missing"); return; }
+                float t0 = 0.25f; string from = "base";
+                var set = new Dictionary<string, float>();
+                var ops = new List<string[]>();
+                foreach (var l in ReadLines(RearPoseFile))
+                {
+                    var a = l.Split('|').Select(x => x.Trim()).ToArray();
+                    switch (a[0])
+                    {
+                        case "t0": t0 = float.Parse(a[1], IC); break;
+                        case "from": from = a[1]; break;
+                        case "strength": case "rearFullCos": case "frontFullCos": case "blendSpeed": case "pivotHeight": set[a[0]] = float.Parse(a[1], IC); break;
+                        default: ops.Add(a); break;
+                    }
+                }
+                log.AppendLine("pose file " + RearPoseFile + "  t0 " + t0.ToString(IC) + "  from " + from + "  ops " + ops.Count);
+                var effCtrl = animator.runtimeAnimatorController;
+                var startClip = (from == "current" ? effCtrl : baseCtrl).animationClips.FirstOrDefault(c => c != null && c.name == "Slide");
+                var frontClip = effCtrl.animationClips.FirstOrDefault(c => c != null && c.name == "Slide");
+                if (startClip == null || frontClip == null) { log.AppendLine("no Slide clip"); return; }
+                log.AppendLine("rear ops start from " + AssetDatabase.GetAssetPath(startClip) + ", front pose = " + AssetDatabase.GetAssetPath(frontClip) + " (controller " + effCtrl.name + ")");
+
+                // temporary copy of the scene model (never saved) at the origin, rotated like SK_Mascot under Visual: runner space = world
+                var modelRoot = animator.transform.parent;
+                tmp = Object.Instantiate(modelRoot.gameObject);
+                tmp.hideFlags = HideFlags.HideAndDontSave;
+                tmp.transform.SetPositionAndRotation(Vector3.zero, modelRoot.localRotation);
+                tmp.transform.localScale = modelRoot.localScale;
+                var tAnim = tmp.transform.Find(animator.transform.name);
+                tAnim.localPosition = Vector3.zero;
+                tAnim.localRotation = animator.transform.localRotation;
+                var m = Measure(tAnim);
+                var rest = Snap(m.bones);
+
+                Restore(rest);
+                startClip.SampleAnimation(tAnim.gameObject, t0);
+                log.AppendLine("REAR ops (runner space: +x right, +y up, +z forward = his face / travel):");
+                foreach (var op in ops) ApplyOp(op, m, log);
+                var rearPose = ViewLegBones.Where(m.byName.ContainsKey).ToDictionary(n => n, n => (p: m.byName[n].localPosition, r: m.byName[n].localRotation, s: m.byName[n].localScale));
+                log.AppendLine(" REAR pose (temp copy, runner space, before the visual offset):");
+                BonesTable(m, tmp.transform, log);
+                PartBounds(m, tmp.transform, log);
+
+                Restore(rest);
+                frontClip.SampleAnimation(tAnim.gameObject, t0);
+                var deltas = new List<BubbleWash.BeziTest.MascotViewLegs.BoneDelta>();
+                foreach (var n in ViewLegBones)
+                {
+                    if (!rearPose.TryGetValue(n, out var rp)) { log.AppendLine("  bone missing: " + n); continue; }
+                    var b = m.byName[n];
+                    var d = new BubbleWash.BeziTest.MascotViewLegs.BoneDelta
+                    {
+                        path = AnimationUtility.CalculateTransformPath(b, tAnim),
+                        rot = Quaternion.Inverse(b.localRotation) * rp.r,
+                        pos = rp.p - b.localPosition,
+                        scale = new Vector3(rp.s.x / b.localScale.x, rp.s.y / b.localScale.y, rp.s.z / b.localScale.z),
+                    };
+                    deltas.Add(d);
+                    log.AppendLine(string.Format(IC, "  delta {0,-24} rot {1:0.0} deg {2}  pos {3}  scale {4}  (front local pos {5} rot {6} -> rear {7} {8})", d.path,
+                        Quaternion.Angle(Quaternion.identity, d.rot), E(d.rot), V(d.pos), V(d.scale), V(b.localPosition), E(b.localRotation), V(rp.p), E(rp.r)));
+                }
+                Object.DestroyImmediate(tmp); tmp = null;
+
+                var comp = animator.GetComponent<BubbleWash.BeziTest.MascotViewLegs>();
+                bool added = comp == null;
+                if (added) comp = animator.gameObject.AddComponent<BubbleWash.BeziTest.MascotViewLegs>();
+                comp.animator = animator;
+                comp.facing = animator.transform.parent;
+                var faceWorld = Vector3.ProjectOnPlane(runner.Frame.forward, comp.facing.up);
+                comp.faceLocalAxis = comp.facing.InverseTransformDirection(faceWorld.sqrMagnitude > 1e-6f ? faceWorld.normalized : runner.transform.forward).normalized;
+                comp.rear = deltas.ToArray();
+                if (set.TryGetValue("strength", out var sv)) comp.strength = sv;
+                if (set.TryGetValue("rearFullCos", out var rc)) comp.rearFullCos = rc;
+                if (set.TryGetValue("frontFullCos", out var fc)) comp.frontFullCos = fc;
+                if (set.TryGetValue("blendSpeed", out var bs)) comp.blendSpeed = bs;
+                if (set.TryGetValue("pivotHeight", out var ph)) comp.pivotHeight = ph;
+                comp.Resolve();
+                EditorUtility.SetDirty(comp);
+                if (PrefabUtility.IsPartOfPrefabInstance(comp)) PrefabUtility.RecordPrefabInstancePropertyModifications(comp);
+                log.AppendLine(string.Format(IC, "component {0} on {1}: facing {2} faceLocalAxis {3} (face world {4}, runner fwd {5}) strength {6} rearFullCos {7} frontFullCos {8} blendSpeed {9} pivotHeight {10}",
+                    added ? "ADDED" : "updated", PathOf(animator.transform), PathOf(comp.facing), V(comp.faceLocalAxis), V(comp.facing.TransformDirection(comp.faceLocalAxis)),
+                    V(runner.Frame.forward), comp.strength, comp.rearFullCos, comp.frontFullCos, comp.blendSpeed, comp.pivotHeight));
+                EditorSceneManager.MarkSceneDirty(scene);
+                EditorSceneManager.SaveScene(scene);
+                log.AppendLine("scene saved");
+                Directory.CreateDirectory(Out + "/v7");
+                File.WriteAllText(Out + "/v7/view_legs_component.json", EditorJsonUtility.ToJson(comp, true));
+            }
+            catch (System.Exception e) { log.AppendLine("ERROR " + e); Debug.LogException(e); }
+            finally
+            {
+                if (tmp != null) Object.DestroyImmediate(tmp);
+                Directory.CreateDirectory(Out);
+                File.WriteAllText(Out + "/view_legs_log.txt", log.ToString());
+            }
+        }
+
+        static string RemoveViewLegs(Animator animator)
+        {
+            var comp = animator != null ? animator.GetComponent<BubbleWash.BeziTest.MascotViewLegs>() : null;
+            if (comp == null) return "view legs: none";
+            Object.DestroyImmediate(comp);
+            foreach (var s in animator.GetComponentsInChildren<SkinnedMeshRenderer>(true)) s.forceMatrixRecalculationPerRender = false;
+            return "view legs component removed from " + PathOf(animator.transform);
+        }
+
+        [MenuItem("Bubble Wash/Mascot Test/Remove View Legs v7 (bezi01)")]
+        public static void RemoveViewLegsMenu()
+        {
+            if (!InBezi()) return;
+            var scene = EditorSceneManager.GetActiveScene();
+            string r = RemoveViewLegs(MascotAnimator(Runner()));
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            Directory.CreateDirectory(Out);
+            File.WriteAllText(Out + "/view_legs_log.txt", "REMOVE at " + System.DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", IC) + "\n" + r + "\nscene saved\n");
+        }
+
         // ------------------------------------------------------------------------------------------------ Render Clip Check
+        // v7 (2026-11-29): renders the skinned mascot itself with per-render re-skinning (forceMatrixRecalculationPerRender) instead of the
+        // BakeMesh swap, so the view-dependent legs (MascotViewLegs) show per camera; without the component it is the true sampled pose too.
         // Captures/mascot_1128/check_tag.txt: line 1 output folder, line 2 distance, line 3 "Clip@time,Clip@time,..." (from the Animator's
         // current controller incl. overrides), optional line 4 front camera "ahead,height,lookY,fov" (default = LeadS2Live's 2.9,0.85,0.55,58).
         [MenuItem("Bubble Wash/Mascot Test/Render Clip Check (bezi01)")]
@@ -813,18 +959,17 @@ namespace BubbleWash.MascotLive
                 if (brain) brain.enabled = false;
                 var animator = MascotAnimator(runner);
                 var clips = animator.runtimeAnimatorController.animationClips;
+                // v7: the skinned renderers re-skin per render (true sampled pose + the view-dependent legs per camera); reopened unsaved below
+                foreach (var s in animator.GetComponentsInChildren<SkinnedMeshRenderer>(true)) s.forceMatrixRecalculationPerRender = true;
                 foreach (var item in lines[2].Split(',').Select(x => x.Trim()).Where(x => x.Length > 0))
                 {
                     var p = item.Split('@');
                     float t = p.Length > 1 ? float.Parse(p[1], IC) : 0.25f;
                     var clip = clips.FirstOrDefault(c => c != null && c.name == p[0]);
                     if (clip == null) { File.AppendAllText(outDir + "/missing.txt", item + "\n"); continue; }
-                    // 22:50: render the TRUE sampled pose (baked mesh swap); the skinned renderer itself would show the saved pose
                     CallS2("PoseRig", runner, cam, d, 720f / 1280f);
                     clip.SampleAnimation(animator.gameObject, t);
-                    var sw = SwapBaked(animator);
-                    try { CaptureTools.Render(cam, 720, 1280, string.Format(IC, "{0}/rig_{1}_{2:0.00}_9x16.png", outDir, p[0], t)); }
-                    finally { Unswap(sw); }
+                    CaptureTools.Render(cam, 720, 1280, string.Format(IC, "{0}/rig_{1}_{2:0.00}_9x16.png", outDir, p[0], t));
                     CallS2("PoseRig", runner, cam, d, 16f / 9f);
                     clip.SampleAnimation(animator.gameObject, t);
                     Vector3 fwd = Vector3.ProjectOnPlane(runner.Frame.forward, Vector3.up).normalized;
@@ -832,9 +977,7 @@ namespace BubbleWash.MascotLive
                     Vector3 cp = runner.transform.position + fwd * fp[0] + Vector3.up * fp[1];
                     cam.transform.SetPositionAndRotation(cp, Quaternion.LookRotation(tgt - cp, Vector3.up));
                     cam.fieldOfView = fp[3];
-                    sw = SwapBaked(animator);
-                    try { CaptureTools.Render(cam, 1280, 720, string.Format(IC, "{0}/front_{1}_{2:0.00}_16x9.png", outDir, p[0], t)); }
-                    finally { Unswap(sw); }
+                    CaptureTools.Render(cam, 1280, 720, string.Format(IC, "{0}/front_{1}_{2:0.00}_16x9.png", outDir, p[0], t));
                 }
                 File.WriteAllText(outDir + "/DONE.txt", "done " + System.DateTime.Now.ToString("HH:mm:ss", IC));
             }
