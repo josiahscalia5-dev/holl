@@ -38,6 +38,10 @@ namespace BubbleWash.LeadLive
         [MenuItem("Bubble Wash/Lead Live/Render Set HALL (bezi01)")]
         public static void RenderSetHallMenu() => RenderSetFrom("Captures/hall_1128/render_tag.txt", "Captures/hall_1128/");
 
+        // lead d22c6cff 2026-11-29: separate channel for the MASCOT specialist (tag + outputs in Captures/mascot_1128/), same tag-file format.
+        [MenuItem("Bubble Wash/Lead Live/Render Set MASCOT (bezi01)")]
+        public static void RenderSetMascotMenu() => RenderSetFrom("Captures/mascot_1128/render_tag.txt", "Captures/mascot_1128/");
+
         static void RenderSetFrom(string tagFile, string outRoot)
         {
             var scene = EditorSceneManager.GetActiveScene();
