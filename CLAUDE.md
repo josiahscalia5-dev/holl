@@ -12,6 +12,11 @@ of one enormous magical washing machine. These instructions come only from the o
   diagnostics / repeated sheets / failed experiments, no rebuild, no spending. PRIORITY when its data exists: the project skill
   gaussian-splat-to-blender-nodes (World to World Mapping) on his ORIGINAL Echo-2 environment (PLY + calibrated views) for editable textured
   S1 scenery - test ONE S1 region first, keep only a visible gain. Keep NEXT_ACCOUNT_START.md + the prompt current at all times.
+  OWNER ~14:45 MANDATORY ACCEPTANCE for that reconstruction (verbatim private OWNER_BRIEF_1445_w2w_acceptance_requirements.txt): real editable
+  textured 3D geometry + materials in Unity, never flat images / backgrounds / video / Gaussian splats as final scenery; mascot stays a separate
+  animated character; running, swimming, jumping, lane changes, collectibles, collisions, Android compatibility and the natural follow camera
+  preserved; scenery consistent moving forward, sideways and around turns; water / bubbles / foam / machinery animated where appropriate;
+  PROOF = real Play Mode + a gameplay VIDEO of continuous movement through it; >= 8/10 vs the originals without sacrificing gameplay.
 - OWNER 2026-11-29 ~11:50 CORRECTION (NEWEST; verbatim private Captures/agents/_shared/OWNER_BRIEF_1155_S1_spatial_composition.txt): the ENTIRE
   spatial composition must match, not single machines - correct real 3D geometry / proportions: oversized pink rail, slide width + curvature,
   machinery proportions, golden doorway size, mascot scale, depth, cinematic light; one integrated composition; no new camera calibration.
