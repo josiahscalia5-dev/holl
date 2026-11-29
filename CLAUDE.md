@@ -5,6 +5,10 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-11-29 ~08:15 (NEWEST; verbatim private Captures/agents/_shared/OWNER_BRIEF_0815_official_screens_direct_3d.txt): the approved
+  Google Flow screens ARE the final game designs - translate them into playable editable 3D in the EXISTING Unity game, no redesign; prefer
+  whole-scene / automated generation where viable; free resources only; verify hardware / storage / licence before installing; test the
+  strongest viable approach on ONE screen first, Unity vs original, honest differences. Tool verdicts: STATE 08:15 2026-11-29.
 - OWNER 2026-11-29 06:41 + ~07:00 (NEWEST; verbatim private Captures/agents/_shared/OWNER_BRIEF_0641_S45_neural4d_kit.md +
   OWNER_BRIEF_0705_neural4d_api_splash_priorities.txt): ONE bounded S4-S5 pass from his kit (Captures/s45_neural4d_kit_1129/src/), proven by a same-camera
   Unity before / after vs 7.00 + 7.50 s + a rear gameplay shot; priorities = mascot face, detailed laundry window, metallic walls, sculpted pink rails,
