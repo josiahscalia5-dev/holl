@@ -5,7 +5,13 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
-- OWNER 2026-11-28 ~21:10 (NEWEST; verbatim private Captures/agents/_shared/OWNER_BRIEF_2110_S3_silver_mascot_pose.txt): working ONE SCREEN AT A
+- OWNER 2026-11-29 06:41 + ~07:00 (NEWEST; verbatim private Captures/agents/_shared/OWNER_BRIEF_0641_S45_neural4d_kit.md +
+  OWNER_BRIEF_0705_neural4d_api_splash_priorities.txt): ONE bounded S4-S5 pass from his kit (Captures/s45_neural4d_kit_1129/src/), proven by a same-camera
+  Unity before / after vs 7.00 + 7.50 s + a rear gameplay shot; priorities = mascot face, detailed laundry window, metallic walls, sculpted pink rails,
+  flowing water, curved white splash crowns as animated 3D geometry + particle droplets (Mantaflow = unsuccessful, never rescue it). Neural4D only via its
+  documented direct API with his replacement key from NEURAL4D_API_KEY (never printed / stored in files), first ONE non-generation auth check
+  (Captures/neural4d_1129/n4d_auth_check.sh); no purchase, upload or generation without his go; max ONE generation (the laundry window) on free credits.
+- OWNER 2026-11-28 ~21:10 (verbatim private Captures/agents/_shared/OWNER_BRIEF_2110_S3_silver_mascot_pose.txt): working ONE SCREEN AT A
   TIME is fine. S3 must be a WHITE-SILVER drum like the original (not pink-purple), and the mascot must look like the original front shots - sitting
   upright on his bottom, legs forward with soles visible, arms raised, eyes visible under the hat; target ~8/10. Mascot pose changes stay versioned in
   the protected test scene (AnimatorOverrideController in Art/BeziTest/Mascot/) and pass the acceptance gate before any build.
