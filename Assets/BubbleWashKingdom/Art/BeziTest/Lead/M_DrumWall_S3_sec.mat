@@ -1,0 +1,163 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: M_DrumWall_S3_sec
+  m_Shader: {fileID: 4800000, guid: af728b022cd1a19448a4c329e5d7f616, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _BandLength: 12.75
+    - _BandOffset: 71.5
+    - _BaySheen: 0.24
+    - _BaySheenPos: 0.6
+    - _BaySheenWidth: 0.25
+    - _Bevel: 0.8
+    - _CeilingLight: 0.08
+    - _CeilingTint: 0.5
+    - _CeilingWidth: 0.55
+    - _Circumference: 26.39
+    - _DeepAmount: 1
+    - _DeepEmit: 0.55
+    - _DeepEnd: 92
+    - _DeepHole: 0.12
+    - _DeepStart: 68
+    - _DepthTint: 0.4
+    - _DepthTintEnd: 26
+    - _DepthTintStart: 14
+    - _DoorAmount: 1
+    - _DoorBaySheen: 2.5
+    - _DoorDeepFar: 30
+    - _DoorDeepNear: 14
+    - _DoorDeepPink: 0.3
+    - _DoorDesat: 0.16
+    - _DoorFadeEnd: 112
+    - _DoorFadeStart: 78
+    - _DoorHole: 0.1
+    - _DoorPanelCurve: 0.3
+    - _DoorRampAmount: 1
+    - _DoorRampCap: 0.7
+    - _DoorRampCeilAmount: 1
+    - _DoorRampDeepBlue: 0.95
+    - _DoorRampFar: 0.85
+    - _DoorRampFarDist: 17
+    - _DoorRampNear: 12
+    - _DoorRampScale: 1.5
+    - _DoorRibPitch: 0.85
+    - _DoorRibTilt: 0.3
+    - _DoorRowSpread: 1
+    - _DoorSheenPower: 28
+    - _DoorSlotAspect: 1.3
+    - _DoorSlotEnd: 60
+    - _DoorSlotFar: 1.1
+    - _DoorSlotNear: 1
+    - _DoorSlotStart: 48
+    - _DoorSmooth: 0.82
+    - _DoorThinSlots: 1
+    - _DoorWarmWidth: 0.45
+    - _EdgeAO: 0.4
+    - _EdgeAOWidth: 0.5
+    - _FarGlowEnd: 150
+    - _FarGlowFar: 70
+    - _FarGlowNear: 35
+    - _FlangeWidth: 0.2
+    - _Glow: 0.06
+    - _GlowChance: 0.03
+    - _HoleAO: 0.55
+    - _HoleAOWidth: 0.07
+    - _HoleBand: 1
+    - _HoleDarken: 0.15
+    - _HoleDepth: 0.16
+    - _HoleRadius: 0.19
+    - _HoleSpacing: 0.6
+    - _HoleStretch: 1.75
+    - _InnerWall: 0.16
+    - _LipWidth: 0.03
+    - _LitDesat: 0.62
+    - _Metallic: 0.55
+    - _MirrorCoreEnd: 80
+    - _MirrorCoreStart: 25
+    - _MirrorF0: 0.42
+    - _MirrorRingA: 50.5
+    - _MirrorRingB: 61.7
+    - _MirrorRingWidth: 0.4
+    - _PanelCurve: 0.25
+    - _PanelLength: 3
+    - _Pattern: 1
+    - _PinkSpillStrength: 0.22
+    - _PinkSpillWidth: 0.75
+    - _PlainBack: 0.85
+    - _PlainFront: 0.75
+    - _RimPhase: 0.4
+    - _RowPitch: 0.95
+    - _Rows: 5
+    - _SeamHighlight: 0.5
+    - _SeamMargin: 0.06
+    - _ShadowTint: 0.35
+    - _SheenStrength: 0.22
+    - _SideRowPitch: 1.1
+    - _SideSlotLength: 0.46
+    - _SideSlotPitch: 0.6
+    - _SideSlotWidth: 0.34
+    - _SideZone: 0.25
+    - _SlotDropout: 0.3
+    - _SlotLength: 0.4
+    - _SlotPitch: 0.58
+    - _SlotVarPerSlot: 1
+    - _SlotVariation: 0.38
+    - _SlotWidth: 0.26
+    - _Smoothness: 0.7
+    - _Sparkle: 0.32
+    - _VTile: 4
+    m_Colors:
+    - _BaseColor: {r: 0.72, g: 0.72, b: 0.84, a: 1}
+    - _BaySheenColor: {r: 0.55, g: 0.62, b: 0.95, a: 1}
+    - _CeilingColor: {r: 0.64, g: 0.68, b: 0.88, a: 1}
+    - _DeepEdgeGlow: {r: 0.5, g: 0.32, b: 0.72, a: 1}
+    - _DeepTint: {r: 0.98, g: 0.98, b: 1.04, a: 1}
+    - _DepthTintColor: {r: 0.52, g: 0.56, b: 0.72, a: 1}
+    - _DoorDeepTint: {r: 0.62, g: 0.65999997, b: 0.92, a: 1}
+    - _DoorRampCeil: {r: 0.16470589, g: 0.15686275, b: 0.7764706, a: 1}
+    - _DoorRampDark: {r: 0.05490196, g: 0.039215688, b: 0.26666668, a: 1}
+    - _DoorRampHigh: {r: 0.6901961, g: 0.4392157, b: 0.9098039, a: 1}
+    - _DoorRampMid: {r: 0.49411765, g: 0.23529412, b: 0.7529412, a: 1}
+    - _DoorSheenColor: {r: 0.089999996, g: 0.059999965, b: 0.19999996, a: 1}
+    - _DoorTint: {r: 1.02, g: 1, b: 1.16, a: 1}
+    - _DoorWarmColor: {r: 0.21999997, g: 0.11999995, b: 0.03, a: 1}
+    - _FarGlowColor: {r: 0.049999982, g: 0.049999982, b: 0.11999995, a: 1}
+    - _FlangeColor: {r: 0.78, g: 0.74, b: 0.92, a: 1}
+    - _GlowColorA: {r: 1.7, g: 0.85, b: 1.6, a: 1}
+    - _GlowColorB: {r: 0.75, g: 1.35, b: 1.9, a: 1}
+    - _HighlightColor: {r: 0.9, g: 0.92, b: 1, a: 1}
+    - _HoleColor: {r: 0.03, g: 0.035, b: 0.09, a: 1}
+    - _HoleGlow: {r: 0.02, g: 0.03, b: 0.09, a: 1}
+    - _LitTint: {r: 0.84, g: 0.86, b: 1, a: 1}
+    - _MirrorCore: {r: 0.16, g: 0.09, b: 0.42, a: 1}
+    - _MirrorFloor: {r: 0.05, g: 0.05, b: 0.2, a: 1}
+    - _MirrorGold: {r: 0.65882355, g: 0.3372549, b: 0.101960786, a: 1}
+    - _MirrorRim: {r: 0.65882355, g: 0.16470589, b: 0.627451, a: 1}
+    - _MirrorWall: {r: 0.04, g: 0.035, b: 0.14999998, a: 1}
+    - _PinkSpill: {r: 0.86, g: 0.2, b: 0.92, a: 1}
+    - _SeamColor: {r: 0.16, g: 0.14, b: 0.26, a: 1}
+    - _ShadowColor: {r: 0.46, g: 0.47, b: 0.62, a: 1}
+    - _SheenColor: {r: 0.78, g: 0.8, b: 1, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
