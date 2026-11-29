@@ -145,7 +145,7 @@ namespace BubbleWash.MascotLive
         }
 
         /// <summary>World direction of a bone: to its preferred child, else to the centroid of its dominantly weighted vertices.</summary>
-        static Vector3 Dir(Model m, Transform b)
+        static Vector3 BoneDir(Model m, Transform b)
         {
             if (PreferredChild.TryGetValue(b.name, out var cn) && m.byName.TryGetValue(cn, out var c) && (c.position - b.position).sqrMagnitude > 1e-10f)
                 return (c.position - b.position).normalized;
@@ -162,7 +162,7 @@ namespace BubbleWash.MascotLive
             sb.AppendLine("  bone          parent       pos(runner)                dir(runner)                pad normal(runner)    local euler          len");
             foreach (var b in m.bones)
             {
-                Vector3 p = frame.InverseTransformPoint(b.position), d = frame.InverseTransformDirection(Dir(m, b));
+                Vector3 p = frame.InverseTransformPoint(b.position), d = frame.InverseTransformDirection(BoneDir(m, b));
                 string pad = m.padNormal.TryGetValue(b, out var pn) ? V(frame.InverseTransformDirection(b.TransformDirection(pn)).normalized) : "-";
                 float len = 0f;
                 if (PreferredChild.TryGetValue(b.name, out var cn) && m.byName.TryGetValue(cn, out var c)) len = (c.position - b.position).magnitude;
@@ -276,9 +276,9 @@ namespace BubbleWash.MascotLive
                               "  applyRootMotion " + animator.applyRootMotion + "  avatar " + (animator.avatar != null ? animator.avatar.name : "null"));
                 if (ctrl is AnimatorOverrideController oc) sb.AppendLine("  override base " + AssetDatabase.GetAssetPath(oc.runtimeAnimatorController));
                 if (ctrl != null)
-                    foreach (var c in ctrl.animationClips.Where(c => c != null).Distinct())
-                        sb.AppendLine(string.Format(IC, "  clip {0,-12} len {1:0.00} loop {2} bindings {3} path {4}", c.name, c.length, c.isLooping,
-                            AnimationUtility.GetCurveBindings(c).Length, AssetDatabase.GetAssetPath(c)));
+                    foreach (var ac in ctrl.animationClips.Where(x => x != null).Distinct())
+                        sb.AppendLine(string.Format(IC, "  clip {0,-12} len {1:0.00} loop {2} bindings {3} path {4}", ac.name, ac.length, ac.isLooping,
+                            AnimationUtility.GetCurveBindings(ac).Length, AssetDatabase.GetAssetPath(ac)));
                 var drv = runner.GetComponent<MascotAnimatorDriver>();
                 if (drv != null)
                 {
@@ -326,7 +326,7 @@ namespace BubbleWash.MascotLive
         static void ApplyOp(string[] a, Model m, StringBuilder log)
         {
             if (a.Length < 3 || !m.byName.TryGetValue(a[1], out var b)) { log.AppendLine("  op skipped (bone / args): " + string.Join("|", a)); return; }
-            Vector3 d0 = Dir(m, b), p0 = b.position;
+            Vector3 d0 = BoneDir(m, b), p0 = b.position;
             switch (a[0])
             {
                 case "rot":     // world (= runner) axes about the bone pivot, Quaternion.Euler(x,y,z) pre-multiplied
@@ -363,7 +363,7 @@ namespace BubbleWash.MascotLive
                     log.AppendLine("  unknown op: " + string.Join("|", a)); return;
             }
             string pad = m.padNormal.TryGetValue(b, out var pn) ? " pad " + V(b.TransformDirection(pn).normalized) : "";
-            log.AppendLine("  " + string.Join("|", a) + "  dir " + V(d0) + " -> " + V(Dir(m, b)) + "  pos " + V(p0) + " -> " + V(b.position) + pad);
+            log.AppendLine("  " + string.Join("|", a) + "  dir " + V(d0) + " -> " + V(BoneDir(m, b)) + "  pos " + V(p0) + " -> " + V(b.position) + pad);
         }
 
         static AnimationClip BuildClip(AnimationClip src, GameObject go, Dictionary<string, Transform> byPath,
