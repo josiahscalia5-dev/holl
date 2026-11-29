@@ -245,6 +245,44 @@ namespace BubbleWash.LeadLive
                             all = Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None);
                             break;
                         }
+                        case "blobd":
+                        {
+                            // lead a76fe2fb: blobd|<name>|track d|lateral|height|size m|r,g,b|strength|core|softness|near fade m
+                            // soft ADDITIVE glow card (clone of the scene's M_PinkHaze = BWK/LightBlob mode 1) facing back along the track,
+                            // under Environment/LeadFX; the near fade hides it before the camera reaches it (never reads as a flat sheet)
+                            var track = Object.FindFirstObjectByType<TrackPath>();
+                            var env = all.First(t => PathOf(t) == "/Level01_RainbowRush/Environment");
+                            var hazeR = all.Where(t => t.name == "StarGlow_00_M_PinkHaze").Select(t => t.GetComponent<Renderer>()).FirstOrDefault(r => r != null);
+                            if (track == null || hazeR == null) { log.AppendLine("blobd: missing track / M_PinkHaze source"); break; }
+                            Transform fx = env.Find("LeadFX");
+                            if (fx == null) { fx = new GameObject("LeadFX").transform; fx.SetParent(env, false); }
+                            var oldB = fx.Find(f[1]);
+                            if (oldB != null) Object.DestroyImmediate(oldB.gameObject);
+                            var frb = track.Evaluate(float.Parse(f[2], IC));
+                            var q = GameObject.CreatePrimitive(PrimitiveType.Quad);
+                            Object.DestroyImmediate(q.GetComponent<Collider>());
+                            q.name = f[1];
+                            q.transform.SetParent(fx, false);
+                            q.transform.SetPositionAndRotation(frb.FlatPoint(float.Parse(f[3], IC), float.Parse(f[4], IC)), frb.FlatRotation);
+                            q.transform.localScale = Vector3.one * float.Parse(f[5], IC);
+                            string mp = $"{MatDir}/M_{f[1]}.mat";
+                            var bm = AssetDatabase.LoadAssetAtPath<Material>(mp);
+                            if (bm == null) { bm = new Material(hazeR.sharedMaterial) { name = "M_" + f[1] }; AssetDatabase.CreateAsset(bm, mp); }
+                            var bc = V3(f[6]).Value;
+                            bm.SetColor("_Color", new Color(bc.x, bc.y, bc.z, 1f));
+                            bm.SetFloat("_Strength", float.Parse(f[7], IC));
+                            bm.SetFloat("_Core", float.Parse(f[8], IC));
+                            bm.SetFloat("_Softness", float.Parse(f[9], IC));
+                            if (f.Length > 10) bm.SetFloat("_NearFade", float.Parse(f[10], IC));
+                            EditorUtility.SetDirty(bm);
+                            var qr = q.GetComponent<MeshRenderer>();
+                            qr.sharedMaterial = bm;
+                            qr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                            qr.receiveShadows = false;
+                            log.AppendLine($"blobd {f[1]} at d={f[2]} size {f[5]} -> {mp}");
+                            all = Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+                            break;
+                        }
                         case "info":
                         {
                             foreach (var t in all.Where(t => PathOf(t) == f[1]))

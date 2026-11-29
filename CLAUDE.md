@@ -5,6 +5,12 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-11-28 ~19:25 PERMANENT CLARIFICATION (NEWEST; verbatim private Captures/agents/_shared/OWNER_BRIEF_1925_every_section.txt; TEMPLATE
+  item 00000000000000000): the ENTIRE original approved Google Flow video is the blueprint for EVERY scene of the game from beginning to end -
+  the actual scenery, architecture, machinery, obstacles, water, lighting, character movements and transitions of EACH section must match the
+  CORRESPONDING original footage exactly or as closely as technically achievable. Not just the artistic style, and NOT S2 only: EVERY scenery
+  section must INDIVIDUALLY reach 8.5-10/10 visual similarity in genuine interactive Unity gameplay (score and report each section separately
+  against its own original frames). Continue active specialists without interruption; no additional spending.
 - OWNER 2026-11-28 ~19:00 PERMANENT (NEWEST; verbatim private Captures/agents/_shared/OWNER_BRIEF_1900_entire_game_computer_use.md + master
   file BWK_MASTER_CONTINUATION_1900.md; TEMPLATE item 0000000000000000). (a) The ENTIRE original approved Google Flow video (Downloads/25982.mp4,
   4K export Reference/video4k/) is the blueprint for the ENTIRE game: every scene, tunnel, chamber, transition, machine, brush, obstacle,
