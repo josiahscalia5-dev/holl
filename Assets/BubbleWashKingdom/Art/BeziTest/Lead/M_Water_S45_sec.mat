@@ -44,12 +44,12 @@ Material:
     - _EdgeFoam: 0.6
     - _EdgeTintAmount: 0.42
     - _FlowLineDensity: 1.5
-    - _FlowLines: 0.18
+    - _FlowLines: 0.08
     - _FlowSpeed: 7.5
     - _FoamStreakDensity: 0.9
-    - _FoamStreaks: 0.15
+    - _FoamStreaks: 0.05
     - _FresnelBoost: 0.18
-    - _GlossLines: 0.45
+    - _GlossLines: 0.8
     - _Glow: 0.3
     - _HueLock: 0.85
     - _HueLockLow: 0.7
@@ -74,7 +74,7 @@ Material:
     - _S2ZoneStart: 186
     - _Smoothness: 0.62
     - _SparkleAmount: 1.05
-    - _StreakAmount: 0.04
+    - _StreakAmount: 0.02
     - _StreakDensity: 1.15
     - _Translucency: 0.3
     - _VTile: 4
