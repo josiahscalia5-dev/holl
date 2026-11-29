@@ -1,0 +1,2 @@
+Source: https://github.com/gokayfem/gaussian-splat-to-blender-nodes (main, pushed 2026-10-24), skills/gaussian-splat-to-blender-nodes/ only, MIT.
+Installed 2026-11-29 ~14:00 by lead 265ec023 on the owner request (OWNER_BRIEF_1355): project-local copy instead of the /plugin install (no claude CLI in the shell). Do NOT also run /plugin install (duplicate).
