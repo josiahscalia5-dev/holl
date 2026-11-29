@@ -5,6 +5,14 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-11-29 ~10:05 PERMANENT - COMPLETE VISUAL COMPOSITION (NEWEST; verbatim private
+  Captures/agents/_shared/OWNER_BRIEF_1005_complete_composition.txt): after the running specialist assignments, treat S1 and S2 as complete,
+  coordinated 3D artistic compositions - environmental architecture, scenery density, machinery placement, asset quality, proportions,
+  spatial depth, metallic materials, cinematic lighting, reflections, shadows, plush mascot and water working TOGETHER; match the overall
+  appearance / atmosphere / composition of the whole approved screen, not single objects or colours. Real interactive 3D only (no static
+  image / video / projection / background substitute). Compare the complete scene at EQUIVALENT framing + aspect ratio (matched 16:9 views)
+  while preserving the portrait gameplay camera and testing continuous gameplay. Substantial transformations over cosmetics; reuse strong
+  assets, replace only inferior ones, no full rebuild, no failed methods. S1 + S2 exclusively until both >= 8/10, then toward 9+.
 - OWNER 2026-11-29 ~09:45 PERMANENT FOCUS RULE - ONE OR TWO SCREENS AT A TIME (NEWEST; verbatim private
   Captures/agents/_shared/OWNER_BRIEF_0945_focus_two_screens.txt): never improve all screens at once; work on only 1-2 screens until each
   genuinely reaches >= 8/10 vs its original approved frame ("TWO excellent screens beat several partial ones"). Active focus (lead decision

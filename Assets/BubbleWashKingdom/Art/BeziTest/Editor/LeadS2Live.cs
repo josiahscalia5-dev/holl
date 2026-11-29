@@ -42,6 +42,42 @@ namespace BubbleWash.LeadLive
         [MenuItem("Bubble Wash/Lead Live/Render Set MASCOT (bezi01)")]
         public static void RenderSetMascotMenu() => RenderSetFrom("Captures/mascot_1128/render_tag.txt", "Captures/mascot_1128/");
 
+        // lead d22c6cff 2026-11-29 (owner 10:05 "complete composition at equivalent framing"): matched 16:9 views for ANY screen, same
+        // formula as S2v1TestScene.PoseR2. Captures/lead_1128b/matched_views.txt: line 1 = output folder name (under Captures/lead_1128b/),
+        // then one view per line: name|track d|back|height|lat|pitch|yaw|vfov  ('#' = comment) -> <folder>/M_<name>_16x9.png
+        [MenuItem("Bubble Wash/Lead Live/Render Matched (bezi01)")]
+        public static void RenderMatchedMenu()
+        {
+            var scene = EditorSceneManager.GetActiveScene();
+            if (scene.path != BeziScene) { Debug.LogError("[LEAD] active scene is not bezi01: " + scene.path); return; }
+            if (scene.isDirty) EditorSceneManager.SaveScene(scene);
+            var lines = File.ReadAllLines("Captures/lead_1128b/matched_views.txt").Select(x => x.Trim()).Where(x => x.Length > 0 && !x.StartsWith("#")).ToArray();
+            string outDir = "Captures/lead_1128b/" + lines[0];
+            Directory.CreateDirectory(outDir);
+            try
+            {
+                var runner = Object.FindFirstObjectByType<RunnerController>();
+                var cam = Camera.main;
+                var brain = cam.GetComponent<CinemachineBrain>();
+                if (brain) brain.enabled = false;
+                foreach (var l in lines.Skip(1))
+                {
+                    var f = l.Split('|');
+                    float P(int i) => float.Parse(f[i].Trim(), IC);
+                    Call("PoseRunner", runner, P(1));
+                    var fr = runner.Frame;
+                    Vector3 fwd = Vector3.ProjectOnPlane(fr.forward, Vector3.up).normalized, right = Vector3.Cross(Vector3.up, fwd);
+                    Vector3 cp = runner.transform.position - fwd * P(2) + Vector3.up * P(3) + right * P(4);
+                    cam.transform.SetPositionAndRotation(cp, Quaternion.LookRotation(fwd, Vector3.up) * Quaternion.Euler(P(5), P(6), 0f));
+                    cam.fieldOfView = P(7);
+                    CaptureTools.Render(cam, 1280, 720, $"{outDir}/M_{f[0].Trim()}_16x9.png");
+                }
+                File.WriteAllText($"{outDir}/DONE.txt", "matched views rendered " + System.DateTime.Now.ToString(IC));
+            }
+            catch (System.Exception e) { File.WriteAllText($"{outDir}/ERROR.txt", e.ToString()); Debug.LogException(e); }
+            finally { EditorSceneManager.OpenScene(BeziScene, OpenSceneMode.Single); }
+        }
+
         static void RenderSetFrom(string tagFile, string outRoot)
         {
             var scene = EditorSceneManager.GetActiveScene();
