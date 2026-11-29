@@ -90,7 +90,7 @@ Material:
     - _Blend: 0
     - _BlendModePreserveSpecular: 1
     - _BumpScale: 0.4
-    - _BumpStrength: 0.12
+    - _BumpStrength: 0.08
     - _ClearCoatMask: 0
     - _ClearCoatSmoothness: 0
     - _Cull: 0
@@ -105,7 +105,7 @@ Material:
     - _GlossMapScale: 0
     - _Glossiness: 0
     - _GlossyReflections: 0
-    - _Glow: 0.4
+    - _Glow: 0.35
     - _HotBoost: 0.6
     - _HotFar: 3.5
     - _HotNear: 3
@@ -145,12 +145,12 @@ Material:
     m_Colors:
     - _BaseColor: {r: 0.97, g: 0.82, b: 0.93, a: 1}
     - _Color: {r: 0.96999997, g: 0.82, b: 0.93, a: 1}
-    - _ColorA: {r: 0.98, g: 0.78, b: 0.9, a: 1}
+    - _ColorA: {r: 0.98, g: 0.58, b: 0.86, a: 1}
     - _ColorB: {r: 0.78, g: 0.8, b: 1, a: 1}
     - _ColorC: {r: 0.54999995, g: 0.29999998, b: 0.85, a: 1}
     - _EmissionColor: {r: 1.3, g: 0.85, b: 1.15, a: 1}
     - _MilkThin: {r: 0.49, g: 0.75, b: 0.91, a: 1}
-    - _ShadowColor: {r: 0.84, g: 0.64, b: 0.86, a: 1}
+    - _ShadowColor: {r: 0.8, g: 0.5, b: 0.8, a: 1}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
