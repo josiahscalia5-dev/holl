@@ -5,6 +5,12 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-11-29 ~11:10 PERMANENT - SINGLE S1 PRODUCTION ASSIGNMENT + STOP TECHNICAL PREPARATION (NEWEST; verbatim private
+  Captures/agents/_shared/OWNER_BRIEF_1110_S1_single_production_assignment.txt): ONE coordinated artistic production of the WHOLE S1 hall to the
+  original 0.00 / 1.00 s frames (specialists by expertise toward ONE result, Opus 5.5 Max), genuine 8/10 at equivalent framing, then the
+  portrait gameplay camera + continuous play; then the same method for S2. Art production, not engineering: no camera math / measurements /
+  diagnostics / evaluation scripts unless needed for an immediate visible improvement; never change the gameplay camera; no near-identical
+  screenshots or repeated explanations; if the method fails keep the best and name the real blocker. Team brief S1_PRODUCTION_BRIEF_1129.md.
 - OWNER 2026-11-29 ~10:05 PERMANENT - COMPLETE VISUAL COMPOSITION (NEWEST; verbatim private
   Captures/agents/_shared/OWNER_BRIEF_1005_complete_composition.txt): after the running specialist assignments, treat S1 and S2 as complete,
   coordinated 3D artistic compositions - environmental architecture, scenery density, machinery placement, asset quality, proportions,
