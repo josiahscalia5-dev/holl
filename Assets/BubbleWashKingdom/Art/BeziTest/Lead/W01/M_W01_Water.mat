@@ -60,7 +60,7 @@ Material:
     - _HueLockLow: 1
     - _HueLowStart: 162
     - _HueTarget: 214
-    - _MinPath: 0.03
+    - _MinPath: 0.05
     - _NearBrighten: 0
     - _OutFlowLines: 0.2
     - _OutFoamStreaks: 0.45
@@ -88,7 +88,7 @@ Material:
     - _StreakAcross: 4.2
     - _StreakAlong: 0.12
     - _StreakAmount: 0.06
-    - _StreakBands: 0.8
+    - _StreakBands: 0.45
     - _StreakDensity: 1.15
     - _StreakNormal: 1
     - _Translucency: 0.3
