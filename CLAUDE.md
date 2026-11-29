@@ -5,7 +5,11 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
-- OWNER 2026-11-28 ~20:42 STRICT S4-S5 DIRECTIVE (NEWEST; verbatim private Captures/agents/_shared/OWNER_BRIEF_2042_S4S5_strict_reconstruction.txt): 12-point
+- OWNER 2026-11-28 ~21:10 (NEWEST; verbatim private Captures/agents/_shared/OWNER_BRIEF_2110_S3_silver_mascot_pose.txt): working ONE SCREEN AT A
+  TIME is fine. S3 must be a WHITE-SILVER drum like the original (not pink-purple), and the mascot must look like the original front shots - sitting
+  upright on his bottom, legs forward with soles visible, arms raised, eyes visible under the hat; target ~8/10. Mascot pose changes stay versioned in
+  the protected test scene (AnimatorOverrideController in Art/BeziTest/Mascot/) and pass the acceptance gate before any build.
+- OWNER 2026-11-28 ~20:42 STRICT S4-S5 DIRECTIVE ( verbatim private Captures/agents/_shared/OWNER_BRIEF_2042_S4S5_strict_reconstruction.txt): 12-point
   reconstruction of the WHOLE 7.00-7.50 s composition (porthole, cyan + pink liquid glass tubes, panels, perforations, rings, stars, rails, water,
   feet splashes, foam, local light, composition incl. collectible proportions) with fresh dimensional editable meshes - never thin neon / primitives /
   flat textures; 7.5-8.0 next then 8.5-10; the same standard for EVERY section; preserve gameplay.
