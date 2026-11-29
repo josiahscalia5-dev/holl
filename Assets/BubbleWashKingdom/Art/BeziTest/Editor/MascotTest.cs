@@ -139,8 +139,15 @@ namespace BubbleWash.MascotLive
                 }
             }
             foreach (var kv in sum) m.tipLocal[kv.Key] = kv.Value / cnt[kv.Key];
-            foreach (var kv in nsum) if (kv.Value.sqrMagnitude > 1e-12f) m.padNormal[kv.Key] = kv.Value.normalized;
             foreach (var kv in psum) m.padCentre[kv.Key] = kv.Value / pcnt[kv.Key];
+            // 21:55: the averaged PawPad normals disagree between the mirrored feet (foot.L's bind normals point inward), so the pad facing
+            // is GEOMETRIC: from the centroid of the bone's dominant vertices to the centroid of its PawPad vertices (the sole side).
+            foreach (var kv in m.padCentre)
+            {
+                Vector3 d = m.tipLocal.TryGetValue(kv.Key, out var tl) ? kv.Value - tl : Vector3.zero;
+                if (d.sqrMagnitude > 1e-8f) m.padNormal[kv.Key] = d.normalized;
+                else if (nsum.TryGetValue(kv.Key, out var ns) && ns.sqrMagnitude > 1e-12f) m.padNormal[kv.Key] = ns.normalized;
+            }
             return m;
         }
 
@@ -261,11 +268,18 @@ namespace BubbleWash.MascotLive
                     parts.Add(string.Format(IC, "y{0:0.0}: front z {1} half width {2}", y0, F(zf), F(xw)));
                 }
                 sb.AppendLine("  fur bands " + string.Join(" | ", parts));
+                var bw = mesh.boneWeights; var sb2 = smr.bones;
                 foreach (int side in new[] { -1, 1 })
                 {
-                    Vector3 c = Vector3.zero, n = Vector3.zero; int cnt = 0; Vector3 mn = Vector3.one * 9f, mx = -Vector3.one * 9f;
-                    foreach (int i in pad) { var p = rp[i]; if (p.y < 0.45f && p.x * side > 0.1f) { c += p; n += frame.InverseTransformDirection(smr.transform.rotation * nr[i]); cnt++; mn = Vector3.Min(mn, p); mx = Vector3.Max(mx, p); } }
-                    if (cnt > 0) sb.AppendLine(string.Format(IC, "  foot pads {0}: n {1} centre {2} min {3} max {4} facing {5}", side < 0 ? "L(-x)" : "R(+x)", cnt, V(c / cnt), V(mn), V(mx), V(n.normalized)));
+                    string fn = side < 0 ? "foot.L" : "foot.R";
+                    Vector3 c = Vector3.zero; int cnt = 0; Vector3 mn = Vector3.one * 9f, mx = -Vector3.one * 9f;
+                    foreach (int i in pad) { var p = rp[i]; if (i < bw.Length && bw[i].boneIndex0 < sb2.Length && sb2[bw[i].boneIndex0] != null && sb2[bw[i].boneIndex0].name == fn) { c += p; cnt++; mn = Vector3.Min(mn, p); mx = Vector3.Max(mx, p); } }
+                    Vector3 fc = Vector3.zero; int fcnt = 0; Vector3 fmn = Vector3.one * 9f, fmx = -Vector3.one * 9f;
+                    for (int i = 0; i < bw.Length && i < rp.Length; i++)
+                        if (bw[i].weight0 >= 0.5f && bw[i].boneIndex0 < sb2.Length && sb2[bw[i].boneIndex0] != null && sb2[bw[i].boneIndex0].name == fn) { fc += rp[i]; fcnt++; fmn = Vector3.Min(fmn, rp[i]); fmx = Vector3.Max(fmx, rp[i]); }
+                    if (cnt > 0 && fcnt > 0)
+                        sb.AppendLine(string.Format(IC, "  {0} paw: verts centre {1} min {2} max {3} | pads n {4} centre {5} min {6} max {7} | sole facing (geometric) {8}",
+                            fn, V(fc / fcnt), V(fmn), V(fmx), cnt, V(c / cnt), V(mn), V(mx), V((c / cnt - fc / fcnt).normalized)));
                 }
                 Object.DestroyImmediate(baked);
             }
