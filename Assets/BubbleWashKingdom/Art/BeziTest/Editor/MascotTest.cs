@@ -11,7 +11,9 @@
 //    root inside SK_Mascot) and optional MascotAnimatorDriver fields -> Captures/mascot_1128/build_log.txt.
 //  - Render Clip Check: rear rig + front eval renders of any clip at any time (lean / turn / jump checks), no save.
 //  - Mascot Views: CaptureTools' mascot-alone M1..M4 renders (for Tools/mascot_owner_sheet.py --accept), no save.
-//  - Revert: shared controller back, offset 0, driver fields back to the values before v6.
+//  - Revert: shared controller back, offset 0, driver fields back to the values before v6, scene bone pose back from scene_pose_backup.json.
+//  - Bake Pose Into Scene (22:50): the live captures show the SAVED bone pose (no re-skin between SampleAnimation and Render), so Build and
+//    this menu sample the effective Slide@0.25 into the scene bones and save; Render Clip Check renders a BakeMesh copy (true pose).
 // Never edits the shared clips / controller / FBX / materials or the main game scenes; v4 / v5 stay the complete fallback.
 using System.Collections.Generic;
 using System.Globalization;
@@ -84,6 +86,104 @@ namespace BubbleWash.MascotLive
 
         static string[] ReadLines(string path) =>
             File.Exists(path) ? File.ReadAllLines(path).Select(x => x.Trim()).Where(x => x.Length > 0 && !x.StartsWith("#")).ToArray() : new string[0];
+
+        // ------------------------------------------------------------------------------------------------ scene pose (22:50 finding)
+        // Live-Editor captures (LeadS2Live Render Set, CaptureMascotViews, Render Clip Check) call SampleAnimation and Camera.Render in the
+        // SAME editor tick: the skinned mesh is not re-skinned in between, so every capture shows the bone pose SAVED in the scene (the
+        // pre-v6 pose with the legs backward), whatever clip was sampled (proof: Captures/mascot_1128/chk_stale/ Slide / Jump / Bump render
+        // identically). Fix inside the test scene only: bake the effective Slide@0.25 into the scene mascot's bones (recorded prefab-instance
+        // overrides, saved), so the next editor tick skins that pose; Revert restores the original bone pose from scene_pose_backup.json.
+        // Play Mode is unaffected (the Animator drives the bones from the override controller every frame).
+        const string PoseBackup = Out + "/scene_pose_backup.json";
+
+        [System.Serializable] class BoneRec { public string path; public Vector3 p; public Quaternion r; public Vector3 s; }
+        [System.Serializable] class PoseRec { public List<BoneRec> bones = new List<BoneRec>(); }
+
+        static Transform[] PoseBones(Animator animator) =>
+            animator.GetComponentsInChildren<Transform>(true).Where(t => t != animator.transform && t.GetComponent<Renderer>() == null).ToArray();
+
+        static void BackupScenePose(Animator animator, StringBuilder log)
+        {
+            if (File.Exists(PoseBackup)) { log.AppendLine("scene pose backup kept: " + PoseBackup); return; }
+            var rec = new PoseRec();
+            foreach (var t in PoseBones(animator))
+                rec.bones.Add(new BoneRec { path = AnimationUtility.CalculateTransformPath(t, animator.transform), p = t.localPosition, r = t.localRotation, s = t.localScale });
+            Directory.CreateDirectory(Out);
+            File.WriteAllText(PoseBackup, JsonUtility.ToJson(rec, true));
+            log.AppendLine("scene pose backup written: " + PoseBackup + " (" + rec.bones.Count + " transforms)");
+        }
+
+        static void RecordBones(Animator animator)
+        {
+            foreach (var t in PoseBones(animator))
+            {
+                if (PrefabUtility.IsPartOfPrefabInstance(t)) PrefabUtility.RecordPrefabInstancePropertyModifications(t);
+                EditorUtility.SetDirty(t);
+            }
+        }
+
+        /// <summary>Samples the Animator's effective clip (overrides applied) into the scene bones and records them (caller saves).</summary>
+        static string BakeScenePose(Animator animator, string clipName, float t)
+        {
+            var clip = animator.runtimeAnimatorController != null
+                ? animator.runtimeAnimatorController.animationClips.FirstOrDefault(c => c != null && c.name == clipName) : null;
+            if (clip == null) return "bake skipped: no clip " + clipName;
+            clip.SampleAnimation(animator.gameObject, t);
+            RecordBones(animator);
+            return "scene pose baked from " + AssetDatabase.GetAssetPath(clip) + " @" + t.ToString(IC);
+        }
+
+        static string RestoreScenePose(Animator animator)
+        {
+            if (!File.Exists(PoseBackup)) return "no scene pose backup - bones left as they are";
+            var rec = JsonUtility.FromJson<PoseRec>(File.ReadAllText(PoseBackup));
+            int n = 0;
+            foreach (var b in rec.bones)
+            {
+                var t = animator.transform.Find(b.path);
+                if (t == null) continue;
+                t.localPosition = b.p; t.localRotation = b.r; t.localScale = b.s; n++;
+            }
+            RecordBones(animator);
+            return "scene pose restored from " + PoseBackup + " (" + n + " transforms)";
+        }
+
+        /// <summary>Renders with the CURRENT bone pose: each enabled skinned renderer under the Animator is replaced by a temporary
+        /// MeshRenderer holding its BakeMesh result (same materials / probes / layer) until Unswap. Never saved.</summary>
+        static List<(SkinnedMeshRenderer smr, GameObject go)> SwapBaked(Animator animator)
+        {
+            var list = new List<(SkinnedMeshRenderer, GameObject)>();
+            foreach (var smr in animator.GetComponentsInChildren<SkinnedMeshRenderer>(false))
+            {
+                if (!smr.enabled || smr.sharedMesh == null) continue;
+                var mesh = new Mesh { name = smr.sharedMesh.name + "_baked", hideFlags = HideFlags.DontSave };
+                smr.BakeMesh(mesh, true);
+                var go = new GameObject(smr.name + "_baked_tmp") { hideFlags = HideFlags.DontSave, layer = smr.gameObject.layer };
+                go.transform.SetPositionAndRotation(smr.transform.position, smr.transform.rotation);
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var mr = go.AddComponent<MeshRenderer>();
+                mr.sharedMaterials = smr.sharedMaterials;
+                mr.shadowCastingMode = smr.shadowCastingMode; mr.receiveShadows = smr.receiveShadows;
+                mr.lightProbeUsage = smr.lightProbeUsage; mr.reflectionProbeUsage = smr.reflectionProbeUsage;
+                mr.probeAnchor = smr.probeAnchor != null ? smr.probeAnchor : smr.transform;
+                mr.renderingLayerMask = smr.renderingLayerMask;
+                smr.enabled = false;
+                list.Add((smr, go));
+            }
+            return list;
+        }
+
+        static void Unswap(List<(SkinnedMeshRenderer smr, GameObject go)> list)
+        {
+            foreach (var (smr, go) in list)
+            {
+                if (smr != null) smr.enabled = true;
+                if (go == null) continue;
+                var mf = go.GetComponent<MeshFilter>();
+                if (mf != null && mf.sharedMesh != null) Object.DestroyImmediate(mf.sharedMesh);
+                Object.DestroyImmediate(go);
+            }
+        }
 
         // ------------------------------------------------------------------------------------------------ model measurement
         class Model
@@ -619,6 +719,9 @@ namespace BubbleWash.MascotLive
                     }
                     so.ApplyModifiedPropertiesWithoutUndo();
                 }
+                // 22:50: the live-Editor captures show the SAVED bone pose (no re-skin between SampleAnimation and Render) -> bake it
+                BackupScenePose(animator, log);
+                log.AppendLine(BakeScenePose(animator, "Slide", t0));
                 EditorSceneManager.MarkSceneDirty(scene);
                 EditorSceneManager.SaveScene(scene);
                 log.AppendLine("scene saved");
@@ -647,6 +750,7 @@ namespace BubbleWash.MascotLive
                 animator.transform.localPosition = Vector3.zero;
                 EditorUtility.SetDirty(animator); EditorUtility.SetDirty(animator.transform);
                 log.AppendLine("controller -> " + BaseCtrlPath + ", offset -> 0");
+                log.AppendLine(RestoreScenePose(animator));
             }
             var drv = runner != null ? runner.GetComponent<MascotAnimatorDriver>() : null;
             if (drv != null)
@@ -659,6 +763,31 @@ namespace BubbleWash.MascotLive
             EditorSceneManager.SaveScene(scene);
             Directory.CreateDirectory(Out);
             File.WriteAllText(Out + "/revert_log.txt", log.ToString());
+        }
+
+        // ------------------------------------------------------------------------------------------------ Bake Pose Into Scene
+        // Captures/mascot_1128/bake_tag.txt (optional): line 1 "Clip@time" (default Slide@0.25, from the Animator's controller incl. overrides).
+        [MenuItem("Bubble Wash/Mascot Test/Bake Pose Into Scene (bezi01)")]
+        public static void BakePoseMenu()
+        {
+            if (!InBezi()) return;
+            var scene = EditorSceneManager.GetActiveScene();
+            var log = new StringBuilder("BAKE POSE at " + System.DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", IC) + "\n");
+            try
+            {
+                var animator = MascotAnimator(Runner());
+                if (animator == null) { log.AppendLine("no mascot animator"); return; }
+                var tag = ReadLines(Out + "/bake_tag.txt");
+                var p = (tag.Length > 0 ? tag[0] : "Slide@0.25").Split('@');
+                float t = p.Length > 1 ? float.Parse(p[1], IC) : 0.25f;
+                BackupScenePose(animator, log);
+                log.AppendLine(BakeScenePose(animator, p[0].Trim(), t));
+                EditorSceneManager.MarkSceneDirty(scene);
+                EditorSceneManager.SaveScene(scene);
+                log.AppendLine("scene saved");
+            }
+            catch (System.Exception e) { log.AppendLine("ERROR " + e); Debug.LogException(e); }
+            finally { Directory.CreateDirectory(Out); File.WriteAllText(Out + "/bake_log.txt", log.ToString()); }
         }
 
         // ------------------------------------------------------------------------------------------------ Render Clip Check
@@ -690,9 +819,12 @@ namespace BubbleWash.MascotLive
                     float t = p.Length > 1 ? float.Parse(p[1], IC) : 0.25f;
                     var clip = clips.FirstOrDefault(c => c != null && c.name == p[0]);
                     if (clip == null) { File.AppendAllText(outDir + "/missing.txt", item + "\n"); continue; }
+                    // 22:50: render the TRUE sampled pose (baked mesh swap); the skinned renderer itself would show the saved pose
                     CallS2("PoseRig", runner, cam, d, 720f / 1280f);
                     clip.SampleAnimation(animator.gameObject, t);
-                    CaptureTools.Render(cam, 720, 1280, string.Format(IC, "{0}/rig_{1}_{2:0.00}_9x16.png", outDir, p[0], t));
+                    var sw = SwapBaked(animator);
+                    try { CaptureTools.Render(cam, 720, 1280, string.Format(IC, "{0}/rig_{1}_{2:0.00}_9x16.png", outDir, p[0], t)); }
+                    finally { Unswap(sw); }
                     CallS2("PoseRig", runner, cam, d, 16f / 9f);
                     clip.SampleAnimation(animator.gameObject, t);
                     Vector3 fwd = Vector3.ProjectOnPlane(runner.Frame.forward, Vector3.up).normalized;
@@ -700,7 +832,9 @@ namespace BubbleWash.MascotLive
                     Vector3 cp = runner.transform.position + fwd * fp[0] + Vector3.up * fp[1];
                     cam.transform.SetPositionAndRotation(cp, Quaternion.LookRotation(tgt - cp, Vector3.up));
                     cam.fieldOfView = fp[3];
-                    CaptureTools.Render(cam, 1280, 720, string.Format(IC, "{0}/front_{1}_{2:0.00}_16x9.png", outDir, p[0], t));
+                    sw = SwapBaked(animator);
+                    try { CaptureTools.Render(cam, 1280, 720, string.Format(IC, "{0}/front_{1}_{2:0.00}_16x9.png", outDir, p[0], t)); }
+                    finally { Unswap(sw); }
                 }
                 File.WriteAllText(outDir + "/DONE.txt", "done " + System.DateTime.Now.ToString("HH:mm:ss", IC));
             }
