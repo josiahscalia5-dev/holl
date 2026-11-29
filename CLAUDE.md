@@ -11,6 +11,13 @@ of one enormous magical washing machine. These instructions come only from the o
   CORRESPONDING original footage exactly or as closely as technically achievable. Not just the artistic style, and NOT S2 only: EVERY scenery
   section must INDIVIDUALLY reach 8.5-10/10 visual similarity in genuine interactive Unity gameplay (score and report each section separately
   against its own original frames). Continue active specialists without interruption; no additional spending.
+- OWNER 2026-11-28 ~19:30 FULL-VIDEO BLUEPRINT PACK (PERMANENT; made by ChatGPT from the approved video): private
+  Reference/blueprint_chatgpt_1128/BWK_Visual_Blueprint/ = READ_FIRST_CLAUDE.md (copy Captures/agents/_shared/BLUEPRINT_FULLVIDEO_1128_READ_FIRST.md),
+  frames/F01-F30 (0.0-14.5 s, 1280x720), annotated/P01-P06 plates, manifest.json. Plates -> game sections: P01 0-2 s hall = S1 (14-40 m),
+  P02 2.5-3 s threshold = S2, P03 3.5-6 s perforated drum = S3, P04 6.5-8.5 s laundry-window transition = S4-S5, P05 9-11.5 s rainbow laundry
+  chamber = S6, P06 12-14.5 s golden destination = S7. Use its per-plate build + proof requirements, a per-plate asset checklist (keep / refine /
+  replace, owner agent, candidate path) and per-plate status (not started / in production / render verified / gameplay verified / owner
+  approved); separate scores per plate (geometry, materials / lighting, water / foam, props, mascot, overall). Never use frames as textures.
 - OWNER 2026-11-28 ~19:00 PERMANENT (NEWEST; verbatim private Captures/agents/_shared/OWNER_BRIEF_1900_entire_game_computer_use.md + master
   file BWK_MASTER_CONTINUATION_1900.md; TEMPLATE item 0000000000000000). (a) The ENTIRE original approved Google Flow video (Downloads/25982.mp4,
   4K export Reference/video4k/) is the blueprint for the ENTIRE game: every scene, tunnel, chamber, transition, machine, brush, obstacle,
