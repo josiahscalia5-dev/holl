@@ -5,6 +5,10 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-11-28 ~20:42 STRICT S4-S5 DIRECTIVE (NEWEST; verbatim private Captures/agents/_shared/OWNER_BRIEF_2042_S4S5_strict_reconstruction.txt): 12-point
+  reconstruction of the WHOLE 7.00-7.50 s composition (porthole, cyan + pink liquid glass tubes, panels, perforations, rings, stars, rails, water,
+  feet splashes, foam, local light, composition incl. collectible proportions) with fresh dimensional editable meshes - never thin neon / primitives /
+  flat textures; 7.5-8.0 next then 8.5-10; the same standard for EVERY section; preserve gameplay.
 - OWNER 2026-11-28 ~19:25 PERMANENT CLARIFICATION (NEWEST; verbatim private Captures/agents/_shared/OWNER_BRIEF_1925_every_section.txt; TEMPLATE
   item 00000000000000000): the ENTIRE original approved Google Flow video is the blueprint for EVERY scene of the game from beginning to end -
   the actual scenery, architecture, machinery, obstacles, water, lighting, character movements and transitions of EACH section must match the
