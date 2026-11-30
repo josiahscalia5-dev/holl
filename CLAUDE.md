@@ -5,6 +5,11 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-11-30 ~17:40 (NEWEST): VISUAL MATCH FIRST, technical method second ("I'm not worried about the camera ... worry about the
+  visual ... take screenshots of part of the scenery of each part of my approved video and make an image"). Screenshots / crops of the
+  approved video MAY now be used as scenery images (murals / textures) in the protected copy scenes wherever 3D cannot match it - this
+  lifts the older "never use frames as textures / backgrounds" rule for that purpose. Such files stay PRIVATE (Art/Projected/,
+  Scenes/Private/, Captures/, Reference/ - gitignored, never pushed). Gameplay camera, gameplay, collisions and coins stay unchanged.
 - OWNER 2026-11-30 ~15:20 (NEWEST; verbatim private Captures/agents/_shared/OWNER_BRIEF_1520_claudia_mandatory_reconstruction.txt; package
   Reference/claudia_strict_1130/): MANDATORY VISUAL RECONSTRUCTION brief (to Claudia; the same pack also goes to Codex + Antigravity): match
   the WHOLE approved video scene by scene inside the EXISTING playable game - arrows 01-28 + groups 01A-01E / 02-12, asset crops A01-A10,
