@@ -1,0 +1,102 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: M_Water_Tunnel_fv1
+  m_Shader: {fileID: 4800000, guid: 409053e4a80a6694fbd381366f77eaa6, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _Absorb: 0.6
+    - _CausticAmount: 0.26
+    - _CenterGlow: 0.06
+    - _ChevronEndX: 0.38
+    - _ChevronGlow: 1.24
+    - _ChevronHalfLen: 0.25
+    - _ChevronHalfWidth: 0.5
+    - _ChevronOffset: 0
+    - _ChevronScale: 1.35
+    - _ChevronSpacing: 1.1
+    - _ChevronStart: 5.9
+    - _ChevronThick: 0.36
+    - _ChevronWidth: 0.5
+    - _Depth: 0.22
+    - _DepthContrast: 0.55
+    - _DetailStrength: 0.85
+    - _EdgeFoam: 0.6
+    - _EdgeTintAmount: 0.42
+    - _FlowLineDensity: 1.5
+    - _FlowLines: 0.2
+    - _FlowSpeed: 7.5
+    - _FoamStreakDensity: 0.9
+    - _FoamStreaks: 0.18
+    - _FresnelBoost: 0.18
+    - _GlossLines: 0.62
+    - _Glow: 0.18
+    - _HueLock: 0.85
+    - _HueLockLow: 0.8
+    - _HueLowStart: 165
+    - _HueTarget: 210
+    - _NearBrighten: 0.04
+    - _OutFlowLines: 0.34
+    - _OutFoamStreaks: 0.25
+    - _OutGlossLines: 0.65
+    - _OutHueLockLow: 0.7
+    - _OutHueLowStart: 172
+    - _OutHueTarget: 222
+    - _OutNearBrighten: 0
+    - _OutStreakAmount: 0.25
+    - _PatchAmount: 0.46
+    - _RainbowAmount: 0.44
+    - _ReflectBoost: 0.76
+    - _RippleStrength: 1.45
+    - _S2OpticsPreview: 1
+    - _S2ZoneEnd: 60
+    - _S2ZoneFade: 8
+    - _S2ZoneStart: -10000
+    - _Smoothness: 0.62
+    - _SparkleAmount: 1.35
+    - _StreakAmount: 0.06
+    - _StreakDensity: 1.15
+    - _Translucency: 0.3
+    - _VTile: 4
+    - _WaveHeight: 0.025
+    - _WeaveAmp: 0.5
+    - _WeaveLen: 17
+    - _WeaveZero: 103.09
+    - _Width: 3.6
+    m_Colors:
+    - _CausticColor: {r: 0.78, g: 0.86, b: 1, a: 1}
+    - _ChevronColor: {r: 0.5, g: 0.93, b: 0.97, a: 1}
+    - _CrestColor: {r: 0.62, g: 0.76, b: 0.98, a: 1}
+    - _DeepColor: {r: 0.02, g: 0.22, b: 0.78, a: 1}
+    - _EdgeTint: {r: 0.9019608, g: 0.41568628, b: 0.78431374, a: 1}
+    - _FoamStreakColor: {r: 0.9019608, g: 0.9490196, b: 1, a: 1}
+    - _OutCausticColor: {r: 0.5, g: 0.66, b: 1, a: 1}
+    - _OutCrestColor: {r: 0.14, g: 0.58, b: 0.95, a: 1}
+    - _OutDeepColor: {r: 0.02, g: 0.22, b: 0.78, a: 1}
+    - _OutReflectTint: {r: 0.36, g: 0.7, b: 1, a: 1}
+    - _ReflectTint: {r: 0.5254902, g: 0.8, b: 1, a: 1}
+    - _ShallowColor: {r: 0.03, g: 0.6, b: 0.98, a: 1}
+    - _StreakColor: {r: 0.93333334, g: 0.972549, b: 1, a: 1}
+    - _TurquoiseColor: {r: 0.05, g: 0.72, b: 0.98, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
