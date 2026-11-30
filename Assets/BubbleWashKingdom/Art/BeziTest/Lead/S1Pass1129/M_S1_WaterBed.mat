@@ -25,13 +25,13 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _CentreBoost: 0.15
+    - _CentreBoost: 0.18
     - _LightAmount: 0.2
     - _VTile: 4
     - _Variation: 0.12
-    - _Width: 3.85
+    - _Width: 3.8
     m_Colors:
-    - _BedColor: {r: 0.46, g: 0.92, b: 1, a: 1}
-    - _EdgeColor: {r: 0.68, g: 0.94, b: 1, a: 1}
+    - _BedColor: {r: 0.56, g: 0.94, b: 1, a: 1}
+    - _EdgeColor: {r: 0.78, g: 0.95, b: 1, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
