@@ -163,14 +163,14 @@ def generate():
     head = f"<!-- AUTO-GENERATED {now} by Tools/agent_handoffs.py (refreshed every 5 minutes by the ONE autosave loop) - do not edit by hand -->\n"
     status = common_status()
     mascot_note = "Captures/assets_1130/FOR_CODEX_MASCOT_ASSETS_1130.md" if exists("Captures/assets_1130/FOR_CODEX_MASCOT_ASSETS_1130.md") \
-        else "Captures/assets_1130/NOTES.md (asset run still in progress; the integration note appears as FOR_CODEX_MASCOT_ASSETS_1130.md)"
+        else "Captures/assets_1130/fur/NOTES.md, knit/NOTES.md and face/NOTES.md (asset run wf_5d1c1ea6-86e still in progress; the integration note appears as Captures/assets_1130/FOR_CODEX_MASCOT_ASSETS_1130.md)"
 
     codex = head + section(
         "Handoff for CODEX (you drive the Unity project)",
         f"""You are Codex, continuing the Bubble Wash Kingdom game in C:/Users/josia/thanksgiving. The owner chose **you to drive Unity**
 (2026-11-30 06:15). Claude and Google Antigravity stay out of Unity; Claude prepares assets outside Unity and keeps the recovery files.
 Start by reading: Captures/handoff/FOR_CODEX_FROM_CLAUDE_1130.md (reusable finished work in Claude's test scene: Uber water, repaired
-Splat2Mesh machinery, colour pass, splash fans - each with an installer + exact undo) and {mascot_note} (new mascot fur / knit / pom-pom assets
+Splat2Mesh machinery, colour pass, splash fans - each with an installer + exact undo) and {mascot_note} (new mascot fur / paw soles / knit hat / star patch / pom-pom / face assets
 made in Blender for YOUR materials Rose plush / RosePile.shader, Lavender pom, Knit 5-7). Then continue your visual pass in your scene toward the
 approved 3.00 s screen, biggest gaps first, with real Unity side-by-sides against Reference/frames4k_720/f_03.00s.png.""",
         status)
