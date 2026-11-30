@@ -5,6 +5,12 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-11-30 ~06:20 (NEWEST; verbatim private Captures/agents/_shared/OWNER_BRIEF_0620_six_screens_visual_only.txt): the six approved
+  target screens Captures/agents/_shared/owner_screens_1130/screen_1..6.jpg (= video 14.00 / 7.50 / 3.00 / 4.00 / 1.50 / 0.00 s) - the game must
+  look "pretty much identical", >= 8.5/10, VISUAL POLISH over technical concerns. Priority: (1) the pink character as in screen_2 (fur, face,
+  knit beanie with a yellow star patch, pom-pom), (2) neon stars, (3) water, (4) socks / rainbow porthole, (5) the machine on the left, (6) the
+  glass tubes in the corner, (7) the purple machine, (8) water + white foam, (9) the glossy pink rails. Codex integrates in Unity; Claude
+  builds polished assets outside Unity (Captures/assets_1130/).
 - OWNER 2026-11-30 ~06:40 (NEWEST): "save everything ... for Codex, Claudia, my other Claude account that has credits, and Google Antigravity (and
   maybe ChatGPT) ... every 5 minutes ... download in the chat". DONE: Tools/agent_handoffs.py, called by Tools/recovery_checkpoint.py in every
   5-minute autosave cycle, writes Captures/handoff/agents/HANDOFF_FOR_{CODEX,CLAUDE_NEXT_ACCOUNT,ANTIGRAVITY,CHATGPT}.md + ALL_AGENTS_HANDOFF.md,

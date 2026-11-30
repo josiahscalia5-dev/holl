@@ -99,6 +99,19 @@ with a close video-like camera, and Claude's test scene with better water / tunn
 fluffy silhouette, video-matched glow / colour (bulbs, stars, soft bloom, saturated pink / cyan / violet, no washed-out pastel), big milky
 splash sheets at both feet, wide glossy pink rails."""
 
+TARGETS = """## The owner's six approved target screens (2026-11-30 06:20) - make the real game look like THESE (>= 8.5/10, visual polish first)
+Files: Captures/agents/_shared/owner_screens_1130/screen_1..6.jpg (4K), owner text: Captures/agents/_shared/OWNER_BRIEF_0620_six_screens_visual_only.txt
+- screen_6 = 0.00 s opening hall (pink console with shirt screen left, striped pink / sky-blue / white roller brush, gold door, paw pillar right)
+- screen_5 = 1.50 s hall (roller, coins, purple gem, glossy rainbow-pink rails, blue water with cyan chevrons, foam banks)
+- screen_3 = 3.00 s tunnel entrance, rear view (THE hero gameplay screen: perforated purple drum, gold bulb rings, neon stars, milky splash)
+- screen_4 = 4.00 s drum, mascot facing the camera (big glossy eyes, open smile, blush; beanie with a YELLOW STAR PATCH)
+- screen_2 = 7.50 s laundry window = THE character reference (3/4 front) + rainbow porthole with socks, clear glass tube with pink liquid
+- screen_1 = 14.00 s golden finish (gold bulb ring with star burst, rainbow sock porthole left, milky crown splash, neon stars)
+OWNER PRIORITY ORDER: (1) the pink character as in screen_2 (fur, face, knit beanie with star patch, pom-pom), (2) neon stars, (3) water,
+(4) socks / rainbow porthole, (5) the machine on the left (porthole machine, pink console), (6) the glass tubes in the corner, (7) the purple
+machine, (8) water + white foam banks, (9) the glossy pink rails. "Don't worry about the technical part - only how polished the screens are"
+(laptop safety rules below still apply)."""
+
 RULES = """## Shared rules on this laptop (Intel N150, 8 GB RAM, integrated graphics)
 - ONE agent drives the Unity project at a time. Owner decision 2026-11-30 06:15: **Codex drives Unity**. Claude and Antigravity do NOT open
   Unity, run Unity batch jobs or edit Unity scenes / assets unless the owner reassigns it.
@@ -129,7 +142,7 @@ PATHS = """## Key paths (C:/Users/josia/thanksgiving)
 
 
 def section(title, intro, extra=""):
-    return "\n".join([f"# {title}", "", intro.strip(), "", GOAL, "", RULES, "", PATHS, "", extra.strip(), ""])
+    return "\n".join([f"# {title}", "", intro.strip(), "", GOAL, "", TARGETS, "", RULES, "", PATHS, "", extra.strip(), ""])
 
 
 def common_status():
@@ -192,6 +205,9 @@ Unity project since 2026-11-30 06:15), Claude (assets outside Unity, recovery fi
 passes; now review / planning). Use this summary to give clear, honest advice; ask the owner for screenshots when you need to see the game.""",
         "",
         GOAL,
+        "",
+        TARGETS.replace("Files: Captures/agents/_shared/owner_screens_1130/screen_1..6.jpg (4K), owner text: "
+                        "Captures/agents/_shared/OWNER_BRIEF_0620_six_screens_visual_only.txt", "(ask the owner to attach the six screens)"),
         "",
         """## What has been tried (short)
 - Many AI 3D / world generators (Marble, OTOY Marble 2, Hyper3D Rodin WorldGen, Mira-Scene, TRELLIS, Echo-2 GLB, WorldBuilder, HunyuanWorld,
