@@ -32,22 +32,22 @@ Material:
     - _DstBlend: 10
     - _FormShade: 0
     - _GlintAmount: 0.5
-    - _Glow: 0.05
+    - _Glow: 0.06
     - _HotBoost: 0.6
     - _HotFar: 3.5
     - _HotNear: 3
     - _Metallic: 0
-    - _MilkAlpha: 0.88
-    - _MilkEdgeAlpha: 0.22
+    - _MilkAlpha: 0.91
+    - _MilkEdgeAlpha: 0.28
     - _MilkGlass: 1
-    - _MilkSoft: 0.5
+    - _MilkSoft: 0.62
     - _MilkWet: 0
     - _Mode: 6
-    - _ReflectBoost: 1.15
+    - _ReflectBoost: 1.2
     - _RimPower: 2
-    - _RimStrength: 0.85
+    - _RimStrength: 0.88
     - _Smoothness: 0.35
-    - _SpecStrength: 1.85
+    - _SpecStrength: 2
     - _SrcBlend: 5
     - _StitchU: 64
     - _StitchV: 26
@@ -63,7 +63,7 @@ Material:
     - _ColorA: {r: 1, g: 1, b: 1, a: 1}
     - _ColorB: {r: 0.24, g: 0.84, b: 0.98, a: 1}
     - _ColorC: {r: 0.54999995, g: 0.29999998, b: 0.85, a: 1}
-    - _MilkThin: {r: 0.5, g: 0.86, b: 0.99, a: 1}
-    - _ShadowColor: {r: 0.56, g: 0.8, b: 0.97, a: 1}
+    - _MilkThin: {r: 0.52, g: 0.87, b: 0.99, a: 1}
+    - _ShadowColor: {r: 0.58, g: 0.82, b: 0.98, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

@@ -26,28 +26,28 @@ Material:
     m_Ints: []
     m_Floats:
     - _BumpScale: 6
-    - _BumpStrength: 1.35
-    - _Glow: 0.05
+    - _BumpStrength: 1.3
+    - _Glow: 0.13
     - _KnitSoft: 0.8
     - _Metallic: 0
     - _Mode: 2
     - _PurlDepth: 1.8
-    - _RimPower: 2.5
-    - _RimStrength: 0.85
+    - _RimPower: 2.4
+    - _RimStrength: 0.92
     - _Smoothness: 0.05
     - _StitchU: 44
     - _StitchV: 52
     - _StripeWidth: 0
     - _Stripes: 4
     - _VioletLift: 1
-    - _WoolAbsorb: 0.48
+    - _WoolAbsorb: 0.6
     - _Wrap: 0.5
-    - _YarnRelief: 1.25
+    - _YarnRelief: 1.22
     m_Colors:
-    - _ColorA: {r: 0.49, g: 0.16, b: 0.76, a: 1}
-    - _ColorB: {r: 0.49, g: 0.16, b: 0.76, a: 1}
+    - _ColorA: {r: 0.58, g: 0.24, b: 0.85, a: 1}
+    - _ColorB: {r: 0.58, g: 0.24, b: 0.85, a: 1}
     - _ColorC: {r: 0.54999995, g: 0.29999998, b: 0.85, a: 1}
-    - _FuzzColor: {r: 1, g: 0.88, b: 1, a: 1}
+    - _FuzzColor: {r: 1, g: 0.9, b: 1, a: 1}
     - _ShadowColor: {r: 0.62, g: 0.62, b: 0.95, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
