@@ -39,7 +39,7 @@ Material:
     - _FresnelPower: 2
     - _Glow: 1.1
     - _HaloBoost: 1
-    - _Intensity: 0.7
+    - _Intensity: 0.88
     - _Iridescence: 0.03
     - _IridescenceScale: 1.6
     - _ProbeBakeDim: 1
