@@ -113,8 +113,13 @@ machine, (8) water + white foam banks, (9) the glossy pink rails. "Don't worry a
 (laptop safety rules below still apply)."""
 
 RULES = """## Shared rules on this laptop (Intel N150, 8 GB RAM, integrated graphics)
-- ONE agent drives the Unity project at a time. Owner decision 2026-11-30 06:15: **Codex drives Unity**. Claude and Antigravity do NOT open
-  Unity, run Unity batch jobs or edit Unity scenes / assets unless the owner reassigns it.
+- CONTROLLING OWNER DECISION 2026-11-30 ~18:50 (old-scene lockout; full rule = the first owner bullet in CLAUDE.md): the original 15 s video
+  is the ONLY visual source. bezi01 (S2v1_Test_bezi01.unity + copies) and the old auto-built Hall_00 / Slide_00 / Tunnel_00 / MouthWall /
+  corridor are REJECTED as a visual source (read-only references + backups only). "Preserve / reuse" = working gameplay and assets that pass a
+  direct crop comparison against the video ONLY. New visual work ONLY in Scenes/Private/BWK_VideoRebuild_S1.unity (empty scene + gameplay
+  allow-list + deny-list guard); never run cl2_entrance / cl3_curve / cl4_pass1 / fv1_* / SceneBuilder.BuildAllBatch / S2ArtPass for it.
+- ONE agent drives the Unity project at a time. Owner 2026-11-30 15:20: the Claudia (Claude) session drives Unity; the Codex app was
+  uninstalled 2026-11-30 ~16:20 at the owner's request. Other agents do NOT open Unity, run Unity batch jobs or edit scenes while it works.
 - One heavy Unity or Blender process at a time (Unity via Tools/heavy_lock.sh -> Logs/heavy.lock; Blender via Captures/studio_1128/with_lock.sh;
   Claude's asset jobs wait while any Unity Editor runs). Never open the project in two Unity instances.
 - Exactly ONE autosave loop: Tools/autosave.sh 300 (every 5 min: chat export, recovery files, these handoffs, a push of the working tree to the
@@ -181,8 +186,9 @@ approved 3.00 s screen, biggest gaps first, with real Unity side-by-sides agains
         """You are Claude (the owner calls you Claudia), taking over as lead in a new Code session opened in C:/Users/josia/thanksgiving.
 FIRST: verify exactly ONE `Tools/autosave.sh 300` loop runs (start one only if none runs: PowerShell Start-Process bash Tools/autosave.sh 300,
 hidden), write a new STATE block at the top of Captures/handoff/NEXT_ACCOUNT_START.md, run Tools/export_chat.py once. CURRENT ROLE: the owner
-chose Codex to drive Unity (2026-11-30 06:15) - do NOT open Unity or edit Unity scenes; prepare assets outside Unity on request (Blender jobs only
-through Captures/assets_1130/blender_when_free.sh), keep the recovery files and these handoffs current, give honest answers. The complete
+gave the Unity turn to Claudia (2026-11-30 15:20; the Codex app was uninstalled ~16:20). Follow the 18:50 OLD-SCENE LOCKOUT (first owner bullet
+in CLAUDE.md): new visual work only in Scenes/Private/BWK_VideoRebuild_S1.unity, never bezi01 as a visual source. One agent edits the project
+at a time (check the newest STATE block and Logs/heavy.lock first); keep the recovery files and these handoffs current, give honest answers. The complete
 ready-to-paste prompt (every owner rule + full history) follows below this status.""",
         status + "\n\n---\n\n# FULL READY-TO-PASTE CLAUDE PROMPT (auto-rendered)\n\n" + claude_prompt)
 
@@ -190,10 +196,11 @@ ready-to-paste prompt (every owner rule + full history) follows below this statu
         "Handoff for GOOGLE ANTIGRAVITY",
         """You are Google Antigravity, helping on the Bubble Wash Kingdom game in C:/Users/josia/thanksgiving. On 2026-11-29 18:42-20:43 you
 made S1 passes v1-v3 in the test scene S2v1_Test_bezi01.unity (water bed, rails, foam, door, glassy splash material, mascot material clones,
-bubbles, coins, local post profile; installers + exact undo in Captures/s1_pass_1129/). Since 2026-11-30 06:15 the owner has **Codex driving
-Unity**: do NOT open Unity, run Unity batch jobs or edit scenes / assets unless the owner tells you otherwise. Useful work for you now: review
-the newest Codex renders (Captures/CodexPortraitReview/) against the approved 3.00 s frame and give honest, concrete fixes; plan or prepare
-non-Unity material only when asked. When you write a status, add a "## STATE <time> (Antigravity ...)" block at the top of
+bubbles, coins, local post profile; installers + exact undo in Captures/s1_pass_1129/). Since 2026-11-30 15:20 the owner has the **Claudia (Claude)
+session driving Unity** (the Codex app was uninstalled ~16:20): do NOT open Unity, run Unity batch jobs or edit scenes / assets unless the owner
+tells you otherwise. CONTROLLING 18:50 OLD-SCENE LOCKOUT: bezi01 and the old auto-built hall / slide / tunnel are REJECTED as a visual source;
+new visual work only in Scenes/Private/BWK_VideoRebuild_S1.unity. Useful work for you now: review Claudia's newest renders against the
+approved video and give honest, concrete fixes; plan or prepare non-Unity material only when asked. When you write a status, add a "## STATE <time> (Antigravity ...)" block at the top of
 Captures/handoff/NEXT_ACCOUNT_START.md (below the AUTO-STATUS block) so every agent sees it, and give honest scores (no inflation).""",
         status)
 

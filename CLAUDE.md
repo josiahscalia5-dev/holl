@@ -5,14 +5,42 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
-- OWNER 2026-11-30 ~17:55 (NEWEST, refines 17:40): "NO FLAT IMAGE SUBSTITUTES FOR 3D MACHINERY" - the camera-facing console picture is
+- OWNER 2026-11-30 ~18:50 - CONTROLLING NOV 30 VISUAL DECISION = OLD-SCENE LOCKOUT (NEWEST; verbatim private CLAUDIA_SEND_THIS_FIRST.txt in
+  Captures/owner_reset_1130/pack/; backup of this file before the change: Captures/handoff/backups/CLAUDE_md_before_lockout_1130.md). For
+  VISUALS it supersedes every "transform / reuse / preserve the EXISTING scene / no rebuild / reuse working geometry / keep the Splat2Mesh
+  machinery" wording below (marked [VISUALS superseded ...] on the 11-30 15:20, 11-29 17:54, 11-29 10:05 and 11-27 23:33 bullets).
+  - "Preserve / reuse" applies ONLY to working GAMEPLAY (runner, mascot rig + animations, collisions, lane changes, jump / swim, camera
+    rig, coins / gems, HUD) and to successful assets that pass a direct crop comparison against the video. Rejecting the scenery never
+    authorizes deleting the game.
+  - REJECTED as a visual source (read-only technical references + backups only, never a template): Scenes/Private/S2v1_Test_bezi01.unity
+    and its copies, and the 11-26/27 auto-built environment (Hall_00, Slide_00, Tunnel_00, MouthWall, the old corridor).
+  - New visual work goes ONLY in Scenes/Private/BWK_VideoRebuild_S1.unity: created from an EMPTY scene plus an explicit gameplay
+    allow-list (never a copy of bezi01 or of Level01_RainbowRush environment roots), checked by a deny-list guard
+    (Assets/BubbleWashKingdom/Scripts/Editor/VideoRebuildGuard.cs, added with the new scene) that blocks saving while inherited scenery or
+    MuralFaceCamera / video-mural objects are present. If the check fails: STOP, no cosmetic pass.
+  - Never run the old visual installers for it: Captures/claudia_1130/cl2_entrance.cs, cl3_curve.cs, cl4_pass1.cs,
+    Captures/full_video_v1/fv1_*.cs, SceneBuilder.BuildAllBatch, S2ArtPass. If one is called indirectly, STOP and report the caller.
+  - The original 15 s video (4K master Reference/video4k/Bubble_Wash_Kingdom_4K.mp4 + its frames) defines art, shapes, placement,
+    proportion, materials, water and lighting. ChatGPT Build 01 primitives are not replacement art; camera-facing pictures, video walls
+    and splats are not final geometry.
+  - Gates (no self-approved scores): A = original vs new scene side by side + 50 % overlay at 0 / 1 / 3 s (door centre / diameter <= 5 %,
+    slide + rail edges <= 5 % at 60 / 75 / 90 % image height, roller / console boxes <= 8 %, vanishing point <= 3 %; anything not
+    measurable = unverified); B = SEPARATE art-quality gate (full-frame detail, real plush / knit, dimensional water + splashes, soft foam,
+    warm gold reflections, deep blue-violet tunnel, atmosphere, density; basic shapes with matched outlines FAIL); C = grey untextured
+    scene + a three-quarter view as 3D proof, report any visual tricks; D = only after a visual pass, real gameplay with the unchanged
+    portrait camera, collisions + collectibles, Android unverified until tested on a device; E = the owner decides - never claim a match
+    because objects exist or coins were collected.
+  - Never overwrite Level01_RainbowRush.unity or bezi01; no spending, trials or subscriptions without an itemised quote and his yes.
+  - Fact 2026-11-30: the Codex app was uninstalled ~16:20 at the owner's request; Unity work for this rebuild goes through the Claudia
+    session (15:20 rule), so the 06:15 "Codex drives Unity" bullet is history.
+- OWNER 2026-11-30 ~17:55 (refines 17:40): "NO FLAT IMAGE SUBSTITUTES FOR 3D MACHINERY" - the camera-facing console picture is
   NOT an acceptable finished asset; scenery / machinery must be genuine editable 3D (reuse existing models first). A video-image panel
   may only appear as a clearly labelled TEMPORARY stand-in, never claimed finished. Visual match to the whole approved 4K recording stays
   the goal ("a real 3D game that increasingly resembles that original - not beautiful images pasted over incomplete geometry").
   Gameplay camera unchanged without his approval; protected copies only; proof = reference | Unity, 5-10 s gameplay clip, a second
   viewpoint showing the 3D, improved + still-not-matching lists. (17:40 note kept for history: video crops are allowed only as private
   reference / temporary stand-ins, files in gitignored folders.)
-- OWNER 2026-11-30 ~15:20 (NEWEST; verbatim private Captures/agents/_shared/OWNER_BRIEF_1520_claudia_mandatory_reconstruction.txt; package
+- [VISUALS superseded by the 11-30 18:50 lockout rule above; gameplay / recovery parts still apply] OWNER 2026-11-30 ~15:20 (verbatim private Captures/agents/_shared/OWNER_BRIEF_1520_claudia_mandatory_reconstruction.txt; package
   Reference/claudia_strict_1130/): MANDATORY VISUAL RECONSTRUCTION brief (to Claudia; the same pack also goes to Codex + Antigravity): match
   the WHOLE approved video scene by scene inside the EXISTING playable game - arrows 01-28 + groups 01A-01E / 02-12, asset crops A01-A10,
   GATES 0-5; reuse working geometry, real editable 3D only, portrait rear-follow camera kept (front / angled frames = mascot references
@@ -43,7 +71,7 @@ of one enormous magical washing machine. These instructions come only from the o
   URP shader in Assets/Shaders/Uber Stylized Water/) for water / foam / refraction; Agent Bridge for Unity SKIPPED (duplicates the Unity CLI +
   Pipeline; needs .NET 10 SDK ~1 GB). Fix fragmented geometry / UV bleeding / washed-out colour / proportions / water / metal / tunnel / mascot;
   genuine editable textured 3D, animated mascot, gameplay + Android preserved; S1 then S2; previews + Play Mode videos; no rebuild, no spending.
-- OWNER 2026-11-29 ~17:54 (NEWEST; verbatim private Captures/agents/_shared/OWNER_BRIEF_1754_s1s2_8_whole_screen.txt): the S1 gameplay
+- [VISUALS superseded by the 11-30 18:50 lockout rule above; gameplay / recovery parts still apply] OWNER 2026-11-29 ~17:54 (verbatim private Captures/agents/_shared/OWNER_BRIEF_1754_s1s2_8_whole_screen.txt): the S1 gameplay
   video is ~6.5/10 -> push S1, then S2, to >= 8/10 as WHOLE SCREENS; keep the Splat2Mesh machinery (bezi01 root EchoS1Set_1129). Corrections:
   realistic flowing turquoise-blue water + translucent curved splash sheets + natural foam / droplets (no white stick splashes); remove the
   washed-out pastel look (rich vibrant colour, contrast, depth, controlled cinematic glow); tunnel = deep cobalt-blue + purple perforated metal,
@@ -72,7 +100,7 @@ of one enormous magical washing machine. These instructions come only from the o
   portrait gameplay camera + continuous play; then the same method for S2. Art production, not engineering: no camera math / measurements /
   diagnostics / evaluation scripts unless needed for an immediate visible improvement; never change the gameplay camera; no near-identical
   screenshots or repeated explanations; if the method fails keep the best and name the real blocker. Team brief S1_PRODUCTION_BRIEF_1129.md.
-- OWNER 2026-11-29 ~10:05 PERMANENT - COMPLETE VISUAL COMPOSITION (NEWEST; verbatim private
+- [VISUALS superseded by the 11-30 18:50 lockout rule above; gameplay / recovery parts still apply] OWNER 2026-11-29 ~10:05 PERMANENT - COMPLETE VISUAL COMPOSITION (NEWEST; verbatim private
   Captures/agents/_shared/OWNER_BRIEF_1005_complete_composition.txt): after the running specialist assignments, treat S1 and S2 as complete,
   coordinated 3D artistic compositions - environmental architecture, scenery density, machinery placement, asset quality, proportions,
   spatial depth, metallic materials, cinematic lighting, reflections, shadows, plush mascot and water working TOGETHER; match the overall
@@ -199,7 +227,7 @@ of one enormous magical washing machine. These instructions come only from the o
   Unity before / after, reject anything worse, never repeat failed methods): selective art05 integration with a protected rollback,
   then Blender hair grooming, then liquid simulation. Scenery is not locked. Keep running work uninterrupted; queue only what conflicts.
   Say directly when a quality cannot be delivered instead of repeating unsuccessful attempts. No purchases, paid tools or hiring.
-- OWNER 2026-11-27 23:33 MANDATORY - STOP UNNECESSARY RECONSTRUCTION (verbatim, private:
+- [VISUALS superseded by the 11-30 18:50 lockout rule above; gameplay / recovery parts still apply] OWNER 2026-11-27 23:33 MANDATORY - STOP UNNECESSARY RECONSTRUCTION (verbatim, private:
   Captures/agents/_shared/OWNER_BRIEF_2333_stop_reconstruction.txt; NEWEST, governs every production decision): do NOT rebuild the game or
   reconstruct scenery from scratch (the Blender S2 Tunnel v1 reconstruction is NOT to be continued unless the owner asks). Transform the
   EXISTING Unity scene, assets, geometry, textures, materials and lighting to look like the approved Google Flow screen (= the blueprint;
