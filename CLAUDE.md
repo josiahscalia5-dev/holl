@@ -5,6 +5,14 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-11-30 ~06:40 (NEWEST): "save everything ... for Codex, Claudia, my other Claude account that has credits, and Google Antigravity (and
+  maybe ChatGPT) ... every 5 minutes ... download in the chat". DONE: Tools/agent_handoffs.py, called by Tools/recovery_checkpoint.py in every
+  5-minute autosave cycle, writes Captures/handoff/agents/HANDOFF_FOR_{CODEX,CLAUDE_NEXT_ACCOUNT,ANTIGRAVITY,CHATGPT}.md + ALL_AGENTS_HANDOFF.md,
+  mirrored to C:/Users/josia/Downloads/BWK_Handoffs/ and Downloads/BWK_ALL_AGENTS_HANDOFF.md. Keep it running; never stop specialists for it.
+- OWNER 2026-11-30 ~06:15 (NEWEST, answer to "Which agent should drive the Unity project?"): "Codex drives Unity". Claude does NOT open the
+  Unity Editor, run batchmode / script.eval / renders / Play Mode or edit Unity scenes / assets while this stands - Codex (OpenAI agent, its scene
+  Scenes/Private/BubbleWash_PortraitReview.unity) owns Unity. Claude may help outside Unity only when the owner asks (never a heavy Blender job
+  while a Codex Unity job runs). Handoff for Codex: Captures/handoff/FOR_CODEX_FROM_CLAUDE_1130.md (copy Downloads/FOR_CODEX_FROM_CLAUDE.md).
 - OWNER 2026-11-29 ~21:15 + 21:28 (NEWEST; verbatim private Captures/agents/_shared/OWNER_BRIEF_2115_dcc_mcp_bridge_uberwater.txt): the approved
   screen is the 10/10 target (8 is NOT completion); his "original approved screen" = the 3.00 s rear tunnel frame (Reference/frames4k_720/
   f_03.00s.png, pixel-identical to his 21:28 upload) - judge every change on it too. Tools: DCC MCP Blender (MIT, PRIMARY; installed 0.2.30 as

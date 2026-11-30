@@ -378,6 +378,14 @@ def main():
             write_atomic(os.path.join(os.path.dirname(DOWNLOADS_PROMPT), "BWK_PROMPT_OTHER_ACCOUNT_1129_0730.txt"), tpl)
     except OSError as e:
         print("recovery_checkpoint: prompt not updated:", e)
+    # 4. owner 2026-11-30 ~06:40: per-agent handoffs (Codex / next Claude account / Google Antigravity / ChatGPT + one combined file),
+    #    refreshed every 5 minutes with this checkpoint and mirrored to C:/Users/josia/Downloads/BWK_Handoffs/ (Tools/agent_handoffs.py)
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import agent_handoffs
+        agent_handoffs.generate()
+    except Exception as e:  # noqa: BLE001 - never break the checkpoint
+        print("recovery_checkpoint: agent handoffs not updated:", type(e).__name__, e)
     print(f"recovery_checkpoint {gen}: {len([r for r in runs if r['state'] == 'RUNNING'])} running run(s), {len(watchers)} watcher(s), "
           f"{len(autosaves)} autosave loop(s), {n_changed} changed paths")
 
