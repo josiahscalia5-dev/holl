@@ -29,7 +29,7 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _AO: 0.45
+    - _AO: 0.5
     - _BrimShade: 0
     - _ClumpAmount: 0.6
     - _ClumpScale: 4
@@ -39,7 +39,7 @@ Material:
     - _FlowRadial: 0
     - _Fray: 0
     - _FurLength: 0.34
-    - _Glow: 0.75
+    - _Glow: 0.6
     - _Gravity: 0
     - _LenNoise: 0
     - _LenNoiseScale: 0.5
