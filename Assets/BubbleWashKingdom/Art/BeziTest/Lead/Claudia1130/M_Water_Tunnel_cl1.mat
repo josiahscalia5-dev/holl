@@ -44,26 +44,26 @@ Material:
     - _EdgeFoam: 0.6
     - _EdgeTintAmount: 0.42
     - _FlowLineDensity: 1.5
-    - _FlowLines: 0.2
+    - _FlowLines: 0.12
     - _FlowSpeed: 7.5
     - _FoamStreakDensity: 0.9
-    - _FoamStreaks: 0.18
+    - _FoamStreaks: 0.12
     - _FresnelBoost: 0.18
-    - _GlossLines: 0.62
+    - _GlossLines: 0.35
     - _Glow: 0.1
     - _HueLock: 0.85
     - _HueLockLow: 0.8
     - _HueLowStart: 165
     - _HueTarget: 210
     - _NearBrighten: 0
-    - _OutFlowLines: 0.34
-    - _OutFoamStreaks: 0.25
-    - _OutGlossLines: 0.65
+    - _OutFlowLines: 0.14
+    - _OutFoamStreaks: 0.12
+    - _OutGlossLines: 0.28
     - _OutHueLockLow: 0.7
     - _OutHueLowStart: 172
-    - _OutHueTarget: 222
+    - _OutHueTarget: 210
     - _OutNearBrighten: 0
-    - _OutStreakAmount: 0.25
+    - _OutStreakAmount: 0.08
     - _PatchAmount: 0.46
     - _RainbowAmount: 0.44
     - _ReflectBoost: 0.45
@@ -87,16 +87,16 @@ Material:
     - _CausticColor: {r: 0.78, g: 0.86, b: 1, a: 1}
     - _ChevronColor: {r: 0.5, g: 0.93, b: 0.97, a: 1}
     - _CrestColor: {r: 0.62, g: 0.76, b: 0.98, a: 1}
-    - _DeepColor: {r: 0.16, g: 0.28, b: 0.74, a: 1}
+    - _DeepColor: {r: 0.08, g: 0.22, b: 0.76, a: 1}
     - _EdgeTint: {r: 0.9019608, g: 0.41568628, b: 0.78431374, a: 1}
     - _FoamStreakColor: {r: 0.9019608, g: 0.9490196, b: 1, a: 1}
     - _OutCausticColor: {r: 0.5, g: 0.66, b: 1, a: 1}
-    - _OutCrestColor: {r: 0.14, g: 0.58, b: 0.95, a: 1}
-    - _OutDeepColor: {r: 0.02, g: 0.22, b: 0.78, a: 1}
-    - _OutReflectTint: {r: 0.36, g: 0.7, b: 1, a: 1}
+    - _OutCrestColor: {r: 0.22, g: 0.56, b: 0.94, a: 1}
+    - _OutDeepColor: {r: 0.08, g: 0.22, b: 0.74, a: 1}
+    - _OutReflectTint: {r: 0.6, g: 0.68, b: 1, a: 1}
     - _ReflectTint: {r: 0.72, g: 0.74, b: 1, a: 1}
-    - _ShallowColor: {r: 0.3, g: 0.55, b: 0.9, a: 1}
+    - _ShallowColor: {r: 0.2, g: 0.5, b: 0.94, a: 1}
     - _StreakColor: {r: 0.93333334, g: 0.972549, b: 1, a: 1}
-    - _TurquoiseColor: {r: 0.28, g: 0.62, b: 0.92, a: 1}
+    - _TurquoiseColor: {r: 0.22, g: 0.62, b: 0.95, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
