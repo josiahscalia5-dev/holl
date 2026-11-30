@@ -5,6 +5,16 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-11-30 ~15:20 (NEWEST; verbatim private Captures/agents/_shared/OWNER_BRIEF_1520_claudia_mandatory_reconstruction.txt; package
+  Reference/claudia_strict_1130/): MANDATORY VISUAL RECONSTRUCTION brief (to Claudia; the same pack also goes to Codex + Antigravity): match
+  the WHOLE approved video scene by scene inside the EXISTING playable game - arrows 01-28 + groups 01A-01E / 02-12, asset crops A01-A10,
+  GATES 0-5; reuse working geometry, real editable 3D only, portrait rear-follow camera kept (front / angled frames = mascot references
+  only), gameplay + Android compatibility kept. ONE development agent edits the project at a time: queue while another works, checkpoint +
+  handoff when switching. Claudia's tasks need Unity, so Claudia drives Unity at the next safe checkpoint (after Antigravity's 15:00 bezi01
+  pass has closed Unity; the 06:15 "Codex drives Unity" assignment yields for that turn). Proof = same-aspect original-vs-Unity PNG pairs +
+  the real mobile gameplay view + a continuous Play Mode MP4 < 20,000,000 bytes + PASS / FAIL / UNKNOWN per numbered item; never PASS from a
+  self-score; measure on a real device before claiming Android readiness. Owner ~15:15 also asked for a blunt yes / no on 8.5-9 "twins"
+  across the whole video without hiring.
 - OWNER 2026-11-30 ~06:20 (NEWEST; verbatim private Captures/agents/_shared/OWNER_BRIEF_0620_six_screens_visual_only.txt): the six approved
   target screens Captures/agents/_shared/owner_screens_1130/screen_1..6.jpg (= video 14.00 / 7.50 / 3.00 / 4.00 / 1.50 / 0.00 s) - the game must
   look "pretty much identical", >= 8.5/10, VISUAL POLISH over technical concerns. Priority: (1) the pink character as in screen_2 (fur, face,
