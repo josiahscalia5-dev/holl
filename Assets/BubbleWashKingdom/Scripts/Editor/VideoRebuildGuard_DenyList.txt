@@ -1,0 +1,6 @@
+# Extra deny rules for VideoRebuildGuard.cs (owner old-scene lockout, 2026-11-30). The built-in rules in the .cs file always apply.
+# One rule per line:  prefix: <asset path prefix>  |  scene: <scene path prefix>  |  guid: <32-hex guid>  |  name: <regex>
+#                     script: <component class name>  |  allow-prefix: <path>  |  allow-guid: <guid>     ( "#" starts a comment )
+# The guard audit (Captures/step1_1130/guard/) adds the old environment's material / texture GUIDs here.
+scene: Assets/BubbleWashKingdom/Scenes/Private/S2v1_Test_bezi01
+prefix: Assets/BubbleWashKingdom/Generated/Level01/
