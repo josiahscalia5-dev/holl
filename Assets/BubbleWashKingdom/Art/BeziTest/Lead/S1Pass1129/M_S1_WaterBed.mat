@@ -31,7 +31,7 @@ Material:
     - _Variation: 0.12
     - _Width: 3.85
     m_Colors:
-    - _BedColor: {r: 0.52, g: 0.9, b: 1, a: 1}
-    - _EdgeColor: {r: 0.72, g: 0.92, b: 1, a: 1}
+    - _BedColor: {r: 0.46, g: 0.92, b: 1, a: 1}
+    - _EdgeColor: {r: 0.68, g: 0.94, b: 1, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

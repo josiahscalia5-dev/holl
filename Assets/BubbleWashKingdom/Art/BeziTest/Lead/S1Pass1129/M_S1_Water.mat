@@ -26,12 +26,12 @@ Material:
     m_Ints: []
     m_Floats:
     - _Absorb: 0.6
-    - _AbsorbScale: 1
-    - _BedLight: 1
+    - _AbsorbScale: 0.95
+    - _BedLight: 1.28
     - _CausticAmount: 0.15
     - _CenterGlow: 0.06
     - _ChevronEndX: 0.38
-    - _ChevronGlow: 0.45
+    - _ChevronGlow: 0.52
     - _ChevronHalfLen: 0.25
     - _ChevronHalfWidth: 0.5
     - _ChevronOffset: 0
@@ -45,17 +45,17 @@ Material:
     - _DepthContrast: 0.55
     - _DetailStrength: 0.85
     - _EdgeFoam: 0.45
-    - _EdgeTintAmount: 0.38
+    - _EdgeTintAmount: 0.16
     - _FlowLineDensity: 1.5
     - _FlowLines: 0
     - _FlowSpeed: 7.5
     - _FoamStreakDensity: 0.9
-    - _FoamStreaks: 0.24
+    - _FoamStreaks: 0.3
     - _FresnelBoost: 0.18
     - _FresnelMin: 0.04
     - _FresnelPow: 4
-    - _GlossLines: 0.38
-    - _Glow: 0.26
+    - _GlossLines: 0.44
+    - _Glow: 0.24
     - _HueLock: 0.85
     - _HueLockLow: 1
     - _HueLowStart: 162
@@ -71,7 +71,7 @@ Material:
     - _OutNearBrighten: 0.04
     - _OutStreakAmount: 0.2
     - _PatchAmount: 0.46
-    - _RainbowAmount: 0.24
+    - _RainbowAmount: 0.1
     - _ReflectBoost: 0.25
     - _RefractStrength: 0.025
     - _RippleStrength: 1.45
@@ -79,12 +79,12 @@ Material:
     - _S2ZoneEnd: 52
     - _S2ZoneFade: 3
     - _S2ZoneStart: 29
-    - _SSRAmount: 0.22
+    - _SSRAmount: 0.25
     - _SSRDist: 0.85
-    - _ScatterBright: 1
+    - _ScatterBright: 1.16
     - _Smoothness: 0.62
     - _SparkleAmount: 0.5
-    - _SpecBoost: 0.16
+    - _SpecBoost: 0.18
     - _StreakAcross: 4.2
     - _StreakAlong: 0.12
     - _StreakAmount: 0.06
@@ -99,7 +99,7 @@ Material:
     - _WeaveZero: 103.09
     - _Width: 3.85
     m_Colors:
-    - _AbsorbRGB: {r: 16.5, g: 4.6, b: 1.35, a: 0}
+    - _AbsorbRGB: {r: 13.5, g: 2, b: 1.15, a: 0}
     - _CausticColor: {r: 0.78, g: 0.86, b: 1, a: 1}
     - _ChevronColor: {r: 0.5, g: 0.93, b: 0.97, a: 1}
     - _CrestColor: {r: 0.62, g: 0.76, b: 0.98, a: 1}
@@ -111,9 +111,9 @@ Material:
     - _OutDeepColor: {r: 0.29803923, g: 0.61960787, b: 0.91764706, a: 1}
     - _OutReflectTint: {r: 0.5254902, g: 0.8, b: 1, a: 1}
     - _ReflectTint: {r: 0.42, g: 0.7, b: 1, a: 1}
-    - _ScatterColor: {r: 0.03, g: 0.34, b: 0.86, a: 1}
-    - _ShallowColor: {r: 0.14, g: 0.6, b: 0.96, a: 1}
+    - _ScatterColor: {r: 0.05, g: 0.58, b: 0.88, a: 1}
+    - _ShallowColor: {r: 0.2, g: 0.8, b: 0.96, a: 1}
     - _StreakColor: {r: 0.93333334, g: 0.972549, b: 1, a: 1}
-    - _TurquoiseColor: {r: 0.1, g: 0.7, b: 0.92, a: 1}
+    - _TurquoiseColor: {r: 0.14, g: 0.84, b: 0.95, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

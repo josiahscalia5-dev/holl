@@ -148,8 +148,8 @@ Material:
     - _GlowColorA: {r: 1.6, g: 0.8, b: 1.5, a: 1}
     - _GlowColorB: {r: 0.6, g: 1.3, b: 1.8, a: 1}
     - _HighlightColor: {r: 0.92, g: 0.8, b: 1, a: 1}
-    - _HoleColor: {r: 0.16, g: 0.08, b: 0.32, a: 1}
-    - _HoleGlow: {r: 0.55, g: 0.32, b: 0.9, a: 1}
+    - _HoleColor: {r: 0.5, g: 0.38, b: 0.78, a: 1}
+    - _HoleGlow: {r: 0.68, g: 0.52, b: 0.94, a: 1}
     - _LitTint: {r: 1, g: 0.92, b: 1, a: 1}
     - _MirrorCore: {r: 0, g: 0, b: 0, a: 1}
     - _MirrorFloor: {r: 0, g: 0, b: 0, a: 1}
