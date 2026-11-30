@@ -25,7 +25,7 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _ClearAlpha: 0.38
+    - _ClearAlpha: 0.5
     - _EdgeAlpha: 0.95
     - _FlowSpeed: 0.8
     - _FoamCut: 0.5
@@ -33,11 +33,11 @@ Material:
     - _Glow: 0.05
     - _MilkAlpha: 0.9
     - _Reflect: 0.9
-    - _RimBright: 1.2
+    - _RimBright: 1.4
     - _RimPower: 2.2
     - _Spec: 2.4
     - _StreakScale: 9
-    - _Streaks: 0.35
+    - _Streaks: 0.18
     - _Wrap: 0.6
     - _ZWrite: 0
     m_Colors:

@@ -5,6 +5,13 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-11-29 ~21:15 + 21:28 (NEWEST; verbatim private Captures/agents/_shared/OWNER_BRIEF_2115_dcc_mcp_bridge_uberwater.txt): the approved
+  screen is the 10/10 target (8 is NOT completion); his "original approved screen" = the 3.00 s rear tunnel frame (Reference/frames4k_720/
+  f_03.00s.png, pixel-identical to his 21:28 upload) - judge every change on it too. Tools: DCC MCP Blender (MIT, PRIMARY; installed 0.2.30 as
+  a Blender 5.3 extension, headless bootstrap + client Tools/dcc_mcp.py) for mesh repair / UV / bake / render; Uber Stylized Water (MIT, Unity 6
+  URP shader in Assets/Shaders/Uber Stylized Water/) for water / foam / refraction; Agent Bridge for Unity SKIPPED (duplicates the Unity CLI +
+  Pipeline; needs .NET 10 SDK ~1 GB). Fix fragmented geometry / UV bleeding / washed-out colour / proportions / water / metal / tunnel / mascot;
+  genuine editable textured 3D, animated mascot, gameplay + Android preserved; S1 then S2; previews + Play Mode videos; no rebuild, no spending.
 - OWNER 2026-11-29 ~17:54 (NEWEST; verbatim private Captures/agents/_shared/OWNER_BRIEF_1754_s1s2_8_whole_screen.txt): the S1 gameplay
   video is ~6.5/10 -> push S1, then S2, to >= 8/10 as WHOLE SCREENS; keep the Splat2Mesh machinery (bezi01 root EchoS1Set_1129). Corrections:
   realistic flowing turquoise-blue water + translucent curved splash sheets + natural foam / droplets (no white stick splashes); remove the

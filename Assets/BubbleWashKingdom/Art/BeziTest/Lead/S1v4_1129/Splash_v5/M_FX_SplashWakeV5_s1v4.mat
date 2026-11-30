@@ -28,7 +28,7 @@ Material:
     - _ClearAlpha: 0.3
     - _EdgeAlpha: 0.8
     - _FlowSpeed: 0.9
-    - _FoamCut: 0.36
+    - _FoamCut: 0.3
     - _FoamScale: 11
     - _Glow: 0.06
     - _MilkAlpha: 0.95
