@@ -31,14 +31,14 @@ Material:
     m_Floats:
     - _AO: 0.6
     - _BrimShade: 0
-    - _ClumpAmount: 0.12
+    - _ClumpAmount: 0.25
     - _ClumpScale: 7
-    - _Curl: 0.3
-    - _Density: 140
-    - _EdgeSoft: 0.35
+    - _Curl: 0.25
+    - _Density: 200
+    - _EdgeSoft: 0.15
     - _FlowRadial: 0
     - _Fray: 0
-    - _FurLength: 0.075
+    - _FurLength: 0.035
     - _Glow: 0.03
     - _Gravity: 0
     - _LenNoise: 0
@@ -46,24 +46,24 @@ Material:
     - _PawGlow: 0
     - _PlushMode: 0
     - _RimPower: 2.6
-    - _RimSelf: 0.3
+    - _RimSelf: 0.2
     - _RimStrength: 0.4
     - _SeatLight: 0
-    - _SilhouetteFade: 0.3
+    - _SilhouetteFade: 0.45
     - _SoftBreakup: 0
     - _StaticMode: 0
     - _StrandContrast: 0.6
     - _StrandFlow: 0
-    - _Thinning: 0.35
+    - _Thinning: 0.7
     - _TuftAmount: 0
     - _TuftDepth: 0
     - _TuftLean: 0
     - _TuftScale: 24
-    - _Underfur: 0.8
+    - _Underfur: 0.7
     - _UseVertexTint: 1
     - _Wrap: 0.6
     m_Colors:
-    - _BaseColor: {r: 0.26, g: 0.08, b: 0.54, a: 1}
+    - _BaseColor: {r: 0.28, g: 0.09, b: 0.58, a: 1}
     - _BrimRange: {r: 0.614, g: 0.07, b: 0.0333, a: 0}
     - _FlowCentre: {r: 0.92, g: 0.52, b: 0, a: 0}
     - _PawRootColor: {r: 0.86, g: 0.8, b: 0.8399999, a: 1}
@@ -72,6 +72,6 @@ Material:
     - _RootColor: {r: 0.15, g: 0.03, b: 0.38, a: 1}
     - _SeatColor: {r: 1, g: 0.9, b: 0.92, a: 1}
     - _SeatRange: {r: 0.42, g: 0.3, b: 0, a: 0}
-    - _TipColor: {r: 0.4, g: 0.22, b: 0.66, a: 1}
+    - _TipColor: {r: 0.55, g: 0.36, b: 0.85, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
