@@ -105,47 +105,54 @@ FAN_LEFT = [(0.232, 0.890), (0.200, 0.871), (0.171, 0.846), (0.147, 0.812), (0.1
 # finger tips = droplet centres (image), with the root's u on the crest, droplet radius / tube radius (m)
 FAN_FINGERS = [
     (0.03, (0.186, 0.430), 0.024, 0.019),    # the highest finger (the drop chain above the fan)
-    (0.17, (0.150, 0.463), 0.027, 0.021),
-    (0.31, (0.114, 0.490), 0.029, 0.022),
-    (0.45, (0.085, 0.540), 0.025, 0.020),
-    (0.59, (0.075, 0.600), 0.027, 0.021),    # the round drop left of the fan (0.09, 0.60)
-    (0.74, (0.082, 0.668), 0.023, 0.018),
-    (0.90, (0.101, 0.745), 0.021, 0.017),
+    (0.11, (0.167, 0.472), 0.019, 0.016),    # stub
+    (0.19, (0.146, 0.462), 0.027, 0.021),
+    (0.31, (0.116, 0.487), 0.029, 0.022),
+    (0.40, (0.100, 0.522), 0.018, 0.015),    # stub
+    (0.49, (0.080, 0.548), 0.025, 0.020),
+    (0.61, (0.074, 0.603), 0.027, 0.021),    # the round drop left of the fan (0.09, 0.60)
+    (0.70, (0.087, 0.640), 0.017, 0.014),    # stub
+    (0.79, (0.082, 0.690), 0.023, 0.018),
+    (0.92, (0.103, 0.752), 0.020, 0.016),
 ]
 # carrier plane: through the water point under the base midpoint, facing the camera (yaw DELTA from facing it exactly),
 # top leaning away from the camera by TAU; then per-point depth offsets along the view rays
 FAN_TAU, FAN_DELTA = 15.0, 8.0
 FAN_CUP = 0.07         # body bulges toward the camera across u (convex outer face)
 FAN_CURL = 0.12        # crest rolls away from the camera (outward, past his left side)
-FAN_RIBS = (7.0, 0.011)    # stream ribs (height, m) along the streams that feed the fingers
-FAN_NOTCH = 0.16       # crest notches between the finger lobes (fraction of the fan height)
+FAN_RIBS = (7.0, 0.013)    # stream ribs (height, m) along the streams that feed the fingers
+FAN_NOTCH = 0.13       # crest notches between the finger lobes (fraction of the fan height)
 FAN_TH = (0.018, 0.042, 0.026, 0.022)   # thickness: body, rim bead, side streams, base (m)
 
 # lower curled wake crest behind his tail (runner frame, x / z of its base on the water, right end -> back-left end)
 CREST_PATH = [(0.17, -0.695), (0.06, -0.755), (-0.06, -0.835), (-0.18, -0.935), (-0.31, -1.070)]
-CREST_H = (0.125, 0.185, 0.085)   # crest height at the right end / max / back-left end
+CREST_H = (0.130, 0.205, 0.090)   # crest height at the right end / max / back-left end
 CREST_CURL = 0.075                # lip leans toward the camera
 CREST_TH = (0.016, 0.034)
 CREST_FINGERS = [   # (w along the crest, direction (x, y, z) runner, length, droplet r, tube r)
-    (0.06, (0.75, 0.62, -0.05), 0.075, 0.019, 0.014),
-    (0.17, (0.45, 0.85, -0.15), 0.060, 0.018, 0.014),
-    (0.36, (0.05, 0.95, -0.30), 0.055, 0.020, 0.015),
-    (0.55, (-0.25, 0.92, -0.30), 0.050, 0.018, 0.014),
-    (0.73, (-0.40, 0.88, -0.25), 0.045, 0.016, 0.012),
+    (0.05, (0.80, 0.58, -0.05), 0.080, 0.019, 0.014),
+    (0.17, (0.45, 0.85, -0.15), 0.062, 0.018, 0.014),
+    (0.27, (0.25, 0.92, -0.25), 0.035, 0.015, 0.012),
+    (0.37, (0.05, 0.95, -0.30), 0.058, 0.020, 0.015),
+    (0.47, (-0.10, 0.95, -0.35), 0.030, 0.014, 0.011),
+    (0.57, (-0.25, 0.92, -0.30), 0.050, 0.018, 0.014),
+    (0.67, (-0.35, 0.90, -0.30), 0.028, 0.014, 0.011),
+    (0.77, (-0.40, 0.88, -0.25), 0.042, 0.016, 0.012),
 ]
 TAIL_JET = ((0.11, 0.80), (0.347, 0.798), 0.30, 0.024, 0.015)   # (w, v) root on the crest, tip image xy, tip height, r_d, r_t
 
 # right-foot crown (small): image outline + fingers
 R_BASE = [(0.505, 0.852), (0.493, 0.856), (0.481, 0.858)]
-R_RIGHT = [(0.505, 0.852), (0.522, 0.829), (0.539, 0.806), (0.552, 0.790)]
-R_RIM = [(0.552, 0.790), (0.539, 0.777), (0.523, 0.769), (0.508, 0.768), (0.496, 0.777), (0.489, 0.792)]
-R_LEFT = [(0.481, 0.858), (0.483, 0.831), (0.486, 0.809), (0.489, 0.792)]
+R_RIGHT = [(0.505, 0.852), (0.524, 0.834), (0.543, 0.815), (0.558, 0.801)]
+R_RIM = [(0.558, 0.801), (0.544, 0.786), (0.527, 0.777), (0.510, 0.776), (0.497, 0.784), (0.489, 0.798)]
+R_LEFT = [(0.481, 0.858), (0.483, 0.835), (0.486, 0.815), (0.489, 0.798)]
 R_FINGERS = [
-    (0.05, (0.568, 0.771), 0.017, 0.012),
-    (0.28, (0.548, 0.749), 0.019, 0.013),
-    (0.50, (0.526, 0.740), 0.018, 0.013),
-    (0.72, (0.506, 0.742), 0.017, 0.012),
-    (0.93, (0.490, 0.757), 0.016, 0.011),
+    (0.04, (0.578, 0.789), 0.016, 0.012),
+    (0.22, (0.562, 0.768), 0.018, 0.013),
+    (0.40, (0.542, 0.757), 0.017, 0.013),
+    (0.58, (0.523, 0.754), 0.016, 0.012),
+    (0.76, (0.505, 0.759), 0.015, 0.011),
+    (0.94, (0.490, 0.772), 0.014, 0.011),
 ]
 R_TAU, R_DELTA, R_CUP, R_CURL = 12.0, -25.0, 0.025, 0.05
 R_TH = (0.014, 0.030, 0.020, 0.018)
@@ -407,7 +414,8 @@ def fan_surface(base, right, rim, left, nu, nv, tau, delta, cup, curl, ribs, th,
     T = tb + (ts - tb) * side + (t0 - tb) * smoothstep(0.15, 0.0, vv)
     T = T + (tr - T) * smoothstep(0.80, 1.0, vv)
     UV = np.stack([uu, vv * 0.95], -1)
-    white = np.clip(smoothstep(0.72, 1.0, vv) + 0.6 * side * smoothstep(0.3, 0.8, vv), 0.0, 1.0)
+    white = np.clip(smoothstep(0.72, 1.0, vv) + 0.6 * side * smoothstep(0.3, 0.8, vv) + 0.45 * smoothstep(0.3, 0.0, vv),
+                    0.0, 1.0)
     COL = np.array(BODY_TINT)[None, None, :] * (1 - white[..., None]) + np.array(WHITE)[None, None, :] * white[..., None]
     return dict(P=P, N=N, T=T, UV=UV, COL=COL, Q=Q, n=n, S=S, P0=P0, off=off, sc=sc)
 
@@ -470,10 +478,11 @@ def build_crest(mesh, nw=26, nv=10):
     v2 = np.ones((nw, 1)) * vv[None, :]
     T = CREST_TH[0] + (CREST_TH[1] - CREST_TH[0]) * smoothstep(0.7, 1.0, v2)
     UV = np.stack([uu, v2 * 0.95], -1)
-    white = np.clip(0.35 + smoothstep(0.55, 1.0, v2), 0.0, 1.0)      # the crest is foamier than the clear fan body
+    white = np.clip(0.65 + smoothstep(0.45, 1.0, v2), 0.0, 1.0)      # the crest is milky foam, unlike the clear fan body
     COL = np.array(BODY_TINT)[None, None, :] * (1 - white[..., None]) + np.array(WHITE)[None, None, :] * white[..., None]
     shell(mesh, P, N, T, UV, COL, "crest")
-    crest = dict(P=P, N=N, w=w, o=o)
+    mid = spline(CREST_PATH, 3)[1]
+    crest = dict(P=P, N=N, w=w, o=o, origin=np.array([mid[0], 0.0, mid[1]]))
 
     def cpoint(wq, vq):
         x, y = wq * (nw - 1), vq * (nv - 1)
@@ -499,11 +508,18 @@ def build_crest(mesh, nw=26, nv=10):
 
 # ================================================================ assemble
 def build_left():
+    """main sheet: clear fan + its finger tips / droplets."""
     mesh = Mesh()
     F = build_fan(mesh, FAN_BASE, FAN_RIGHT, FAN_RIM, FAN_LEFT, FAN_FINGERS, 46, 14, FAN_TAU, FAN_DELTA, FAN_CUP,
                   FAN_CURL, FAN_RIBS, FAN_TH, "fan", notch=FAN_NOTCH, K=5)
-    build_crest(mesh)
     return mesh, F
+
+
+def build_crest_l():
+    """lower curled wake crest behind his tail + the thin jet up to the tail (milky, separate object)."""
+    mesh = Mesh()
+    crest = build_crest(mesh)
+    return mesh, crest
 
 
 def build_right():
@@ -609,7 +625,7 @@ def write_folder_meta(folder):
     print("CHECK folder meta written:", meta)
 
 
-def preview_splash_material(m):
+def preview_splash_material(m, floor=0.09, white_gain=0.55):
     """Preview look only (the FBX keeps the plain 'Splash' slot): see-through light-aqua body, white where the surface turns
     away from the view (rounded rims, fingers, drops) or where the vertex colour marks crest / finger white."""
     m.use_nodes = True
@@ -629,11 +645,11 @@ def preview_splash_material(m):
     mr = nt.nodes.new("ShaderNodeMapRange"); mr.clamp = True
     mr.inputs["From Min"].default_value = 0.80; mr.inputs["From Max"].default_value = 1.0
     nt.links.new(sp.outputs["Red"], mr.inputs["Value"])
-    wm = nt.nodes.new("ShaderNodeMath"); wm.operation = 'MULTIPLY'; wm.inputs[1].default_value = 0.55
+    wm = nt.nodes.new("ShaderNodeMath"); wm.operation = 'MULTIPLY'; wm.inputs[1].default_value = white_gain
     nt.links.new(mr.outputs["Result"], wm.inputs[0])
     mx = nt.nodes.new("ShaderNodeMath"); mx.operation = 'MAXIMUM'
     nt.links.new(pw.outputs[0], mx.inputs[0]); nt.links.new(wm.outputs[0], mx.inputs[1])
-    op = nt.nodes.new("ShaderNodeMath"); op.operation = 'MAXIMUM'; op.inputs[1].default_value = 0.09
+    op = nt.nodes.new("ShaderNodeMath"); op.operation = 'MAXIMUM'; op.inputs[1].default_value = floor
     nt.links.new(mx.outputs[0], op.inputs[0])
     tr = nt.nodes.new("ShaderNodeBsdfTransparent")
     tr.inputs["Color"].default_value = (0.70, 0.90, 1.0, 1.0)
@@ -721,34 +737,37 @@ def main():
     noexport = os.environ.get("BWK_SPLASH_NOEXPORT", "") == "1"
 
     meshL, FL = build_left()
+    meshC, CR = build_crest_l()
     meshR, FR = build_right()
-    VL = meshL.arrays()[0]
-    VR = meshR.arrays()[0]
-    oL, oR = origin_of(FL), origin_of(FR)
-    print("CHECK left: %d verts, %d tris, parts %s" % (len(VL), meshL.tris(), [(p, f) for p, _, f in meshL.parts]))
-    print("CHECK right: %d verts, %d tris" % (len(VR), meshR.tris()))
-    print("CHECK left bounds (runner) min %s max %s, origin %s" % (np.round(VL.min(0), 3), np.round(VL.max(0), 3), np.round(oL, 3)))
-    print("CHECK right bounds (runner) min %s max %s, origin %s" % (np.round(VR.min(0), 3), np.round(VR.max(0), 3), np.round(oR, 3)))
+    VL, VC, VR = meshL.arrays()[0], meshC.arrays()[0], meshR.arrays()[0]
+    oL, oC, oR = origin_of(FL), CR["origin"], origin_of(FR)
+    for tag, m, V, o in (("sheet L", meshL, VL, oL), ("crest L", meshC, VC, oC), ("crown R", meshR, VR, oR)):
+        print("CHECK %s: %d verts, %d tris, bounds (runner) min %s max %s, origin %s" % (
+            tag, len(V), m.tris(), np.round(V.min(0), 3), np.round(V.max(0), 3), np.round(o, 3)))
 
     splash = bpy.data.materials.new("Splash")
     splash.diffuse_color = (0.9, 0.97, 1.0, 1.0)
     obL = make_object("SM_FX_SplashSheet_L", meshL, oL, splash)
+    obC = make_object("SM_FX_SplashCrest_L", meshC, oC, splash)
     obR = make_object("SM_FX_SplashSheet_R", meshR, oR, splash)
     fbxL = OUT_DIR + "/SM_FX_SplashSheet_L.fbx"
+    fbxC = OUT_DIR + "/SM_FX_SplashCrest_L.fbx"
     fbxR = OUT_DIR + "/SM_FX_SplashSheet_R.fbx"
     if not noexport:
         os.makedirs(OUT_DIR, exist_ok=True)
         write_folder_meta(OUT_DIR)
         sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
         import bwk_common as C
-        for ob, path in ((obL, fbxL), (obR, fbxR)):
+        for ob, path in ((obL, fbxL), (obC, fbxC), (obR, fbxR)):
             C.export_fbx([ob], path)          # identical settings to build_fx_crown_v7 (bwk_common.export_fbx)
             write_meta(path)
     plc = {
-        "left": placement("VR_SplashSheetL", fbxL.replace(ROOT + "/", ""), VL),
-        "right": placement("VR_SplashSheetR", fbxR.replace(ROOT + "/", ""), VR),
-        "tris": {"left": meshL.tris(), "right": meshR.tris()},
-        "origin_runner": {"left": [round(float(x), 3) for x in oL], "right": [round(float(x), 3) for x in oR]},
+        "runner_fx": [placement("VR_SplashSheetL", fbxL.replace(ROOT + "/", ""), VL, "VRM_Splash"),
+                      placement("VR_SplashCrestL", fbxC.replace(ROOT + "/", ""), VC, "VRM_Milk"),
+                      placement("VR_SplashSheetR", fbxR.replace(ROOT + "/", ""), VR, "VRM_Milk")],
+        "tris": {"sheet_L": meshL.tris(), "crest_L": meshC.tris(), "crown_R": meshR.tris()},
+        "origin_runner": {"sheet_L": [round(float(x), 3) for x in oL], "crest_L": [round(float(x), 3) for x in oC],
+                          "crown_R": [round(float(x), 3) for x in oR]},
     }
     with open(PV_DIR + "/placement.json", "w", encoding="utf-8") as fh:
         json.dump(plc, fh, indent=1)
@@ -756,8 +775,13 @@ def main():
 
     # ------------------------------------------------------------ preview scene (runner-frame placement)
     obL.location = U(*oL)
+    obC.location = U(*oC)
     obR.location = U(*oR)
     preview_splash_material(splash)
+    milk = bpy.data.materials.new("PV_Milk")
+    preview_splash_material(milk, floor=0.62, white_gain=0.9)
+    obC.data.materials[0] = milk
+    obR.data.materials[0] = milk
     eng = set_engine(scene)
     try:
         scene.eevee.taa_render_samples = 48
