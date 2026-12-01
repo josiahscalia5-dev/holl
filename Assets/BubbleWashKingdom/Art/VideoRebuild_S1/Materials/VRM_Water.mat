@@ -50,7 +50,7 @@ Material:
     - _FoamStreaks: 0
     - _FresnelBoost: 0
     - _GlossLines: 0
-    - _Glow: 0.12
+    - _Glow: 0.08
     - _HueLock: 0
     - _HueLockLow: 0
     - _HueLowStart: 172
@@ -72,8 +72,8 @@ Material:
     - _S2ZoneFade: 3
     - _S2ZoneStart: 0
     - _Smoothness: 0.95
-    - _SparkleAmount: 2
-    - _StreakAmount: 0.85
+    - _SparkleAmount: 1.6
+    - _StreakAmount: 0.7
     - _StreakDensity: 1.8
     - _Translucency: 0
     - _VTile: 4
@@ -86,7 +86,7 @@ Material:
     - _CausticColor: {r: 0.6, g: 1, b: 1, a: 1}
     - _ChevronColor: {r: 0.29999998, g: 0.95, b: 1, a: 1}
     - _CrestColor: {r: 0.29999998, g: 0.82, b: 0.95, a: 1}
-    - _DeepColor: {r: 0.02, g: 0.16, b: 0.6, a: 1}
+    - _DeepColor: {r: 0.01, g: 0.12, b: 0.5, a: 1}
     - _EdgeTint: {r: 1, g: 0.5, b: 0.86, a: 1}
     - _FoamStreakColor: {r: 0.9, g: 0.96, b: 1, a: 1}
     - _OutCausticColor: {r: 0.5, g: 0.9, b: 1, a: 1}
@@ -94,8 +94,8 @@ Material:
     - _OutDeepColor: {r: 0.04, g: 0.39999998, b: 0.78, a: 1}
     - _OutReflectTint: {r: 0.5, g: 0.95, b: 1, a: 1}
     - _ReflectTint: {r: 1, g: 1, b: 1, a: 1}
-    - _ShallowColor: {r: 0.06, g: 0.5, b: 0.88, a: 1}
+    - _ShallowColor: {r: 0.04, g: 0.42, b: 0.82, a: 1}
     - _StreakColor: {r: 0.92, g: 0.99, b: 1, a: 1}
-    - _TurquoiseColor: {r: 0.08, g: 0.66, b: 0.86, a: 1}
+    - _TurquoiseColor: {r: 0.06, g: 0.6, b: 0.82, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
