@@ -30,8 +30,8 @@ Material:
     - _BumpScale: 5
     - _BumpStrength: 0.45
     - _DstBlend: 0
-    - _FormBias: -0.1
-    - _FormGamma: 1.6
+    - _FormBias: -0.15
+    - _FormGamma: 1.2
     - _FormShade: 1
     - _GlintAmount: 0.2
     - _Glow: 0
@@ -50,7 +50,7 @@ Material:
     - _RimPower: 3
     - _RimStrength: 0.1
     - _SceneLight: 0.1
-    - _SkyWeight: 0.25
+    - _SkyWeight: 0.3
     - _Smoothness: 0.35
     - _SpecStrength: 0.3
     - _SrcBlend: 1
@@ -65,7 +65,7 @@ Material:
     - _Wrap: 0.45
     - _ZWrite: 1
     m_Colors:
-    - _ColorA: {r: 1.9, g: 1.86, b: 1.98, a: 1}
+    - _ColorA: {r: 1.45, g: 1.42, b: 1.52, a: 1}
     - _ColorB: {r: 1.08, g: 1.06, b: 1.14, a: 1}
     - _ColorC: {r: 0.95, g: 0.93, b: 1.05, a: 1}
     - _KeyDir: {r: -0.5, g: 0.62, b: 0.6, a: 0}

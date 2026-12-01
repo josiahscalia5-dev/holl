@@ -39,7 +39,7 @@ Material:
     - _FlowRadial: 0.85
     - _Fray: 0.45
     - _FurLength: 0.032
-    - _Glow: 0.03
+    - _Glow: 0.05
     - _Gravity: 0.009
     - _LenNoise: 0
     - _LenNoiseScale: 0.35
@@ -47,7 +47,7 @@ Material:
     - _PlushMode: 0
     - _RimPower: 3
     - _RimSelf: 0.5
-    - _RimStrength: 0.7
+    - _RimStrength: 1.1
     - _SeatLight: 0.2
     - _SilhouetteFade: 0.25
     - _SoftBreakup: 0.06
