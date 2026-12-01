@@ -24,6 +24,7 @@ ROOT = "C:/Users/josia/thanksgiving"
 HOME = os.path.expanduser("~").replace("\\", "/")
 PROJ = f"{HOME}/.claude/projects/C--Users-josia-thanksgiving"
 HAND = f"{ROOT}/Captures/handoff"
+START = f"{HAND}/NEXT_ACCOUNT_START.md"
 PS = "C:/Users/josia/PortableGit/usr/bin/ps.exe"
 DOWNLOADS_PROMPT = "C:/Users/josia/Downloads/NEXT_ACCOUNT_PROMPT.md"
 BEGIN, END = "<!-- AUTO-STATUS:BEGIN", "<!-- AUTO-STATUS:END -->"
@@ -397,6 +398,30 @@ def main():
             write_atomic(os.path.join(os.path.dirname(DOWNLOADS_PROMPT), "BWK_CONTINUE_PROMPT_OPENING_LATEST.md"), head + body)
     except Exception as e:  # noqa: BLE001 - never break the checkpoint
         print("recovery_checkpoint: opening prompt not mirrored:", type(e).__name__, e)
+    # 6. owner 2026-12-01 ~15:15: "one file I could download with everything in it" for the other Claudia account AND ChatGPT, every
+    #    5 minutes -> Downloads/BWK_EVERYTHING_ONE_FILE.md = continuation prompt + newest STATE blocks + ChatGPT handoff + all-agents handoff
+    try:
+        dl = os.path.dirname(DOWNLOADS_PROMPT)
+        parts = [f"# BUBBLE WASH KINGDOM - EVERYTHING IN ONE FILE (LIVE {gen}, refreshed every 5 minutes by the ONE autosave loop)\n\n"
+                 "HOW TO USE: (1) Other Claude / Claudia account: paste PART 1 into a NEW Claude Code session opened in "
+                 "C:\\Users\\josia\\thanksgiving. (2) ChatGPT: upload this whole file; PART 3 is written for ChatGPT. "
+                 "PART 2 = the newest lead STATE blocks (what was done, measured numbers, what is next). PART 4 = every agent's handoff.\n\n"]
+        def sect(title, path, limit=None):
+            if os.path.exists(path):
+                txt = open(path, encoding="utf-8", errors="replace").read()
+                parts.append(f"\n\n---\n\n# {title}\n(source: {path})\n\n" + (txt[:limit] if limit else txt))
+        sect("PART 1 - CONTINUATION PROMPT FOR THE OTHER CLAUDE / CLAUDIA ACCOUNT", f"{HAND}/BWK_CONTINUE_PROMPT_OPENING_LATEST.md")
+        st = open(START, encoding="utf-8", errors="replace").read() if os.path.exists(START) else ""
+        idx = [m.start() for m in re.finditer(r"^## STATE ", st, re.M)][:4]
+        if idx:
+            parts.append("\n\n---\n\n# PART 2 - NEWEST LEAD STATE BLOCKS (Captures/handoff/NEXT_ACCOUNT_START.md)\n\n" + st[idx[0]:idx[-1]])
+        sect("PART 3 - HANDOFF FOR CHATGPT", f"{HAND}/agents/HANDOFF_FOR_CHATGPT.md")
+        sect("PART 4 - ALL AGENTS HANDOFF (Codex / next Claude / Antigravity / ChatGPT)", f"{HAND}/agents/ALL_AGENTS_HANDOFF.md")
+        if os.path.isdir(dl):
+            write_atomic(os.path.join(dl, "BWK_EVERYTHING_ONE_FILE.md"), "".join(parts))
+            write_atomic(f"{HAND}/BWK_EVERYTHING_ONE_FILE.md", "".join(parts))
+    except Exception as e:  # noqa: BLE001 - never break the checkpoint
+        print("recovery_checkpoint: one-file bundle not written:", type(e).__name__, e)
     print(f"recovery_checkpoint {gen}: {len([r for r in runs if r['state'] == 'RUNNING'])} running run(s), {len(watchers)} watcher(s), "
           f"{len(autosaves)} autosave loop(s), {n_changed} changed paths")
 
