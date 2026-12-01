@@ -41,7 +41,7 @@ Material:
     - _Depth: 0.2
     - _DepthContrast: 0
     - _DetailStrength: 0.6
-    - _EdgeFoam: 0.7
+    - _EdgeFoam: 0.3
     - _EdgeTintAmount: 0.45
     - _FlowLineDensity: 2.4
     - _FlowLines: 0
