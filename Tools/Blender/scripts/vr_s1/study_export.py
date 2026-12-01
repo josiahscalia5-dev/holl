@@ -54,9 +54,39 @@ def rep_color(mat):
     return [sum(c[k] for c in cols) / len(cols) for k in range(4)]
 
 
+# lead 17a21286 it14: split the mixed roller filaments into 5 bands along the brush axis (hub -> far end: rose, white, aqua, white, rose),
+# like the owner's frame; in memory only (the .blend is never saved)
+import numpy as _np
+try:
+    _parts = json.load(open(ROOT + "/Tools/Blender/work/opening_study_v2_parts.json"))
+    _ax = _np.array(_parts["brush_axis"]); _c = _np.array(_parts["brush_center"]); _lo, _hi = _parts["brush_extent_along"]
+    _fil = next((o for o in bpy.data.objects if o.type == 'MESH' and re.sub(r"[^A-Za-z0-9]+", "_", o.name).startswith("Dense_curly_two_colour_brush_filaments")), None)
+    print("CHECK roller filament object", _fil.name if _fil else None)
+    _rose = bpy.data.materials.get("Rose brush pile"); _aqua = bpy.data.materials.get("Aqua brush pile")
+    if _fil is not None and _rose is not None and _aqua is not None:
+        _white = bpy.data.materials.get("White brush pile") or _rose.copy()
+        _white.name = "White brush pile"
+        _order = [_rose, _white, _aqua, _white, _rose]
+        _me = _fil.data
+        for _m in _order:
+            if _me.materials.find(_m.name) < 0:
+                _me.materials.append(_m)
+        _idx = [_me.materials.find(_m.name) for _m in _order]
+        _M = _np.array(_fil.matrix_world)
+        _cnt = [0] * 5
+        for _poly in _me.polygons:
+            _w = _M @ _np.array([_poly.center.x, _poly.center.y, _poly.center.z, 1.0])
+            _t = ((_w[:3] - _c) @ _ax - _lo) / (_hi - _lo)
+            _b = int(min(4, max(0, _t * 5)))
+            _poly.material_index = _idx[_b]
+            _cnt[_b] += 1
+        print("CHECK roller bands", _cnt)
+except Exception as _e:
+    print("CHECK roller bands skipped", _e)
+
 matinfo = {}
 for m in bpy.data.materials:
-    c = rep_color(m)
+    c = [0.97, 0.95, 1.0, 1.0] if m.name == "White brush pile" else rep_color(m)
     matinfo[m.name] = [round(v, 4) for v in c]
     if m.use_nodes and m.node_tree:
         bsdf = next((n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), None)
