@@ -24,6 +24,8 @@ namespace BubbleWash
         public float swayAmplitude = 6f;
         public float swayFrequency = 0.45f;   // Hz
         public float blendTime = 1.2f;        // s from the opening lean into the sway after the run starts
+        [Tooltip("it40: opening turn (deg about the body's up axis, + = toward the tunnel on his right); blends to 0 when the run starts.")]
+        public float openingYaw = 0f;
 
         [Header("Arms held out sideways (it35)")]
         public bool shapeArms;
@@ -36,14 +38,16 @@ namespace BubbleWash
         Quaternion baseRot;                   // model rotation without any roll
         bool captured;
         float runTime;
-        float currentRoll;
+        float currentRoll, currentYaw;
+
+        static Quaternion Pose(float roll, float yaw) => Quaternion.AngleAxis(roll, Vector3.forward) * Quaternion.AngleAxis(yaw, Vector3.up);
 
         void Capture()
         {
             if (captured) return;
             // the scene stores the model WITH the opening roll applied in the parent (Visual) space
-            baseRot = Quaternion.Inverse(Quaternion.AngleAxis(openingRoll, Vector3.forward)) * transform.localRotation;
-            currentRoll = openingRoll;
+            baseRot = Quaternion.Inverse(Pose(openingRoll, openingYaw)) * transform.localRotation;
+            currentRoll = openingRoll; currentYaw = openingYaw;
             captured = true;
         }
 
@@ -53,7 +57,7 @@ namespace BubbleWash
         {
             Capture();
             bool running = runner != null && runner.State == RunnerState.Running;
-            float roll = openingRoll;
+            float roll = openingRoll, yaw = openingYaw;
             if (running)
             {
                 runTime += Time.deltaTime;
@@ -61,21 +65,22 @@ namespace BubbleWash
                 // the sway starts at its left peak so the opening lean flows straight into it
                 float sway = swayAmplitude * Mathf.Cos(2f * Mathf.PI * swayFrequency * runTime);
                 roll = Mathf.Lerp(openingRoll, sway, k);
+                yaw = Mathf.Lerp(openingYaw, 0f, k);   // in play he faces the travel direction again
             }
-            currentRoll = roll;
-            transform.localRotation = Quaternion.AngleAxis(roll, Vector3.forward) * baseRot;
+            currentRoll = roll; currentYaw = yaw;
+            transform.localRotation = Pose(roll, yaw) * baseRot;
         }
 
         void LateUpdate()
         {
-            if (shapeArms) ApplyArms(currentRoll);
+            if (shapeArms) ApplyArms(currentRoll, currentYaw);
         }
 
         /// <summary>Turns the upper-arm bones so each arm points sideways (also called once by the editor assembler for stills).</summary>
-        public void ApplyArms(float rollDeg)
+        public void ApplyArms(float rollDeg, float yawDeg = 0f)
         {
             var parent = transform.parent != null ? transform.parent : transform;
-            Quaternion frame = parent.rotation * Quaternion.AngleAxis(rollDeg, Vector3.forward);
+            Quaternion frame = parent.rotation * Pose(rollDeg, yawDeg);
             float e = armElevation * Mathf.Deg2Rad, f = armForward * Mathf.Deg2Rad;
             Aim(armL, handL, frame * new Vector3(-Mathf.Cos(e) * Mathf.Cos(f), Mathf.Sin(e), Mathf.Cos(e) * Mathf.Sin(f)));
             Aim(armR, handR, frame * new Vector3(Mathf.Cos(e) * Mathf.Cos(f), Mathf.Sin(e), Mathf.Cos(e) * Mathf.Sin(f)));
