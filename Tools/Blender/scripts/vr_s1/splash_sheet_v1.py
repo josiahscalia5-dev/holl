@@ -104,22 +104,22 @@ FAN_RIM = [(0.200, 0.490), (0.177, 0.490), (0.153, 0.500), (0.131, 0.517), (0.11
 FAN_LEFT = [(0.232, 0.890), (0.200, 0.871), (0.171, 0.846), (0.147, 0.812), (0.128, 0.772)]  # low streams spreading left
 # finger tips = droplet centres (image), with the root's u on the crest, droplet radius / tube radius (m)
 FAN_FINGERS = [
-    (0.03, (0.186, 0.428), 0.017, 0.012),    # the highest finger (the drop chain above the fan)
-    (0.17, (0.150, 0.462), 0.019, 0.014),
-    (0.31, (0.114, 0.488), 0.021, 0.015),
-    (0.45, (0.084, 0.538), 0.017, 0.013),
-    (0.59, (0.074, 0.598), 0.020, 0.014),    # the round drop left of the fan (0.09, 0.60)
-    (0.74, (0.081, 0.668), 0.016, 0.012),
-    (0.90, (0.100, 0.745), 0.015, 0.011),
+    (0.03, (0.186, 0.430), 0.024, 0.019),    # the highest finger (the drop chain above the fan)
+    (0.17, (0.150, 0.463), 0.027, 0.021),
+    (0.31, (0.114, 0.490), 0.029, 0.022),
+    (0.45, (0.085, 0.540), 0.025, 0.020),
+    (0.59, (0.075, 0.600), 0.027, 0.021),    # the round drop left of the fan (0.09, 0.60)
+    (0.74, (0.082, 0.668), 0.023, 0.018),
+    (0.90, (0.101, 0.745), 0.021, 0.017),
 ]
 # carrier plane: through the water point under the base midpoint, facing the camera (yaw DELTA from facing it exactly),
 # top leaning away from the camera by TAU; then per-point depth offsets along the view rays
 FAN_TAU, FAN_DELTA = 15.0, 8.0
 FAN_CUP = 0.07         # body bulges toward the camera across u (convex outer face)
 FAN_CURL = 0.12        # crest rolls away from the camera (outward, past his left side)
-FAN_RIBS = (7.0, 0.009)    # stream ribs (height, m) along the streams that feed the fingers
+FAN_RIBS = (7.0, 0.011)    # stream ribs (height, m) along the streams that feed the fingers
 FAN_NOTCH = 0.16       # crest notches between the finger lobes (fraction of the fan height)
-FAN_TH = (0.018, 0.034, 0.026, 0.022)   # thickness: body, rim bead, side streams, base (m)
+FAN_TH = (0.018, 0.042, 0.026, 0.022)   # thickness: body, rim bead, side streams, base (m)
 
 # lower curled wake crest behind his tail (runner frame, x / z of its base on the water, right end -> back-left end)
 CREST_PATH = [(0.17, -0.695), (0.06, -0.755), (-0.06, -0.835), (-0.18, -0.935), (-0.31, -1.070)]
@@ -127,13 +127,13 @@ CREST_H = (0.125, 0.185, 0.085)   # crest height at the right end / max / back-l
 CREST_CURL = 0.075                # lip leans toward the camera
 CREST_TH = (0.016, 0.034)
 CREST_FINGERS = [   # (w along the crest, direction (x, y, z) runner, length, droplet r, tube r)
-    (0.04, (0.75, 0.62, -0.05), 0.070, 0.015, 0.010),
-    (0.13, (0.45, 0.85, -0.15), 0.060, 0.014, 0.010),
-    (0.33, (0.05, 0.95, -0.30), 0.055, 0.016, 0.011),
-    (0.52, (-0.25, 0.92, -0.30), 0.050, 0.014, 0.010),
-    (0.70, (-0.40, 0.88, -0.25), 0.050, 0.013, 0.009),
+    (0.06, (0.75, 0.62, -0.05), 0.075, 0.019, 0.014),
+    (0.17, (0.45, 0.85, -0.15), 0.060, 0.018, 0.014),
+    (0.36, (0.05, 0.95, -0.30), 0.055, 0.020, 0.015),
+    (0.55, (-0.25, 0.92, -0.30), 0.050, 0.018, 0.014),
+    (0.73, (-0.40, 0.88, -0.25), 0.045, 0.016, 0.012),
 ]
-TAIL_JET = ((0.10, 0.80), (0.347, 0.798), 0.30, 0.019, 0.010)   # (w, v) root on the crest, tip image xy, tip height, r_d, r_t
+TAIL_JET = ((0.11, 0.80), (0.347, 0.798), 0.30, 0.024, 0.015)   # (w, v) root on the crest, tip image xy, tip height, r_d, r_t
 
 # right-foot crown (small): image outline + fingers
 R_BASE = [(0.505, 0.852), (0.493, 0.856), (0.481, 0.858)]
@@ -141,14 +141,14 @@ R_RIGHT = [(0.505, 0.852), (0.522, 0.829), (0.539, 0.806), (0.552, 0.790)]
 R_RIM = [(0.552, 0.790), (0.539, 0.777), (0.523, 0.769), (0.508, 0.768), (0.496, 0.777), (0.489, 0.792)]
 R_LEFT = [(0.481, 0.858), (0.483, 0.831), (0.486, 0.809), (0.489, 0.792)]
 R_FINGERS = [
-    (0.05, (0.568, 0.771), 0.013, 0.008),
-    (0.28, (0.548, 0.749), 0.015, 0.009),
-    (0.50, (0.526, 0.740), 0.014, 0.009),
-    (0.72, (0.506, 0.742), 0.013, 0.008),
-    (0.93, (0.490, 0.757), 0.012, 0.008),
+    (0.05, (0.568, 0.771), 0.017, 0.012),
+    (0.28, (0.548, 0.749), 0.019, 0.013),
+    (0.50, (0.526, 0.740), 0.018, 0.013),
+    (0.72, (0.506, 0.742), 0.017, 0.012),
+    (0.93, (0.490, 0.757), 0.016, 0.011),
 ]
 R_TAU, R_DELTA, R_CUP, R_CURL = 12.0, -25.0, 0.025, 0.05
-R_TH = (0.014, 0.026, 0.020, 0.018)
+R_TH = (0.014, 0.030, 0.020, 0.018)
 
 BODY_TINT = (0.80, 0.93, 1.00, 1.0)   # vertex colour (sRGB) of the clear body; crests / fingers / drops = white
 WHITE = (1.0, 1.0, 1.0, 1.0)
@@ -298,8 +298,8 @@ def bulb_tube(mesh, ctrl, r_tube, r_drop, uv_u, part, K=10, rings=14):
     Lc = acc[120 - 1]                    # arc length root -> droplet centre
     Ltot = acc[-1]
     a = np.linspace(0.0, Ltot, 400)
-    rt = r_tube * (1.0 - 0.38 * np.clip(a / Lc, 0, 1))
-    rt *= 1.0 - 0.30 * np.exp(-((a - (Lc - 1.25 * r_drop)) / (0.55 * r_drop)) ** 2)
+    rt = r_tube * (1.0 - 0.30 * np.clip(a / Lc, 0, 1))
+    rt *= 1.0 - 0.22 * np.exp(-((a - (Lc - 1.25 * r_drop)) / (0.6 * r_drop)) ** 2)
     root = np.sqrt(np.clip(1.0 - ((r_tube - a) / r_tube) ** 2, 0.0, 1.0)) * r_tube
     rt = np.where(a < r_tube, np.minimum(rt, root), rt)
     rt = np.where(a <= Lc, rt, 0.0)
@@ -434,10 +434,10 @@ def fan_fingers(mesh, F, fingers, curl, part, K=10):
         bulb_tube(mesh, (R, s1, s2, D), r_t, r_d, u0, part, K=K)
 
 
-def build_fan(mesh, base, right, rim, left, fingers, nu, nv, tau, delta, cup, curl, ribs, th, part, notch=0.0):
+def build_fan(mesh, base, right, rim, left, fingers, nu, nv, tau, delta, cup, curl, ribs, th, part, notch=0.0, K=6):
     F = fan_surface(base, right, rim, left, nu, nv, tau, delta, cup, curl, ribs, th,
                     roots=[f[0] for f in fingers], notch=notch)
-    shell(mesh, F["P"], F["N"], F["T"], F["UV"], F["COL"], part)
+    shell(mesh, F["P"], F["N"], F["T"], F["UV"], F["COL"], part, K=K)
     fan_fingers(mesh, F, fingers, curl, part + "_finger")
     return F
 
@@ -455,6 +455,7 @@ def build_crest(mesh, nw=26, nv=10):
     h_r, h_m, h_b = CREST_H
     hw = np.where(w < 0.4, h_r + (h_m - h_r) * smoothstep(0.0, 0.4, w), h_m + (h_b - h_m) * smoothstep(0.4, 1.0, w))
     hw = hw * (1.0 + 0.10 * np.sin(2 * np.pi * 3.5 * w + 0.6))
+    hw = 0.035 + (hw - 0.035) * smoothstep(0.0, 0.16, w) * smoothstep(1.0, 0.86, w)
     vv = np.linspace(0.0, 1.0, nv)
     P = np.zeros((nw, nv, 3))
     for i in range(nw):
@@ -499,16 +500,16 @@ def build_crest(mesh, nw=26, nv=10):
 # ================================================================ assemble
 def build_left():
     mesh = Mesh()
-    F = build_fan(mesh, FAN_BASE, FAN_RIGHT, FAN_RIM, FAN_LEFT, FAN_FINGERS, 30, 18, FAN_TAU, FAN_DELTA, FAN_CUP,
-                  FAN_CURL, FAN_RIBS, FAN_TH, "fan", notch=FAN_NOTCH)
+    F = build_fan(mesh, FAN_BASE, FAN_RIGHT, FAN_RIM, FAN_LEFT, FAN_FINGERS, 46, 14, FAN_TAU, FAN_DELTA, FAN_CUP,
+                  FAN_CURL, FAN_RIBS, FAN_TH, "fan", notch=FAN_NOTCH, K=5)
     build_crest(mesh)
     return mesh, F
 
 
 def build_right():
     mesh = Mesh()
-    F = build_fan(mesh, R_BASE, R_RIGHT, R_RIM, R_LEFT, R_FINGERS, 14, 9, R_TAU, R_DELTA, R_CUP, R_CURL, (4.0, 0.003),
-                  R_TH, "crownR", notch=0.22)
+    F = build_fan(mesh, R_BASE, R_RIGHT, R_RIM, R_LEFT, R_FINGERS, 22, 8, R_TAU, R_DELTA, R_CUP, R_CURL, (4.0, 0.003),
+                  R_TH, "crownR", notch=0.22, K=5)
     return mesh, F
 
 
@@ -632,26 +633,30 @@ def preview_splash_material(m):
     nt.links.new(mr.outputs["Result"], wm.inputs[0])
     mx = nt.nodes.new("ShaderNodeMath"); mx.operation = 'MAXIMUM'
     nt.links.new(pw.outputs[0], mx.inputs[0]); nt.links.new(wm.outputs[0], mx.inputs[1])
-    op = nt.nodes.new("ShaderNodeMath"); op.operation = 'MAXIMUM'; op.inputs[1].default_value = 0.16
+    op = nt.nodes.new("ShaderNodeMath"); op.operation = 'MAXIMUM'; op.inputs[1].default_value = 0.09
     nt.links.new(mx.outputs[0], op.inputs[0])
     tr = nt.nodes.new("ShaderNodeBsdfTransparent")
-    tr.inputs["Color"].default_value = (0.78, 0.93, 1.0, 1.0)
+    tr.inputs["Color"].default_value = (0.70, 0.90, 1.0, 1.0)
     bs = nt.nodes.new("ShaderNodeBsdfPrincipled")
     bs.inputs["Base Color"].default_value = (0.93, 0.97, 1.0, 1.0)
     bs.inputs["Roughness"].default_value = 0.07
     if "Emission Color" in bs.inputs:
         bs.inputs["Emission Color"].default_value = (0.85, 0.93, 1.0, 1.0)
-        bs.inputs["Emission Strength"].default_value = 0.35
+        bs.inputs["Emission Strength"].default_value = 0.2
     ms = nt.nodes.new("ShaderNodeMixShader")
     nt.links.new(op.outputs[0], ms.inputs[0])
     nt.links.new(tr.outputs[0], ms.inputs[1])
     nt.links.new(bs.outputs[0], ms.inputs[2])
     nt.links.new(ms.outputs[0], out.inputs["Surface"])
     try:
-        m.surface_render_method = 'DITHERED'
+        m.surface_render_method = 'BLENDED'
     except Exception:
         pass
     m.use_backface_culling = True
+    try:
+        m.use_transparency_overlap = False
+    except Exception:
+        pass
 
 
 def flat_material(name, rgba, rough=0.5, emit=None, strength=0.0):
@@ -768,7 +773,7 @@ def main():
     bpy.ops.mesh.primitive_plane_add(size=12.0, location=(0.0, 0.0, 0.0))
     water = bpy.context.active_object
     water.name = "PV_Water"
-    water.data.materials.append(flat_material("PV_Water", (0.02, 0.28, 0.75, 1.0), 0.18, (0.03, 0.30, 0.80, 1.0), 0.35))
+    water.data.materials.append(flat_material("PV_Water", (0.02, 0.28, 0.75, 1.0), 0.4, (0.03, 0.30, 0.80, 1.0), 0.35))
     bpy.ops.mesh.primitive_uv_sphere_add(radius=0.325, location=U(0.0, 0.33, 0.0), segments=48, ring_count=24)
     masc = bpy.context.active_object
     masc.name = "PV_MascotStandIn"
@@ -781,7 +786,7 @@ def main():
     scene.collection.objects.link(so)
     so.rotation_euler = U(0.35, -1.0, 0.55).to_track_quat('-Z', 'Y').to_euler()
     fill = bpy.data.lights.new("PV_Fill", 'AREA')
-    fill.energy = 220.0
+    fill.energy = 120.0
     fill.size = 3.0
     fill.color = (0.75, 0.85, 1.0)
     fo = bpy.data.objects.new("PV_Fill", fill)
