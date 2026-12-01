@@ -32,8 +32,8 @@ Material:
     - _DstBlend: 0
     - _FormShade: 0
     - _GlintAmount: 0.5
-    - _Glow: 1.6
-    - _HotBoost: 0.6
+    - _Glow: 0.5
+    - _HotBoost: 0.5
     - _HotFar: 12
     - _HotNear: 8
     - _Metallic: 0
@@ -60,9 +60,9 @@ Material:
     - _Wrap: 0.5
     - _ZWrite: 1
     m_Colors:
-    - _ColorA: {r: 0.35, g: 0.95, b: 1, a: 1}
-    - _ColorB: {r: 0, g: 0.62, b: 1, a: 1}
-    - _ColorC: {r: 0.8, g: 1, b: 1, a: 1}
+    - _ColorA: {r: 0, g: 0.85, b: 1, a: 1}
+    - _ColorB: {r: 0, g: 0.55, b: 1, a: 1}
+    - _ColorC: {r: 0.4, g: 1, b: 1, a: 1}
     - _MilkThin: {r: 0.49, g: 0.75, b: 0.91, a: 1}
     - _ShadowColor: {r: 0.62, g: 0.62, b: 0.95, a: 1}
   m_BuildTextureStacks: []

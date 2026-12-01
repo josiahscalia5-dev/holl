@@ -55,7 +55,7 @@ Material:
     - _HueLockLow: 0
     - _HueLowStart: 172
     - _HueTarget: 198
-    - _NearBrighten: 0.55
+    - _NearBrighten: 0.3
     - _OutFlowLines: 0
     - _OutFoamStreaks: 0
     - _OutGlossLines: 0
@@ -94,7 +94,7 @@ Material:
     - _OutDeepColor: {r: 0.04, g: 0.39999998, b: 0.78, a: 1}
     - _OutReflectTint: {r: 0.5, g: 0.95, b: 1, a: 1}
     - _ReflectTint: {r: 0.65, g: 0.8, b: 1, a: 1}
-    - _ShallowColor: {r: 0.1, g: 0.66, b: 1, a: 1}
+    - _ShallowColor: {r: 0.04, g: 0.55, b: 1, a: 1}
     - _StreakColor: {r: 0.92, g: 0.99, b: 1, a: 1}
     - _TurquoiseColor: {r: 0.06, g: 0.68, b: 1, a: 1}
   m_BuildTextureStacks: []
