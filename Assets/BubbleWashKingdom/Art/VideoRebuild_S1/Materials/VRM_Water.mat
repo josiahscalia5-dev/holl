@@ -66,14 +66,14 @@ Material:
     - _OutStreakAmount: 0
     - _PatchAmount: 0.25
     - _RainbowAmount: 0.6
-    - _ReflectBoost: 1
+    - _ReflectBoost: 0.7
     - _RippleStrength: 0.9
     - _S2ZoneEnd: 0
     - _S2ZoneFade: 3
     - _S2ZoneStart: 0
     - _Smoothness: 0.95
-    - _SparkleAmount: 1.6
-    - _StreakAmount: 0.7
+    - _SparkleAmount: 2
+    - _StreakAmount: 0.9
     - _StreakDensity: 1.8
     - _Translucency: 0
     - _VTile: 4
@@ -81,7 +81,7 @@ Material:
     - _WeaveAmp: 0
     - _WeaveLen: 22
     - _WeaveZero: 0
-    - _Width: 3.4
+    - _Width: 2
     m_Colors:
     - _CausticColor: {r: 0.6, g: 1, b: 1, a: 1}
     - _ChevronColor: {r: 0.29999998, g: 0.95, b: 1, a: 1}
