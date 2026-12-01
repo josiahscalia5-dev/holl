@@ -32,10 +32,10 @@ Material:
     - _DstBlend: 0
     - _FormShade: 0
     - _GlintAmount: 0.5
-    - _Glow: 1
-    - _HotBoost: 0.2
-    - _HotFar: 1
-    - _HotNear: 0.5
+    - _Glow: 1.6
+    - _HotBoost: 0.6
+    - _HotFar: 12
+    - _HotNear: 8
     - _Metallic: 0
     - _MilkAlpha: 1
     - _MilkEdgeAlpha: 1
