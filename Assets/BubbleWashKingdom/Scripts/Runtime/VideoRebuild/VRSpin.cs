@@ -15,9 +15,12 @@ namespace BubbleWash
         public string[] childPrefixes = new string[0];
 
         Transform[] targets;
+        Vector3 pivotLocal, axisLocal;
 
         void Awake()
         {
+            pivotLocal = transform.InverseTransformPoint(pivot);
+            axisLocal = transform.InverseTransformDirection(axis);
             var list = new System.Collections.Generic.List<Transform>();
             foreach (var t in GetComponentsInChildren<Transform>(true))
             {
@@ -34,7 +37,8 @@ namespace BubbleWash
         {
             if (targets == null || targets.Length == 0) return;
             float a = degreesPerSecond * Time.deltaTime;
-            for (int i = 0; i < targets.Length; i++) targets[i].RotateAround(pivot, axis, a);
+            Vector3 p = transform.TransformPoint(pivotLocal), ax = transform.TransformDirection(axisLocal);
+            for (int i = 0; i < targets.Length; i++) targets[i].RotateAround(p, ax, a);
         }
     }
 }
