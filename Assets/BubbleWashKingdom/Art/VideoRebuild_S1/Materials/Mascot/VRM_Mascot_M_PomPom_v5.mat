@@ -31,15 +31,15 @@ Material:
     m_Floats:
     - _AO: 0.6
     - _BrimShade: 0
-    - _ClumpAmount: 0.55
+    - _ClumpAmount: 0.15
     - _ClumpScale: 7
-    - _Curl: 0.1
-    - _Density: 200
-    - _EdgeSoft: 0.16
+    - _Curl: 0.5
+    - _Density: 80
+    - _EdgeSoft: 0.35
     - _FlowRadial: 0
     - _Fray: 0
     - _FurLength: 0.075
-    - _Glow: 0.1
+    - _Glow: 0.04
     - _Gravity: 0
     - _LenNoise: 0
     - _LenNoiseScale: 0.5
@@ -47,14 +47,14 @@ Material:
     - _PlushMode: 0
     - _RimPower: 2.6
     - _RimSelf: 0.3
-    - _RimStrength: 0.5
+    - _RimStrength: 0.4
     - _SeatLight: 0
     - _SilhouetteFade: 0.3
     - _SoftBreakup: 0
     - _StaticMode: 0
     - _StrandContrast: 0.6
     - _StrandFlow: 0
-    - _Thinning: 0.7
+    - _Thinning: 0.6
     - _TuftAmount: 0
     - _TuftDepth: 0
     - _TuftLean: 0
