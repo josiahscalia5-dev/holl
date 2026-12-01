@@ -79,7 +79,7 @@ Material:
     - _FarGlowFar: 70
     - _FarGlowNear: 30
     - _FlangeWidth: 0
-    - _Glow: 0.25
+    - _Glow: 0.18
     - _GlowChance: 0.07
     - _HoleAO: 0
     - _HoleAOWidth: 0.07
@@ -102,13 +102,13 @@ Material:
     - _PanelCurve: 0
     - _PanelLength: 3
     - _Pattern: 1
-    - _PinkSpillStrength: 0.5
+    - _PinkSpillStrength: 0.3
     - _PinkSpillWidth: 0.6
     - _PlainBack: 0.6
     - _PlainFront: 0.5
     - _RimPhase: 0.5
     - _RowPitch: 0.85
-    - _Rows: 6
+    - _Rows: 4
     - _SeamHighlight: 0
     - _SeamMargin: 0
     - _ShadowTint: 0
@@ -119,11 +119,11 @@ Material:
     - _SideSlotWidth: 0.42
     - _SideZone: 2
     - _SlotDropout: 0
-    - _SlotLength: 0.32
-    - _SlotPitch: 0.4
+    - _SlotLength: 0.4
+    - _SlotPitch: 0.58
     - _SlotVarPerSlot: 0
     - _SlotVariation: 0.4
-    - _SlotWidth: 0.16
+    - _SlotWidth: 0.22
     - _Smoothness: 0.5
     - _Sparkle: 0.25
     - _VTile: 4
