@@ -9,6 +9,9 @@ namespace BubbleWash
     /// RunnerController rewrites every frame for its own curve / steer lean), so both add up. Waiting (opening screen): the opening
     /// lean. Running: eases from the opening lean into a gentle sway. Edit-mode still captures keep the authored opening pose.
     /// Scene-only: added by the VR_S1 assembler to this scene's runner; the main game is untouched. No colliders, no gameplay state.
+    /// it35 (owner 07:40 "the original has smaller arms"): the approved frame shows two short stubby arms held out SIDEWAYS (the slide
+    /// clip raises them above the shoulder). With shapeArms on, LateUpdate (after the Animator) turns each upper-arm bone so the arm
+    /// points sideways at armElevation / armForward in the leaning body frame; the hand keeps its animated bend. Visual only.
     /// </summary>
     public class VRMascotPose : MonoBehaviour
     {
@@ -19,15 +22,25 @@ namespace BubbleWash
         public float swayFrequency = 0.45f;   // Hz
         public float blendTime = 1.2f;        // s from the opening lean into the sway after the run starts
 
+        [Header("Arms held out sideways (it35)")]
+        public bool shapeArms;
+        [Tooltip("Degrees above the horizontal, in the leaning body frame.")]
+        public float armElevation = 5f;
+        [Tooltip("Degrees toward the travel direction.")]
+        public float armForward = 10f;
+        public Transform armL, handL, armR, handR;
+
         Quaternion baseRot;                   // model rotation without any roll
         bool captured;
         float runTime;
+        float currentRoll;
 
         void Capture()
         {
             if (captured) return;
             // the scene stores the model WITH the opening roll applied in the parent (Visual) space
             baseRot = Quaternion.Inverse(Quaternion.AngleAxis(openingRoll, Vector3.forward)) * transform.localRotation;
+            currentRoll = openingRoll;
             captured = true;
         }
 
@@ -46,7 +59,31 @@ namespace BubbleWash
                 float sway = swayAmplitude * Mathf.Cos(2f * Mathf.PI * swayFrequency * runTime);
                 roll = Mathf.Lerp(openingRoll, sway, k);
             }
+            currentRoll = roll;
             transform.localRotation = Quaternion.AngleAxis(roll, Vector3.forward) * baseRot;
+        }
+
+        void LateUpdate()
+        {
+            if (shapeArms) ApplyArms(currentRoll);
+        }
+
+        /// <summary>Turns the upper-arm bones so each arm points sideways (also called once by the editor assembler for stills).</summary>
+        public void ApplyArms(float rollDeg)
+        {
+            var parent = transform.parent != null ? transform.parent : transform;
+            Quaternion frame = parent.rotation * Quaternion.AngleAxis(rollDeg, Vector3.forward);
+            float e = armElevation * Mathf.Deg2Rad, f = armForward * Mathf.Deg2Rad;
+            Aim(armL, handL, frame * new Vector3(-Mathf.Cos(e) * Mathf.Cos(f), Mathf.Sin(e), Mathf.Cos(e) * Mathf.Sin(f)));
+            Aim(armR, handR, frame * new Vector3(Mathf.Cos(e) * Mathf.Cos(f), Mathf.Sin(e), Mathf.Cos(e) * Mathf.Sin(f)));
+        }
+
+        static void Aim(Transform arm, Transform hand, Vector3 dir)
+        {
+            if (arm == null || hand == null) return;
+            Vector3 cur = hand.position - arm.position;
+            if (cur.sqrMagnitude < 1e-10f) return;
+            arm.rotation = Quaternion.FromToRotation(cur.normalized, dir.normalized) * arm.rotation;
         }
     }
 }
