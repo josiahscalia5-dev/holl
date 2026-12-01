@@ -12,7 +12,10 @@ namespace BubbleWash
     /// it35 (owner 07:40 "the original has smaller arms"): the approved frame shows two short stubby arms held out SIDEWAYS (the slide
     /// clip raises them above the shoulder). With shapeArms on, LateUpdate (after the Animator) turns each upper-arm bone so the arm
     /// points sideways at armElevation / armForward in the leaning body frame; the hand keeps its animated bend. Visual only.
+    /// it37: runs AFTER MascotAnimatorDriver (execution order 50), whose LateUpdate aims the seated arms "up-outward beside the brim"
+    /// every frame (it35 Play Mode still showed the raised arm); before the camera rigs (100 / 110). The shared driver is untouched.
     /// </summary>
+    [DefaultExecutionOrder(60)]
     public class VRMascotPose : MonoBehaviour
     {
         public RunnerController runner;
