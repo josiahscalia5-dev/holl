@@ -27,7 +27,7 @@ Material:
     m_Floats:
     - _BumpScale: 0.6
     - _BumpStrength: 0.5
-    - _Glow: 0.35
+    - _Glow: 0.55
     - _KnitSoft: 0
     - _Metallic: 0
     - _Mode: 4
