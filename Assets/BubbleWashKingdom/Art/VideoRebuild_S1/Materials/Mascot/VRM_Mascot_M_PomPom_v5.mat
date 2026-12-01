@@ -1,0 +1,77 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: VRM_Mascot_M_PomPom_v5
+  m_Shader: {fileID: 4800000, guid: 8b7e1a7b5720fdb4ea8c002122ac334b, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: 2450
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _NoiseTex:
+        m_Texture: {fileID: 2800000, guid: a5eec142a29ea634da61b9a61a9692c2, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _AO: 0.6
+    - _BrimShade: 0
+    - _ClumpAmount: 0.55
+    - _ClumpScale: 7
+    - _Curl: 0.1
+    - _Density: 200
+    - _EdgeSoft: 0.16
+    - _FlowRadial: 0
+    - _Fray: 0
+    - _FurLength: 0.075
+    - _Glow: 0.1
+    - _Gravity: 0
+    - _LenNoise: 0
+    - _LenNoiseScale: 0.5
+    - _PawGlow: 0
+    - _PlushMode: 0
+    - _RimPower: 2.6
+    - _RimSelf: 0.3
+    - _RimStrength: 0.5
+    - _SeatLight: 0
+    - _SilhouetteFade: 0.3
+    - _SoftBreakup: 0
+    - _StaticMode: 0
+    - _StrandContrast: 0.6
+    - _StrandFlow: 0
+    - _Thinning: 0.7
+    - _TuftAmount: 0
+    - _TuftDepth: 0
+    - _TuftLean: 0
+    - _TuftScale: 24
+    - _Underfur: 0.8
+    - _UseVertexTint: 1
+    - _Wrap: 0.6
+    m_Colors:
+    - _BaseColor: {r: 0.95, g: 0.36, b: 0.63, a: 1}
+    - _BrimRange: {r: 0.614, g: 0.07, b: 0.0333, a: 0}
+    - _FlowCentre: {r: 0.92, g: 0.52, b: 0, a: 0}
+    - _PawRootColor: {r: 0.86, g: 0.8, b: 0.8399999, a: 1}
+    - _PawTipColor: {r: 1, g: 0.97999996, b: 0.97999996, a: 1}
+    - _RimColor: {r: 0.85490197, g: 0.6901961, b: 1, a: 1}
+    - _RootColor: {r: 0.7, g: 0.14, b: 0.42, a: 1}
+    - _SeatColor: {r: 1, g: 0.9, b: 0.92, a: 1}
+    - _SeatRange: {r: 0.42, g: 0.3, b: 0, a: 0}
+    - _TipColor: {r: 1, g: 0.56, b: 0.78, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
