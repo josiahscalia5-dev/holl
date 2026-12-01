@@ -21,8 +21,9 @@ build_fx_crown_v4 / v5 / v7) -> Unity reads the runner-frame values back. Each F
 import settings (bakeAxisConversion 1, no animation / cameras / lights) with a path-derived guid (written once, never
 overwritten). Mesh origin = bottom-centre of the sheet's base on the water.
 
-Outputs: Assets/BubbleWashKingdom/Art/VideoRebuild_S1/FX/SM_FX_SplashSheet_L.fbx (+ _R.fbx), previews + placement.json
-in Captures/vr_s1/splash_sheet/. The geometry part has no bpy dependency (design checks import it with plain numpy).
+Outputs (Assets/BubbleWashKingdom/Art/VideoRebuild_S1/FX/): SM_FX_SplashSheet_L.fbx = the main clear sheet + finger tips,
+SM_FX_SplashCrest_L.fbx = the lower milky crest + tail jet (separate so it can take the milk material), SM_FX_SplashSheet_R.fbx
+= the right-foot crown; previews, SHEET inputs and placement.json (runner_fx entries) in Captures/vr_s1/splash_sheet/. The geometry part has no bpy dependency (design checks import it with plain numpy).
 Run: bash Tools/blender_run.sh Tools/Blender/scripts/vr_s1/splash_sheet_v1.py vr_splash_sheet_v1
 Env: BWK_SPLASH_NOEXPORT=1 -> previews only.
 """
@@ -115,13 +116,14 @@ FAN_FINGERS = [
     (0.79, (0.082, 0.690), 0.023, 0.018),
     (0.92, (0.103, 0.752), 0.020, 0.016),
 ]
-# carrier plane: through the water point under the base midpoint, facing the camera (yaw DELTA from facing it exactly),
-# top leaning away from the camera by TAU; then per-point depth offsets along the view rays
+# carrier plane: through the water point under the base midpoint, facing the camera; DELTA (deg) turns it about the vertical
+# (> 0 faces more backward = more of its face in the rear gameplay view, < 0 turns it edge-on from behind), TAU leans its
+# top away from the camera; then per-point depth offsets along the view rays (the comparison view is unchanged by all three)
 FAN_TAU, FAN_DELTA = 15.0, 8.0
 FAN_CUP = 0.07         # body bulges toward the camera across u (convex outer face)
 FAN_CURL = 0.12        # crest rolls away from the camera (outward, past his left side)
 FAN_RIBS = (7.0, 0.013)    # stream ribs (height, m) along the streams that feed the fingers
-FAN_NOTCH = 0.13       # crest notches between the finger lobes (fraction of the fan height)
+FAN_NOTCH = 0.19       # crest notches between the finger lobes (fraction of the fan height)
 FAN_TH = (0.018, 0.042, 0.026, 0.022)   # thickness: body, rim bead, side streams, base (m)
 
 # lower curled wake crest behind his tail (runner frame, x / z of its base on the water, right end -> back-left end)
@@ -379,7 +381,7 @@ def fan_surface(base, right, rim, left, nu, nv, tau, delta, cup, curl, ribs, th,
     B, T = spline(base, nu), spline(rim, nu)
     L0d, L1d = spline(right, 200), spline(left, 200)
     ug = np.linspace(0.0, 1.0, nu)
-    wid = 0.42 / max(1, len(roots))
+    wid = 0.65 / max(1, len(roots))       # overlapping lobes -> a rounded wavy crest, not teeth on a plateau
     sc = 1.0 - notch * (1.0 - lobes(ug, roots, wid)) if len(roots) else np.ones(nu)
     S = coons_at(B, T, L0d, L1d, np.linspace(0.0, 1.0, nv)[None, :] * sc[:, None])   # image grid (nu, nv, 2)
     bm = spline(base, 3)[1]
