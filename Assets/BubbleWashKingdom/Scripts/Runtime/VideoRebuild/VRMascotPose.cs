@@ -34,6 +34,9 @@ namespace BubbleWash
         [Tooltip("Degrees toward the travel direction.")]
         public float armForward = 10f;
         public Transform armL, handL, armR, handR;
+        [Tooltip("it45: shorter arms by BONE scale (smooth skinning blend) instead of a mesh shrink (which left a sawtooth seam).")]
+        public float armBoneScale = 1f;
+        public float handBoneScale = 1f;
 
         Quaternion baseRot;                   // model rotation without any roll
         bool captured;
@@ -82,6 +85,11 @@ namespace BubbleWash
             var parent = transform.parent != null ? transform.parent : transform;
             Quaternion frame = parent.rotation * Pose(rollDeg, yawDeg);
             float e = armElevation * Mathf.Deg2Rad, f = armForward * Mathf.Deg2Rad;
+            if (armBoneScale != 1f || handBoneScale != 1f)
+            {
+                foreach (var b in new[] { armL, armR }) if (b != null) b.localScale = Vector3.one * armBoneScale;
+                foreach (var b in new[] { handL, handR }) if (b != null) b.localScale = Vector3.one * handBoneScale;
+            }
             Aim(armL, handL, frame * new Vector3(-Mathf.Cos(e) * Mathf.Cos(f), Mathf.Sin(e), Mathf.Cos(e) * Mathf.Sin(f)));
             Aim(armR, handR, frame * new Vector3(Mathf.Cos(e) * Mathf.Cos(f), Mathf.Sin(e), Mathf.Cos(e) * Mathf.Sin(f)));
         }
