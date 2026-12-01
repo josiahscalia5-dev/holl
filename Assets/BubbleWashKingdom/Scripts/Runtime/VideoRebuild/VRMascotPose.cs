@@ -37,6 +37,16 @@ namespace BubbleWash
         [Tooltip("it45: shorter arms by BONE scale (smooth skinning blend) instead of a mesh shrink (which left a sawtooth seam).")]
         public float armBoneScale = 1f;
         public float handBoneScale = 1f;
+        [Tooltip("it53: how much the arm aim follows the body roll (0 = arms stay level in the world, 1 = they lean with the body).")]
+        public float armRollFollow = 1f;
+
+        [Header("Little feet forward (it53)")]
+        [Tooltip("it53 (lead 280d69f7): the slide pose pointed foot.R back at the camera (its sole showed from behind, also in play). " +
+                 "With shapeLegs on, LateUpdate aims each leg forward, legDown below the horizontal and legOut to its side.")]
+        public bool shapeLegs;
+        public float legDown = 25f;
+        public float legOut = 15f;
+        public Transform legL, footL, legR, footR;
 
         Quaternion baseRot;                   // model rotation without any roll
         bool captured;
@@ -77,13 +87,24 @@ namespace BubbleWash
         void LateUpdate()
         {
             if (shapeArms) ApplyArms(currentRoll, currentYaw);
+            if (shapeLegs) ApplyLegs(currentRoll, currentYaw);
+        }
+
+        /// <summary>it53: aims each leg forward-down-out in the leaning body frame (also called once by the editor assembler for stills).</summary>
+        public void ApplyLegs(float rollDeg, float yawDeg = 0f)
+        {
+            var parent = transform.parent != null ? transform.parent : transform;
+            Quaternion frame = parent.rotation * Pose(rollDeg, yawDeg);
+            float d = legDown * Mathf.Deg2Rad, o = legOut * Mathf.Deg2Rad;
+            Aim(legL, footL, frame * new Vector3(-Mathf.Cos(d) * Mathf.Sin(o), -Mathf.Sin(d), Mathf.Cos(d) * Mathf.Cos(o)));
+            Aim(legR, footR, frame * new Vector3(Mathf.Cos(d) * Mathf.Sin(o), -Mathf.Sin(d), Mathf.Cos(d) * Mathf.Cos(o)));
         }
 
         /// <summary>Turns the upper-arm bones so each arm points sideways (also called once by the editor assembler for stills).</summary>
         public void ApplyArms(float rollDeg, float yawDeg = 0f)
         {
             var parent = transform.parent != null ? transform.parent : transform;
-            Quaternion frame = parent.rotation * Pose(rollDeg, yawDeg);
+            Quaternion frame = parent.rotation * Pose(rollDeg * armRollFollow, yawDeg);
             float e = armElevation * Mathf.Deg2Rad, f = armForward * Mathf.Deg2Rad;
             if (armBoneScale != 1f || handBoneScale != 1f)
             {
