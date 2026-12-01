@@ -91,6 +91,19 @@ def objs_of(cnames):
     return res
 
 
+# bake world transforms (parents / constraints are not reliable through FBX): store, unparent, re-apply, drop constraints
+bpy.context.view_layer.update()
+allx = [o for cn in sum(GROUPS.values(), []) for o in (bpy.data.collections[cn].all_objects if bpy.data.collections.get(cn) else [])]
+wm = {o.name: o.matrix_world.copy() for o in allx}
+for o in allx:
+    for c in list(getattr(o, "constraints", [])):
+        o.constraints.remove(c)
+    o.parent = None
+for o in allx:
+    o.matrix_world = wm[o.name]
+bpy.context.view_layer.update()
+print("CHECK baked world transforms for", len(allx), "objects")
+
 used = set()
 for gname, cnames in GROUPS.items():
     objs = objs_of(cnames)
@@ -116,7 +129,7 @@ for gname, cnames in GROUPS.items():
         continue
     vl.objects.active = next(o for o in objs if o.name in vl.objects)
     path = OUT + "/" + gname + ".fbx"
-    bpy.ops.export_scene.fbx(filepath=path, use_selection=True, object_types={'MESH', 'OTHER', 'EMPTY'},
+    bpy.ops.export_scene.fbx(filepath=path, use_selection=True, object_types={'MESH', 'OTHER'},
                              apply_unit_scale=True, apply_scale_options='FBX_SCALE_ALL', axis_forward='-Z', axis_up='Y',
                              bake_space_transform=False, use_mesh_modifiers=True, mesh_smooth_type='FACE', use_tspace=False,
                              add_leaf_bones=False, bake_anim=False, path_mode='AUTO', embed_textures=False)
