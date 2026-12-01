@@ -386,6 +386,17 @@ def main():
         agent_handoffs.generate()
     except Exception as e:  # noqa: BLE001 - never break the checkpoint
         print("recovery_checkpoint: agent handoffs not updated:", type(e).__name__, e)
+    # 5. owner 2026-12-01 13:30 ("give me the file ... for my other Claude account ... every 5 minutes"): the lead-maintained opening-screen
+    #    continuation prompt, mirrored to Downloads with a live header (time, newest STATE block, running runs) every checkpoint
+    try:
+        latest = f"{HAND}/BWK_CONTINUE_PROMPT_OPENING_LATEST.md"
+        if os.path.exists(latest) and os.path.isdir(os.path.dirname(DOWNLOADS_PROMPT)):
+            body = open(latest, encoding="utf-8").read()
+            head = (f"<!-- LIVE {gen} (refreshed every 5 minutes by the ONE autosave loop): newest STATE block = {title or '(none)'}; "
+                    f"running: {'; '.join(l.strip()[:150] for l in run_lines('') if '[RUNNING]' in l) or 'none'} -->\n")
+            write_atomic(os.path.join(os.path.dirname(DOWNLOADS_PROMPT), "BWK_CONTINUE_PROMPT_OPENING_LATEST.md"), head + body)
+    except Exception as e:  # noqa: BLE001 - never break the checkpoint
+        print("recovery_checkpoint: opening prompt not mirrored:", type(e).__name__, e)
     print(f"recovery_checkpoint {gen}: {len([r for r in runs if r['state'] == 'RUNNING'])} running run(s), {len(watchers)} watcher(s), "
           f"{len(autosaves)} autosave loop(s), {n_changed} changed paths")
 
