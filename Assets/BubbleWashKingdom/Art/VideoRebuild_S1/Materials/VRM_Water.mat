@@ -66,14 +66,14 @@ Material:
     - _OutStreakAmount: 0
     - _PatchAmount: 0.25
     - _RainbowAmount: 0.6
-    - _ReflectBoost: 0.7
+    - _ReflectBoost: 0.6
     - _RippleStrength: 0.9
     - _S2ZoneEnd: 0
     - _S2ZoneFade: 3
     - _S2ZoneStart: 0
     - _Smoothness: 0.95
     - _SparkleAmount: 2
-    - _StreakAmount: 0.9
+    - _StreakAmount: 0.6
     - _StreakDensity: 1.8
     - _Translucency: 0
     - _VTile: 4
@@ -81,12 +81,12 @@ Material:
     - _WeaveAmp: 0
     - _WeaveLen: 22
     - _WeaveZero: 0
-    - _Width: 2
+    - _Width: 2.8
     m_Colors:
     - _CausticColor: {r: 0.6, g: 1, b: 1, a: 1}
     - _ChevronColor: {r: 0.29999998, g: 0.95, b: 1, a: 1}
     - _CrestColor: {r: 0.29999998, g: 0.82, b: 0.95, a: 1}
-    - _DeepColor: {r: 0.01, g: 0.12, b: 0.5, a: 1}
+    - _DeepColor: {r: 0, g: 0.18, b: 0.7, a: 1}
     - _EdgeTint: {r: 1, g: 0.5, b: 0.86, a: 1}
     - _FoamStreakColor: {r: 0.9, g: 0.96, b: 1, a: 1}
     - _OutCausticColor: {r: 0.5, g: 0.9, b: 1, a: 1}
@@ -94,8 +94,8 @@ Material:
     - _OutDeepColor: {r: 0.04, g: 0.39999998, b: 0.78, a: 1}
     - _OutReflectTint: {r: 0.5, g: 0.95, b: 1, a: 1}
     - _ReflectTint: {r: 1, g: 1, b: 1, a: 1}
-    - _ShallowColor: {r: 0.04, g: 0.42, b: 0.82, a: 1}
+    - _ShallowColor: {r: 0, g: 0.48, b: 0.95, a: 1}
     - _StreakColor: {r: 0.92, g: 0.99, b: 1, a: 1}
-    - _TurquoiseColor: {r: 0.06, g: 0.6, b: 0.82, a: 1}
+    - _TurquoiseColor: {r: 0, g: 0.72, b: 0.95, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

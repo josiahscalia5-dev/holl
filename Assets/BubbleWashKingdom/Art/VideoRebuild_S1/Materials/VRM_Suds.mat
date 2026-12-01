@@ -32,7 +32,7 @@ Material:
     - _DstBlend: 0
     - _FormShade: 0
     - _GlintAmount: 0.7
-    - _Glow: 0.06
+    - _Glow: 0.3
     - _HotBoost: 0.6
     - _HotFar: 3.5
     - _HotNear: 3
@@ -57,7 +57,7 @@ Material:
     - _Stripes: 4
     - _Wobble: 0
     - _WobbleFreq: 3
-    - _Wrap: 0.65
+    - _Wrap: 0.8
     - _ZWrite: 1
     m_Colors:
     - _ColorA: {r: 0.98, g: 0.98, b: 1, a: 1}
