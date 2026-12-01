@@ -104,21 +104,21 @@ FAN_RIM = [(0.200, 0.490), (0.177, 0.490), (0.153, 0.500), (0.131, 0.517), (0.11
 FAN_LEFT = [(0.232, 0.890), (0.200, 0.871), (0.171, 0.846), (0.147, 0.812), (0.128, 0.772)]  # low streams spreading left
 # finger tips = droplet centres (image), with the root's u on the crest, droplet radius / tube radius (m)
 FAN_FINGERS = [
-    (0.02, (0.187, 0.432), 0.017, 0.011),    # the highest finger (the drop chain above the fan)
-    (0.15, (0.152, 0.466), 0.019, 0.012),
-    (0.28, (0.116, 0.494), 0.021, 0.013),
-    (0.40, (0.090, 0.533), 0.017, 0.011),
-    (0.52, (0.077, 0.590), 0.020, 0.012),    # the round drop left of the fan (0.09, 0.60)
-    (0.64, (0.079, 0.648), 0.016, 0.010),
-    (0.77, (0.087, 0.700), 0.017, 0.011),
-    (0.90, (0.103, 0.760), 0.015, 0.010),
+    (0.03, (0.186, 0.428), 0.017, 0.012),    # the highest finger (the drop chain above the fan)
+    (0.17, (0.150, 0.462), 0.019, 0.014),
+    (0.31, (0.114, 0.488), 0.021, 0.015),
+    (0.45, (0.084, 0.538), 0.017, 0.013),
+    (0.59, (0.074, 0.598), 0.020, 0.014),    # the round drop left of the fan (0.09, 0.60)
+    (0.74, (0.081, 0.668), 0.016, 0.012),
+    (0.90, (0.100, 0.745), 0.015, 0.011),
 ]
 # carrier plane: through the water point under the base midpoint, facing the camera (yaw DELTA from facing it exactly),
 # top leaning away from the camera by TAU; then per-point depth offsets along the view rays
-FAN_TAU, FAN_DELTA = 18.0, 12.0
+FAN_TAU, FAN_DELTA = 15.0, 8.0
 FAN_CUP = 0.07         # body bulges toward the camera across u (convex outer face)
-FAN_CURL = 0.14        # crest rolls away from the camera (outward, past his left side)
-FAN_RIBS = (7.0, 0.0045)   # stream ribs across the body: count, height (m)
+FAN_CURL = 0.12        # crest rolls away from the camera (outward, past his left side)
+FAN_RIBS = (7.0, 0.009)    # stream ribs (height, m) along the streams that feed the fingers
+FAN_NOTCH = 0.16       # crest notches between the finger lobes (fraction of the fan height)
 FAN_TH = (0.018, 0.034, 0.026, 0.022)   # thickness: body, rim bead, side streams, base (m)
 
 # lower curled wake crest behind his tail (runner frame, x / z of its base on the water, right end -> back-left end)
@@ -133,7 +133,7 @@ CREST_FINGERS = [   # (w along the crest, direction (x, y, z) runner, length, dr
     (0.52, (-0.25, 0.92, -0.30), 0.050, 0.014, 0.010),
     (0.70, (-0.40, 0.88, -0.25), 0.050, 0.013, 0.009),
 ]
-TAIL_JET = ((0.10, 0.80), (0.338, 0.802), 0.30, 0.019, 0.010)   # (w, v) root on the crest, tip image xy, tip height, r_d, r_t
+TAIL_JET = ((0.10, 0.80), (0.347, 0.798), 0.30, 0.019, 0.010)   # (w, v) root on the crest, tip image xy, tip height, r_d, r_t
 
 # right-foot crown (small): image outline + fingers
 R_BASE = [(0.505, 0.852), (0.493, 0.856), (0.481, 0.858)]
@@ -347,11 +347,34 @@ def bulb_tube(mesh, ctrl, r_tube, r_drop, uv_u, part, K=10, rings=14):
 
 
 # ================================================================ image-designed fan (main sheet / right crown)
-def fan_surface(base, right, rim, left, nu, nv, tau, delta, cup, curl, ribs, th, skirt=0.045):
-    """-> centre grid P (nu, nv+1, 3) incl. a skirt row under the water, normals, thickness, uv, colour, plane info."""
+def coons_at(B, T, L0d, L1d, v):
+    """Coons patch at the u grid of B / T (nu) and per-column v values (nu, nv); L0d / L1d sampled densely over v."""
+    nu = len(B)
+    vs = np.linspace(0.0, 1.0, len(L0d))
+    L0v = np.stack([np.interp(v, vs, L0d[:, k]) for k in range(2)], -1)
+    L1v = np.stack([np.interp(v, vs, L1d[:, k]) for k in range(2)], -1)
+    uu = np.linspace(0.0, 1.0, nu)[:, None, None]
+    vv = v[..., None]
+    return ((1 - vv) * B[:, None, :] + vv * T[:, None, :] + (1 - uu) * L0v + uu * L1v
+            - ((1 - uu) * (1 - vv) * B[0] + uu * (1 - vv) * B[-1] + (1 - uu) * vv * T[0] + uu * vv * T[-1]))
+
+
+def lobes(u, roots, width):
+    """1 at the finger roots, 0 between them."""
+    u = np.asarray(u, float)
+    return np.max(np.exp(-((u[..., None] - np.asarray(roots)[None, :]) / width) ** 2), axis=-1)
+
+
+def fan_surface(base, right, rim, left, nu, nv, tau, delta, cup, curl, ribs, th, roots=(), notch=0.0, skirt=0.045):
+    """-> centre grid P (nu, nv+1, 3) incl. a skirt row under the water, normals, thickness, uv, colour, plane info.
+    The crest is scalloped: between the finger roots the sheet ends lower (notch, fraction of the height), so the rim
+    breaks into rounded lobes that run out into the fingers."""
     B, T = spline(base, nu), spline(rim, nu)
-    L0, L1 = spline(right, nv), spline(left, nv)
-    S = coons(B, T, L0, L1)                                    # image grid (nu, nv, 2)
+    L0d, L1d = spline(right, 200), spline(left, 200)
+    ug = np.linspace(0.0, 1.0, nu)
+    wid = 0.42 / max(1, len(roots))
+    sc = 1.0 - notch * (1.0 - lobes(ug, roots, wid)) if len(roots) else np.ones(nu)
+    S = coons_at(B, T, L0d, L1d, np.linspace(0.0, 1.0, nv)[None, :] * sc[:, None])   # image grid (nu, nv, 2)
     bm = spline(base, 3)[1]
     Q = cast_water(bm[None, :])[0]                             # plane anchor on the water
     h0 = (CAM_POS - Q) * np.array([1.0, 0.0, 1.0])
@@ -366,7 +389,11 @@ def fan_surface(base, right, rim, left, nu, nv, tau, delta, cup, curl, ribs, th,
     off = -cup * np.sin(np.pi * u) * smoothstep(0.0, 0.5, v) + curl * smoothstep(0.5, 1.0, v) ** 1.5
     P = P0 + off[..., None] * dn
     N = grid_normals(P, toward=CAM_POS)
-    rib = ribs[1] * (0.5 - 0.5 * np.cos(2 * np.pi * ribs[0] * u)) * smoothstep(0.08, 0.35, v) * (1 - smoothstep(0.88, 1.0, v))
+    if len(roots):     # streams feeding the fingers stand out as ribs, weaker ribs in between
+        rib_u = np.maximum(lobes(u, roots, 0.035), 0.45 * lobes(u, 0.5 * (np.asarray(roots)[1:] + np.asarray(roots)[:-1]), 0.03))
+    else:
+        rib_u = 0.5 - 0.5 * np.cos(2 * np.pi * ribs[0] * u)
+    rib = ribs[1] * rib_u * smoothstep(0.08, 0.35, v) * (1 - smoothstep(0.9, 1.0, v))
     P = P + N * rib[..., None]
     # skirt row below the base (hidden under the water): straight down to -skirt
     sk = P[:, :1].copy()
@@ -380,10 +407,9 @@ def fan_surface(base, right, rim, left, nu, nv, tau, delta, cup, curl, ribs, th,
     T = tb + (ts - tb) * side + (t0 - tb) * smoothstep(0.15, 0.0, vv)
     T = T + (tr - T) * smoothstep(0.80, 1.0, vv)
     UV = np.stack([uu, vv * 0.95], -1)
-    white = np.clip(smoothstep(0.72, 1.0, vv) + 0.6 * side * smoothstep(0.3, 0.8, vv)
-                    + 0.35 * (rib / max(ribs[1], 1e-6)) * 0.0, 0.0, 1.0)
+    white = np.clip(smoothstep(0.72, 1.0, vv) + 0.6 * side * smoothstep(0.3, 0.8, vv), 0.0, 1.0)
     COL = np.array(BODY_TINT)[None, None, :] * (1 - white[..., None]) + np.array(WHITE)[None, None, :] * white[..., None]
-    return dict(P=P, N=N, T=T, UV=UV, COL=COL, Q=Q, n=n, S=S, P0=P0, off=off)
+    return dict(P=P, N=N, T=T, UV=UV, COL=COL, Q=Q, n=n, S=S, P0=P0, off=off, sc=sc)
 
 
 def surf_point(F, u, v):
@@ -402,13 +428,15 @@ def fan_fingers(mesh, F, fingers, curl, part, K=10):
         E = surf_point(F, u0, 1.0)
         D, dn = cast_plane(np.array([tip]), F["Q"], F["n"])
         D = D[0] + dn[0] * curl * 1.15                     # the drop rides the same outward roll as the crest
-        s1 = E + (E - R) * 0.35
-        s2 = D - nrm(D - E) * 0.35 * np.linalg.norm(D - E)
+        ln = np.linalg.norm(D - E)
+        s1 = E + (E - R) * 0.45
+        s2 = D - nrm(D - E) * 0.40 * ln + CAM_UP * 0.22 * ln
         bulb_tube(mesh, (R, s1, s2, D), r_t, r_d, u0, part, K=K)
 
 
-def build_fan(mesh, base, right, rim, left, fingers, nu, nv, tau, delta, cup, curl, ribs, th, part):
-    F = fan_surface(base, right, rim, left, nu, nv, tau, delta, cup, curl, ribs, th)
+def build_fan(mesh, base, right, rim, left, fingers, nu, nv, tau, delta, cup, curl, ribs, th, part, notch=0.0):
+    F = fan_surface(base, right, rim, left, nu, nv, tau, delta, cup, curl, ribs, th,
+                    roots=[f[0] for f in fingers], notch=notch)
     shell(mesh, F["P"], F["N"], F["T"], F["UV"], F["COL"], part)
     fan_fingers(mesh, F, fingers, curl, part + "_finger")
     return F
@@ -471,16 +499,16 @@ def build_crest(mesh, nw=26, nv=10):
 # ================================================================ assemble
 def build_left():
     mesh = Mesh()
-    F = build_fan(mesh, FAN_BASE, FAN_RIGHT, FAN_RIM, FAN_LEFT, FAN_FINGERS, 26, 18, FAN_TAU, FAN_DELTA, FAN_CUP,
-                  FAN_CURL, FAN_RIBS, FAN_TH, "fan")
+    F = build_fan(mesh, FAN_BASE, FAN_RIGHT, FAN_RIM, FAN_LEFT, FAN_FINGERS, 30, 18, FAN_TAU, FAN_DELTA, FAN_CUP,
+                  FAN_CURL, FAN_RIBS, FAN_TH, "fan", notch=FAN_NOTCH)
     build_crest(mesh)
     return mesh, F
 
 
 def build_right():
     mesh = Mesh()
-    F = build_fan(mesh, R_BASE, R_RIGHT, R_RIM, R_LEFT, R_FINGERS, 12, 9, R_TAU, R_DELTA, R_CUP, R_CURL, (4.0, 0.002),
-                  R_TH, "crownR")
+    F = build_fan(mesh, R_BASE, R_RIGHT, R_RIM, R_LEFT, R_FINGERS, 14, 9, R_TAU, R_DELTA, R_CUP, R_CURL, (4.0, 0.003),
+                  R_TH, "crownR", notch=0.22)
     return mesh, F
 
 
@@ -521,7 +549,10 @@ def make_object(name, mesh, origin, mat):
     uvl.data.foreach_set("uv", UVv[li].astype(np.float32).ravel())
     ca = me.color_attributes.new(name="Col", type='BYTE_COLOR', domain='POINT')
     ca.data.foreach_set("color_srgb", COLv.astype(np.float32).ravel())
-    me.polygons.foreach_set("use_smooth", np.ones(len(me.polygons), dtype=bool))
+    try:
+        me.shade_smooth()
+    except AttributeError:
+        me.polygons.foreach_set("use_smooth", np.ones(len(me.polygons), dtype=bool))
     me.materials.append(mat)
     ob = bpy.data.objects.new(name, me)
     bpy.context.scene.collection.objects.link(ob)
@@ -780,7 +811,6 @@ def main():
     render(scene, rear, PV_DIR + "/d_rear_gameplay_view.png", 304, 540)
     water.hide_render = True
     masc.hide_render = True
-    world.node_tree.nodes["Background"].inputs[1].default_value = 0.9
     render(scene, cam, PV_DIR + "/a_compare_view_splash_only_rgba.png", 960, 540, transparent=True)
     print("DONE splash sheet v1")
 
