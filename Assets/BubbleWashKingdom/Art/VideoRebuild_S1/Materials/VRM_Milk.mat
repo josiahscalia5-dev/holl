@@ -32,22 +32,22 @@ Material:
     - _DstBlend: 10
     - _FormShade: 0
     - _GlintAmount: 0.5
-    - _Glow: 0.12
+    - _Glow: 0.22
     - _HotBoost: 0.6
     - _HotFar: 3.5
     - _HotNear: 3
     - _Metallic: 0
-    - _MilkAlpha: 0.98
-    - _MilkEdgeAlpha: 0.55
+    - _MilkAlpha: 1
+    - _MilkEdgeAlpha: 0.8
     - _MilkGlass: 0
     - _MilkSoft: 1
     - _MilkWet: 1
     - _Mode: 6
-    - _ReflectBoost: 0.35
+    - _ReflectBoost: 0.1
     - _RimPower: 2.6
     - _RimStrength: 0.3
     - _Smoothness: 0.35
-    - _SpecStrength: 0.9
+    - _SpecStrength: 0.4
     - _SrcBlend: 5
     - _StitchU: 64
     - _StitchV: 26
