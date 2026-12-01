@@ -38,16 +38,16 @@ Material:
     - _HotNear: 3
     - _Metallic: 0
     - _MilkAlpha: 1
-    - _MilkEdgeAlpha: 0.18
-    - _MilkGlass: 1
-    - _MilkSoft: 0
-    - _MilkWet: 0
+    - _MilkEdgeAlpha: 0.8
+    - _MilkGlass: 0
+    - _MilkSoft: 1
+    - _MilkWet: 1
     - _Mode: 6
     - _ReflectBoost: 0.5
     - _RimPower: 2.2
     - _RimStrength: 0.35
     - _Smoothness: 0.35
-    - _SpecStrength: 1.2
+    - _SpecStrength: 0.4
     - _SrcBlend: 5
     - _StitchU: 64
     - _StitchV: 26
