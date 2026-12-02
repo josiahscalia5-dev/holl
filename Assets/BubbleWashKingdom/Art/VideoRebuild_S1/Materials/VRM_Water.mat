@@ -99,7 +99,7 @@ Material:
     - _WeaveAmp: 0
     - _WeaveLen: 22
     - _WeaveZero: 0
-    - _Width: 16
+    - _Width: 26
     m_Colors:
     - _CausticColor: {r: 1, g: 1, b: 1, a: 1}
     - _ChevronColor: {r: 0.29999998, g: 0.95, b: 1, a: 1}
