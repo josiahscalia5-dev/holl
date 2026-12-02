@@ -23,6 +23,7 @@ Shader "BWK/VRFoamPuff"
         _BumpStrength ("Micro bump strength", Range(0, 2)) = 0.2
         _SceneLight ("Scene light tint amount", Range(0, 1)) = 0.15
         _Glow ("Self glow", Range(0, 1)) = 0
+        _AOStrength ("Vertex AO strength (vertex colour R, lead it75)", Range(0, 1)) = 0
     }
     SubShader
     {
@@ -32,7 +33,7 @@ Shader "BWK/VRFoamPuff"
         CBUFFER_START(UnityPerMaterial)
             half4 _ColorA, _ShadowColor, _RimColor, _KeyDir;
             half _KeyWeight, _SkyWeight, _FormBias, _FormGamma, _RimStrength, _RimPower, _SpecStrength, _GlintAmount;
-            half _BumpScale, _BumpStrength, _SceneLight, _Glow;
+            half _BumpScale, _BumpStrength, _SceneLight, _Glow, _AOStrength;
         CBUFFER_END
         ENDHLSL
         Pass
@@ -45,7 +46,7 @@ Shader "BWK/VRFoamPuff"
             #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
             #pragma multi_compile_fog
             #pragma multi_compile_instancing
-            struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; float4 tangentOS : TANGENT; UNITY_VERTEX_INPUT_INSTANCE_ID };
+            struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; float4 tangentOS : TANGENT; half4 color : COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };
             struct Varyings
             {
                 float4 positionCS : SV_POSITION;
@@ -54,6 +55,7 @@ Shader "BWK/VRFoamPuff"
                 half4 tangentWS : TEXCOORD2;
                 float3 positionOS : TEXCOORD3;
                 half fog : TEXCOORD4;
+                half4 color : TEXCOORD5;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
             Varyings vert(Attributes i)
@@ -69,6 +71,7 @@ Shader "BWK/VRFoamPuff"
                 o.tangentWS = half4(n.tangentWS, i.tangentOS.w * GetOddNegativeScale());
                 o.positionOS = i.positionOS.xyz;
                 o.fog = ComputeFogFactor(p.positionCS.z);
+                o.color = i.color;
                 return o;
             }
             half4 frag(Varyings i) : SV_Target
@@ -89,6 +92,8 @@ Shader "BWK/VRFoamPuff"
                 half sky = saturate(n.y * 0.5 + 0.5);
                 half form = saturate(key * _KeyWeight + sky * _SkyWeight + _FormBias);
                 form = pow(form, max(_FormGamma, 0.05h));
+                half aoV = i.color.a > 0.001h ? i.color.r : 1.0h;   // lead it75: crevice / contact AO baked per vertex
+                form *= lerp(1.0h, aoV, _AOStrength);
                 half3 col = lerp(_ShadowColor.rgb, _ColorA.rgb, form);
                 // scene lights only tint (keeps the foam in the scene's colour without flattening the form)
                 half3 lightW = BWK_WrapLight(i.positionWS, n, 0.5);
