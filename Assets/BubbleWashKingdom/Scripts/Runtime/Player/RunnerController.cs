@@ -63,6 +63,13 @@ namespace BubbleWash
         [Header("Jump")]
         public float jumpVelocity = 6.6f;
         public float gravity = 21f;
+        // lead d7d1db4d (2026-12-02, owner P0 "prefer invisible collision geometry over visibly reshaping the door top"): low-ceiling
+        // zones cap the jump arc where scenery hangs low (the washing-machine door top). A jump is launched with the highest take-off
+        // speed whose predicted arc stays under the cap; a mid-air clamp catches speed / lane changes. Empty array = no limit (default).
+        [Tooltip("Invisible low ceilings: x = track distance start, y = end, z = max jump height (m above the water) at the lane centre, w = cap drop per m^2 of lateral offset (round openings). Empty = no limit.")]
+        public Vector4[] ceilingZones = new Vector4[0];
+        [Tooltip("Track metres over which a ceiling zone blends in / out (the cap rises 2 m across this ramp).")]
+        public float ceilingRamp = 2f;
 
         [Header("Visual")]
         public float maxLean = 20f;
@@ -168,9 +175,44 @@ namespace BubbleWash
         public void Jump()
         {
             if (!Grounded || State != RunnerState.Running) return;
-            verticalVel = jumpVelocity;
+            verticalVel = SafeJumpVelocity();
             Height = 0.001f;
             Jumped?.Invoke();
+        }
+
+        /// <summary>Max jump height allowed at track distance s and lateral offset (infinity outside every ceiling zone).</summary>
+        public float CeilingAt(float s, float lateral)
+        {
+            float cap = float.PositiveInfinity;
+            if (ceilingZones == null) return cap;
+            float ramp = Mathf.Max(0.01f, ceilingRamp);
+            for (int i = 0; i < ceilingZones.Length; i++)
+            {
+                var z = ceilingZones[i];
+                if (s < z.x - ramp || s > z.y + ramp) continue;
+                float outside = s < z.x ? (z.x - s) / ramp : (s > z.y ? (s - z.y) / ramp : 0f);
+                cap = Mathf.Min(cap, z.z - z.w * lateral * lateral + 2f * outside);
+            }
+            return cap;
+        }
+
+        /// <summary>The highest take-off speed (<= jumpVelocity) whose predicted arc stays under every ceiling zone ahead.</summary>
+        float SafeJumpVelocity()
+        {
+            if (ceilingZones == null || ceilingZones.Length == 0) return jumpVelocity;
+            const float dt = 1f / 120f;
+            for (float v0 = jumpVelocity; v0 > 2f; v0 -= 0.1f)
+            {
+                float h = 0.001f, v = v0, s = Distance; bool ok = true;
+                for (int i = 0; i < 360 && ok; i++)
+                {
+                    v -= gravity * dt; h += v * dt; s += Mathf.Max(Speed, 1f) * dt;
+                    if (h <= 0f) break;
+                    if (h > CeilingAt(s, Lateral)) ok = false;
+                }
+                if (ok) return v0;
+            }
+            return 2f;
         }
 
         public void StartBoost()
@@ -249,6 +291,11 @@ namespace BubbleWash
             {
                 verticalVel -= gravity * dt;
                 Height += verticalVel * dt;
+                if (ceilingZones != null && ceilingZones.Length > 0)
+                {
+                    float capNow = CeilingAt(Distance, Lateral);
+                    if (Height > capNow) { Height = Mathf.Max(0.001f, capNow); if (verticalVel > 0f) verticalVel = 0f; }
+                }
                 if (Height <= 0f)
                 {
                     Height = 0f;

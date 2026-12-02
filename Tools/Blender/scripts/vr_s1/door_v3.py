@@ -549,6 +549,8 @@ for k in range(N_BULB):
     er = E1 * math.cos(ph) + E2 * math.sin(ph)
     kq = (P["R_O"] - rin_at(ph)) / (P["R_O"] - P["R_II"])
     sb = max(0.5, min(1.0, 1.5 * kq))          # r3: bulbs + cups shrink where the band is compressed (1.0 = r2)
+    if R4:                                     # r4: cup (r 0.104) may overhang the front tier by <= 2 cm per side
+        sb = max(0.7, min(1.0, (0.5 * band4(ph)[3] + 0.02) / 0.104))
     Q = PD + er * rmap_rim(ph, R_B) + ND * Z_FACE
     if Q.y < 0.15:
         continue
@@ -578,12 +580,31 @@ def env_pts(th):
     ri = rin_at(th)                     # r3: the throat starts at the (compressed) inner tier back; r2 = R_II
     A = PD + ND * P["Z_IB"] + er_(th) * ri
     Mm = PD + ND * BORE_Z1 + er_(th) * ri
+    if R4:                              # r4 GOAL B: right bore flares outward (cone), capped inside the casing bore
+        rb = ri + flare4(th)
+        lim = cas_lim(PD + ND * BORE_Z1 + er_(th) * rb)
+        if lim is not None:
+            rb = min(rb, lim)
+        Mm = PD + ND * BORE_Z1 + er_(th) * rb
     Bb = A0 + (R0_ * math.cos(th) + UPV * math.sin(th)) * R_D          # = drum v3 shell start ring point (same index rule)
     return A, Mm, Bb
 
 
-def breakpoints(T):
-    L1 = BORE_Z1 - P["Z_IB"]
+FLARE4 = float(os.environ.get("DOORV3_R4_FLARE", "0.15"))
+FLARE4_HW = 70.0                   # upper side half width (deg)
+FLARE4_HW_LO = float(os.environ.get("DOORV3_R4_FLARE_LO", "35"))   # lower side (build 1 = 70: the flared taper showed past the casing at the lower right)
+
+
+def flare4(th):
+    a = (math.degrees(th) + 180.0) % 360.0 - 180.0
+    hw = FLARE4_HW if a >= 0 else FLARE4_HW_LO
+    if abs(a) >= hw:
+        return 0.0
+    return FLARE4 * math.cos(0.5 * math.pi * a / hw) ** 2
+
+
+def breakpoints(T, L1r=None):
+    L1 = BORE_Z1 - P["Z_IB"] if L1r is None else L1r
     return [(0.0, 0.0, "W"), (0.035, G0, "W"), (0.125, G0, "W"), (0.16, G, "W"), (0.21, G, "W"), (0.30, 0.0, "R1"),
             (0.45, G, "W"), (L1 - 0.09, G, "W"),
             (L1, 0.0, "R2"), (L1 + 0.20 * T, G, "W"), (L1 + 0.36 * T, G, "W"), (L1 + 0.46 * T, 0.0, "R3"),
@@ -614,8 +635,27 @@ def env_at(th, sa, g, shifted=True):
     (+ the r3 per-angle outward shift)."""
     A, Mm, Bb = env_pts(th)
     L1 = (Mm - A).length
-    if shifted and R3:
+    if shifted and (R3 or R4):
         g = g + interp_circ(DSH, th) * shift_ramp(sa, L1, (Bb - Mm).length)
+    if R4:
+        p, o, tng = _env_at_raw(A, Mm, Bb, L1, sa, g)
+        lim = cas_lim(p)
+        # stay inside the lavender casing bore (bisection on g) - only where the envelope itself runs inside the bore; taper points whose
+        # envelope is already beyond it lie inside the casing solid as in r2 (build 2: clamping them made a step that showed past the casing)
+        if lim is not None and door_rad(p) > lim and door_rad(_env_at_raw(A, Mm, Bb, L1, sa, 0.0)[0]) <= lim + 0.02:
+            lo, hi = g - 0.4, g
+            for _ in range(18):
+                mid = 0.5 * (lo + hi)
+                if door_rad(_env_at_raw(A, Mm, Bb, L1, sa, mid)[0]) > lim:
+                    hi = mid
+                else:
+                    lo = mid
+            p, o, tng = _env_at_raw(A, Mm, Bb, L1, sa, lo)
+        return p, o, tng
+    return _env_at_raw(A, Mm, Bb, L1, sa, g)
+
+
+def _env_at_raw(A, Mm, Bb, L1, sa, g):
     if sa <= L1:
         f = sa / L1
         base = A.lerp(Mm, f)
@@ -637,7 +677,7 @@ def smooth(t):
 
 
 # r3: per-angle outward shift of the throat so every envelope point behind the tiers (sa >= SA_R) clears the box
-if R3:
+if R3 or R4:
     _draw = []
     for j in range(len(DSH)):
         th = 2 * math.pi * j / len(DSH)
@@ -650,6 +690,8 @@ if R3:
             if rp < 0.05:
                 continue
             p, o, tng = env_at(th, sa, 0.0, shifted=False)
+            if R4 and cas_lim(p) is not None:
+                continue                # r4: inside the casing z range the throat cannot move out (casing bore = limit)
             nd = env_need(p, o)
             if nd > 0:
                 best = max(best, min(0.5, nd / rp))
@@ -674,7 +716,7 @@ row_spec.append((len(proto) - 2, 1.0))
 def throat_row(th):
     A, Mm, Bb = env_pts(th)
     T = (Bb - Mm).length
-    bp = breakpoints(T)
+    bp = breakpoints(T, (Mm - A).length if R4 else None)
     out = []
     for (i, t) in row_spec:
         sa = bp[i][0] + (bp[i + 1][0] - bp[i][0]) * t
@@ -706,7 +748,7 @@ for crest in (5, 8, 11):
     pts = []
     for th in TH:
         A, Mm, Bb = env_pts(th)
-        bp = breakpoints((Bb - Mm).length)
+        bp = breakpoints((Bb - Mm).length, (Mm - A).length if R4 else None)
         sa = bp[crest][0] - 0.012
         p, o, tng = env_at(th, sa, LIP_R + 0.002)
         pts.append(p)
@@ -722,7 +764,7 @@ for (va, vb) in ((6, 7), (9, 10), (12, 13)):
     for k in range(64):
         th = 2 * math.pi * (k + 0.5) / 64
         A, Mm, Bb = env_pts(th)
-        bp = breakpoints((Bb - Mm).length)
+        bp = breakpoints((Bb - Mm).length, (Mm - A).length if R4 else None)
         L = bp[vb][0] - bp[va][0]
         if L < 0.09:
             continue
@@ -842,6 +884,95 @@ _a, _b = proj(PD + er_(math.pi / 2) * P["R_II"]), proj(PD + er_(math.pi / 2) * r
 PXREP = {"top_90deg_px": round(math.hypot((_a[0] - _b[0]) * 1536, (_a[1] - _b[1]) * 864), 1), "max_px_at_deg": max(PXCH),
          "inner_edge_r_at_90deg": round(rin_at(math.pi / 2), 4)}
 print("CHECK r3 inner top edge px change", json.dumps(PXREP))
+
+# ================================================================== r4 report: free heights (rule bands), silhouette px moves, goal B
+R4REP = {}
+if R4:
+    r2objs = {}
+    for o in import_fbx(FBX_DIR + "/VR_DoorV3.fbx"):            # the CURRENT Unity door (r2) for comparison, read-only, not rendered
+        if o.type == "MESH":
+            base = o.name.split(".")[0]
+            o.name = "R2CMP_" + base
+            o.hide_render = True
+            r2objs[base] = o
+
+    def box4(ob):
+        f25, f45, worst, wm, keep = 1e9, 1e9, None, 1e9, 1e9
+        for v in ob.data.vertices:
+            Pu = U_v(ob.matrix_world @ v.co)
+            if Pu.z < 12.0 or Pu.z > 20.0:
+                continue
+            s, l, h, dax = track_coords(Pu)
+            if h >= 0.05:
+                keep = min(keep, dax)
+            if not (R4BOX["s0"] <= s <= R4BOX["s1"]) or h < 1.0:
+                continue
+            if abs(l) <= 0.25:
+                f25 = min(f25, h)
+            if abs(l) <= 0.45:
+                f45 = min(f45, h)
+            m = r4_req_margin(s, l, h)
+            if m is not None and m < wm:
+                wm, worst = m, (round(s, 2), round(l, 3), round(h, 3), round((Pu - PD).dot(ND), 3),
+                                round(math.degrees(math.atan2((Pu - PD).dot(E2), (Pu - PD).dot(E1))), 1))
+        f = lambda x: None if x > 1e8 else round(x, 4)
+        return {"free_h_lat_0.25": f(f25), "free_h_lat_0.45": f(f45), "min_margin_vs_rule": f(wm),
+                "worst_s_lat_h_zdoor_angdeg": worst, "min_r_keepout_axis_1.6": f(keep)}
+
+    R4REP["rule"] = {"s": [13.5, 16.5], "lat_0.25_need_h": 2.70, "lat_0.45_need_h": 2.55, "h_counted_from": 1.0, "water_y": WATER_Y}
+    R4REP["free_heights_r4"] = {o.name: box4(o) for o in new_objs}
+    R4REP["free_heights_r2"] = {n: box4(o) for n, o in r2objs.items()}
+    if "VRD2_DoorCasing" in imp:
+        R4REP["free_heights_context_VRD2_DoorCasing"] = box4(imp["VRD2_DoorCasing"])
+    # silhouette px moves (image polar about the fitted rim centre RC_PX, 1 deg bins): outer = max radius, inner = min radius
+    def sil(mapf):
+        lo, hi = {}, {}
+        for k in range(720):
+            ph = 2 * math.pi * k / 720
+            for prof in (FRONT_P, INNER_P):
+                for (r, z) in prof:
+                    pu = proj(PD + er_(ph) * mapf(ph, r) + ND * z)
+                    x, y = pu[0] * 1536, pu[1] * 864
+                    b = int(round(math.degrees(math.atan2(RC_PX[1] - y, x - RC_PX[0])))) % 360
+                    rr = math.hypot(x - RC_PX[0], y - RC_PX[1])
+                    lo[b] = min(lo.get(b, 1e9), rr)
+                    hi[b] = max(hi.get(b, -1e9), rr)
+        return lo, hi
+    lo2, hi2 = sil(lambda ph, r: r)
+    lo4, hi4 = sil(rmap4)
+    dout = {b: hi4[b] - hi2[b] for b in hi2 if b in hi4}
+    din = {b: lo4[b] - lo2[b] for b in lo2 if b in lo4}
+    bo, bi = max(dout, key=lambda b: dout[b]), max(din, key=lambda b: din[b])
+    R4REP["px"] = {"outer_top_rise_px": round((_v0 - outer_top_v(K_OUT)) * 864, 1), "K_OUT": round(K_OUT, 4),
+                   "outer_radial_px_at": {str(a): round(dout.get(a, 0), 1) for a in (0, 45, 60, 75, 90, 105, 120, 135, 180)},
+                   "inner_radial_px_at": {str(a): round(din.get(a, 0), 1) for a in (0, 45, 60, 75, 90, 105, 120, 135, 180)},
+                   "outer_max_px": [round(dout[bo], 1), bo], "inner_max_px": [round(din[bi], 1), bi],
+                   "bins_outer_moved_gt_1px": [min([b for b in dout if dout[b] > 1] or [0]), max([b for b in dout if dout[b] > 1] or [0])],
+                   "note": "image angle bins about RC_PX (0 = right, 90 = top); + = away from the opening centre"}
+    R4REP["rim_profile"] = {"rin_deg": {str(a): round(rin_at(math.radians(a)), 3) for a in range(0, 181, 15)},
+                            "band_ri_ro_wi_wf_at": {str(a): [round(x, 3) for x in band4(math.radians(a))] for a in (45, 60, 75, 90, 105, 120)},
+                            "bulb_scales": [round(sb, 2) for c, sb in bulb_pts]}
+    # goal B: inner boundary (min u) of the RIGHT throat (-70..70 deg) per image row band, r2 vs r4
+    def right_minu(obs):
+        out = {}
+        for vc in (0.25, 0.30, 0.35, 0.40):
+            best = 9.0
+            for ob in obs:
+                for v in ob.data.vertices:
+                    Pu = U_v(ob.matrix_world @ v.co)
+                    d = Pu - PD
+                    if abs(math.degrees(math.atan2(d.dot(E2), d.dot(E1)))) > 70:
+                        continue
+                    pu = proj(Pu)
+                    if abs(pu[1] - vc) <= 0.025 and pu[0] > 0.80:
+                        best = min(best, pu[0])
+            out["v%.2f" % vc] = round(best, 4)
+        return out
+    gb2 = right_minu([r2objs[n] for n in ("VRDR3_Throat", "VRDR3_RibLips") if n in r2objs])
+    gb4 = right_minu([throat_obj, lips_obj])
+    R4REP["goalB_right_throat_min_u"] = {"r2": gb2, "r4": gb4, "px_moved": {k: round((gb4[k] - gb2[k]) * 1536, 1) for k in gb2},
+                                         "flare_m_at_0deg": FLARE4, "approved_band_u": [0.875, 0.895]}
+    print("CHECK r4 report", json.dumps(R4REP))
 
 # ================================================================== E. orange star clearance + transform options
 star_rep = {}
@@ -1067,7 +1198,7 @@ report = {"tag": TAG, "design": P, "valley_G": G, "bulb_phase_deg": BULB_PHASE, 
           "slots": nslot, "throat_rows": nrow, "clearances": clear, "orange_star": star_rep,
           "r3": {"on": R3, "env": ENV, "R_CAP": R_CAP, "box": BOX, "inner_top_px": PXREP, "throat_shift_max": max(DSH),
                  "rin_deg": [round(RIN[j], 4) for j in range(0, NG, 5)], "rin_raw_deg": [round(RIN_RAW[j], 4) for j in range(0, NG, 5)]},
-          "tris": {o.name: tris(o) for o in new_objs}}
+          "tris": {o.name: tris(o) for o in new_objs}, "r4": R4REP}
 report["tris_total"] = sum(report["tris"].values())
 
 
@@ -1080,7 +1211,7 @@ def lit_mat(em_srgb):
 
 
 if EXPORT:
-    fbx = FBX_DIR + "/VR_DoorV3.fbx"
+    fbx = (ART + "/_LeadTests/VR_DoorV3_r4test.fbx") if R4 else (FBX_DIR + "/VR_DoorV3.fbx")   # r4 never overwrites the saved r2 FBX
     export(new_objs, fbx)
     if star_rep.get("fix_fbx_objects"):
         export([bpy.data.objects[n] for n in star_rep["fix_fbx_objects"]], FBX_DIR + "/VR_DoorV3_StarFix.fbx")
@@ -1088,4 +1219,55 @@ if EXPORT:
     patch = {
         "assets": [{"name": "VR_DoorV3", "fbx": "Assets/BubbleWashKingdom/Art/VideoRebuild_S1/DoorV3/VR_DoorV3.fbx",
                     "pos": [0, 0, 0], "rot": [0, 0, 0], "scale": 1, "materials": {m: m for m in used}}],
-        "
+        "materials": {
+            "VRM_DR3_GoldDeep": {"shader": "BWK/Gold",
+                                 "colors": {"_HighColor": [1.0, 0.66, 0.3, 1], "_MidColor": [0.82, 0.3, 0.03, 1], "_LowColor": [0.3, 0.07, 0.01, 1]},
+                                 "floats": {"_Brightness": 0.56, "_Emission": 0.05, "_SpecStrength": 1.8, "_Contrast": 1.8,
+                                            "_GlintStrength": 1.4, "_Sparkle": 0.4}},
+            "VRM_DR3_RibViolet": lit_mat(PV["VRM_DR3_RibViolet"][3]),
+            "VRM_DR3_RibBlueViolet": lit_mat(PV["VRM_DR3_RibBlueViolet"][3]),
+            "VRM_DR3_RibCobalt": lit_mat(PV["VRM_DR3_RibCobalt"][3]),
+            "VRM_DR3_ThroatWall": lit_mat(PV["VRM_DR3_ThroatWall"][3]),
+            "VRM_DR3_RibGlow": {"shader": "BWK/Emissive", "colors": {"_Color": [1.0, 0.3, 0.82, 1]},
+                                "floats": {"_Intensity": 2.6, "_CoreWhite": 0.0, "_PulseAmount": 0.0, "_HaloBoost": 1.0}}},
+        "materials_kept_from_unity": [m for m in used if not m.startswith("VRM_DR3_")],
+        "hide_prefixes": list(HIDE),
+        "hide_exact": list(HIDE),
+        "drop_assets": [],
+        "keep_assets": ["VR_DrumV2_Door", "VR_DrumV2_RightMachine", "VR_DrumV3_Shell"],
+        "notes": ("r4 test: Assets/BubbleWashKingdom/Art/VideoRebuild_S1/_LeadTests/VR_DoorV3_r4test.fbx (same 6 objects / names / material slots; swap it in for DoorV3/VR_DoorV3.fbx after testing)" if R4 else ""),
+    }
+    with open(CAP + "/unity_patch_%s.json" % TAG, "w", encoding="utf-8") as f:
+        json.dump(patch, f, indent=1)
+with open(CAP + "/fit_%s.json" % TAG, "w", encoding="utf-8") as f:
+    json.dump(report, f, indent=1)
+
+# r3 sheet: approved scenery-only | r2 preview (preview_final.png) | this preview, door crop u .55-1.0 v 0-.56
+if R3 or R4:
+    import numpy as np
+
+    def load_px(path):
+        im = bpy.data.images.load(path)
+        w, h = im.size
+        a = np.empty(w * h * 4, dtype=np.float32)
+        im.pixels.foreach_get(a)
+        a = a.reshape(h, w, 4)[::-1]            # top-down
+        if (w, h) != (1536, 864):
+            yi = (np.arange(864) * h / 864).astype(int)
+            xi = (np.arange(1536) * w / 1536).astype(int)
+            a = a[yi][:, xi]
+        return a[: int(0.56 * 864), int(0.55 * 1536):]
+
+    tiles = [load_px(ROOT + "/Captures/vr_s1/scenery_ref/scenery_aligned_1536.png"), load_px(CAP + "/preview_final.png"),
+             load_px(CAP + "/preview_%s.png" % TAG)]
+    gap = np.ones((tiles[0].shape[0], 6, 4), dtype=np.float32)
+    sheet = np.concatenate([tiles[0], gap, tiles[1], gap, tiles[2]], axis=1)
+    sheet[..., 3] = 1.0
+    hh, ww = sheet.shape[:2]
+    out = bpy.data.images.new("SHEET_r3", ww, hh)
+    out.pixels.foreach_set(sheet[::-1].ravel())
+    out.filepath_raw = CAP + "/SHEET_%s.png" % TAG
+    out.file_format = "PNG"
+    out.save()
+    print("PREVIEW sheet", out.filepath_raw, ww, hh)
+print("DONE door_v3 %s in %.0f s" % (TAG, time.time() - T0))

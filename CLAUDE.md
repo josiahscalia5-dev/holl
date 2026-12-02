@@ -5,7 +5,21 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
-- OWNER 2026-12-02 ~10:00 (NEWEST, every account; GOOGLE FLOW FUTURE WORLD = PLANNING ONLY; verbatim Captures/agents/_shared/
+- OWNER 2026-12-02 ~11:31 (NEWEST, every account; STRICT it111 SOURCE-LOCKED RECONSTRUCTION ORDER; verbatim plan
+  Captures/agents/_shared/OWNER_BRIEF_1131_strict_it111_reference_locked.txt, full package (6-page PPTX, ZIP, boards)
+  Captures/owner_uploads_1202/strict_it111_1131/): his ORIGINAL approved screen is the ONLY artistic authority - match its shapes,
+  proportions, colours, materials, fibre density, machinery, waterway, light and composition; no own interpretation, no invented "after"
+  render. Do not interrupt / duplicate the active door-clearance work; P0 door: if clearance can be solved by invisible collision /
+  gameplay geometry instead of visibly reshaping the top, prefer that when safe and gameplay-correct (never shrink the mascot / hat).
+  Then: P1 tunnel (violet/cobalt walls + dark elongated slots, multiple luminous gold bulb rings with thin magenta edges shrinking in
+  perspective, thin yellow + cyan OUTLINE stars, small brilliant far light), P2 water / chevrons / both rails as ONE route (fine varied
+  caustics, not white web lines; no dark / pale strip on the right rail), P3 roller (clean pink-cyan-white bands, soft coherent fibre
+  volume, not shredded hair; no extra pass on single bristles), P4 cyan arch + back wall, P5 right paw machine, P6 rounded console,
+  P7 foam / bubbles / coins / gems, P8 mascot / splash, P9 light. Each pass: 10 fixed regions, CURRENT -> TARGET -> REUSED ASSET ->
+  MINIMUM CHANGE -> VERIFIED DIFFERENCE -> PLAY TEST, the 3 largest first. Proof = his 10-point list (checkpoint id + changed files,
+  original | Unity with mascot, scenery-only pair, REGISTERED 50 % overlay, close-ups, second 3D angle, Play Mode through the portal,
+  max-jump / landing / camera / collisions / coin-gem counts / 0 errors, PASS / NEEDS WORK table for the 10 regions); never claim 8.5/10.
+- OWNER 2026-12-02 ~10:00 (every account; GOOGLE FLOW FUTURE WORLD = PLANNING ONLY; verbatim Captures/agents/_shared/
   OWNER_BRIEF_1000_googleflow_future_world.txt + _STANDING.md, pack Captures/owner_uploads_1202/googleflow_future_1000/, plan
   Captures/handoff/FUTURE_WORLD_GOOGLEFLOW_PLAN_1202.md): the owner makes the intro cinematic (girl throws the mascot into the washer,
   spin, release toward a turquoise slide) in GOOGLE FLOW. Do NOT build the girl, throw, spin drum, release chute, left spiral slide,
