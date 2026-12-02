@@ -165,7 +165,8 @@ PV = {  # name: (base rgb, metallic, roughness, emission rgb, emission strength)
     "VRM_NeonStarC": ((0.15, 0.75, 1.0), 0.0, 0.3, (0.05, 0.7, 1.0), 12.0),
     "VRM_DV2_StarOrange": ((1.0, 0.6, 0.1), 0.0, 0.3, (1.0, 0.55, 0.06), 12.0),
     "VRM_DV2_FarGlow": ((1.0, 0.9, 0.98), 0.0, 0.3, (1.0, 0.88, 0.98), 10.0),
-    "VRM_DV2_FarHalo": ((0.8, 0.58, 1.0), 0.0, 0.3, (0.8, 0.55, 1.0), 3.5),
+    "VRM_DV2_FarHalo": ((0.95, 0.75, 1.0), 0.0, 0.3, (0.95, 0.72, 1.0), 6.0),
+    "VRM_DV2_FarSpill": ((0.62, 0.6, 1.0), 0.0, 0.3, (0.6, 0.6, 1.0), 3.0),
     "VRM_DV2_EndCap": ((0.25, 0.2, 0.6), 0.0, 0.5, (0.36, 0.3, 0.85), 1.6),
 }
 
@@ -498,7 +499,10 @@ def rrect(r0, r1, z0, z1, rad_front, rad_back, n=5):
 # r1 review: a 0.6 m casing all round read as a big pale disc where the approved shows roller / background on the left.
 # Approved lavender only shows right of the rim (towards the column) and at the top-left post -> narrower band, arc -25..145 deg.
 CAS_R0, CAS_R1 = RM + AT - 0.06, 2.05
-revolve(mb, PD, E1, E2, ND, rrect(CAS_R0, CAS_R1, 0.02, 0.95, 0.12, 0.06), "VRM_DV2_Casing", 128, arc=(-25.0, 145.0), cap=True)
+# r2: below -25 deg the drum shell's outside showed as a dark wedge right of the rim's lower part -> casing down to -40 deg
+# r3: a dark sliver of shell exterior still showed below -40 deg -> down to -70 deg (under the water there; the slide incl.
+# rails at the door spans -0.79..+1.10 m from the door centre = inside the casing's inner radius 1.69 m, so nothing is blocked)
+revolve(mb, PD, E1, E2, ND, rrect(CAS_R0, CAS_R1, 0.02, 0.95, 0.12, 0.06), "VRM_DV2_Casing", 128, arc=(-70.0, 145.0), cap=True)
 POST_LAT, POST_ZL = -1.36, 0.12        # r1: post projected u 0.633, approved vertical gold pipe at u ~0.617
 pc = PD + E1 * POST_LAT + ND * POST_ZL
 pc.y = 0.0
@@ -571,18 +575,19 @@ def seg_of(s):
 
 def wall_mat(seg):
     # approved: violet / magenta only at the mouth, blue-violet around the cyan star, cobalt from the first bulb ring on
+    # r2 measured blue 0.435 / violet 0.49 inside the opening vs approved 0.25 / 0.41 -> cobalt one ring deeper
     sm = 0.5 * (bounds[seg] + bounds[seg + 1])
-    if sm < seams[0]:
-        return "VRM_DV2_WallViolet"
     if sm < seams[1]:
-        return "VRM_DV2_WallPurple"
+        return "VRM_DV2_WallViolet"
     if sm < S_RING1:
+        return "VRM_DV2_WallPurple"
+    if sm < S_RING1 + RING_STEP:
         return "VRM_DV2_WallIndigo"
     return "VRM_DV2_WallCobalt"
 
 
 def zone_of(thdeg):
-    if 64.0 <= thdeg <= 116.0:
+    if 56.0 <= thdeg <= 124.0:          # r2: approved glowing ceiling band is wider than 64-116 deg
         return "top"
     if 160.0 <= thdeg <= 200.0:
         return "left"
@@ -592,9 +597,9 @@ def zone_of(thdeg):
 
 
 def slot_mat(seg, zone):
-    if zone == "top" and seg in (0, 1):
+    if zone == "top" and seg in (0, 1, 2):
         return "VRM_DV2_SlotGlowPink"
-    if zone == "top" and seg in (2, 5):
+    if zone == "top" and seg in (3, 4, 6):
         return "VRM_DV2_SlotGlowBlue"
     return "VRM_DV2_Slot"
 
@@ -717,18 +722,31 @@ shell_objs += [mb_f.finish(), mb_r.finish(), mb_rb.finish()]
 print("CHECK rings", ring_report)
 
 # --- far end: closed cap + emissive far glow disc + lilac halo (geometry, s = S_END)
-mb = MB("VRD2_FarEnd")
-A, t, r = axis(S_END)
-cA = mb.v(A)
-rim = [mb.v(A + (r * math.cos(th) + UPV * math.sin(th)) * R_D) for th in THETA[:-1]]
-for j in range(NT):
-    mb.face((cA, rim[j], rim[(j + 1) % NT]), "VRM_DV2_EndCap", None, -t, False)
-for (r0_, r1_, mname, dz) in ((0.0, 1.35, "VRM_DV2_FarGlow", 0.08), (1.35, 1.95, "VRM_DV2_FarHalo", 0.05)):
-    rows = [[A - t * dz + (r * math.cos(th) + UPV * math.sin(th)) * rr for th in THETA[:-1]] for rr in (max(0.01, r0_), r1_)]
-    mb.grid(rows, mname, closed_u=True, expect_fn=lambda i, j: -t)
-shell_objs.append(mb.finish())
-far_uv = proj(A)
-print("CHECK far end s %.1f projects (%.4f, %.4f) radius_px %.1f" % (S_END, far_uv[0], far_uv[1], 1.35 * FPX / far_uv[2]))
+def build_far(name, s_far, r_glow=1.6, r_halo=2.05):
+    """closed end: cap + emissive white-pink glow disc + lilac halo ring (geometry, faces the incoming camera)."""
+    mb = MB(name)
+    A, t, r = axis(s_far)
+    cA = mb.v(A)
+    rim = [mb.v(A + (r * math.cos(th) + UPV * math.sin(th)) * R_D) for th in THETA[:-1]]
+    for j in range(NT):
+        mb.face((cA, rim[j], rim[(j + 1) % NT]), "VRM_DV2_EndCap", None, -t, False)
+    for (r0_, r1_, mname, dz) in ((0.0, r_glow, "VRM_DV2_FarGlow", 0.08), (r_glow, r_halo, "VRM_DV2_FarHalo", 0.05)):
+        rows = [[A - t * dz + (r * math.cos(th) + UPV * math.sin(th)) * rr for th in THETA[:-1]] for rr in (max(0.01, r0_), r1_)]
+        mb.grid(rows, mname, closed_u=True, expect_fn=lambda i, j: -t)
+    return mb.finish(), A
+
+
+far_obj, A_far = build_far("VRD2_FarEnd", S_END)
+shell_objs.append(far_obj)
+far_uv = proj(A_far)
+print("CHECK far end s %.1f projects (%.4f, %.4f) glow radius_px %.1f" % (S_END, far_uv[0], far_uv[1], 1.6 * FPX / far_uv[2]))
+# OPTIONAL alternative (separate FBX, NOT in the main group): the track bends right, so the drum end at s 95 projects at u ~0.877
+# while the approved far glow sits at u ~0.842 = where the drum axis is at s ~60. This glow cap closes the drum there instead
+# (image match for the opening shot; the runner would reach it ~50 m into the run) - the lead decides whether to use it.
+S_ALT = min((abs(proj(axis(s_)[0])[0] - 0.8417), s_) for s_ in [45.0 + 0.1 * k for k in range(300)])[1]
+alt_obj, A_alt = build_far("VRD2_FarGlowAlt", S_ALT)
+alt_uv = proj(A_alt)
+print("CHECK far glow ALT s %.1f projects (%.4f, %.4f) glow radius_px %.1f" % (S_ALT, alt_uv[0], alt_uv[1], 1.6 * FPX / alt_uv[2]))
 
 # ================================================================== 3. STARS: neon outlines on the drum wall (shape set in the compare view)
 dg = bpy.context.evaluated_depsgraph_get()
@@ -835,10 +853,90 @@ for (nm, mname, (su, sv), Ro, ratio, sq, rot) in STARS:
                         "max_r_from_axis": round(max(drum_r(p) for p in P3), 3)})
 shell_objs.append(mb.finish())
 print("CHECK stars", star_report)
+# is the far end visible from the compare camera, or hidden behind the inner wall of the right bend?
+_o = B(CAM_C)
+_d = B(A_far) - _o
+_dist = _d.length
+_h = min((bv.ray_cast(_o, _d.normalized(), 400.0) for bv in wall_bvh), key=lambda h: h[3] if h[0] is not None else 1e9)
+far_visible = _h[0] is None or _h[3] > _dist - 0.3
+print("CHECK far end centre visible from the compare camera:", far_visible, "(wall hit at %.1f m, far end at %.1f m)" % (_h[3] if _h[0] is not None else -1, _dist))
+
+# r3: the s 95 end is hidden behind the inner wall of the right bend (line of sight ends on the wall at ~36 m), so the approved
+# far glow needs geometry where the opening camera's view of the tunnel ends: an emissive patch ON that wall (2 cm inside the
+# ideal wall radius, in front of the slots), shaped by the approved glow ellipse (centre (0.8417, 0.3824), measured bbox
+# 93 x 52 px -> semi-axes 52 x 34 px incl. the halo), clipped at the waterline. Gameplay-safe: wall-mounted, never over the water.
+GLOW_C, GLOW_A, GLOW_B = (0.8417, 0.3824), 52.0, 34.0
+RHOS = [0.0, 0.1, 0.2, 0.3, 0.4, 0.52, 0.64, 0.76, 0.88, 1.0]
+NA_G = 48
+
+
+def wall_point(u, v):
+    """first crossing of the pixel ray with the ideal drum wall (radius R_D - 0.02), ray-marched from inside the drum."""
+    d = ray_dir(u, v)
+    t = 12.0
+    if drum_r(CAM_C + d * t) >= R_D - 0.02:
+        return None
+    while t < 140.0:
+        t2 = t + 0.4
+        if drum_r(CAM_C + d * t2) >= R_D - 0.02:
+            lo, hi = t, t2
+            for _ in range(22):
+                mid = 0.5 * (lo + hi)
+                if drum_r(CAM_C + d * mid) >= R_D - 0.02:
+                    hi = mid
+                else:
+                    lo = mid
+            return CAM_C + d * lo
+        t = t2
+    return None
+
+
+gmb = MB("VRD2_FarGlowWall")
+GRID = []
+for rho in RHOS:
+    row = []
+    for m in range(NA_G if rho > 0 else 1):
+        a = 2 * math.pi * m / NA_G
+        P = wall_point((GLOW_C[0] * 1536 + GLOW_A * rho * math.cos(a)) / 1536, (GLOW_C[1] * 864 + GLOW_B * rho * math.sin(a)) / 864)
+        if P is not None:
+            _, idx, _ = KD.find(P)
+            if P.y - TR.point(TR.S[idx]).y < 0.1:          # below / at the waterline -> no glow geometry
+                P = None
+        row.append(P)
+    GRID.append(row)
+
+
+def glow_mat(rho_mid):
+    return "VRM_DV2_FarGlow" if rho_mid < 0.36 else ("VRM_DV2_FarHalo" if rho_mid < 0.7 else "VRM_DV2_FarSpill")
+
+
+cP = GRID[0][0]
+if cP is not None:
+    cv_ = gmb.v(cP)
+    vrow = [gmb.v(p) if p is not None else None for p in GRID[1]]
+    for m in range(NA_G):
+        a_, b_ = vrow[m], vrow[(m + 1) % NA_G]
+        if a_ is not None and b_ is not None:
+            gmb.face((cv_, a_, b_), glow_mat(0.05), None, CAM_C - cP, True)
+prev_v = [gmb.v(p) if p is not None else None for p in GRID[1]]
+for k in range(1, len(RHOS) - 1):
+    cur_v = [gmb.v(p) if p is not None else None for p in GRID[k + 1]]
+    for m in range(NA_G):
+        q = (prev_v[m], prev_v[(m + 1) % NA_G], cur_v[(m + 1) % NA_G], cur_v[m])
+        if all(x is not None for x in q):
+            gmb.face(q, glow_mat(0.5 * (RHOS[k] + RHOS[k + 1])), None, CAM_C - GRID[k][m], True)
+    prev_v = cur_v
+glow_obj = gmb.finish()
+gpts = [p for row in GRID for p in row if p is not None]
+glow_s = sorted(TR.S[KD.find(p)[1]] for p in gpts) if gpts else [0, 0]
+print("CHECK far glow wall patch: %d/%d points on the wall, s %.1f..%.1f, tris %d" % (len(gpts), 1 + NA_G * (len(RHOS) - 1), glow_s[0], glow_s[-1],
+      sum(len(p.vertices) - 2 for p in glow_obj.data.polygons)))
+shell_objs.append(glow_obj)
 
 # ================================================================== 4. RIGHT MACHINE: lavender column + gold bands + elbow pipe + paw medallion
 mach = MB("VRD2_Machine")
-COL_LAT, COL_ZL, COL_R, COL_Y0, COL_Y1 = 2.42, 0.3, 0.6, 0.45, 2.85     # r1: left edge u 0.939 vs approved 0.927-0.936
+COL_LAT, COL_ZL, COL_R, COL_Y0, COL_Y1 = 2.42, 0.3, 0.6, 0.05, 2.85     # r1: left edge u 0.939 vs approved 0.927-0.936;
+# r2: column ended at v 0.46, approved body continues down into the foam (~v 0.55-0.6) -> base at the water level
 cc = PD + E1 * COL_LAT + ND * COL_ZL
 cc.y = 0.0
 prof = [(0.0, COL_Y0), (COL_R - 0.08, COL_Y0), (COL_R, COL_Y0 + 0.08), (COL_R, COL_Y1 - 0.12), (COL_R - 0.12, COL_Y1), (0.0, COL_Y1)]
@@ -916,8 +1014,16 @@ report["drum"] = {"R": R_D, "axis_height": HAX, "s0": round(s0, 2), "s_end": S_E
                   "slots": len(slots), "wall_clear_of_keepout_m": round(R_D - 1.6, 3),
                   "wall_lateral_at_water_m": round(math.sqrt(R_D ** 2 - HAX ** 2), 3),
                   "rail_clearance_m": {"left": round(R_D - (math.hypot(1.74, 0.6) + 0.2), 3), "right": round(R_D - (math.hypot(1.74, 0.74) + 0.15), 3)},
-                  "far_end_proj": [round(far_uv[0], 4), round(far_uv[1], 4)]}
+                  "far_end_proj": [round(far_uv[0], 4), round(far_uv[1], 4)], "far_end_visible": far_visible,
+                  "far_glow_alt": {"s": round(S_ALT, 2), "proj": [round(alt_uv[0], 4), round(alt_uv[1], 4)],
+                                   "glow_radius_px": round(1.6 * FPX / alt_uv[2], 1), "tris": tris(alt_obj)}}
 report["stars"] = star_report
+if gpts:
+    _pp = [proj(p) for p in gpts]
+    report["far_glow_wall"] = {"points": len(gpts), "s_range": [round(glow_s[0], 2), round(glow_s[-1], 2)],
+                               "proj_bbox": [round(min(p[0] for p in _pp), 4), round(max(p[0] for p in _pp), 4),
+                                             round(min(p[1] for p in _pp), 4), round(max(p[1] for p in _pp), 4)],
+                               "min_r_from_axis": round(min(drum_r(p) for p in gpts), 3), "tris": tris(glow_obj)}
 report["machine"] = {"medallion_world": [round(c, 3) for c in MC], "medallion_r": round(MR, 3), "medallion_proj": [round(med_proj[0], 4), round(med_proj[1], 4)],
                      "medallion_r_px": round(MR * FPX / med_proj[2], 1), "column_centre": [round(cc.x, 3), round(cc.z, 3)], "column_r": COL_R,
                      "column_left_proj": round(proj(Vector((cc.x, 1.5, cc.z)) - E1 * COL_R)[0], 4),
@@ -1010,9 +1116,15 @@ scene.render.image_settings.file_format = "PNG"
 scene.render.image_settings.color_mode = "RGB"
 prev = CAP + "/preview_%s.png" % TAG
 scene.render.filepath = prev
+alt_obj.hide_render = True
 tr0 = time.time()
 bpy.ops.render.render(write_still=True)
 print("PREVIEW", prev, "%.0f s" % (time.time() - tr0))
+alt_obj.hide_render = False                          # variant with the optional far glow cap at s ~60
+scene.render.filepath = CAP + "/preview_%s_altglow.png" % TAG
+bpy.ops.render.render(write_still=True)
+print("PREVIEW", scene.render.filepath)
+alt_obj.hide_render = True
 if VIEW2:
     cam2d = bpy.data.cameras.new("DV2_Cam2")
     cam2d.lens = 20.0
@@ -1051,6 +1163,7 @@ if EXPORT:
     export(door_objs, "VR_DrumV2_Door.fbx")
     export(shell_objs, "VR_DrumV2_Shell.fbx")
     export([mach_obj], "VR_DrumV2_RightMachine.fbx")
+    export([alt_obj], "VR_DrumV2_FarGlowAlt.fbx")       # optional, see the far end note above
 print("TIME after export %.0f s" % (time.time() - T0))
 
 # ================================================================== 8. occluder check (read-only import of the kept study FBX, study transform)
