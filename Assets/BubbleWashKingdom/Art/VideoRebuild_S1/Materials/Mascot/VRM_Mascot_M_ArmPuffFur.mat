@@ -35,7 +35,7 @@ Material:
     - _ClumpScale: 7
     - _Curl: 0.2
     - _Density: 300
-    - _EdgeSoft: 0.25
+    - _EdgeSoft: 0.35
     - _FlowRadial: 0
     - _Fray: 0
     - _FurLength: 0.032
@@ -49,7 +49,7 @@ Material:
     - _RimSelf: 0.25
     - _RimStrength: 0.2
     - _SeatLight: 0.05
-    - _SilhouetteFade: 0.3
+    - _SilhouetteFade: 0.45
     - _SoftBreakup: 0
     - _StaticMode: 0
     - _StrandContrast: 0.3
