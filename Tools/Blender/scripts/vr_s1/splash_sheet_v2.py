@@ -147,76 +147,93 @@ L_RIGHT = [(0.258, 0.852), (0.250, 0.805), (0.241, 0.760), (0.231, 0.722), (0.22
 L_RIM = [(0.215, 0.668), (0.206, 0.662), (0.196, 0.666), (0.187, 0.678), (0.179, 0.695), (0.173, 0.716)]
 L_LEFT = [(0.182, 0.856), (0.172, 0.818), (0.166, 0.780), (0.167, 0.745), (0.173, 0.716)]
 L_TAU, L_DELTA = 10.0, 0.0        # carrier plane: lean of its top away from the camera / turn about the vertical (deg)
-L_CUP = 0.05                      # body bulges toward the camera (m)
+L_CUP = 0.035                     # body bulges toward the camera (m)  (it2: .05 -> .035, it read as a glass bell)
 L_TRAIL = 0.10                    # stream ends trail back toward the camera, i.e. behind him (m at the tip)
-L_TH = (0.0028, 0.0060)           # sheet half-thickness body / rounded torn edge, in frame widths*1e-? -> see SHEET_TH_M
-SHEET_TH_M = (0.0065, 0.013)      # sheet thickness: body / rounded edge bead (m)
-L_RIBS = 0.006                    # flow ribs on the sheet (m) -> white streaks under the Fresnel rim
-# ---- LEFT streams: (name, image points root -> tip, bead radius fw, root radius fw); the root sits inside the sheet
+SHEET_TH_M = (0.006, 0.010)       # sheet thickness: body / rounded edge (m)  (it2: thinner edge, no white bead rim)
+L_RIBS = 0.005                    # flow ribs on the sheet (m) -> white streaks under the Fresnel rim
+L_NOTCH = (4.0, 0.30)             # it2: torn top edge = 4 notches dipping 30 % of the sheet height between the stream roots
+# ---- LEFT streams (it2: 27 ribbons; the 8 long ones start at the base and run up over the sheet as white streaks):
+# (name, image points root -> tip, bead radius fw, root radius fw)
 L_STREAMS = [
-    ("A",  [(0.213, 0.700), (0.210, 0.650), (0.204, 0.615), (0.196, 0.583), (0.185, 0.557), (0.171, 0.536),
-            (0.154, 0.520), (0.135, 0.507), (0.117, 0.498), (0.104, 0.492)], 0.0062, 0.0027),
-    ("A1", [(0.133, 0.506), (0.123, 0.509), (0.117, 0.516)], 0.0040, 0.0013),
-    ("A2", [(0.151, 0.519), (0.144, 0.527), (0.140, 0.536)], 0.0036, 0.0013),
-    ("A3", [(0.165, 0.529), (0.157, 0.543), (0.153, 0.557)], 0.0030, 0.0012),
-    ("A4", [(0.183, 0.553), (0.181, 0.536), (0.184, 0.520)], 0.0028, 0.0012),
-    ("B",  [(0.214, 0.705), (0.214, 0.662), (0.212, 0.628), (0.209, 0.598), (0.206, 0.574), (0.205, 0.553)], 0.0036, 0.0018),
-    ("F",  [(0.207, 0.695), (0.200, 0.652), (0.192, 0.620), (0.181, 0.594), (0.168, 0.574), (0.156, 0.562),
-            (0.146, 0.558)], 0.0038, 0.0020),
-    ("C",  [(0.199, 0.708), (0.185, 0.678), (0.169, 0.657), (0.152, 0.645), (0.136, 0.636), (0.123, 0.629),
-            (0.114, 0.624)], 0.0075, 0.0024),
-    ("C2", [(0.193, 0.716), (0.176, 0.692), (0.159, 0.678), (0.141, 0.669), (0.125, 0.664)], 0.0038, 0.0018),
-    ("C3", [(0.171, 0.660), (0.161, 0.652), (0.151, 0.652)], 0.0028, 0.0011),
-    ("D",  [(0.191, 0.694), (0.179, 0.662), (0.169, 0.634), (0.161, 0.607), (0.155, 0.588)], 0.0070, 0.0020),
-    ("E",  [(0.197, 0.690), (0.188, 0.661), (0.178, 0.637), (0.169, 0.618)], 0.0060, 0.0018),
-    ("G",  [(0.188, 0.724), (0.176, 0.708), (0.165, 0.699), (0.156, 0.695)], 0.0070, 0.0018),
-    ("H1", [(0.181, 0.748), (0.167, 0.740), (0.153, 0.737), (0.143, 0.738)], 0.0038, 0.0017),
-    ("H2", [(0.177, 0.782), (0.163, 0.778), (0.151, 0.778), (0.142, 0.782)], 0.0040, 0.0018),
-    ("H3", [(0.179, 0.814), (0.166, 0.814), (0.155, 0.819)], 0.0036, 0.0017),
-    ("S1", [(0.204, 0.692), (0.199, 0.670)], 0.0028, 0.0014),
-    ("S2", [(0.193, 0.700), (0.186, 0.682)], 0.0028, 0.0013),
-    ("S3", [(0.184, 0.711), (0.175, 0.698)], 0.0030, 0.0013),
-    ("S4", [(0.227, 0.770), (0.223, 0.744), (0.221, 0.726)], 0.0030, 0.0015),
-    ("S5", [(0.238, 0.810), (0.234, 0.786)], 0.0028, 0.0015),
+    ("A",  [(0.240, 0.835), (0.228, 0.772), (0.215, 0.705), (0.210, 0.650), (0.204, 0.615), (0.196, 0.583), (0.185, 0.557),
+            (0.171, 0.536), (0.154, 0.520), (0.135, 0.507), (0.117, 0.498), (0.104, 0.492)], 0.0048, 0.0040),
+    ("B",  [(0.252, 0.840), (0.238, 0.772), (0.222, 0.705), (0.216, 0.662), (0.212, 0.628), (0.209, 0.598), (0.206, 0.574),
+            (0.205, 0.553)], 0.0036, 0.0032),
+    ("F",  [(0.228, 0.832), (0.218, 0.762), (0.207, 0.695), (0.200, 0.652), (0.192, 0.620), (0.181, 0.594), (0.168, 0.574),
+            (0.156, 0.562), (0.146, 0.558)], 0.0038, 0.0034),
+    ("C",  [(0.214, 0.838), (0.207, 0.770), (0.199, 0.708), (0.185, 0.678), (0.169, 0.657), (0.152, 0.645), (0.136, 0.636),
+            (0.123, 0.629), (0.114, 0.624)], 0.0055, 0.0036),
+    ("D",  [(0.202, 0.836), (0.196, 0.765), (0.191, 0.694), (0.179, 0.662), (0.169, 0.634), (0.161, 0.607), (0.155, 0.588)],
+     0.0045, 0.0032),
+    ("E",  [(0.222, 0.800), (0.197, 0.690), (0.188, 0.661), (0.178, 0.637), (0.169, 0.618)], 0.0040, 0.0026),
+    ("G",  [(0.195, 0.836), (0.190, 0.765), (0.183, 0.725), (0.170, 0.706), (0.160, 0.698), (0.150, 0.696)], 0.0045, 0.0030),
+    ("K",  [(0.248, 0.800), (0.236, 0.735), (0.228, 0.675), (0.224, 0.635), (0.221, 0.605)], 0.0030, 0.0026),
+    ("A1", [(0.133, 0.506), (0.123, 0.509), (0.117, 0.516)], 0.0032, 0.0016),
+    ("A2", [(0.151, 0.519), (0.144, 0.527), (0.140, 0.536)], 0.0030, 0.0016),
+    ("A3", [(0.165, 0.529), (0.157, 0.543), (0.153, 0.557)], 0.0026, 0.0015),
+    ("A4", [(0.183, 0.553), (0.181, 0.536), (0.184, 0.520)], 0.0026, 0.0015),
+    ("A5", [(0.190, 0.585), (0.178, 0.552), (0.170, 0.528), (0.164, 0.510)], 0.0034, 0.0018),
+    ("C2", [(0.193, 0.716), (0.176, 0.692), (0.159, 0.678), (0.141, 0.669), (0.125, 0.664)], 0.0036, 0.0022),
+    ("C3", [(0.171, 0.660), (0.161, 0.652), (0.151, 0.652)], 0.0026, 0.0014),
+    ("C4", [(0.140, 0.637), (0.132, 0.646), (0.128, 0.655)], 0.0024, 0.0013),
+    ("H1", [(0.183, 0.752), (0.167, 0.740), (0.153, 0.737), (0.143, 0.738)], 0.0034, 0.0020),
+    ("H2", [(0.180, 0.784), (0.163, 0.778), (0.151, 0.778), (0.142, 0.782)], 0.0036, 0.0021),
+    ("H3", [(0.182, 0.816), (0.166, 0.814), (0.155, 0.819)], 0.0032, 0.0020),
+    ("S1", [(0.205, 0.700), (0.199, 0.670)], 0.0026, 0.0016),
+    ("S2", [(0.194, 0.706), (0.186, 0.682)], 0.0026, 0.0015),
+    ("S3", [(0.185, 0.716), (0.175, 0.698)], 0.0028, 0.0015),
+    ("S4", [(0.230, 0.770), (0.226, 0.744), (0.224, 0.726)], 0.0028, 0.0017),
+    ("S5", [(0.241, 0.810), (0.237, 0.786)], 0.0026, 0.0017),
+    ("S6", [(0.212, 0.712), (0.214, 0.686)], 0.0024, 0.0015),
+    ("S7", [(0.176, 0.800), (0.165, 0.797)], 0.0024, 0.0015),
+    ("S8", [(0.236, 0.700), (0.233, 0.676), (0.232, 0.660)], 0.0024, 0.0015),
 ]
-STREAM_NECK = 0.45                # radius at the neck before the bead, fraction of the root radius
+STREAM_NECK = 0.5                 # radius at the neck before the bead, fraction of the root radius
 
-# ---- FROTH crest at the waterline (x along the crest, left -> right): base on the water / top edge, same x stations
-F_X = [0.150, 0.170, 0.190, 0.210, 0.230, 0.250, 0.270, 0.290, 0.310, 0.330, 0.350, 0.372]
-F_BASE_Y = [0.880, 0.905, 0.922, 0.935, 0.944, 0.948, 0.948, 0.945, 0.938, 0.928, 0.917, 0.905]
-F_TOP_Y = [0.828, 0.806, 0.806, 0.822, 0.842, 0.856, 0.866, 0.874, 0.876, 0.882, 0.888, 0.898]
-F_LIP = 0.035                     # lip leans toward the camera (m)
-F_TH_M = (0.020, 0.032)           # froth thickness body / rounded top (m)
-F_JAG = 0.22                      # random height jitter of the top edge (fraction)
-F_LUMPS = 26                      # froth lumps on the face / top
+# ---- FROTH churn at the waterline (x along the crest, left -> right): front edge on the water / crest top, same x stations.
+# it2: a LOW churned mound (crest plane F_BACK m behind the front edge) instead of the v2-it1 vertical white wall
+F_X = [0.160, 0.180, 0.200, 0.220, 0.240, 0.260, 0.280, 0.300, 0.320, 0.340, 0.360, 0.376]
+F_BASE_Y = [0.905, 0.928, 0.946, 0.956, 0.962, 0.964, 0.962, 0.956, 0.948, 0.936, 0.922, 0.912]
+F_TOP_Y = [0.872, 0.866, 0.874, 0.888, 0.893, 0.892, 0.884, 0.888, 0.893, 0.898, 0.903, 0.905]
+F_BACK = 0.10
+F_LIP = 0.015                     # lip leans toward the camera (m)
+F_TH_M = (0.012, 0.020)           # froth thickness body / rounded top (m)
+F_JAG = 0.30                      # random height jitter of the top edge (fraction)
+F_LUMPS = 30                      # small froth lumps on the face / top
+F_LUMP_R = (0.10, 0.18)           # lump radius, fraction of the local mound height
 # fingers: (w along the crest 0..1, tip image xy, bead r fw, root r fw)
 F_FINGERS = [
-    (0.02, (0.146, 0.808), 0.0034, 0.0022), (0.08, (0.158, 0.790), 0.0036, 0.0022), (0.15, (0.174, 0.780), 0.0038, 0.0024),
-    (0.22, (0.192, 0.786), 0.0032, 0.0021), (0.30, (0.212, 0.804), 0.0034, 0.0022), (0.38, (0.234, 0.826), 0.0030, 0.0020),
-    (0.47, (0.254, 0.846), 0.0036, 0.0021), (0.53, (0.268, 0.856), 0.0040, 0.0022), (0.60, (0.284, 0.864), 0.0040, 0.0022),
-    (0.67, (0.302, 0.866), 0.0032, 0.0020), (0.73, (0.317, 0.868), 0.0030, 0.0019), (0.80, (0.334, 0.874), 0.0032, 0.0019),
-    (0.88, (0.358, 0.884), 0.0042, 0.0020), (0.95, (0.380, 0.892), 0.0030, 0.0017),
+    (0.05, (0.163, 0.850), 0.0028, 0.0020), (0.12, (0.180, 0.845), 0.0030, 0.0020), (0.19, (0.198, 0.848), 0.0032, 0.0021),
+    (0.25, (0.212, 0.858), 0.0028, 0.0019), (0.31, (0.228, 0.860), 0.0030, 0.0020), (0.37, (0.242, 0.866), 0.0026, 0.0018),
+    (0.43, (0.256, 0.862), 0.0030, 0.0019), (0.49, (0.270, 0.858), 0.0034, 0.0020), (0.55, (0.284, 0.852), 0.0036, 0.0020),
+    (0.60, (0.296, 0.846), 0.0032, 0.0019), (0.66, (0.312, 0.858), 0.0034, 0.0019), (0.72, (0.326, 0.872), 0.0030, 0.0018),
+    (0.78, (0.340, 0.878), 0.0032, 0.0018), (0.84, (0.355, 0.876), 0.0036, 0.0018), (0.90, (0.368, 0.874), 0.0030, 0.0017),
+    (0.96, (0.382, 0.884), 0.0026, 0.0016), (0.08, (0.170, 0.862), 0.0022, 0.0016), (0.28, (0.222, 0.872), 0.0022, 0.0016),
+    (0.46, (0.262, 0.874), 0.0022, 0.0016), (0.63, (0.304, 0.870), 0.0024, 0.0016), (0.81, (0.348, 0.888), 0.0022, 0.0015),
 ]
-TAIL_JET = (0.72, [(0.322, 0.884), (0.328, 0.852), (0.336, 0.822), (0.343, 0.803)], 0.0060, 0.0024, -0.60)  # w, path, bead, root, tip plane z
+TAIL_JET = (0.64, [(0.302, 0.885), (0.310, 0.858), (0.320, 0.832), (0.330, 0.812), (0.338, 0.797)], 0.0058, 0.0026, -0.60)
 
-# ---- RIGHT foot froth fan (x stations left -> right)
-R_X = [0.474, 0.490, 0.506, 0.522, 0.538, 0.554, 0.570, 0.586]
-R_BASE_Y = [0.850, 0.848, 0.842, 0.834, 0.825, 0.815, 0.805, 0.796]
-R_TOP_Y = [0.822, 0.796, 0.786, 0.786, 0.788, 0.786, 0.782, 0.786]
-R_LIP = 0.025
-R_TH_M = (0.016, 0.026)
-R_JAG = 0.20
-R_LUMPS = 12
+# ---- RIGHT foot froth fan (x stations left -> right); it2: low, with a fan of thin fingers up-right (approved z8 zoom)
+R_X = [0.486, 0.498, 0.510, 0.522, 0.534, 0.546, 0.558]
+R_BASE_Y = [0.842, 0.845, 0.843, 0.838, 0.832, 0.826, 0.820]
+R_TOP_Y = [0.812, 0.800, 0.796, 0.800, 0.804, 0.808, 0.810]
+R_BACK = 0.05
+R_LIP = 0.010
+R_TH_M = (0.010, 0.016)
+R_JAG = 0.25
+R_LUMPS = 8
+R_LUMP_R = (0.10, 0.17)
 R_FINGERS = [
-    (0.06, (0.480, 0.790), 0.0030, 0.0018), (0.17, (0.494, 0.768), 0.0034, 0.0020), (0.28, (0.508, 0.764), 0.0030, 0.0019),
-    (0.39, (0.522, 0.772), 0.0032, 0.0019), (0.50, (0.537, 0.776), 0.0030, 0.0018), (0.60, (0.551, 0.772), 0.0034, 0.0019),
-    (0.70, (0.565, 0.768), 0.0040, 0.0019), (0.80, (0.578, 0.763), 0.0032, 0.0017), (0.90, (0.592, 0.772), 0.0028, 0.0016),
+    (0.05, (0.495, 0.766), 0.0030, 0.0019), (0.15, (0.504, 0.760), 0.0032, 0.0020), (0.25, (0.512, 0.774), 0.0028, 0.0018),
+    (0.35, (0.520, 0.784), 0.0026, 0.0017), (0.47, (0.534, 0.777), 0.0028, 0.0017), (0.58, (0.549, 0.769), 0.0034, 0.0018),
+    (0.66, (0.556, 0.755), 0.0034, 0.0016), (0.75, (0.567, 0.776), 0.0030, 0.0016), (0.85, (0.577, 0.786), 0.0026, 0.0015),
+    (0.95, (0.588, 0.795), 0.0022, 0.0014), (0.99, (0.574, 0.802), 0.0020, 0.0013),
 ]
 
-BODY_TINT = (0.80, 0.93, 1.00, 1.0)   # vertex colour (sRGB) of the clear body; rims / ribs / beads whiter
-STREAM_TINT = (0.88, 0.96, 1.00, 1.0)
+BODY_TINT = (0.78, 0.92, 1.00, 1.0)   # vertex colour (sRGB) of the clear body; ribs / beads whiter
+STREAM_TINT = (0.90, 0.97, 1.00, 1.0)
 WHITE = (1.0, 1.0, 1.0, 1.0)
-FROTH_SHADE = (0.86, 0.90, 1.00, 1.0)  # froth near the water (lavender-blue)
+FROTH_SHADE = (0.80, 0.87, 1.00, 1.0)  # froth near the water (blue-lavender)
 
 
 # ================================================================ curves
@@ -460,6 +477,15 @@ def build_left():
     Q, n = left_carrier()
     nu, nv = 26, 13
     S = coons_img(L_BASE, L_RIM, L_RIGHT, L_LEFT, nu, nv)            # (nu, nv, 2) image grid
+    # it2: torn top edge - each column ends lower between the stream roots (notches), so no smooth bell outline
+    u1 = np.linspace(0.0, 1.0, nu)
+    vtop = 1.0 - L_NOTCH[1] * ((1.0 - np.cos(2 * np.pi * L_NOTCH[0] * u1)) / 2.0) ** 1.5
+    vg = np.linspace(0.0, 1.0, nv)
+    S2 = np.empty_like(S)
+    for i in range(nu):
+        for c in range(2):
+            S2[i, :, c] = np.interp(vg * vtop[i], vg, S[i, :, c])
+    S = S2
     P0, zc, dn = cast_plane(S, Q, n)
     P = P0 + sheet_off(S)[..., None] * dn
     N = grid_normals(P, toward=CAM_POS)
@@ -478,34 +504,41 @@ def build_left():
     side = np.maximum(smoothstep(0.10, 0.0, uu), smoothstep(0.90, 1.0, uu))
     T = SHEET_TH_M[0] + (SHEET_TH_M[1] - SHEET_TH_M[0]) * np.maximum(side, smoothstep(0.82, 1.0, vv))
     UV = np.stack([uu, vv * 0.9], -1)
-    white = np.clip(0.9 * smoothstep(0.80, 1.0, vv) + 0.5 * side + 0.8 * (np.concatenate([np.zeros((nu, 1)), rib], 1) / L_RIBS) ** 2,
+    white = np.clip(0.45 * smoothstep(0.85, 1.0, vv) + 0.3 * side + 0.8 * (np.concatenate([np.zeros((nu, 1)), rib], 1) / L_RIBS) ** 2,
                     0.0, 1.0)
-    COL = np.array(BODY_TINT)[None, None, :] * (1 - white[..., None]) + np.array(WHITE)[None, None, :] * white[..., None]
-    shell(mesh, P, N, T, UV, COL, "sheet", K=5)
+    COL = np.array(BODY_TINT)[None, None, :] * (1 - white[..., None]) + np.array(STREAM_TINT)[None, None, :] * white[..., None]
+    shell(mesh, P, N, T, UV, COL, "sheet", K=5, rim_col=STREAM_TINT)
     # streams
+    ytop = 0.71                        # image height where the long streams leave the sheet
     for k, (name, pts, r_bead, r_root) in enumerate(L_STREAMS):
         xy = np.array(pts, float)
         Pc, zs, ds = cast_plane(xy, Q, n)
         seg = np.concatenate([[0.0], np.cumsum(np.linalg.norm(np.diff(xy, axis=0), axis=1))])
-        fr = seg / max(seg[-1], 1e-6)
-        off = sheet_off(xy) - L_TRAIL * (fr * min(1.0, seg[-1] / 0.12)) ** 1.3
+        if xy[0, 1] > ytop + 0.03 and xy[:, 1].min() < ytop - 0.03:      # long stream: trail only above the sheet
+            g = np.clip((ytop - xy[:, 1]) / (ytop - xy[:, 1].min()), 0.0, 1.0)
+            ln = ytop - xy[:, 1].min()
+        else:
+            g = seg / max(seg[-1], 1e-6)
+            ln = seg[-1]
+        off = sheet_off(xy) - L_TRAIL * (g * min(1.0, ln / 0.12)) ** 1.3
         Pc = Pc + off[:, None] * ds
         z_root, z_tip = depth(Pc[0]), depth(Pc[-1])
         stream_tube(mesh, Pc, r_root * M_PER_FW * z_root, max(r_root * STREAM_NECK, 0.0009) * M_PER_FW * z_tip,
-                    r_bead * M_PER_FW * z_tip, (k + 0.5) / len(L_STREAMS), "stream_" + name, K=6 if r_root < 0.002 else 7)
+                    r_bead * M_PER_FW * z_tip, (k + 0.5) / len(L_STREAMS), "stream_" + name, K=6)
     return mesh, dict(Q=Q, n=n)
 
 
 # ================================================================ froth ridges (left crest behind the tail, right foot)
-def ridge(mesh, xs, base_y, top_y, lip, th, jag, n_lumps, fingers, seed, part, nw=34, nv=9, jet=None):
+def ridge(mesh, xs, base_y, top_y, lip, th, jag, n_lumps, fingers, seed, part, nw=34, nv=9, jet=None, back=0.0,
+          lump_r=(0.16, 0.30)):
     rng = np.random.default_rng(seed)
     base_img = spline(np.stack([xs, base_y], 1), nw)
     top_img = np.stack([base_img[:, 0], np.interp(base_img[:, 0], xs, top_y)], 1)
     B = cast_water(base_img, 0.0)
     nh = nrm(CAM_FWD * np.array([1.0, 0.0, 1.0]))
-    # each top point on the camera-facing vertical plane through its own base point
+    # each top point on the camera-facing vertical plane `back` m behind its own base point (it2: a low sloped mound)
     d = ray(top_img)
-    t = np.sum((B - CAM_POS) * nh, axis=1) / (d @ nh)
+    t = np.sum((B + back * nh - CAM_POS) * nh, axis=1) / (d @ nh)
     T = CAM_POS + t[:, None] * d
     w = np.linspace(0.0, 1.0, nw)
     j = rng.uniform(-1.0, 1.0, nw)
@@ -541,7 +574,7 @@ def ridge(mesh, xs, base_y, top_y, lip, th, jag, n_lumps, fingers, seed, part, n
         vq = rng.uniform(0.25, 0.95)
         c = rp(wq, vq)
         hgt = np.linalg.norm(rp(wq, 1.0) - rp(wq, 0.0))
-        r = hgt * rng.uniform(0.16, 0.30)
+        r = hgt * rng.uniform(*lump_r)
         c = c + toward * r * 0.35
         ax0 = nrm(rp(min(wq + 0.02, 1), vq) - rp(max(wq - 0.02, 0), vq))
         ax1 = nrm(np.cross(toward, ax0))
@@ -549,19 +582,19 @@ def ridge(mesh, xs, base_y, top_y, lip, th, jag, n_lumps, fingers, seed, part, n
             ax1 = -ax1
         ax2 = nrm(np.cross(ax0, ax1))
         lump(mesh, c, (r * rng.uniform(1.0, 1.5), r * rng.uniform(0.7, 1.0), r * rng.uniform(0.7, 1.0)), (ax0, ax1, ax2),
-             part + "_lump", seg=8, rings=6, col=WHITE)
+             part + "_lump", seg=7, rings=5, col=WHITE)
     # jagged fingers + beads
     for k, (wq, tip, r_bead, r_root) in enumerate(fingers):
         R0 = rp(wq, 0.72)
         E = rp(wq, 1.0)
         bi = int(round(wq * (nw - 1)))
         dtp = ray(np.array(tip))
-        tt = np.dot(B[bi] - CAM_POS, nh) / np.dot(dtp, nh)
+        tt = np.dot(B[bi] + back * nh - CAM_POS, nh) / np.dot(dtp, nh)       # tip on the crest plane
         D = CAM_POS + tt * dtp + toward * lip * 0.9
         zr, zt2 = depth(R0), depth(D)
         mid = E + (D - E) * 0.45 + (E - R0) * 0.25
         stream_tube(mesh, np.array([R0, E, mid, D]), r_root * M_PER_FW * zr, max(r_root * 0.5, 0.0009) * M_PER_FW * zt2,
-                    r_bead * M_PER_FW * zt2, wq, part + "_finger", K=6, rings=11, col=WHITE, bead_col=WHITE)
+                    r_bead * M_PER_FW * zt2, wq, part + "_finger", K=6, rings=9, col=WHITE, bead_col=WHITE)
     if jet is not None:
         wq, pts, r_bead, r_root, zplane = jet
         R0 = rp(wq, 0.7)
@@ -569,7 +602,7 @@ def ridge(mesh, xs, base_y, top_y, lip, th, jag, n_lumps, fingers, seed, part, n
         # tip on the plane z = zplane (just behind his tail), the path in between on the crest's camera-facing plane
         bi = int(round(wq * (nw - 1)))
         dd = ray(xy)
-        t_c = np.dot(B[bi] - CAM_POS, nh) / (dd @ nh)              # depths on the crest's camera-facing plane
+        t_c = np.dot(B[bi] + back * nh - CAM_POS, nh) / (dd @ nh)  # depths on the crest's camera-facing plane
         t_end = (zplane - CAM_POS[2]) / dd[-1][2]                 # tip depth on the plane z = zplane
         g = np.linspace(0.0, 1.0, len(xy)) ** 1.5
         tq = t_c * (1 - g) + t_end * g
@@ -583,13 +616,14 @@ def ridge(mesh, xs, base_y, top_y, lip, th, jag, n_lumps, fingers, seed, part, n
 def build_froth():
     mesh = Mesh()
     info = ridge(mesh, F_X, F_BASE_Y, F_TOP_Y, F_LIP, F_TH_M, F_JAG, F_LUMPS, F_FINGERS, 7, "froth", nw=36, nv=9,
-                 jet=TAIL_JET)
+                 jet=TAIL_JET, back=F_BACK, lump_r=F_LUMP_R)
     return mesh, info
 
 
 def build_right():
     mesh = Mesh()
-    info = ridge(mesh, R_X, R_BASE_Y, R_TOP_Y, R_LIP, R_TH_M, R_JAG, R_LUMPS, R_FINGERS, 19, "foot", nw=24, nv=8)
+    info = ridge(mesh, R_X, R_BASE_Y, R_TOP_Y, R_LIP, R_TH_M, R_JAG, R_LUMPS, R_FINGERS, 19, "foot", nw=24, nv=8,
+                 back=R_BACK, lump_r=R_LUMP_R)
     return mesh, info
 
 
@@ -701,44 +735,58 @@ def export_one(ob, name):
     return dst
 
 
-def preview_clear_material(name):
-    """Preview of BWK/Soft mode 6 + _MilkGlass: see-through light-aqua film where the surface faces the camera, white opaque
-    Fresnel rims (rounded edges, streams' sides, beads), whiter where the vertex colour is white."""
+def preview_clear_material(name, edge_alpha=0.15, rim_power=2.2, bump_scale=9.0, bump_strength=0.45):
+    """Preview of BWK/Soft _Mode 6 + _MilkGlass 1 (the recommended VRM_SplashSheetV2): body = rib noise * 0.85 + Fresnel^RimPower
+    * 1.1; colour = lerp(water-blue film, milk white, body) x vertex colour; alpha = lerp(_MilkEdgeAlpha, 1, body * 1.15)."""
     m = bpy.data.materials.new(name)
     m.use_nodes = True
     nt = m.node_tree
     for nd in list(nt.nodes):
         nt.nodes.remove(nd)
+    L = nt.links.new
     out = nt.nodes.new("ShaderNodeOutputMaterial")
     lw = nt.nodes.new("ShaderNodeLayerWeight")
-    lw.inputs["Blend"].default_value = 0.45
-    pw = nt.nodes.new("ShaderNodeMath"); pw.operation = 'POWER'; pw.inputs[1].default_value = 1.5
-    nt.links.new(lw.outputs["Facing"], pw.inputs[0])
+    lw.inputs["Blend"].default_value = 0.5
+    gfr = nt.nodes.new("ShaderNodeMath"); gfr.operation = 'POWER'; gfr.inputs[1].default_value = rim_power
+    L(lw.outputs["Facing"], gfr.inputs[0])
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    mp = nt.nodes.new("ShaderNodeMapping")
+    mp.inputs["Scale"].default_value = (bump_scale, bump_scale, bump_scale * 0.4)
+    L(tc.outputs["Object"], mp.inputs["Vector"])
+    nz = nt.nodes.new("ShaderNodeTexNoise")
+    nz.inputs["Scale"].default_value = 1.0
+    nz.inputs["Detail"].default_value = 1.0
+    L(mp.outputs["Vector"], nz.inputs["Vector"])
+    rb = nt.nodes.new("ShaderNodeMath"); rb.operation = 'MULTIPLY_ADD'; rb.use_clamp = True
+    rb.inputs[1].default_value = 3.2; rb.inputs[2].default_value = -1.15
+    L(nz.outputs["Fac"], rb.inputs[0])
+    rs = nt.nodes.new("ShaderNodeMath"); rs.operation = 'MULTIPLY'; rs.inputs[1].default_value = bump_strength * 0.85
+    L(rb.outputs[0], rs.inputs[0])
+    g2 = nt.nodes.new("ShaderNodeMath"); g2.operation = 'MULTIPLY'; g2.inputs[1].default_value = 1.1
+    L(gfr.outputs[0], g2.inputs[0])
+    body = nt.nodes.new("ShaderNodeMath"); body.operation = 'ADD'; body.use_clamp = True
+    L(rs.outputs[0], body.inputs[0]); L(g2.outputs[0], body.inputs[1])
+    al = nt.nodes.new("ShaderNodeMath"); al.operation = 'MULTIPLY_ADD'; al.use_clamp = True
+    al.inputs[1].default_value = 1.15 * (1.0 - edge_alpha); al.inputs[2].default_value = edge_alpha
+    L(body.outputs[0], al.inputs[0])
+    mix = nt.nodes.new("ShaderNodeMix"); mix.data_type = 'RGBA'
+    mix.inputs["A"].default_value = (0.62, 0.90, 1.0, 1.0)       # _MilkThin film (x ~1.05 lit)
+    mix.inputs["B"].default_value = (0.97, 0.99, 1.0, 1.0)       # _ColorA milk
+    L(body.outputs[0], mix.inputs["Factor"])
     at = nt.nodes.new("ShaderNodeAttribute"); at.attribute_name = "Col"
-    sp = nt.nodes.new("ShaderNodeSeparateColor")
-    nt.links.new(at.outputs["Color"], sp.inputs[0])
-    mr = nt.nodes.new("ShaderNodeMapRange"); mr.clamp = True
-    mr.inputs["From Min"].default_value = 0.70; mr.inputs["From Max"].default_value = 1.0
-    nt.links.new(sp.outputs["Red"], mr.inputs["Value"])
-    wm = nt.nodes.new("ShaderNodeMath"); wm.operation = 'MULTIPLY'; wm.inputs[1].default_value = 0.35
-    nt.links.new(mr.outputs["Result"], wm.inputs[0])
-    mx = nt.nodes.new("ShaderNodeMath"); mx.operation = 'ADD'; mx.use_clamp = True
-    nt.links.new(pw.outputs[0], mx.inputs[0]); nt.links.new(wm.outputs[0], mx.inputs[1])
-    op = nt.nodes.new("ShaderNodeMath"); op.operation = 'MAXIMUM'; op.inputs[1].default_value = 0.16
-    nt.links.new(mx.outputs[0], op.inputs[0])
-    tr = nt.nodes.new("ShaderNodeBsdfTransparent")
-    tr.inputs["Color"].default_value = (0.78, 0.93, 1.0, 1.0)
+    mul = nt.nodes.new("ShaderNodeMix"); mul.data_type = 'RGBA'; mul.blend_type = 'MULTIPLY'
+    mul.inputs["Factor"].default_value = 1.0
+    L(mix.outputs["Result"], mul.inputs["A"]); L(at.outputs["Color"], mul.inputs["B"])
     bs = nt.nodes.new("ShaderNodeBsdfPrincipled")
-    bs.inputs["Base Color"].default_value = (0.94, 0.97, 1.0, 1.0)
     bs.inputs["Roughness"].default_value = 0.08
+    L(mul.outputs["Result"], bs.inputs["Base Color"])
     if "Emission Color" in bs.inputs:
-        bs.inputs["Emission Color"].default_value = (0.88, 0.95, 1.0, 1.0)
-        bs.inputs["Emission Strength"].default_value = 0.35
+        L(mul.outputs["Result"], bs.inputs["Emission Color"])
+        bs.inputs["Emission Strength"].default_value = 0.55
+    tr = nt.nodes.new("ShaderNodeBsdfTransparent")
     ms = nt.nodes.new("ShaderNodeMixShader")
-    nt.links.new(op.outputs[0], ms.inputs[0])
-    nt.links.new(tr.outputs[0], ms.inputs[1])
-    nt.links.new(bs.outputs[0], ms.inputs[2])
-    nt.links.new(ms.outputs[0], out.inputs["Surface"])
+    L(al.outputs[0], ms.inputs[0]); L(tr.outputs[0], ms.inputs[1]); L(bs.outputs[0], ms.inputs[2])
+    L(ms.outputs[0], out.inputs["Surface"])
     try:
         m.surface_render_method = 'BLENDED'
     except Exception:
@@ -907,8 +955,22 @@ def main():
         b = world_to_camera_view(scene, cam, U(*p_))
         print("CHECK cam match runner %s -> numpy (%.4f, %.4f) blender (%.4f, %.4f)" % (p_, q_[0], q_[1], b.x, 1.0 - b.y))
     print("CHECK engine", eng)
-    # 1) comparison view, splash only (RGBA) for the composites
+    rear = cam_from_basis("PV_RearCam", REAR_POS, REAR_FWD, WORLD_UP_R, vfov=60.0)
+    # 1) comparison view + rear gameplay view, splash only (RGBA) for the composites; the water surface (runner y = 0) is a
+    #    holdout so the under-water skirts are hidden as in Unity
+    bpy.ops.mesh.primitive_plane_add(size=14.0, location=(0.0, 0.0, 0.0))
+    hold = bpy.context.active_object
+    hold.name = "PV_WaterHoldout"
+    hm = bpy.data.materials.new("PV_Holdout")
+    hm.use_nodes = True
+    for nd in list(hm.node_tree.nodes):
+        hm.node_tree.nodes.remove(nd)
+    ho = hm.node_tree.nodes.new("ShaderNodeHoldout")
+    hm.node_tree.links.new(ho.outputs[0], hm.node_tree.nodes.new("ShaderNodeOutputMaterial").inputs["Surface"])
+    hold.data.materials.append(hm)
     render(scene, cam, PV_DIR + "/a_compare_rgba.png", 1920, 1080, transparent=True)
+    render(scene, rear, PV_DIR + "/c_rear_rgba.png", 720, 1280, transparent=True)
+    bpy.data.objects.remove(hold, do_unlink=True)
     # stand-ins for the 3D proof views: water plane + mascot egg (body ~1.05 m wide) + hat ring
     bpy.ops.mesh.primitive_plane_add(size=14.0, location=(0.0, 0.0, 0.0))
     water = bpy.context.active_object
@@ -924,7 +986,6 @@ def main():
     hat = bpy.context.active_object
     hat.name = "PV_HatStandIn"
     hat.data.materials.append(flat_material("PV_Purple", (0.40, 0.18, 0.75, 1.0), 0.8))
-    rear = cam_from_basis("PV_RearCam", REAR_POS, REAR_FWD, WORLD_UP_R, vfov=60.0)
     tq_pos = np.array([-2.35, 1.45, -1.55])
     tq = cam_from_basis("PV_ThreeQuarter", tq_pos, np.array([-0.30, 0.38, -0.45]) - tq_pos, [0, 1, 0], lens=30.0)
     sd_pos = np.array([-2.4, 0.55, 1.6])

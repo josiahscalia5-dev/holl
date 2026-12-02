@@ -402,15 +402,35 @@ def main():
     #    5 minutes -> Downloads/BWK_EVERYTHING_ONE_FILE.md = continuation prompt + newest STATE blocks + ChatGPT handoff + all-agents handoff
     try:
         dl = os.path.dirname(DOWNLOADS_PROMPT)
+        running_now = [l.strip() for l in run_lines("") if "[RUNNING]" in l]
         parts = [f"# BUBBLE WASH KINGDOM - EVERYTHING IN ONE FILE (LIVE {gen}, refreshed every 5 minutes by the ONE autosave loop)\n\n"
-                 "HOW TO USE: (1) Other Claude / Claudia account: paste PART 1 into a NEW Claude Code session opened in "
-                 "C:\\Users\\josia\\thanksgiving. (2) ChatGPT: upload this whole file; PART 3 is written for ChatGPT. "
-                 "PART 2 = the newest lead STATE blocks (what was done, measured numbers, what is next). PART 4 = every agent's handoff.\n\n"]
+                 "HOW TO USE: (1) Other Claude / Claudia account: open a NEW Claude Code session in C:\\Users\\josia\\thanksgiving, attach "
+                 "this file (or paste PART 1) and say: \"Continue exactly where the last account stopped - read PART 1, 1b and 2 first.\" "
+                 "Claude reads PART 1 (what to do), PART 1b (the last messages of the previous lead chat = exactly where we stopped) and "
+                 "PART 2 (newest STATE blocks: what was done, measured numbers, what is next) fully; PART 3-4 are reference only. "
+                 "(2) ChatGPT: upload this whole file; PART 3 is written for ChatGPT.\n\n"
+                 f"Newest STATE block: {title or '(none)'}\nRunning right now (live check): "
+                 + ("; ".join(x[:200] for x in running_now) if running_now else "nothing") + "\n\n"]
         def sect(title, path, limit=None):
             if os.path.exists(path):
                 txt = open(path, encoding="utf-8", errors="replace").read()
                 parts.append(f"\n\n---\n\n# {title}\n(source: {path})\n\n" + (txt[:limit] if limit else txt))
         sect("PART 1 - CONTINUATION PROMPT FOR THE OTHER CLAUDE / CLAUDIA ACCOUNT", f"{HAND}/BWK_CONTINUE_PROMPT_OPENING_LATEST.md")
+        # PART 1b (owner 2026-12-01 ~19:39, lead e95747c0: "instantly continue exactly where we left off"): the tail of the text export of
+        #   the most recently active main session (= the current lead chat), starting at a message heading
+        try:
+            mains = sorted(glob.glob(f"{PROJ}/*.jsonl"), key=os.path.getmtime, reverse=True)
+            chat = newest(f"ChatHistory/*_{os.path.basename(mains[0])[:8]}.md", 1) if mains else []
+            if chat:
+                txt = open(chat[0], encoding="utf-8", errors="replace").read()
+                tail = txt[-30000:]
+                k = tail.find("\n### ")
+                if len(txt) > 30000 and k >= 0:
+                    tail = tail[k + 1:]
+                parts.append(f"\n\n---\n\n# PART 1b - LAST MESSAGES OF THE CURRENT LEAD CHAT (verbatim tail of {rel(chat[0])}, "
+                             f"session {os.path.basename(mains[0])[:-6]}, last activity {hm(os.path.getmtime(mains[0]))})\n\n" + tail)
+        except Exception as e:  # noqa: BLE001 - never break the checkpoint
+            print("recovery_checkpoint: chat tail not added:", type(e).__name__, e)
         st = open(START, encoding="utf-8", errors="replace").read() if os.path.exists(START) else ""
         idx = [m.start() for m in re.finditer(r"^## STATE ", st, re.M)][:4]
         if idx:

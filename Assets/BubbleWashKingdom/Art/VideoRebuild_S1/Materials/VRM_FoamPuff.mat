@@ -30,15 +30,15 @@ Material:
     - _BumpScale: 5
     - _BumpStrength: 0.45
     - _DstBlend: 0
-    - _FormBias: -0.15
-    - _FormGamma: 1.2
+    - _FormBias: -0.2
+    - _FormGamma: 1.9
     - _FormShade: 1
-    - _GlintAmount: 0.2
+    - _GlintAmount: 0.35
     - _Glow: 0
     - _HotBoost: 0.6
     - _HotFar: 3.5
     - _HotNear: 3
-    - _KeyWeight: 1
+    - _KeyWeight: 0.95
     - _Metallic: 0
     - _MilkAlpha: 1
     - _MilkEdgeAlpha: 1
@@ -52,7 +52,7 @@ Material:
     - _SceneLight: 0.1
     - _SkyWeight: 0.3
     - _Smoothness: 0.35
-    - _SpecStrength: 0.3
+    - _SpecStrength: 0.45
     - _SrcBlend: 1
     - _StitchU: 64
     - _StitchV: 26
@@ -65,12 +65,12 @@ Material:
     - _Wrap: 0.45
     - _ZWrite: 1
     m_Colors:
-    - _ColorA: {r: 1.45, g: 1.42, b: 1.52, a: 1}
+    - _ColorA: {r: 1.16, g: 1.13, b: 1.22, a: 1}
     - _ColorB: {r: 1.08, g: 1.06, b: 1.14, a: 1}
     - _ColorC: {r: 0.95, g: 0.93, b: 1.05, a: 1}
     - _KeyDir: {r: -0.5, g: 0.62, b: 0.6, a: 0}
     - _MilkThin: {r: 0.49, g: 0.75, b: 0.91, a: 1}
     - _RimColor: {r: 0.92, g: 0.9, b: 1.05, a: 1}
-    - _ShadowColor: {r: 0.32, g: 0.24, b: 0.66, a: 1}
+    - _ShadowColor: {r: 0.42, g: 0.34, b: 0.76, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
