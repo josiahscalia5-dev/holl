@@ -32,7 +32,7 @@ Material:
     - _DstBlend: 0
     - _FormShade: 0
     - _GlintAmount: 0.5
-    - _Glow: 0.58
+    - _Glow: 0.7
     - _HotBoost: 0.5
     - _HotFar: 12
     - _HotNear: 8

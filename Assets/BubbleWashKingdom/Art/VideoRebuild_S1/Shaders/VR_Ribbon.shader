@@ -35,6 +35,10 @@ Shader "BWK/VRRibbon"
         _Reflect ("Probe sheen", Range(0, 2)) = 0.15
         _RimColor ("Rim colour", Color) = (1, 0.9, 1, 1)
         _RimStrength ("Rim", Range(0, 2)) = 0.1
+        _StripePos ("it126 crisp white stripe position across", Range(0, 1)) = 0.5
+        _StripeWidth ("it126 crisp white stripe width", Range(0.002, 0.2)) = 0.025
+        _StripeAmount ("it126 crisp white stripe amount", Range(0, 2)) = 0
+        _StripeRep ("it127 stripe repeats across", Float) = 1
     }
     SubShader
     {
@@ -45,6 +49,7 @@ Shader "BWK/VRRibbon"
         CBUFFER_START(UnityPerMaterial)
             half4 _C0, _C1, _C2, _C3, _C4, _C5, _C6, _C7, _HiColor, _WarmColor, _RimColor;
             float4 _PosA, _PosB;
+            half _StripePos, _StripeWidth, _StripeAmount, _StripeRep;
             half _Gain, _Sat, _Warp, _StreakAmount, _HiAmount, _HiSharp, _WarmAmount, _WarmPos, _WarmWidth, _Shade, _Reflect, _RimStrength;
             float _StreakU, _StreakV, _FlowSpeed;
         CBUFFER_END
@@ -100,6 +105,8 @@ Shader "BWK/VRRibbon"
                 float fade = saturate(1.0 - fwidth(uu * _StreakU) * 0.8);
                 float hi = pow(saturate(s1 * s3 * 1.55), _HiSharp) + 0.6 * pow(saturate(s2 * s3 * 1.5), _HiSharp);
                 col += _HiColor.rgb * (hi * _HiAmount * lerp(0.35, 1.0, fade));
+                float sp = (frac((uu - _StripePos) * _StripeRep + 0.5) - 0.5) / max(_StripeWidth * _StripeRep, 1e-3);
+                col = lerp(col, _HiColor.rgb * 1.15, saturate(exp(-sp * sp) * (0.55 + 0.45 * smoothstep(0.25, 0.7, s1)) * _StripeAmount));
                 float w = (uu - _WarmPos) / _WarmWidth;
                 col = lerp(col, _WarmColor.rgb * (1.0 + 0.35 * st), saturate(exp(-w * w) * (0.35 + 0.9 * s3) * _WarmAmount));
                 // form: faces turned away from the sky get a deeper, more saturated tone

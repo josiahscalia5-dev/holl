@@ -25,14 +25,21 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
+    - _Across: 0.45
+    - _BigAmount: 0.6
+    - _BigFreq: 0.9
+    - _BigHi: 0.55
+    - _BigLo: 0.4
     - _BreakFreq: 0.9
     - _BreakHi: 0.52
     - _BreakLo: 0.3
-    - _CausticAlong: 0.8
-    - _CausticAmount: 1.8
+    - _CausticAlong: 1
+    - _CausticAmount: 2.6
     - _CausticPower: 20
-    - _CausticScale: 8.5
+    - _CausticScale: 7
     - _Contrast: 0.5
+    - _CrestMix: 0.35
+    - _CrestPow: 3
     - _EdgeAmount: 0.7
     - _EdgeWidth: 0.15
     - _FadeEnd: 20
@@ -40,7 +47,7 @@ Material:
     - _FlowSpeed: 1.6
     - _Gain: 1.28
     - _GlintAmount: 0
-    - _HaloAmount: 0.45
+    - _HaloAmount: 0.6
     - _Layer2: 0.3
     - _LineBase: 0.55
     - _LineCell: 0.06
@@ -52,13 +59,14 @@ Material:
     - _Reflect: 0
     - _Ripple: 0.6
     - _SparkleAmount: 2.5
-    - _SparkleDensity: 0.04
+    - _SparkleDensity: 0.03
     - _SparkleFar: 14
     - _SparkleFreq: 9
     - _SparkleSize: 2.6
     - _Squiggle: 0.012
     - _StreakAll: 0.04
     - _StreakAmount: 0.2
+    - _Trough: 0.15
     - _Warp: 0.5
     - _Wave: 0.008
     m_Colors:

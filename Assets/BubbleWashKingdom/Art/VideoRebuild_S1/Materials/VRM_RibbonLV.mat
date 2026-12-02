@@ -27,15 +27,19 @@ Material:
     m_Floats:
     - _FlowSpeed: 1.5
     - _Gain: 1.12
-    - _HiAmount: 0.9
-    - _HiSharp: 8
+    - _HiAmount: 1.4
+    - _HiSharp: 14
     - _Reflect: 0.03
     - _RimStrength: 0
     - _Sat: 1.5
     - _Shade: 0.1
-    - _StreakAmount: 0.3
+    - _StreakAmount: 0.4
     - _StreakU: 24
     - _StreakV: 0.6
+    - _StripeAmount: 0.8
+    - _StripePos: 0.5
+    - _StripeRep: 3
+    - _StripeWidth: 0.018
     - _WarmAmount: 0
     - _WarmPos: 0.56
     - _WarmWidth: 0.06
