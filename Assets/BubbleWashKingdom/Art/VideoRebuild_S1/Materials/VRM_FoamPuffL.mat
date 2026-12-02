@@ -28,19 +28,19 @@ Material:
     - _AOStrength: 1
     - _BumpScale: 5
     - _BumpStrength: 0.06
-    - _FormBias: -0.18
-    - _FormGamma: 1.3
+    - _FormBias: -0.32
+    - _FormGamma: 1.5
     - _GlintAmount: 0.1
     - _Glow: 0
-    - _HotAmount: 0.8
-    - _HotPow: 300
+    - _HotAmount: 1.4
+    - _HotPow: 28
     - _KeyWeight: 0.95
     - _RimPower: 3
     - _RimStrength: 0.04
     - _SceneLight: 0.06
     - _SkyWeight: 0.3
-    - _SpecPow: 40
-    - _SpecStrength: 1.4
+    - _SpecPow: 30
+    - _SpecStrength: 1.2
     m_Colors:
     - _ColorA: {r: 1.24, g: 1.21, b: 1.3, a: 1}
     - _KeyDir: {r: -0.5, g: 0.62, b: 0.6, a: 0}

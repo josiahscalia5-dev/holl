@@ -69,6 +69,7 @@ Shader "BWK/VRWaterJewel"
         _SwTroughColor ("it130 trough colour", Color) = (0.05, 0.3, 0.68, 1)
         _SwFar ("it130 streak strength far away", Range(0, 1)) = 0.4
         _SwWeb ("it130 caustic web kept in streak mode", Range(0, 1)) = 1
+        _SwWobble ("it132 small crinkle of the streaks", Range(0, 3)) = 0
     }
     SubShader
     {
@@ -82,7 +83,7 @@ Shader "BWK/VRWaterJewel"
             half _LineCell, _LineMinPx, _LineBase, _NodeAmount, _Layer2, _SparkleDensity, _SparkleAmount, _SparkleSize, _Mottle, _BreakLo, _BreakHi;
             float _NodeSharp, _BreakFreq, _SparkleFreq, _SparkleFar, _Squiggle, _Across, _BigFreq, _BigLo, _BigHi, _BigAmount, _CrestPow, _CrestMix, _Trough;
             half4 _SwTroughColor;
-            float _SwAmount, _SwFreq, _SwStretch, _SwThresh, _SwSoft, _SwGain, _SwHalo, _SwTrough, _SwFar, _SwWeb;
+            float _SwAmount, _SwFreq, _SwStretch, _SwThresh, _SwSoft, _SwGain, _SwHalo, _SwTrough, _SwFar, _SwWeb, _SwWobble;
         CBUFFER_END
         ENDHLSL
         Pass
@@ -192,8 +193,9 @@ Shader "BWK/VRWaterJewel"
                     float wA = BWK_ValueNoise(float2(lat * 0.55, d * 0.35) + 41.0) * 2.0 - 1.0;
                     float wB = BWK_ValueNoise(float2(lat * 1.6, d * 0.9) + float2(73.0, t * 0.15)) * 2.0 - 1.0;
                     float k = 6.2832 * _SwFreq;
-                    float s1 = 0.5 + 0.5 * sin(d * k + wA * 2.4 + wB * 0.9 + sin(lat * 1.1 + t * 0.6) * 0.8);
-                    float s2 = 0.5 + 0.5 * sin(d * k * 1.73 + wB * 2.0 - wA * 1.1 + sin(lat * 1.9 - t * 0.5) * 0.7 + 1.7);
+                    float wC = (BWK_ValueNoise(float2(lat * 5.0, d * 2.5) + float2(29.0, t * 0.3)) * 2.0 - 1.0) * _SwWobble;
+                    float s1 = 0.5 + 0.5 * sin(d * k + wA * 2.4 + wB * 0.9 + wC + sin(lat * 1.1 + t * 0.6) * 0.8);
+                    float s2 = 0.5 + 0.5 * sin(d * k * 1.73 + wB * 2.0 - wA * 1.1 - wC + sin(lat * 1.9 - t * 0.5) * 0.7 + 1.7);
                     float brA = smoothstep(0.3, 0.7, BWK_ValueNoise(float2(lat * k / _SwStretch, d * _SwFreq * 1.2) + 5.3));
                     float brB = smoothstep(0.35, 0.75, BWK_ValueNoise(float2(lat * k * 1.6 / _SwStretch, d * _SwFreq * 2.0) + 19.1));
                     float sv = max(s1 * brA, s2 * brB * 0.92);

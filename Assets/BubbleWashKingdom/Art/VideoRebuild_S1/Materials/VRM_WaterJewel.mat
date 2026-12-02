@@ -25,7 +25,7 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _Across: 0.45
+    - _Across: 0.38
     - _BigAmount: 0.6
     - _BigFreq: 0.9
     - _BigHi: 0.55
@@ -59,7 +59,7 @@ Material:
     - _Reflect: 0
     - _Ripple: 0.6
     - _SparkleAmount: 2.5
-    - _SparkleDensity: 0.012
+    - _SparkleDensity: 0.018
     - _SparkleFar: 14
     - _SparkleFreq: 9
     - _SparkleSize: 3.2
@@ -68,14 +68,15 @@ Material:
     - _StreakAmount: 0.2
     - _SwAmount: 1
     - _SwFar: 0.4
-    - _SwFreq: 1.8
-    - _SwGain: 0.8
-    - _SwHalo: 0.25
-    - _SwSoft: 0.12
+    - _SwFreq: 3.4
+    - _SwGain: 0.9
+    - _SwHalo: 0.15
+    - _SwSoft: 0.06
     - _SwStretch: 6
-    - _SwThresh: 0.8
-    - _SwTrough: 0.45
-    - _SwWeb: 0.35
+    - _SwThresh: 0.94
+    - _SwTrough: 0.55
+    - _SwWeb: 0.8
+    - _SwWobble: 1.2
     - _Trough: 0.15
     - _Warp: 0.5
     - _Wave: 0.008
