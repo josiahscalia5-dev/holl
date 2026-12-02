@@ -11,6 +11,7 @@
 #       BWALL_VIEW2=0         no 3/4 view          BWALL_CONTEXT=0 preview without the study context
 import bpy, bmesh, math, json, os, re, time
 from mathutils import Vector, Matrix
+from mathutils.kdtree import KDTree
 from mathutils.bvhtree import BVHTree
 
 T0 = time.time()
@@ -192,6 +193,12 @@ def import_context(skip_big=False):
                     o.matrix_world = M_STUDY @ o.matrix_world
             owner[o.name] = aname
     bpy.context.view_layer.update()
+    for o in list(bpy.data.objects):                  # keep world transforms when parent empties are removed below
+        if o.type == "MESH" and o.parent is not None:
+            mw = o.matrix_world.copy()
+            o.parent = None
+            o.matrix_world = mw
+    bpy.context.view_layer.update()
     hidden = []
     for o in list(bpy.data.objects):
         nm = o.name
@@ -293,3 +300,488 @@ if MODE == "inventory":
         json.dump({"objects": inv, "grid_step_px": step, "grid": grid, "edges": edges,
                    "hide_prefixes": HIDE_PREFIXES, "hide_exact": sorted(HIDE_EXACT)}, f)
     print("DONE inventory", CAP + "/work/inventory.json", "%.0f s" % (time.time() - T0))
+
+
+# ====================================================================================================================================
+# BUILD MODE
+# ====================================================================================================================================
+def s2l(c):
+    return tuple(x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c)
+
+
+def rgb(r, g, b):
+    return (r / 255.0, g / 255.0, b / 255.0)
+
+
+# measured approved colours (Captures/vr_s1/backwall_v1/work/approved_meas2.json + column profiles, NOTES.md)
+C_PANEL = rgb(160, 98, 186)      # mid violet wall field (approved u .30-.32 v .22-.38: (166,102,190); under-rail (160,108,164))
+C_DEEP = rgb(112, 78, 165)       # deep blue-violet (approved left of the arch (123,86,174), top right of the arm (132,78,153))
+C_LILAC = rgb(198, 142, 216)     # lavender edge highlights (approved top right (196,139,214), above the rail (177,120,193))
+C_DARK = rgb(64, 42, 110)        # recess / slot interiors (approved darkest wall band (85,75,143) in shadow)
+PV = {  # name: (base sRGB, metallic, roughness, emission sRGB, strength) - Blender preview look, Unity names
+    "VRM_BW1_PanelViolet": (tuple(c * 0.35 for c in C_PANEL), 0.25, 0.45, C_PANEL, 0.82),
+    "VRM_BW1_PanelDeep": (tuple(c * 0.35 for c in C_DEEP), 0.25, 0.45, C_DEEP, 0.82),
+    "VRM_BW1_Lilac": (tuple(c * 0.45 for c in C_LILAC), 0.2, 0.35, C_LILAC, 0.78),
+    "VRM_BW1_Dark": (tuple(c * 0.3 for c in C_DARK), 0.2, 0.55, C_DARK, 0.8),
+    "VRM_BW1_GlowBase": ((1.0, 0.5, 0.9), 0.0, 0.4, (1.0, 0.45, 0.88), 3.0),
+    "VRM_BW1_LampPink": ((1.0, 0.35, 0.75), 0.0, 0.3, (1.0, 0.32, 0.72), 7.0),
+    "VRM_NeonCyan": ((0.1, 0.75, 1.0), 0.0, 0.3, (0.05, 0.75, 1.0), 7.0),
+    "VRM_Gold": ((1.0, 0.74, 0.27), 0.65, 0.3, (1.0, 0.62, 0.18), 0.85),
+}
+NEON = "VRM_BW1_NeonArch"
+GOLD = "VRM_Gold"
+
+
+def make_materials():
+    for name, (base, met, rough, em, es) in PV.items():
+        m = bpy.data.materials.get(name) or bpy.data.materials.new(name)
+        m.use_nodes = True
+        nt = m.node_tree
+        for nd in list(nt.nodes):
+            nt.nodes.remove(nd)
+        out = nt.nodes.new("ShaderNodeOutputMaterial")
+        bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
+        nt.links.new(bsdf.outputs[0], out.inputs[0])
+        bsdf.inputs["Base Color"].default_value = (*s2l(base), 1.0)
+        bsdf.inputs["Metallic"].default_value = met
+        bsdf.inputs["Roughness"].default_value = rough
+        bsdf.inputs["Emission Color"].default_value = (*s2l(em), 1.0)
+        bsdf.inputs["Emission Strength"].default_value = es
+        m.diffuse_color = (*base, 1.0)
+    # neon arch preview = BWK/Emissive look: white-cyan hot core facing the camera, saturated cyan / blue at grazing angles
+    m = bpy.data.materials.get(NEON) or bpy.data.materials.new(NEON)
+    m.use_nodes = True
+    nt = m.node_tree
+    for nd in list(nt.nodes):
+        nt.nodes.remove(nd)
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    em = nt.nodes.new("ShaderNodeEmission")
+    lw = nt.nodes.new("ShaderNodeLayerWeight")
+    lw.inputs["Blend"].default_value = 0.35
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    el = ramp.color_ramp.elements
+    el[0].position, el[0].color = 0.0, (*s2l((0.86, 1.0, 1.0)), 1.0)
+    el[1].position, el[1].color = 1.0, (*s2l((0.02, 0.36, 0.95)), 1.0)
+    mid = el.new(0.42)
+    mid.color = (*s2l((0.1, 0.86, 1.0)), 1.0)
+    nt.links.new(lw.outputs["Facing"], ramp.inputs["Fac"])
+    nt.links.new(ramp.outputs["Color"], em.inputs["Color"])
+    em.inputs["Strength"].default_value = 2.6
+    nt.links.new(em.outputs[0], out.inputs[0])
+    m.diffuse_color = (0.2, 0.85, 1.0, 1.0)
+
+
+# ================================================================== mesh builder (Unity-space input, per-face material + UV) - drum v3
+class MB:
+    def __init__(self, name):
+        self.name = name
+        self.bm = bmesh.new()
+        self.mats = []
+        self.uv = self.bm.loops.layers.uv.new("UVMap")
+
+    def mi(self, m):
+        if m not in self.mats:
+            self.mats.append(m)
+        return self.mats.index(m)
+
+    def v(self, pu):
+        return self.bm.verts.new(B(pu))
+
+    def face(self, verts, m, uvs=None, expect=None, smooth=True):
+        f = self.bm.faces.new(verts)
+        f.material_index = self.mi(m)
+        f.smooth = smooth
+        if uvs is not None:
+            for l, uv in zip(f.loops, uvs):
+                l[self.uv].uv = uv
+        if expect is not None:
+            f.normal_update()
+            if f.normal.dot(B(expect)) < 0:
+                f.normal_flip()
+        return f
+
+    def finish(self):
+        bm = self.bm
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+        me = bpy.data.meshes.new(self.name)
+        bm.to_mesh(me)
+        bm.free()
+        for mn in self.mats:
+            me.materials.append(bpy.data.materials[mn])
+        ob = bpy.data.objects.new(self.name, me)
+        bpy.context.scene.collection.objects.link(ob)
+        return ob
+
+
+def revolve(mb, c, e1, e2, n, prof, m, nseg=32, smooth=True):
+    """closed revolve of a profile [(r, z)] around axis n through c (normals away from the profile centroid)."""
+    phis = [2 * math.pi * k / nseg for k in range(nseg)]
+    pc = (sum(p[0] for p in prof) / len(prof), sum(p[1] for p in prof) / len(prof))
+    V = [[mb.v(c + (e1 * math.cos(ph) + e2 * math.sin(ph)) * r + n * z) for ph in phis] for (r, z) in prof]
+    npf = len(prof)
+    for j in range(npf):
+        j2 = (j + 1) % npf
+        for k in range(nseg):
+            k2 = (k + 1) % nseg
+            ph = 0.5 * (phis[k] + (phis[k2] if k2 else 2 * math.pi))
+            er = e1 * math.cos(ph) + e2 * math.sin(ph)
+            mid = ((prof[j][0] + prof[j2][0]) * 0.5, (prof[j][1] + prof[j2][1]) * 0.5)
+            out = er * (mid[0] - pc[0]) + n * (mid[1] - pc[1])
+            if out.length < 1e-6:
+                out = n * (1 if mid[1] >= pc[1] else -1)
+            uvs = [(k / nseg, j / npf), ((k + 1) / nseg, j / npf), ((k + 1) / nseg, (j + 1) / npf), (k / nseg, (j + 1) / npf)]
+            mb.face((V[j][k], V[j][k2], V[j2][k2], V[j2][k]), m, uvs, out, smooth)
+    return V
+
+
+def basis_from_normal(n):
+    n = n.normalized()
+    ref = UPV if abs(n.y) < 0.9 else Vector((1, 0, 0))
+    e1 = ref.cross(n).normalized()
+    e2 = n.cross(e1).normalized()
+    return e1, e2
+
+
+def cyl(mb, c, n, r, h, m, nseg=24, smooth=True, bevel=0.0):
+    """closed cylinder (axis n, centred at c); optional small edge bevel."""
+    e1, e2 = basis_from_normal(n)
+    if bevel > 0:
+        prof = [(0.0, -h / 2), (r - bevel, -h / 2), (r, -h / 2 + bevel), (r, h / 2 - bevel), (r - bevel, h / 2), (0.0, h / 2)]
+    else:
+        prof = [(0.0, -h / 2), (r, -h / 2), (r, h / 2), (0.0, h / 2)]
+    return revolve(mb, c, e1, e2, n, prof, m, nseg, smooth)
+
+
+def sphere(mb, c, r, m, nu=12, nv=7, squash=1.0, axis=None):
+    n = axis.normalized() if axis is not None else UPV
+    e1, e2 = basis_from_normal(n)
+    prof = [(r * math.sin(math.pi * i / nv), -r * squash * math.cos(math.pi * i / nv)) for i in range(nv + 1)]
+    prof[0] = (0.0, prof[0][1])
+    prof[-1] = (0.0, prof[-1][1])
+    return revolve(mb, c, e1, e2, n, prof, m, nu, True)
+
+
+def tube_path(mb, pts, radius, m, sides=16, caps=True, radii=None):
+    n = len(pts)
+    rings, a_prev = [], None
+    for i in range(n):
+        t = (pts[min(n - 1, i + 1)] - pts[max(0, i - 1)]).normalized()
+        if a_prev is None:
+            ref = UPV if abs(t.y) < 0.9 else Vector((1, 0, 0))
+        else:
+            ref = a_prev
+        a = (ref - t * ref.dot(t)).normalized()
+        a_prev = a
+        b = t.cross(a).normalized()
+        rr = radii[i] if radii else radius
+        rings.append([pts[i] + (a * math.cos(2 * math.pi * k / sides) + b * math.sin(2 * math.pi * k / sides)) * rr for k in range(sides)])
+    V = [[mb.v(p) for p in r] for r in rings]
+    acc = [0.0]
+    for i in range(1, n):
+        acc.append(acc[-1] + (pts[i] - pts[i - 1]).length)
+    for i in range(n - 1):
+        for k in range(sides):
+            k2 = (k + 1) % sides
+            out = (rings[i][k] + rings[i + 1][k]) * 0.5 - (pts[i] + pts[i + 1]) * 0.5
+            mb.face((V[i][k], V[i][k2], V[i + 1][k2], V[i + 1][k]), m,
+                    [(k / sides, acc[i]), ((k + 1) / sides, acc[i]), ((k + 1) / sides, acc[i + 1]), (k / sides, acc[i + 1])], out, True)
+    if caps:
+        mb.face(V[0], m, None, (pts[0] - pts[1]).normalized(), False)
+        mb.face(V[-1], m, None, (pts[-1] - pts[-2]).normalized(), False)
+
+
+def tris(ob):
+    return sum(len(p.vertices) - 2 for p in ob.data.polygons)
+
+
+# ================================================================== frames: wall segments + the frontal machine block
+def plan_pt(u, zc):
+    P = CAM_C + FWD * zc + RIGHT * ((u - 0.5) / FX * zc)
+    return Vector((P.x, 0.0, P.z))
+
+
+class Frame:
+    """local wall frame: w along t (left -> right as seen from the camera), absolute Unity height y, d along n (toward the camera)."""
+
+    def __init__(self, P0, P1=None, t=None):
+        self.P0 = Vector((P0.x, 0.0, P0.z))
+        if P1 is not None:
+            d = Vector((P1.x - P0.x, 0.0, P1.z - P0.z))
+            self.L = d.length
+            self.t = d / self.L
+        else:
+            self.t = Vector((t.x, 0.0, t.z)).normalized()
+            self.L = 0.0
+        n = Vector((self.t.z, 0.0, -self.t.x))
+        if (CAM_C - self.P0).dot(n) < 0:
+            n = -n
+        self.n = n
+
+    def p(self, w, y, d):
+        return self.P0 + self.t * w + self.n * d + UPV * y
+
+
+def fbox(mb, F, w0, w1, y0, y1, d0, d1, front, side=None, bevel=0.0, bevel_mat=None, top=None, bottom=None, back=False,
+         ends=True):
+    """box in a wall frame; the front face (d1) can carry a 45-degree chamfer of width `bevel` on all four edges."""
+    side = side or front
+    bevel_mat = bevel_mat or front
+    top = top or side
+    bottom = bottom or side
+    b = min(bevel, 0.45 * (w1 - w0), 0.45 * (y1 - y0), 0.9 * (d1 - d0))
+    t, n = F.t, F.n
+    P = lambda w, y, d: F.p(w, y, d)
+    bk = [mb.v(P(w0, y0, d0)), mb.v(P(w1, y0, d0)), mb.v(P(w1, y1, d0)), mb.v(P(w0, y1, d0))]
+    md = [mb.v(P(w0, y0, d1 - b)), mb.v(P(w1, y0, d1 - b)), mb.v(P(w1, y1, d1 - b)), mb.v(P(w0, y1, d1 - b))] if b > 0 else None
+    fr = [mb.v(P(w0 + b, y0 + b, d1)), mb.v(P(w1 - b, y0 + b, d1)), mb.v(P(w1 - b, y1 - b, d1)), mb.v(P(w0 + b, y1 - b, d1))]
+    uvf = [(w0, y0), (w1, y0), (w1, y1), (w0, y1)]
+    mb.face(fr, front, uvf, n, False)
+    ring = md if b > 0 else fr
+    if b > 0:
+        for (i, j, nn) in ((0, 1, n - UPV), (1, 2, n + t), (2, 3, n + UPV), (3, 0, n - t)):
+            mb.face((md[i], md[j], fr[j], fr[i]), bevel_mat, [(0, 0), (1, 0), (1, b), (0, b)], nn, False)
+    dd = d1 - b - d0
+    mb.face((bk[0], bk[1], ring[1], ring[0]), bottom, [(w0, 0), (w1, 0), (w1, dd), (w0, dd)], -UPV, False)
+    mb.face((bk[2], bk[3], ring[3], ring[2]), top, [(w1, 0), (w0, 0), (w0, dd), (w1, dd)], UPV, False)
+    if ends:
+        mb.face((bk[1], bk[2], ring[2], ring[1]), side, [(y0, 0), (y1, 0), (y1, dd), (y0, dd)], t, False)
+        mb.face((bk[3], bk[0], ring[0], ring[3]), side, [(y1, 0), (y0, 0), (y0, dd), (y1, dd)], -t, False)
+    if back:
+        mb.face((bk[0], bk[3], bk[2], bk[1]), side, None, -n, False)
+
+
+# ================================================================== layout from the measured approved image positions
+# compare camera depth zc along FWD; u / v normalized image coordinates (1536 x 864, from the top-left)
+ZB = 6.40                    # front face of the machine block (frontal to the compare camera) that carries the arch assembly
+BLOCK_U = (0.205, 0.445)     # left edge = the lighter violet edge left of the gold arch in the approved; right part behind the roller
+BLOCK_Y = (1.0, 3.40)        # bottom just above the railing (approved violet down to v .376 at u .30-.36), top above the frame
+BLOCK_DEPTH = 1.9
+Z_CYAN, Z_GOLD, Z_COPPER = 6.15, 6.25, 6.33
+# back wall plan polyline (u, zc): S1 frontal left part, S2 receding behind the console, S3 nearly frontal behind the block,
+# S4 receding to the door casing (ends at the gold rim's outer left edge u .581)
+Q1 = plan_pt(0.075, 5.45)
+Q0 = Q1 - RIGHT * 2.5
+Q2 = plan_pt(0.20, 7.30)
+Q3 = plan_pt(0.46, 8.00)
+QE = plan_pt(0.581, 8.75)
+WALL_Y = (-0.25, 4.60)
+COL_R = 0.16                 # corner columns at Q1 / Q2 / Q3
+# door (drum v2 fit, NOTES: centre / axis / mid radius) - only for the railing end post
+PD = Vector((1.478, 1.109, 15.603))
+ND = Vector((-0.201, 0.0, 0.980)).normalized()
+E1D = Vector((ND.z, 0.0, -ND.x)).normalized()
+# railing: approved centre-line v per u (gold-mask runs, Captures/vr_s1/backwall_v1/work/approved_meas2.json; u > .39 from the
+# 2x crop where the rail is in the roller's shadow)
+RAIL_V = [(-0.12, 0.322), (0.0, 0.336), (0.025, 0.344), (0.075, 0.350), (0.105, 0.357), (0.145, 0.367), (0.195, 0.380),
+          (0.225, 0.392), (0.265, 0.396), (0.305, 0.399), (0.335, 0.4045), (0.365, 0.409), (0.385, 0.411), (0.44, 0.415),
+          (0.50, 0.414), (0.555, 0.413), (0.62, 0.412)]
+R_RAIL = 0.066
+# posts: (name, u, zc, radius); widths from the approved gold runs (A 61 px, B 46, C 29, D ~31) at depths that keep >= 0.4 m
+# outside slide.edges L2; L = end post just outside the left frame edge
+POSTS = [("L", -0.05, 4.30, 0.115), ("A", 0.045, 4.55, 0.13), ("B", 0.247, 5.70, 0.12), ("C", 0.436, 7.50, 0.10)]
+POST_D = PD + E1D * (-1.95) + ND * (-0.30)          # end post at the door casing (u ~.559)
+
+
+def interp(tab, x):
+    if x <= tab[0][0]:
+        (x0, y0), (x1, y1) = tab[0], tab[1]
+    elif x >= tab[-1][0]:
+        (x0, y0), (x1, y1) = tab[-2], tab[-1]
+    else:
+        for (x0, y0), (x1, y1) in zip(tab, tab[1:]):
+            if x0 <= x <= x1:
+                break
+    return y0 + (y1 - y0) * (x - x0) / max(1e-9, x1 - x0)
+
+
+def y_from_v(v, zc):
+    return CAM_C.y + (CY - v) * zc / FY
+
+
+def px(x, y, zc):
+    """Unity point from image pixel (1536 x 864) at camera depth zc."""
+    return back(x / W_IMG, y / H_IMG, zc)
+
+
+def rounded_u(xl, xr, ytop, rc, yfl, yfr, narc=12):
+    """inverted-U centre-line in image pixels: left leg up from yfl, corner radius rc, top at ytop, right leg down to yfr."""
+    pts = [(xl, yfl), (xl, ytop + rc)]
+    for k in range(1, narc + 1):
+        a = math.pi - (math.pi / 2) * k / narc
+        pts.append((xl + rc + rc * math.cos(a), ytop + rc - rc * math.sin(a)))
+    if xr - rc > xl + rc + 0.5:
+        pts.append((xr - rc, ytop))
+    for k in range(1, narc + 1):
+        a = math.pi / 2 - (math.pi / 2) * k / narc
+        pts.append((xr - rc + rc * math.cos(a), ytop + rc - rc * math.sin(a)))
+    pts.append((xr, yfr))
+    return pts
+
+
+def catmull(pts, step=0.06):
+    """centripetal Catmull-Rom through plan points (Vectors, y ignored), resampled about every `step` metres."""
+    P = [Vector((p.x, 0.0, p.z)) for p in pts]
+    P = [P[0] * 2 - P[1]] + P + [P[-1] * 2 - P[-2]]
+    out = []
+    for i in range(1, len(P) - 2):
+        p0, p1, p2, p3 = P[i - 1], P[i], P[i + 1], P[i + 2]
+        t0 = 0.0
+        t1 = t0 + max(1e-4, (p1 - p0).length ** 0.5)
+        t2 = t1 + max(1e-4, (p2 - p1).length ** 0.5)
+        t3 = t2 + max(1e-4, (p3 - p2).length ** 0.5)
+        n = max(2, int(math.ceil((p2 - p1).length / step)))
+        for k in range(n):
+            t = t1 + (t2 - t1) * k / n
+            a1 = p0 * ((t1 - t) / (t1 - t0)) + p1 * ((t - t0) / (t1 - t0))
+            a2 = p1 * ((t2 - t) / (t2 - t1)) + p2 * ((t - t1) / (t2 - t1))
+            a3 = p2 * ((t3 - t) / (t3 - t2)) + p3 * ((t - t2) / (t3 - t2))
+            b1 = a1 * ((t2 - t) / (t2 - t0)) + a2 * ((t - t0) / (t2 - t0))
+            b2 = a2 * ((t3 - t) / (t3 - t1)) + a3 * ((t - t1) / (t3 - t1))
+            out.append(b1 * ((t2 - t) / (t2 - t1)) + b2 * ((t - t1) / (t2 - t1)))
+    out.append(P[-2].copy())
+    return out
+
+
+def img_uv_zc(P):
+    d = Vector(P) - CAM_C
+    zc = d.dot(FWD)
+    return 0.5 + FX * d.dot(RIGHT) / zc, zc
+
+
+def smooth_list(vals, acc, half=0.4):
+    out = []
+    for i in range(len(vals)):
+        num = den = 0.0
+        for j in range(len(vals)):
+            dd = abs(acc[j] - acc[i])
+            if dd <= half:
+                wgt = 1.0 - dd / (half + 1e-9)
+                num += vals[j] * wgt
+                den += wgt
+        out.append(num / den)
+    return out
+
+
+def elbow_into_block(pts, depth_to, r_bend=0.09, nb=5):
+    """append a downward-then-backward elbow to a vertical leg ending at pts[-1]: the pipe turns into the block (+FWD)."""
+    end = pts[-1]
+    c = end + FWD * r_bend
+    for k in range(1, nb + 1):
+        a = (math.pi / 2) * k / nb
+        pts.append(c - FWD * (r_bend * math.cos(a)) - UPV * (r_bend * math.sin(a)))
+    last = pts[-1]
+    zc_last = (last - CAM_C).dot(FWD)
+    if depth_to > zc_last:
+        pts.append(last + FWD * (depth_to - zc_last))
+    return pts
+
+
+def ctx_style(objs):
+    """Unity-like preview colours for the read-only context (config values where the name maps, else name hints / FBX colour)."""
+    M = CFG["materials"]
+    cache = {}
+    hints = [(("brass", "gold", "gilt", "gilded"), "gold"), (("foam", "suds", "sud", "soap", "milk", "froth"), "foam"),
+             (("neon", "ice-blue", "turquoise strip", "aqua strip"), "cyan"), (("golden yellow",), "yellow"), (("lagoon",), "blue")]
+    for o in objs:
+        me = o.data
+        ca = me.color_attributes[0].name if len(me.color_attributes) else None
+        for slot in o.material_slots:
+            m0 = slot.material
+            if m0 is None:
+                continue
+            base = re.sub(r"\.\d{3}$", "", m0.name)
+            key = (base, ca)
+            if key in cache:
+                slot.material = cache[key]
+                continue
+            cfgk = base if base in M else ("VRS_" + re.sub(r"[^A-Za-z0-9]+", "_", base).strip("_"))
+            ent = M.get(cfgk)
+            kind, col, emc, es, met, rough = "lit", None, None, 0.0, 0.0, 0.5
+            if ent is not None:
+                sh = ent.get("shader", "")
+                cc = ent.get("colors", {})
+                if sh == "BWK/Gold":
+                    kind = "gold"
+                elif sh == "BWK/Emissive":
+                    kind, emc = "emit", cc.get("_Color", [1, 1, 1])[:3]
+                    es = min(6.0, ent.get("floats", {}).get("_Intensity", 3.0)) * 0.6
+                elif sh.startswith("Universal"):
+                    col = cc.get("_BaseColor", [0.8, 0.8, 0.8])[:3]
+                    emc = cc.get("_EmissionColor", [0, 0, 0])[:3]
+                    es, rough = 1.0, 1.0 - ent.get("floats", {}).get("_Smoothness", 0.5) * 0.6
+                else:
+                    col = cc.get("_ColorA", [0.9, 0.9, 0.9])[:3]
+                    col = [min(1.0, c) for c in col]
+                    emc, es = col, 0.45
+            else:
+                low = base.lower()
+                hint = next((h for (keys, h) in hints if any(k in low for k in keys)), None)
+                if hint == "gold":
+                    kind = "gold"
+                elif hint == "foam":
+                    col, emc, es = (0.95, 0.93, 1.0), (0.95, 0.93, 1.0), 0.55
+                elif hint == "cyan":
+                    kind, emc, es = "emit", (0.1, 0.8, 1.0), 4.0
+                elif hint == "yellow":
+                    col, emc, es = (1.0, 0.82, 0.1), (1.0, 0.75, 0.1), 0.5
+                elif hint == "blue":
+                    col, emc, es = (0.15, 0.45, 1.0), (0.12, 0.4, 1.0), 0.5
+                else:
+                    bsdf = next((n for n in m0.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None) if m0.use_nodes else None
+                    c = list(bsdf.inputs["Base Color"].default_value)[:3] if bsdf else list(m0.diffuse_color)[:3]
+                    col = [x ** (1 / 2.2) for x in c]      # FBX colours come in linear -> treat like the config's sRGB values
+                    emc, es = col, 0.4
+            nm = "CTX_" + base + ("_vc" if ca else "")
+            m = bpy.data.materials.new(nm)
+            m.use_nodes = True
+            nt = m.node_tree
+            for nd in list(nt.nodes):
+                nt.nodes.remove(nd)
+            out = nt.nodes.new("ShaderNodeOutputMaterial")
+            if kind == "gold":
+                bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
+                bsdf.inputs["Base Color"].default_value = (*s2l((1.0, 0.74, 0.27)), 1)
+                bsdf.inputs["Metallic"].default_value = 0.65
+                bsdf.inputs["Roughness"].default_value = 0.3
+                bsdf.inputs["Emission Color"].default_value = (*s2l((1.0, 0.62, 0.18)), 1)
+                bsdf.inputs["Emission Strength"].default_value = 0.85
+                nt.links.new(bsdf.outputs[0], out.inputs[0])
+            elif kind == "emit":
+                em = nt.nodes.new("ShaderNodeEmission")
+                em.inputs["Color"].default_value = (*s2l(emc), 1)
+                em.inputs["Strength"].default_value = es
+                nt.links.new(em.outputs[0], out.inputs[0])
+            else:
+                bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
+                bsdf.inputs["Base Color"].default_value = (*s2l(col), 1)
+                bsdf.inputs["Roughness"].default_value = max(0.15, min(0.9, rough))
+                bsdf.inputs["Emission Color"].default_value = (*s2l([max(a, 0.42 * b) for a, b in zip(emc, col)]), 1)
+                bsdf.inputs["Emission Strength"].default_value = max(es, 0.42)
+                if ca:
+                    at = nt.nodes.new("ShaderNodeVertexColor")
+                    at.layer_name = ca
+                    nt.links.new(at.outputs["Color"], bsdf.inputs["Base Color"])
+                    nt.links.new(at.outputs["Color"], bsdf.inputs["Emission Color"])
+                    bsdf.inputs["Emission Strength"].default_value = 0.55
+                nt.links.new(bsdf.outputs[0], out.inputs[0])
+            cache[key] = m
+            slot.material = m
+    return len(cache)
+
+
+def locate_fast_factory():
+    kd = KDTree(len(TR.P))
+    for i, p in enumerate(TR.P):
+        kd.insert(Vector((p.x, 0.0, p.z)), i)
+    kd.balance()
+
+    def loc(P):
+        _, idx, _ = kd.find(Vector((P.x, 0.0, P.z)))
+        s = TR.S[idx]
+        for _ in range(3):
+            p, t, r = TR.frame(s)
+            s += Vector((P.x - p.x, 0.0, P.z - p.z)).dot(t)
+        p, t, r = TR.frame(s)
+        d = Vector((P.x - p.x, 0.0, P.z - p.z))
+        return s, d.dot(r)
+    return loc
