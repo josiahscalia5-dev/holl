@@ -5,6 +5,10 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-12-02 ~07:20 (every account): after EVERY finished task / pass, automatically post a copy-paste summary for ChatGPT
+  (a ```text block: goal, done + measured numbers, running now, still different, next) and send the key images (evidence sheet
+  approved vs Unity + overlay, the relevant crops / builder sheets) with SendUserFile - without being asked, and never stop running
+  tasks, Unity / Blender jobs or specialists for it.
 - OWNER 2026-12-02 ~05:51 (NEWEST, every account; verbatim Captures/agents/_shared/OWNER_BRIEF_0551_whole_opening_world.txt): after it99
   (keep the drum v3 tunnel + working gameplay) make the whole opening ONE rich washing-machine world, in this order: back-wall machinery
   (deep violet layers, big glowing cyan arch, polished-gold railing, curved pipes, machine structures) -> thicker dimensional gold door +

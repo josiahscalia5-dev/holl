@@ -439,6 +439,8 @@ def main():
         sect("PART 4 - ALL AGENTS HANDOFF (Codex / next Claude / Antigravity / ChatGPT)", f"{HAND}/agents/ALL_AGENTS_HANDOFF.md")
         if os.path.isdir(dl):
             write_atomic(os.path.join(dl, "BWK_EVERYTHING_ONE_FILE.md"), "".join(parts))
+            # owner 2026-12-02 ~07:25 ("the one TEXT file for everything ... every 5 minutes ... with the chat history"): same bundle as .txt
+            write_atomic(os.path.join(dl, "BWK_EVERYTHING_ONE_FILE.txt"), "".join(parts))
             write_atomic(f"{HAND}/BWK_EVERYTHING_ONE_FILE.md", "".join(parts))
     except Exception as e:  # noqa: BLE001 - never break the checkpoint
         print("recovery_checkpoint: one-file bundle not written:", type(e).__name__, e)
