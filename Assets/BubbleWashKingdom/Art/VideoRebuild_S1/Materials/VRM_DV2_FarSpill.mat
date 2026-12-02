@@ -34,7 +34,7 @@ Material:
     - _EdgeSaturate: 0
     - _FogAmount: 0.35
     - _HaloBoost: 1
-    - _Intensity: 2.2
+    - _Intensity: 1.2
     - _ProbeBakeDim: 1
     - _PulseAmount: 0
     - _PulseSpeed: 1.2
