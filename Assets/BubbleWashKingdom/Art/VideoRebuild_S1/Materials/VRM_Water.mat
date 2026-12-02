@@ -72,16 +72,16 @@ Material:
     - _S2ZoneFade: 3
     - _S2ZoneStart: 0
     - _Smoothness: 0.95
-    - _SparkleAmount: 4.5
+    - _SparkleAmount: 7
     - _StreakAmount: 0.4
-    - _StreakDensity: 0.72
+    - _StreakDensity: 0.45
     - _Translucency: 0
-    - _VTile: 10
+    - _VTile: 18
     - _WaveHeight: 0.025
     - _WeaveAmp: 0
     - _WeaveLen: 22
     - _WeaveZero: 0
-    - _Width: 9
+    - _Width: 16
     m_Colors:
     - _CausticColor: {r: 1, g: 1, b: 1, a: 1}
     - _ChevronColor: {r: 0.29999998, g: 0.95, b: 1, a: 1}
