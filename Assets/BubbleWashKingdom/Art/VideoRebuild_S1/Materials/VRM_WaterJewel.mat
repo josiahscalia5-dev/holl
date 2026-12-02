@@ -59,13 +59,23 @@ Material:
     - _Reflect: 0
     - _Ripple: 0.6
     - _SparkleAmount: 2.5
-    - _SparkleDensity: 0.022
+    - _SparkleDensity: 0.012
     - _SparkleFar: 14
     - _SparkleFreq: 9
-    - _SparkleSize: 2.6
+    - _SparkleSize: 3.2
     - _Squiggle: 0.012
     - _StreakAll: 0.04
     - _StreakAmount: 0.2
+    - _SwAmount: 1
+    - _SwFar: 0.4
+    - _SwFreq: 1.8
+    - _SwGain: 0.8
+    - _SwHalo: 0.25
+    - _SwSoft: 0.12
+    - _SwStretch: 6
+    - _SwThresh: 0.8
+    - _SwTrough: 0.45
+    - _SwWeb: 0.35
     - _Trough: 0.15
     - _Warp: 0.5
     - _Wave: 0.008
@@ -77,5 +87,6 @@ Material:
     - _FarColor: {r: 0, g: 0.7529412, b: 0.9882353, a: 1}
     - _LightColor: {r: 0, g: 0.8235294, b: 1, a: 1}
     - _LineColor: {r: 0.9, g: 1, b: 1, a: 1}
+    - _SwTroughColor: {r: 0.05, g: 0.3, b: 0.68, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

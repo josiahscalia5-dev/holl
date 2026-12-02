@@ -203,7 +203,7 @@ Shader "BWK/VRWaterJewel"
                     float swn = lerp(1.0, _SwFar, far) * (1.0 - e);
                     col = lerp(col, _SwTroughColor.rgb, saturate(trough * _SwTrough * swn));
                     col += _LightColor.rgb * (smoothstep(_SwThresh - 0.35, _SwThresh, sv) * _SwHalo * swn);
-                    col = lerp(col, _LineColor.rgb * _SwGain, saturate(crest * _SwAmount * swn));
+                    col += _LineColor.rgb * (_SwGain * crest * _SwAmount * swn);   // additive light (it131), not an opaque slab
                 }
                 // it122 sun-glitter: tiny round / short-dash glints that twinkle, fixed pixel size, density falling with distance
                 float2 gq = float2(q.x, q.y * 0.8) * _SparkleFreq; float2 gc = floor(gq); float2 gf = frac(gq);
