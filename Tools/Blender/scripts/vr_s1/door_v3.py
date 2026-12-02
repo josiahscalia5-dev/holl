@@ -1,0 +1,790 @@
+# VR_S1 DOOR V3 (lead 5400f9d8 brief 2026-12-02 ~07:00 / 07:50; owner 12-02 05:51 + 07:30 checklist A01 / A02): the big gold
+# washing-machine doorway + the layered violet throat just inside it, as genuine editable 3D, toward the owner's approved frame
+# (Captures/vr_s1/scenery_ref/scenery_aligned_1536.png; final authority Reference/approved_opening_screen_1536.png).
+#  A. TWO-TIER GOLD RIM (replaces the single torus VRD2_DoorRim): a thick rounded front band (VRM_Gold, crowned face, big outer
+#     bevel) carrying 12 warm bulbs in gold socket cups, and a set-back narrower inner band (VRM_DR3_GoldDeep, deeper orange) separated
+#     by a groove. Profiles fitted with Captures/vr_s1/door_v3/work/design.py to the fitted silhouette (outer u 0.5808 / 0.9338 / top v
+#     0.0606, inner u 0.6124 / 0.8960 / top v 0.1186, all within 2 px) and the measured tier widths (NOTES.md).
+#  B. LAYERED VIOLET THROAT (replaces VRD2_DoorLip = pale lavender gasket + bore, and VRD3_Throat): saw-tooth wall from the inner tier
+#     back to the drum v3 shell start ring (identical joint points): 3 rib rings whose camera-facing front faces are violet / violet /
+#     blue-violet annuli with a glowing magenta lip at each crest, plus a cobalt end ramp into the shell; dark deep-violet valleys
+#     between them carry raised dark oval slots. Every rib crest lies ON the current free-opening envelope (current bore r 1.408-1.413
+#     -> current VRD3_Throat taper); valleys and slots lie OUTSIDE it, so the free opening never gets smaller ("grow outward").
+#  C. Door frame / bulb phase = drum_v2 fit (centre (1.478, 1.1087, 15.6027), axis (-0.2006, 0, 0.9797)).
+#  D. Preview context: VR_DrumV3_Shell.fbx (minus VRD3_Throat), VRD2_DoorCasing from VR_DrumV2_Door.fbx and VR_DrumV2_RightMachine.fbx
+#     are IMPORTED read-only for the matched preview (never re-exported).
+#  E. Orange star clearance (drum v3 VRD3_Stars): measured, transform options computed, optional fixed copy VR_DoorV3_StarFix.fbx.
+# Coordinates: UNITY WORLD metres converted with B(); place the FBX at pos 0 / rot 0 / scale 1.
+# Run (headless, heavy lock):  bash Tools/blender_run.sh Tools/Blender/scripts/vr_s1/door_v3.py door_v3
+#   env DOORV3_TAG=<name> preview names, DOORV3_EXPORT=0 preview only, DOORV3_VIEW2=0 no 3/4 view
+import bpy, bmesh, math, json, os, sys, time
+from mathutils import Vector, Matrix
+from mathutils.kdtree import KDTree
+
+T0 = time.time()
+bpy.ops.wm.read_factory_settings(use_empty=True)
+ROOT = "C:/Users/josia/thanksgiving"
+ART = ROOT + "/Assets/BubbleWashKingdom/Art/VideoRebuild_S1"
+FBX_DIR = ART + "/DoorV3"
+CAP = ROOT + "/Captures/vr_s1/door_v3"
+EXPORT = os.environ.get("DOORV3_EXPORT", "1") == "1"
+TAG = os.environ.get("DOORV3_TAG", "v1")
+VIEW2 = os.environ.get("DOORV3_VIEW2", "1") == "1"
+sys.path.insert(0, CAP + "/work")
+import model as MD          # pure-python mirror of the compare camera, door frame and track (work tool)
+import design as DS         # two-tier rim profiles (work tool)
+
+
+def B(u):
+    return Vector((-u[0], -u[2], u[1]))
+
+
+def U_v(b):
+    return Vector((-b[0], b[2], -b[1]))
+
+
+V3 = lambda t: Vector((t[0], t[1], t[2]))
+UPV = Vector((0.0, 1.0, 0.0))
+CAM_C, CAM_L = V3(MD.CAM_C), V3(MD.CAM_L)
+FWD = V3(MD.FWD)
+
+
+def proj(P):
+    return MD.proj(tuple(P))
+
+
+# ================================================================== door frame (drum_v2 fit) + design parameters
+PD, ND, E1, E2 = V3(MD.PD), V3(MD.ND), V3(MD.E1), UPV.copy()
+P = {"R_O": 1.746, "Z_O": 0.0, "B_O": 0.13, "Z_F": -0.13, "R_FI": 1.54, "B_I": 0.035, "Z_G": 0.0, "CROWN": 0.012,
+     "R_II": 1.413, "B_II": 0.035, "Z_IF": -0.065, "R_IO": 1.517, "Z_IB": 0.045}
+WATER_Y = 0.034
+BORE_Z1 = 0.75                      # current bore end (drum_v2) = start of the current throat taper
+G = 0.12                            # valley depth OUTSIDE the envelope
+NT = 160
+S0 = 15.81                          # drum v3 shell start (fit_final.json)
+R_D, HAX = 2.10, 1.0
+TR = MD.Track()
+
+
+def axis(s):
+    p, t, r = TR.frame(s)
+    return V3(p) + UPV * HAX, V3(t), V3(r)
+
+
+A0, T0_, R0_ = axis(S0)
+AXP = [V3(p) + UPV * HAX for p in TR.P]
+KDA = KDTree(len(AXP))
+for _i, _p in enumerate(AXP):
+    KDA.insert(_p, _i)
+KDA.balance()
+
+
+def axis_coords(Pu):
+    _, idx, _ = KDA.find(Pu)
+    s = TR.S[idx]
+    for _ in range(5):
+        A, t, r = axis(s)
+        s += (Pu - A).dot(t)
+    A, t, r = axis(s)
+    d = Pu - A
+    d = d - t * d.dot(t)
+    return s, d.length, math.degrees(math.atan2(d.dot(UPV), d.dot(r))) % 360.0
+
+
+# ================================================================== materials (Blender preview look; Unity names)
+PV = {  # name: (base sRGB, metallic, roughness, emission sRGB, strength) - drum_v3 preview values + the new door roles
+    "VRM_Gold": ((1.0, 0.74, 0.27), 0.65, 0.3, (1.0, 0.62, 0.18), 0.85),
+    "VRM_DR3_GoldDeep": ((0.95, 0.5, 0.16), 0.7, 0.28, (0.92, 0.36, 0.08), 0.75),
+    "VRM_Bulb": ((1.0, 0.9, 0.7), 0.0, 0.3, (1.0, 0.86, 0.62), 9.0),
+    "VRM_DR3_RibViolet": ((0.36, 0.16, 0.6), 0.2, 0.35, (0.62, 0.3, 0.9), 0.95),
+    "VRM_DR3_RibBlueViolet": ((0.26, 0.16, 0.6), 0.2, 0.35, (0.46, 0.32, 0.92), 0.95),
+    "VRM_DR3_RibCobalt": ((0.14, 0.14, 0.5), 0.2, 0.35, (0.3, 0.34, 0.9), 0.95),
+    "VRM_DR3_ThroatWall": ((0.16, 0.04, 0.24), 0.2, 0.45, (0.42, 0.1, 0.58), 0.85),
+    "VRM_DR3_RibGlow": ((1.0, 0.3, 0.82), 0.0, 0.3, (1.0, 0.3, 0.82), 3.0),
+    "VRM_DV2_Slot": ((0.05, 0.02, 0.14), 0.0, 0.6, (0.18, 0.06, 0.47), 1.0),
+    "VRM_DV2_Casing": ((0.72, 0.5, 0.84), 0.0, 0.35, (0.5, 0.3, 0.65), 0.35),
+    "VRM_DV2_BulbAmber": ((1.0, 0.62, 0.22), 0.0, 0.3, (1.0, 0.6, 0.2), 7.0),
+    "VRM_DV2_Gasket": ((0.72, 0.52, 0.92), 0.0, 0.25, (0.55, 0.35, 0.8), 0.5),
+    "VRM_DV2_Step": ((0.32, 0.1, 0.58), 0.2, 0.35, (0.3, 0.08, 0.6), 0.9),
+    "VRM_DV2_WallViolet": ((0.11, 0.05, 0.15), 0.2, 0.45, (0.561, 0.244, 0.749), 0.95),
+    "VRM_DV2_WallPurple": ((0.06, 0.06, 0.15), 0.2, 0.45, (0.317, 0.298, 0.762), 0.95),
+    "VRM_DV2_WallIndigo": ((0.05, 0.06, 0.16), 0.2, 0.45, (0.231, 0.317, 0.781), 0.95),
+    "VRM_DV2_WallCobalt": ((0.03, 0.07, 0.16), 0.2, 0.45, (0.169, 0.351, 0.805), 0.95),
+    "VRM_DV3_WallBlueViolet": ((0.08, 0.06, 0.16), 0.2, 0.45, (0.408, 0.314, 0.784), 0.95),
+    "VRM_DV3_FieldPink": ((0.17, 0.05, 0.18), 0.2, 0.45, (0.85, 0.24, 0.88), 1.0),
+    "VRM_DV3_FieldBlue": ((0.07, 0.09, 0.19), 0.2, 0.45, (0.35, 0.46, 0.94), 1.0),
+    "VRM_DV2_Flange": ((0.25, 0.06, 0.45), 0.2, 0.35, (0.762, 0.317, 0.696), 0.8),
+    "VRM_DV2_SeamNeon": ((1.0, 0.25, 0.75), 0.0, 0.3, (1.0, 0.25, 0.75), 2.5),
+    "VRM_DV2_SlotGlowPink": ((1.0, 0.35, 0.85), 0.0, 0.4, (1.0, 0.35, 0.85), 2.2),
+    "VRM_DV2_SlotGlowBlue": ((0.3, 0.55, 1.0), 0.0, 0.4, (0.3, 0.55, 1.0), 2.2),
+    "VRM_NeonStarY": ((1.0, 0.8, 0.15), 0.0, 0.3, (1.0, 0.76, 0.08), 12.0),
+    "VRM_NeonStarC": ((0.15, 0.75, 1.0), 0.0, 0.3, (0.05, 0.7, 1.0), 12.0),
+    "VRM_DV2_StarOrange": ((1.0, 0.6, 0.1), 0.0, 0.3, (1.0, 0.55, 0.06), 12.0),
+    "VRM_DV2_FarGlow": ((1.0, 0.9, 0.98), 0.0, 0.3, (1.0, 0.9, 0.98), 5.0),
+    "VRM_DV2_FarHalo": ((0.95, 0.75, 1.0), 0.0, 0.3, (0.95, 0.72, 1.0), 2.0),
+    "VRM_DV2_FarSpill": ((0.5, 0.55, 1.0), 0.0, 0.3, (0.45, 0.52, 1.0), 1.1),
+    "VRM_DV2_EndCap": ((0.25, 0.2, 0.6), 0.0, 0.5, (0.36, 0.3, 0.85), 1.6),
+}
+
+
+def s2l(c):
+    return tuple(x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c)
+
+
+def make_materials():
+    for name, (base, met, rough, em, es) in PV.items():
+        m = bpy.data.materials.get(name) or bpy.data.materials.new(name)
+        try:
+            m.use_nodes = True
+        except Exception:
+            pass
+        nt = m.node_tree
+        for nd in list(nt.nodes):
+            nt.nodes.remove(nd)
+        out = nt.nodes.new("ShaderNodeOutputMaterial")
+        bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
+        nt.links.new(bsdf.outputs[0], out.inputs[0])
+        bsdf.inputs["Base Color"].default_value = (*s2l(base), 1.0)
+        bsdf.inputs["Metallic"].default_value = met
+        bsdf.inputs["Roughness"].default_value = rough
+        bsdf.inputs["Emission Color"].default_value = (*s2l(em), 1.0)
+        bsdf.inputs["Emission Strength"].default_value = es
+        m.diffuse_color = (*base, 1.0)
+
+
+make_materials()
+
+
+# ================================================================== mesh builder (Unity-space input, per-face material + UV)
+class MB:
+    def __init__(self, name):
+        self.name = name
+        self.bm = bmesh.new()
+        self.mats = []
+        self.uv = self.bm.loops.layers.uv.new("UVMap")
+
+    def mi(self, m):
+        if m not in self.mats:
+            self.mats.append(m)
+        return self.mats.index(m)
+
+    def v(self, pu):
+        return self.bm.verts.new(B(pu))
+
+    def face(self, verts, m, uvs=None, expect=None, smooth=True):
+        f = self.bm.faces.new(verts)
+        f.material_index = self.mi(m)
+        f.smooth = smooth
+        if uvs is not None:
+            for l, uv in zip(f.loops, uvs):
+                l[self.uv].uv = uv
+        if expect is not None:
+            f.normal_update()
+            if f.normal.dot(B(expect)) < 0:
+                f.normal_flip()
+        return f
+
+    def finish(self):
+        bm = self.bm
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+        me = bpy.data.meshes.new(self.name)
+        bm.to_mesh(me)
+        bm.free()
+        for mn in self.mats:
+            me.materials.append(bpy.data.materials[mn])
+        ob = bpy.data.objects.new(self.name, me)
+        bpy.context.scene.collection.objects.link(ob)
+        return ob
+
+
+def revolve_convex(mb, c, e1, e2, n, prof, m, nseg=96, smooth=True):
+    """revolve a CONVEX closed profile [(r, z)] (full circle) with exact outward edge normals."""
+    area = sum(prof[i][0] * prof[(i + 1) % len(prof)][1] - prof[(i + 1) % len(prof)][0] * prof[i][1] for i in range(len(prof)))
+    sgn = 1.0 if area > 0 else -1.0
+    phis = [2 * math.pi * k / nseg for k in range(nseg)]
+    V = [[mb.v(c + (e1 * math.cos(ph) + e2 * math.sin(ph)) * r + n * z) for ph in phis] for (r, z) in prof]
+    npf = len(prof)
+    for j in range(npf):
+        j2 = (j + 1) % npf
+        dr, dz = prof[j2][0] - prof[j][0], prof[j2][1] - prof[j][1]
+        if abs(dr) + abs(dz) < 1e-7:
+            continue
+        nr_, nz_ = dz * sgn, -dr * sgn
+        for k in range(nseg):
+            k2 = (k + 1) % nseg
+            ph = 0.5 * (phis[k] + (phis[k2] if k2 > k else 2 * math.pi))
+            er = e1 * math.cos(ph) + e2 * math.sin(ph)
+            uvs = [(k / nseg * 8, j / npf), ((k + 1) / nseg * 8, j / npf), ((k + 1) / nseg * 8, (j + 1) / npf), (k / nseg * 8, (j + 1) / npf)]
+            mb.face((V[j][k], V[j][k2], V[j2][k2], V[j2][k]), m, uvs, er * nr_ + n * nz_, smooth)
+    return V
+
+
+def basis_from_normal(n):
+    n = n.normalized()
+    ref = UPV if abs(n.y) < 0.9 else Vector((1, 0, 0))
+    e1 = ref.cross(n).normalized()
+    return e1, n.cross(e1).normalized()
+
+
+def lathe(mb, c, n, prof, m, nseg=24, smooth=True):
+    """small revolve around axis n through c, open profile [(r, z)] from the axis to the axis (sockets / cups)."""
+    e1, e2 = basis_from_normal(n)
+    phis = [2 * math.pi * k / nseg for k in range(nseg)]
+    pc = (sum(p[0] for p in prof) / len(prof), sum(p[1] for p in prof) / len(prof))
+    V = [[mb.v(c + (e1 * math.cos(ph) + e2 * math.sin(ph)) * r + n * z) for ph in phis] for (r, z) in prof]
+    for j in range(len(prof) - 1):
+        for k in range(nseg):
+            k2 = (k + 1) % nseg
+            ph = phis[k] + math.pi / nseg
+            er = e1 * math.cos(ph) + e2 * math.sin(ph)
+            mid = ((prof[j][0] + prof[j + 1][0]) * 0.5, (prof[j][1] + prof[j + 1][1]) * 0.5)
+            mb.face((V[j][k], V[j][k2], V[j + 1][k2], V[j + 1][k]), m, None, er * (mid[0] - pc[0] + 1e-4) + n * (mid[1] - pc[1]), smooth)
+
+
+def sphere(mb, c, r, m, scale=(1, 1, 1), basis=None, nu=16, nv=10):
+    e1, e2, n = basis
+    rows = []
+    for i in range(1, nv):
+        th = math.pi * i / nv
+        rows.append([c + e1 * (r * scale[0] * math.sin(th) * math.cos(2 * math.pi * k / nu))
+                     + e2 * (r * scale[1] * math.sin(th) * math.sin(2 * math.pi * k / nu))
+                     + n * (r * scale[2] * math.cos(th)) for k in range(nu)])
+    V = [[mb.v(p) for p in row] for row in rows]
+    for i in range(len(V) - 1):
+        for k in range(nu):
+            k2 = (k + 1) % nu
+            mb.face((V[i][k], V[i][k2], V[i + 1][k2], V[i + 1][k]), m, None, rows[i][k] - c, True)
+    top, bot = mb.v(c + n * r * scale[2]), mb.v(c - n * r * scale[2])
+    for k in range(nu):
+        k2 = (k + 1) % nu
+        mb.face((top, V[0][k], V[0][k2]), m, None, n, True)
+        mb.face((bot, V[-1][k2], V[-1][k]), m, None, -n, True)
+
+
+def tube_loop(mb, pts, radius, m, sides=8):
+    n = len(pts)
+    rings = []
+    for i in range(n):
+        t = (pts[(i + 1) % n] - pts[i - 1]).normalized()
+        a = (UPV.cross(t) if abs(t.y) < 0.9 else Vector((1, 0, 0)).cross(t)).normalized()
+        # keep a consistent frame: a = component of (pts[i] - door axis) normal to t
+        rad = pts[i] - (PD + ND * (pts[i] - PD).dot(ND))
+        a = (rad - t * rad.dot(t)).normalized()
+        b = t.cross(a).normalized()
+        rings.append([pts[i] + (a * math.cos(2 * math.pi * k / sides) + b * math.sin(2 * math.pi * k / sides)) * radius for k in range(sides)])
+    V = [[mb.v(p) for p in r] for r in rings]
+    for i in range(n):
+        i2 = (i + 1) % n
+        for k in range(sides):
+            k2 = (k + 1) % sides
+            mb.face((V[i][k], V[i][k2], V[i2][k2], V[i2][k]), m, None, (rings[i][k] - pts[i]), True)
+
+
+def tris(ob):
+    return sum(len(p.vertices) - 2 for p in ob.data.polygons)
+
+
+# ================================================================== A. two-tier gold rim
+new_objs = []
+FRONT = DS.front_tier(P)
+INNER = DS.inner_tier(P)
+mb = MB("VRDR3_RimFront")
+revolve_convex(mb, PD, E1, E2, ND, FRONT, "VRM_Gold", nseg=192)
+# bulbs: 12 on the crowned front face at the drum_v2 fitted phase (approved bulb blobs), in deep gold socket cups
+N_BULB = 12
+APP_BULBS = [0.6, 31.9, 63.5, 98.3, 132.0, 160.6, 184.3, 200.9]
+RC_PX = (0.7573 * 1536, 0.3744 * 864)
+R_B = 0.5 * (P["R_FI"] + P["R_O"]) - 0.005
+Z_FACE = P["Z_F"] - P["CROWN"]
+
+
+def img_ang(Pu):
+    pu = proj(Pu)
+    return math.degrees(math.atan2(RC_PX[1] - pu[1] * 864, pu[0] * 1536 - RC_PX[0])) % 360
+
+
+def bulb_angles(ph0):
+    return [img_ang(PD + (E1 * math.cos(math.radians(ph0 + 30.0 * k)) + E2 * math.sin(math.radians(ph0 + 30.0 * k))) * R_B
+                    + ND * (Z_FACE - 0.05)) for k in range(N_BULB)]
+
+
+def phase_cost(ph0):
+    angs = bulb_angles(ph0)
+    return sum(min(((a - b + 180) % 360 - 180) ** 2 for b in angs) for a in APP_BULBS)
+
+
+BULB_PHASE = min((phase_cost(p * 0.5), p * 0.5) for p in range(60))[1]
+bulb_pts = []
+for k in range(N_BULB):
+    ph = math.radians(BULB_PHASE + 360.0 * k / N_BULB)
+    er = E1 * math.cos(ph) + E2 * math.sin(ph)
+    Q = PD + er * R_B + ND * Z_FACE
+    if Q.y < 0.15:
+        continue
+    # socket cup: flared gold collar standing 4 cm proud of the face, open toward the camera (profile from axis to axis)
+    lathe(mb, Q, -ND, [(0.0, -0.005), (0.098, -0.005), (0.104, 0.012), (0.1, 0.036), (0.082, 0.046), (0.07, 0.03), (0.0, 0.03)],
+          "VRM_Gold", 24)
+    bulb_pts.append(Q - ND * 0.072)
+new_objs.append(mb.finish())
+mb = MB("VRDR3_Bulbs")
+for c in bulb_pts:
+    sphere(mb, c, 0.078, "VRM_Bulb", scale=(1, 1, 0.82), basis=(E1, E2, ND), nu=16, nv=10)
+new_objs.append(mb.finish())
+mb = MB("VRDR3_RimInner")
+revolve_convex(mb, PD, E1, E2, ND, INNER, "VRM_DR3_GoldDeep", nseg=192)
+# groove floor (seals the gap between the tiers): deep-orange annulus, 1.5 cm thick
+GRV = [(P["R_IO"] - 0.006, -0.005), (P["R_FI"] + 0.006, -0.005), (P["R_FI"] + 0.006, 0.01), (P["R_IO"] - 0.006, 0.01)]
+revolve_convex(mb, PD, E1, E2, ND, GRV, "VRM_DR3_GoldDeep", nseg=192, smooth=False)
+new_objs.append(mb.finish())
+print("CHECK rim: bulb phase %.1f deg, bulbs %d, R_B %.3f, tris front %d inner %d" % (BULB_PHASE, len(bulb_pts), R_B,
+      tris(new_objs[0]), tris(new_objs[2])))
+
+
+# ================================================================== B. layered violet throat (envelope = current free opening)
+def er_(th):
+    return E1 * math.cos(th) + E2 * math.sin(th)
+
+
+def env_pts(th):
+    A = PD + ND * P["Z_IB"] + er_(th) * P["R_II"]
+    Mm = PD + ND * BORE_Z1 + er_(th) * P["R_II"]
+    Bb = A0 + (R0_ * math.cos(th) + UPV * math.sin(th)) * R_D          # = drum v3 shell start ring point (same index rule)
+    return A, Mm, Bb
+
+
+def breakpoints(T):
+    L1 = BORE_Z1 - P["Z_IB"]
+    return [(0.0, 0.0, "W"), (0.035, G, "W"), (0.12, G, "W"), (0.20, 0.0, "R1"), (0.40, G, "W"), (L1 - 0.08, G, "W"),
+            (L1, 0.0, "R2"), (L1 + 0.20 * T, G, "W"), (L1 + 0.36 * T, G, "W"), (L1 + 0.46 * T, 0.0, "R3"),
+            (L1 + 0.68 * T, G, "W"), (L1 + 0.86 * T, G, "W"), (L1 + T, 0.0, "R4")]
+
+
+ROLE_MAT = {"W": "VRM_DR3_ThroatWall", "R1": "VRM_DR3_RibViolet", "R2": "VRM_DR3_RibViolet", "R3": "VRM_DR3_RibBlueViolet",
+            "R4": "VRM_DR3_RibCobalt"}
+NSUB = {"W": 3, "R1": 4, "R2": 4, "R3": 4, "R4": 4}
+
+
+def env_at(th, sa, g):
+    """point on the throat at angle th, arclength sa along the envelope polyline, offset g OUTWARD from the envelope."""
+    A, Mm, Bb = env_pts(th)
+    L1 = (Mm - A).length
+    if sa <= L1:
+        f = sa / L1
+        base = A.lerp(Mm, f)
+        tng = (Mm - A).normalized()
+        ax = PD + ND * (base - PD).dot(ND)
+    else:
+        T = (Bb - Mm).length
+        f = min(1.0, (sa - L1) / T)
+        base = Mm.lerp(Bb, f)
+        tng = (Bb - Mm).normalized()
+        ax = (PD + ND * BORE_Z1).lerp(A0, f)
+    o = base - ax
+    o = (o - tng * o.dot(tng)).normalized()
+    return base + o * g, o, tng
+
+
+def smooth(t):
+    return t * t * (3 - 2 * t)
+
+
+# rows: same breakpoint index for every angle -> a clean quad grid; each segment keeps its role / material
+TH = [2 * math.pi * j / NT for j in range(NT)]
+seg_rows = []                      # list of (sa_fn, g, role) rows
+proto = breakpoints(1.0)
+row_spec = []                      # (segment index, sub t)
+for i in range(len(proto) - 1):
+    n = NSUB[proto[i + 1][2]]
+    for k in range(n):
+        row_spec.append((i, k / n))
+row_spec.append((len(proto) - 2, 1.0))
+
+
+def throat_row(th):
+    A, Mm, Bb = env_pts(th)
+    T = (Bb - Mm).length
+    bp = breakpoints(T)
+    out = []
+    for (i, t) in row_spec:
+        sa = bp[i][0] + (bp[i + 1][0] - bp[i][0]) * t
+        g = bp[i][1] + (bp[i + 1][1] - bp[i][1]) * smooth(t)
+        out.append(env_at(th, sa, g)[0])
+    return out
+
+
+ROWS = [throat_row(th) for th in TH]          # ROWS[j][row]
+mb = MB("VRDR3_Throat")
+VV = [[mb.v(p) for p in col] for col in ROWS]
+nrow = len(row_spec)
+for j in range(NT):
+    j2 = (j + 1) % NT
+    for r in range(nrow - 1):
+        seg = row_spec[r][0]
+        role = proto[seg + 1][2]
+        c = ROWS[j][r]
+        ax = PD + ND * (c - PD).dot(ND)
+        uvs = [(j / NT * 16, r / nrow), ((j + 1) / NT * 16, r / nrow), ((j + 1) / NT * 16, (r + 1) / nrow), (j / NT * 16, (r + 1) / nrow)]
+        mb.face((VV[j][r], VV[j2][r], VV[j2][r + 1], VV[j][r + 1]), ROLE_MAT[role], uvs, ax - c, True)
+throat_obj = mb.finish()
+new_objs.append(throat_obj)
+
+# magenta glow lips on the three rib crests (tube surface stays >= 2 mm outside the envelope)
+mb = MB("VRDR3_RibLips")
+LIP_R = 0.014
+for crest in (3, 6, 9):
+    pts = []
+    for th in TH:
+        A, Mm, Bb = env_pts(th)
+        bp = breakpoints((Bb - Mm).length)
+        sa = bp[crest][0] - 0.012
+        p, o, tng = env_at(th, sa, LIP_R + 0.002)
+        pts.append(p)
+    tube_loop(mb, pts, LIP_R, "VRM_DR3_RibGlow", sides=8)
+lips_obj = mb.finish()
+new_objs.append(lips_obj)
+
+# raised dark oval slots in the valleys (columns of vertical dashes on the left wall, dashes across the top / right)
+mb = MB("VRDR3_Slots")
+nslot = 0
+SL_LEN, SL_W, SL_H = 0.12, 0.045, 0.012
+for (va, vb) in ((4, 5), (7, 8), (10, 11)):
+    for k in range(64):
+        th = 2 * math.pi * (k + 0.5) / 64
+        A, Mm, Bb = env_pts(th)
+        bp = breakpoints((Bb - Mm).length)
+        L = bp[vb][0] - bp[va][0]
+        if L < 0.09:
+            continue
+        nrows_s = 2 if L > 0.30 else 1
+        for q in range(nrows_s):
+            sa = bp[va][0] + L * (q + 1) / (nrows_s + 1)
+            c, o, tng = env_at(th, sa, G)
+            if c.y < WATER_Y + 0.35:
+                continue
+            tr = o.cross(tng).normalized()          # along the ring
+            w = min(SL_W, 0.35 * L)
+            ring0 = [c + tr * (SL_LEN * 0.5 * math.cos(2 * math.pi * i / 12)) + tng * (w * 0.5 * math.sin(2 * math.pi * i / 12)) - o * 0.002
+                     for i in range(12)]
+            ring1 = [c - o * SL_H + tr * (SL_LEN * 0.42 * math.cos(2 * math.pi * i / 12)) + tng * (w * 0.4 * math.sin(2 * math.pi * i / 12))
+                     for i in range(12)]
+            v0 = [mb.v(p) for p in ring0]
+            v1 = [mb.v(p) for p in ring1]
+            for i in range(12):
+                i2 = (i + 1) % 12
+                mb.face((v0[i], v0[i2], v1[i2], v1[i]), "VRM_DR3_RibViolet", None, (ring0[i] + ring1[i]) * 0.5 - c, True)
+            mb.face(v1, "VRM_DV2_Slot", None, -o, False)
+            nslot += 1
+slots_obj = mb.finish()
+new_objs.append(slots_obj)
+print("CHECK throat rows %d tris %d, lips %d, slots %d (%d tris)" % (nrow, tris(throat_obj), tris(lips_obj), nslot, tris(slots_obj)))
+
+
+# ================================================================== import the kept assets (read-only, preview + clearance reference)
+def import_fbx(path):
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.fbx(filepath=path)
+    objs = [o for o in bpy.data.objects if o not in before]
+    for o in objs:
+        if o.type == "MESH":
+            o.data.transform(o.matrix_world)
+            o.matrix_world = Matrix.Identity(4)
+            for slot in o.material_slots:
+                if slot.material:
+                    base = slot.material.name.split(".")[0]
+                    if base in PV:
+                        slot.material = bpy.data.materials[base]
+    return objs
+
+
+imp = {}
+for fn in ("DrumV3/VR_DrumV3_Shell.fbx", "DrumV2/VR_DrumV2_Door.fbx", "DrumV2/VR_DrumV2_RightMachine.fbx"):
+    for o in import_fbx(ART + "/" + fn):
+        imp[o.name.split(".")[0]] = o
+print("CHECK imported", sorted(k for k, o in imp.items() if o.type == "MESH"))
+rim_old = imp.get("VRD2_DoorRim")
+if rim_old:
+    vs = [U_v(v.co) for v in rim_old.data.vertices]
+    cen = sum(vs, Vector()) / len(vs)
+    print("CHECK import frame: old rim centroid (unity) %s vs door centre %s" % (tuple(round(x, 3) for x in cen), tuple(round(x, 3) for x in PD)))
+
+
+# ================================================================== checks: free opening (door axis) + keep-out (track axis)
+def free_stats(ob, ylo=WATER_Y, yhi=WATER_Y + 2.0, every=1):
+    door_r, door_r_bore, keep = 1e9, 1e9, 1e9
+    vs = ob.data.vertices
+    for k in range(0, len(vs), every):
+        Pu = U_v(ob.matrix_world @ vs[k].co)
+        if not (ylo <= Pu.y <= yhi):
+            continue
+        z = (Pu - PD).dot(ND)
+        rr = (Pu - PD - ND * z).length
+        if -0.4 <= z <= BORE_Z1 + 0.02:
+            door_r = min(door_r, rr)
+        else:
+            door_r_bore = min(door_r_bore, rr)
+        if z <= 3.5:
+            keep = min(keep, axis_coords(Pu)[1])
+    f = lambda x: None if x > 1e8 else round(x, 4)
+    return {"min_r_door_axis_z_le_0.77": f(door_r), "min_r_door_axis_taper": f(door_r_bore), "min_r_track_axis": f(keep)}
+
+
+clear = {"new": {o.name: free_stats(o) for o in new_objs},
+         "current": {n: free_stats(imp[n]) for n in ("VRD2_DoorRim", "VRD2_DoorLip", "VRD3_Throat") if n in imp}}
+print("CHECK clearances", json.dumps(clear))
+
+# ================================================================== E. orange star clearance + transform options
+star_rep = {}
+stars = imp.get("VRD3_Stars")
+if stars:
+    vs = [U_v(v.co) for v in stars.data.vertices]
+    sc = [axis_coords(p) for p in vs]
+    oi = [i for i, c in enumerate(sc) if c[0] > 28.0]
+    O = [vs[i] for i in oi]
+    cen = sum(O, Vector()) / len(O)
+    s_c, r_c, th_c = axis_coords(cen)
+    Ac, tc, rc = axis(s_c)
+    radial = cen - Ac
+    radial = (radial - tc * radial.dot(tc)).normalized()
+
+    def rexact(pts):
+        return min(axis_coords(p)[1] for p in pts)
+
+    def rmin(pts):          # fast: distance to the local drum axis line at the star (the star spans < 1.5 m of track)
+        return min(((p - Ac) - tc * (p - Ac).dot(tc)).length for p in pts)
+
+    def runner_d(pts):
+        best = 1e9
+        for p in pts:
+            s_, _, _ = axis_coords(p)
+            c0 = V3(TR.point(s_))
+            h = max(0.0, min(1.0, (p - c0).dot(UPV)))
+            best = min(best, (p - (c0 + UPV * h)).length)
+        return best
+
+    r0 = rexact(O)
+    star_rep_fast_vs_exact = (round(rmin(O), 4), round(r0, 4))
+    rmax = max(axis_coords(p)[1] for p in O)
+    star_rep = {"s_range": [round(min(sc[i][0] for i in oi), 2), round(max(sc[i][0] for i in oi), 2)],
+                "y_range": [round(min(p.y for p in O), 3), round(max(p.y for p in O), 3)],
+                "centroid_unity": [round(x, 3) for x in cen], "centroid_angle_deg": round(th_c, 1),
+                "min_r_track_axis": round(r0, 4), "max_r_track_axis": round(rmax, 4),
+                "min_dist_runner_segment_water_to_plus1m": round(runner_d(O), 4),
+                "fast_vs_exact_min_r": star_rep_fast_vs_exact}
+    target = 1.65
+    # (a) radial push along the drum radial through the star centroid
+    d = 0.0
+    while d < 0.4 and rmin([p + radial * d for p in O]) < target:
+        d += 0.005
+    Oa = [p + radial * d for p in O]
+    pc0, pc1 = proj(cen), proj(cen + radial * d)
+    star_rep["opt_a_radial_push"] = {"push_m": round(d, 3), "dir_unity": [round(x, 4) for x in radial], "min_r_after": round(rexact(Oa), 4),
+                                     "max_r_after": round(max(axis_coords(p)[1] for p in Oa), 4),
+                                     "img_shift_px": round(math.hypot((pc1[0] - pc0[0]) * 1536, (pc1[1] - pc0[1]) * 864), 1)}
+    # (b) uniform scale about the outermost (wall contact) point
+    pw = max(O, key=lambda p: axis_coords(p)[1])
+    k = 1.0
+    while k > 0.4 and rmin([pw + (p - pw) * k for p in O]) < target:
+        k -= 0.01
+    star_rep["opt_b_scale_about_wall_contact"] = {"scale": round(k, 2), "pivot_unity": [round(x, 3) for x in pw]}
+    # (c) rotation (flatter against the wall) about a line through the wall-contact point: axial or around-the-drum direction
+    circ = tc.cross(radial).normalized()
+    best = None
+    for name, axv in (("axial", tc), ("circumferential", circ)):
+        for sgn in (1, -1):
+            for a in range(1, 46):
+                Rm = Matrix.Rotation(math.radians(a * sgn), 3, axv)
+                Oc = [pw + Rm @ (p - pw) for p in O]
+                if rmin(Oc) >= target:
+                    if best is None or a < best[1]:
+                        cq = sum(Oc, Vector()) / len(Oc)
+                        p2 = proj(cq)
+                        best = (name, a, sgn, round(math.hypot((p2[0] - pc0[0]) * 1536, (p2[1] - pc0[1]) * 864), 1),
+                                round(max(axis_coords(p)[1] for p in Oc), 4), round(rexact(Oc), 4))
+                    break
+    if best:
+        star_rep["opt_c_rotate_about_wall_contact"] = {"axis": best[0], "deg": best[1] * best[2], "img_shift_px": best[3],
+                                                       "max_r_after": best[4], "min_r_after_exact": best[5], "pivot_unity": [round(x, 3) for x in pw]}
+    print("CHECK orange star", json.dumps(star_rep))
+    # optional fixed copy (radial push) for the lead: VR_DoorV3_StarFix.fbx (yellow + cyan unchanged, orange pushed)
+    if EXPORT:
+        fix_objs = []
+        for nm, keep_orange in (("VRDR3_StarsYC", False), ("VRDR3_StarOrangeFix", True)):
+            ob = stars.copy()
+            ob.data = stars.data.copy()
+            ob.name = nm
+            bpy.context.scene.collection.objects.link(ob)
+            bm = bmesh.new()
+            bm.from_mesh(ob.data)
+            bm.verts.ensure_lookup_table()
+            oset = set(oi)
+            kill = [v for v in bm.verts if (v.index in oset) != keep_orange]
+            if keep_orange:
+                for v in bm.verts:
+                    if v.index in oset:
+                        v.co = B(U_v(v.co) + radial * d)
+            bmesh.ops.delete(bm, geom=kill, context="VERTS")
+            bm.to_mesh(ob.data)
+            bm.free()
+            ob.hide_render = True
+            fix_objs.append(ob)
+        star_rep["fix_fbx_objects"] = [o.name for o in fix_objs]
+
+# ================================================================== preview scene: hide what the patch hides
+HIDE = ["VRD2_DoorRim", "VRD2_DoorBulbs", "VRD2_DoorLip", "VRD3_Throat"]
+for n in HIDE:
+    if n in imp:
+        imp[n].hide_render = True
+scene = bpy.context.scene
+for eng in ("BLENDER_EEVEE", "BLENDER_EEVEE_NEXT"):
+    try:
+        scene.render.engine = eng
+        break
+    except TypeError:
+        continue
+try:
+    scene.eevee.taa_render_samples = 16
+except Exception:
+    pass
+scene.view_settings.view_transform = "Standard"
+world = bpy.data.worlds.new("DR3_World")
+scene.world = world
+try:
+    world.use_nodes = True
+except Exception:
+    pass
+wnt = world.node_tree
+bg = next((n for n in wnt.nodes if n.type == "BACKGROUND"), None) or wnt.nodes.new("ShaderNodeBackground")
+wout = next((n for n in wnt.nodes if n.type == "OUTPUT_WORLD"), None) or wnt.nodes.new("ShaderNodeOutputWorld")
+wnt.links.new(bg.outputs[0], wout.inputs[0])
+bg.inputs[0].default_value = (0.05, 0.025, 0.1, 1.0)
+bg.inputs[1].default_value = 1.0
+
+
+def add_light(name, pu, energy, color, radius=0.3):
+    ld = bpy.data.lights.new(name, "POINT")
+    ld.energy = energy
+    ld.color = color
+    ld.shadow_soft_size = radius
+    try:
+        ld.use_shadow = False
+    except Exception:
+        pass
+    lo = bpy.data.objects.new(name, ld)
+    lo.location = B(pu)
+    scene.collection.objects.link(lo)
+
+
+RIGHTV = V3(MD.RIGHT)
+fit3 = json.load(open(ROOT + "/Captures/vr_s1/drum_v3/fit_final.json", encoding="utf-8"))
+cc = PD + E1 * 2.42 + ND * 0.3
+cc.y = 0.0
+add_light("L_key", CAM_C + FWD * 1.5 + UPV * 1.2 + RIGHTV * 0.6, 260.0, (1.0, 0.85, 0.75), 1.5)
+add_light("L_door", PD - ND * 1.2 + UPV * 0.5, 160.0, (1.0, 0.8, 0.6), 1.0)
+add_light("L_mach", cc - E1 * 0.2 - ND * 2.5 + UPV * 2.0, 160.0, (1.0, 0.9, 0.95), 1.0)
+for sk in fit3["ring_s"]:
+    A, t, r = axis(sk)
+    add_light("L_ring_%.0f" % sk, A - t * 1.2, 90.0, (1.0, 0.7, 0.4), 0.5)
+for sk in fit3["seams"]:
+    A, t, r = axis(sk)
+    add_light("L_seam_%.0f" % sk, A - t * 0.6, 35.0, (0.75, 0.4, 1.0), 0.5)
+
+camd = bpy.data.cameras.new("DR3_Cam")
+camd.sensor_fit = "HORIZONTAL"
+camd.sensor_width, camd.sensor_height, camd.lens = 36.0, 20.25, 25.0
+camd.shift_y = -0.13 * 20.25 / 36.0
+camd.clip_start, camd.clip_end = 0.05, 300.0
+cam = bpy.data.objects.new("DR3_Cam", camd)
+scene.collection.objects.link(cam)
+cam.location = B(CAM_C)
+cam.rotation_euler = (B(CAM_L) - B(CAM_C)).to_track_quat("-Z", "Y").to_euler()
+scene.camera = cam
+scene.render.resolution_x, scene.render.resolution_y, scene.render.resolution_percentage = 1536, 864, 100
+bpy.context.view_layer.update()
+from bpy_extras.object_utils import world_to_camera_view
+wc = world_to_camera_view(scene, cam, B(PD))
+pu = proj(PD)
+print("VERIFY camera door centre (blender u, v | formula u, v):", round(wc.x, 4), round(1 - wc.y, 4), round(pu[0], 4), round(pu[1], 4))
+scene.render.image_settings.file_format = "PNG"
+scene.render.image_settings.color_mode = "RGB"
+scene.render.filepath = CAP + "/preview_%s.png" % TAG
+bpy.ops.render.render(write_still=True)
+print("PREVIEW", scene.render.filepath, "%.0f s" % (time.time() - T0))
+if VIEW2:
+    cam2d = bpy.data.cameras.new("DR3_Cam2")
+    cam2d.lens = 20.0
+    cam2d.clip_start, cam2d.clip_end = 0.05, 300.0
+    cam2 = bpy.data.objects.new("DR3_Cam2", cam2d)
+    scene.collection.objects.link(cam2)
+    eye = PD - ND * 2.3 - E1 * 2.3 + UPV * 0.35
+    look = PD + ND * 0.7 + E1 * 0.35 + UPV * 0.05
+    cam2.location = B(eye)
+    cam2.rotation_euler = (B(look) - B(eye)).to_track_quat("-Z", "Y").to_euler()
+    scene.camera = cam2
+    scene.render.resolution_x, scene.render.resolution_y = 1280, 720
+    scene.render.filepath = CAP + "/view34_%s.png" % TAG
+    bpy.ops.render.render(write_still=True)
+    print("PREVIEW", scene.render.filepath)
+    scene.camera = cam
+
+
+# ================================================================== export + unity_patch.json
+def export(objs, path):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in objs:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = objs[0]
+    bpy.ops.export_scene.fbx(
+        filepath=path, use_selection=True, object_types={"MESH", "EMPTY"},
+        apply_unit_scale=True, apply_scale_options="FBX_SCALE_ALL", axis_forward="-Z", axis_up="Y",
+        bake_space_transform=False, use_mesh_modifiers=True, mesh_smooth_type="FACE", use_tspace=False,
+        add_leaf_bones=False, bake_anim=False, path_mode="AUTO", embed_textures=False, colors_type="SRGB")
+    print("EXPORTED", path, "objects", len(objs), "tris", sum(tris(o) for o in objs))
+
+
+report = {"tag": TAG, "design": P, "valley_G": G, "bulb_phase_deg": BULB_PHASE, "bulbs": len(bulb_pts), "bulb_r": R_B,
+          "slots": nslot, "throat_rows": nrow, "clearances": clear, "orange_star": star_rep,
+          "tris": {o.name: tris(o) for o in new_objs}}
+report["tris_total"] = sum(report["tris"].values())
+
+
+def lit_mat(em_srgb):
+    e = list(s2l(em_srgb))
+    return {"shader": "Universal Render Pipeline/Lit",
+            "colors": {"_BaseColor": [round(x * 0.5, 4) for x in e] + [1], "_EmissionColor": [round(x, 4) for x in e] + [1]},
+            "floats": {"_Smoothness": 0.3, "_Metallic": 0.2, "_EnvironmentReflections": 0.0, "_SpecularHighlights": 0.0},
+            "keywords": ["_EMISSION", "_ENVIRONMENTREFLECTIONS_OFF", "_SPECULARHIGHLIGHTS_OFF"]}
+
+
+if EXPORT:
+    fbx = FBX_DIR + "/VR_DoorV3.fbx"
+    export(new_objs, fbx)
+    if star_rep.get("fix_fbx_objects"):
+        export([bpy.data.objects[n] for n in star_rep["fix_fbx_objects"]], FBX_DIR + "/VR_DoorV3_StarFix.fbx")
+    used = sorted({m.name for ob in new_objs for m in ob.data.materials})
+    patch = {
+        "assets": [{"name": "VR_DoorV3", "fbx": "Assets/BubbleWashKingdom/Art/VideoRebuild_S1/DoorV3/VR_DoorV3.fbx",
+                    "pos": [0, 0, 0], "rot": [0, 0, 0], "scale": 1, "materials": {m: m for m in used}}],
+        "materials": {
+            "VRM_DR3_GoldDeep": {"shader": "BWK/Gold",
+                                 "colors": {"_HighColor": [1.0, 0.66, 0.3, 1], "_MidColor": [0.82, 0.3, 0.03, 1], "_LowColor": [0.3, 0.07, 0.01, 1]},
+                                 "floats": {"_Brightness": 0.56, "_Emission": 0.05, "_SpecStrength": 1.8, "_Contrast": 1.8,
+                                            "_GlintStrength": 1.4, "_Sparkle": 0.4}},
+            "VRM_DR3_RibViolet": lit_mat(PV["VRM_DR3_RibViolet"][3]),
+            "VRM_DR3_RibBlueViolet": lit_mat(PV["VRM_DR3_RibBlueViolet"][3]),
+            "VRM_DR3_RibCobalt": lit_mat(PV["VRM_DR3_RibCobalt"][3]),
+            "VRM_DR3_ThroatWall": lit_mat(PV["VRM_DR3_ThroatWall"][3]),
+            "VRM_DR3_RibGlow": {"shader": "BWK/Emissive", "colors": {"_Color": [1.0, 0.3, 0.82, 1]},
+                                "floats": {"_Intensity": 2.6, "_CoreWhite": 0.0, "_PulseAmount": 0.0, "_HaloBoost": 1.0}}},
+        "materials_kept_from_unity": [m for m in used if not m.startswith("VRM_DR3_")],
+        "hide_prefixes": list(HIDE),
+        "hide_exact": list(HIDE),
+        "drop_assets": [],
+        "keep_assets": ["VR_DrumV2_Door", "VR_DrumV2_RightMachine", "VR_DrumV3_Shell"],
+        "notes": "",
+    }
+    with open(CAP + "/unity_patch_%s.json" % TAG, "w", encoding="utf-8") as f:
+        json.dump(patch, f, indent=1)
+with open(CAP + "/fit_%s.json" % TAG, "w", encoding="utf-8") as f:
+    json.dump(report, f, indent=1)
+print("DONE door_v3 %s in %.0f s" % (TAG, time.time() - T0))

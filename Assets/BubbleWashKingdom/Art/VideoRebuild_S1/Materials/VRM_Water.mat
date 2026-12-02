@@ -91,7 +91,7 @@ Material:
     - _S2ZoneStart: 0
     - _Smoothness: 0.95
     - _SparkleAmount: 9
-    - _StreakAmount: 0.6
+    - _StreakAmount: 0.4
     - _StreakDensity: 0.45
     - _Translucency: 0
     - _VTile: 14
