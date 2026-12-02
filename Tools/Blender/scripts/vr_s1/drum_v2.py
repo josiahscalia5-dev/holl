@@ -146,17 +146,17 @@ def s_of_zc(zc_target):
 
 # ================================================================== materials: Blender preview look, Unity names (unity_patch.json)
 PV = {  # name: (base rgb, metallic, roughness, emission rgb, emission strength)
-    "VRM_Gold": ((1.0, 0.66, 0.24), 1.0, 0.2, (1.0, 0.55, 0.15), 0.55),
+    "VRM_Gold": ((1.0, 0.74, 0.27), 0.65, 0.3, (1.0, 0.62, 0.18), 0.55),
     "VRM_Bulb": ((1.0, 0.9, 0.7), 0.0, 0.3, (1.0, 0.86, 0.62), 9.0),
     "VRM_DV2_BulbAmber": ((1.0, 0.6, 0.2), 0.0, 0.3, (1.0, 0.58, 0.16), 9.0),
-    "VRM_DV2_Gasket": ((0.78, 0.6, 0.95), 0.0, 0.25, (0.6, 0.42, 0.85), 1.0),
-    "VRM_DV2_Step": ((0.3, 0.1, 0.55), 0.2, 0.35, (0.36, 0.1, 0.66), 1.2),
-    "VRM_DV2_Casing": ((0.8, 0.64, 0.96), 0.0, 0.3, (0.6, 0.45, 0.85), 0.8),
-    "VRM_DV2_WallViolet": ((0.5, 0.16, 0.82), 0.3, 0.4, (0.55, 0.12, 0.85), 1.6),
-    "VRM_DV2_WallPurple": ((0.38, 0.14, 0.85), 0.3, 0.4, (0.4, 0.12, 0.88), 1.6),
-    "VRM_DV2_WallIndigo": ((0.24, 0.17, 0.88), 0.3, 0.4, (0.24, 0.18, 0.92), 1.7),
-    "VRM_DV2_WallCobalt": ((0.12, 0.26, 0.98), 0.3, 0.4, (0.14, 0.32, 1.0), 1.8),
-    "VRM_DV2_Flange": ((0.66, 0.42, 0.98), 0.2, 0.3, (0.66, 0.36, 0.98), 1.6),
+    "VRM_DV2_Gasket": ((0.72, 0.52, 0.92), 0.0, 0.25, (0.55, 0.35, 0.8), 0.5),
+    "VRM_DV2_Step": ((0.32, 0.1, 0.58), 0.2, 0.35, (0.3, 0.08, 0.6), 0.9),
+    "VRM_DV2_Casing": ((0.72, 0.5, 0.84), 0.0, 0.35, (0.5, 0.3, 0.65), 0.35),
+    "VRM_DV2_WallViolet": ((0.55, 0.2, 0.85), 0.3, 0.4, (0.42, 0.1, 0.7), 0.9),
+    "VRM_DV2_WallPurple": ((0.42, 0.2, 0.88), 0.3, 0.4, (0.32, 0.12, 0.75), 0.9),
+    "VRM_DV2_WallIndigo": ((0.3, 0.25, 0.92), 0.3, 0.4, (0.2, 0.2, 0.8), 1.0),
+    "VRM_DV2_WallCobalt": ((0.18, 0.32, 0.98), 0.3, 0.4, (0.12, 0.28, 0.95), 1.1),
+    "VRM_DV2_Flange": ((0.62, 0.38, 0.95), 0.2, 0.3, (0.55, 0.28, 0.92), 1.0),
     "VRM_DV2_SeamNeon": ((0.92, 0.32, 1.0), 0.0, 0.3, (0.95, 0.3, 1.0), 6.0),
     "VRM_DV2_Slot": ((0.04, 0.015, 0.1), 0.0, 0.6, (0.03, 0.01, 0.08), 0.3),
     "VRM_DV2_SlotGlowPink": ((1.0, 0.35, 0.85), 0.0, 0.4, (1.0, 0.3, 0.85), 4.0),
@@ -434,7 +434,28 @@ door_objs = []
 # --- gold rim: round-section torus (the owner's thick polished rim), 12 warm bulbs set into its front face in gold sockets
 mb = MB("VRD2_DoorRim")
 torus(mb, PD, E1, E2, ND, RM, AT, GOLD, nphi=128, nbeta=24)
-BULB_PHASE, N_BULB = 2.0, 12
+N_BULB = 12
+APP_BULBS = [0.6, 31.9, 63.5, 98.3, 132.0, 160.6, 184.3, 200.9]   # approved bulb blobs (meas/approved_measure.json, n > 300)
+RC_PX = (0.7573 * 1536, 0.3744 * 864)                           # approved rim centre (px)
+
+
+def img_ang(P):
+    pu = proj(P)
+    return math.degrees(math.atan2(RC_PX[1] - pu[1] * 864, pu[0] * 1536 - RC_PX[0])) % 360
+
+
+def bulb_angles(ph0):
+    return [img_ang(PD + (E1 * math.cos(math.radians(ph0 + 30.0 * k)) + E2 * math.sin(math.radians(ph0 + 30.0 * k))) * RM
+                    - ND * (AT + 0.025)) for k in range(N_BULB)]
+
+
+def phase_cost(ph0):
+    angs = bulb_angles(ph0)
+    return sum(min(((a - b + 180) % 360 - 180) ** 2 for b in angs) for a in APP_BULBS)
+
+
+BULB_PHASE = min((phase_cost(p * 0.5), p * 0.5) for p in range(60))[1]
+print("CHECK bulb phase %.1f deg, rms image-angle error %.1f deg" % (BULB_PHASE, math.sqrt(phase_cost(BULB_PHASE) / len(APP_BULBS))))
 bulb_pts = []
 for k in range(N_BULB):
     ph = math.radians(BULB_PHASE + 360.0 * k / N_BULB)
@@ -474,9 +495,11 @@ def rrect(r0, r1, z0, z1, rad_front, rad_back, n=5):
     return pts
 
 
-CAS_R0, CAS_R1 = RM + AT - 0.06, 2.36
-revolve(mb, PD, E1, E2, ND, rrect(CAS_R0, CAS_R1, 0.02, 0.95, 0.2, 0.06), "VRM_DV2_Casing", 128, arc=(-32.0, 212.0), cap=True)
-POST_LAT, POST_ZL = -1.185, 0.12
+# r1 review: a 0.6 m casing all round read as a big pale disc where the approved shows roller / background on the left.
+# Approved lavender only shows right of the rim (towards the column) and at the top-left post -> narrower band, arc -25..145 deg.
+CAS_R0, CAS_R1 = RM + AT - 0.06, 2.05
+revolve(mb, PD, E1, E2, ND, rrect(CAS_R0, CAS_R1, 0.02, 0.95, 0.12, 0.06), "VRM_DV2_Casing", 128, arc=(-25.0, 145.0), cap=True)
+POST_LAT, POST_ZL = -1.36, 0.12        # r1: post projected u 0.633, approved vertical gold pipe at u ~0.617
 pc = PD + E1 * POST_LAT + ND * POST_ZL
 pc.y = 0.0
 disc_cyl(mb, pc + UPV * 2.44, UPV, 0.19, 0.4, "VRM_DV2_Casing", 28)       # lavender stub y 2.24..2.64
@@ -512,7 +535,8 @@ print("CHECK drum: s0 %.2f  seams %s  rings %s  L_seg %.2f" % (s0, seams, ring_s
 
 # segment boundaries and slot bands
 bounds = [s0] + seams + [S_END]
-SLOT_ROWS = (-0.6, -0.3, 0.0, 0.3, 0.6)
+SLOT_ROWS = (-1.0, 0.0, 1.0)     # r1: 5 rows 0.3 m apart merged into one band; approved shows dash columns ~0.9-1 m apart
+SLOT_CELLS, SLOT_PITCH = 2, 3     # r1: 3-cell (0.25 m, ~28 px) dashes; approved dashes ~15-18 px -> 2 cells (0.165 m), 1-cell gap
 SLOT_HALF = 0.05
 SLOT_DEPTH = 0.07
 SLOT_MAX_S = 62.0
@@ -546,12 +570,13 @@ def seg_of(s):
 
 
 def wall_mat(seg):
+    # approved: violet / magenta only at the mouth, blue-violet around the cyan star, cobalt from the first bulb ring on
     sm = 0.5 * (bounds[seg] + bounds[seg + 1])
-    if sm < S_RING1:
+    if sm < seams[0]:
         return "VRM_DV2_WallViolet"
-    if sm < S_RING1 + RING_STEP:
+    if sm < seams[1]:
         return "VRM_DV2_WallPurple"
-    if sm < S_RING1 + 2 * RING_STEP:
+    if sm < S_RING1:
         return "VRM_DV2_WallIndigo"
     return "VRM_DV2_WallCobalt"
 
@@ -559,7 +584,7 @@ def wall_mat(seg):
 def zone_of(thdeg):
     if 64.0 <= thdeg <= 116.0:
         return "top"
-    if 166.0 <= thdeg <= 196.0:
+    if 160.0 <= thdeg <= 200.0:
         return "left"
     if thdeg >= 344.0 or thdeg <= 14.0:
         return "right"
@@ -583,15 +608,15 @@ for (lo, hi, seg, ri) in slot_rows:
     assert S_LIST[i + 1] == round(hi, 4), (lo, hi)
     off = 0 if ri % 2 == 0 else 2
     j = off
-    while j + 3 <= NT:
-        thc = math.degrees(THETA[j] + 1.5 * (THETA[1] - THETA[0]))
+    while j + SLOT_CELLS <= NT:
+        thc = math.degrees(THETA[j] + 0.5 * SLOT_CELLS * (THETA[1] - THETA[0]))
         z = zone_of(thc)
-        if z is not None and all(zone_of(math.degrees(THETA[j + q] + 0.5 * (THETA[1] - THETA[0]))) == z for q in range(3)):
+        if z is not None and all(zone_of(math.degrees(THETA[j + q] + 0.5 * (THETA[1] - THETA[0]))) == z for q in range(SLOT_CELLS)):
             key = len(slots)
             slots.append((i, j, seg, z))
-            for q in range(3):
+            for q in range(SLOT_CELLS):
                 slot_cells[(i, j + q)] = key
-        j += 4
+        j += SLOT_PITCH
 print("CHECK slots: rows %d slots %d breaks %d" % (len(slot_rows), len(slots), len(S_LIST)))
 
 RINGPTS = []
@@ -639,15 +664,16 @@ for ci in range(len(CH_IDX) - 1):
             continue
         sm = slot_mat(seg, z)
         A = (RINGPTS[i][0] + RINGPTS[i + 1][0]) * 0.5
-        loop = [(i, j), (i, j + 1), (i, j + 2), (i, j + 3), (i + 1, j + 3), (i + 1, j + 2), (i + 1, j + 1), (i + 1, j)]
-        cen = sum((RINGPTS[a][3][b % NT] for a, b in loop), Vector()) / 8.0
-        cen_d = sum((RINGPTS[a][4][b % NT] for a, b in loop), Vector()) / 8.0
+        loop = [(i, j + q) for q in range(SLOT_CELLS + 1)] + [(i + 1, j + q) for q in reversed(range(SLOT_CELLS + 1))]
+        nl = len(loop)
+        cen = sum((RINGPTS[a][3][b % NT] for a, b in loop), Vector()) / nl
+        cen_d = sum((RINGPTS[a][4][b % NT] for a, b in loop), Vector()) / nl
         mid = (cen + cen_d) * 0.5
-        for q in range(8):
-            a, b = loop[q], loop[(q + 1) % 8]
+        for q in range(nl):
+            a, b = loop[q], loop[(q + 1) % nl]
             wc = (RINGPTS[a[0]][3][a[1] % NT] + RINGPTS[b[0]][4][b[1] % NT]) * 0.5
             mb.face((VX(*a), VX(*b), DX(*b), DX(*a)), sm, [(0, 0), (1, 0), (1, 1), (0, 1)], mid - wc, False)
-        for q in range(3):
+        for q in range(SLOT_CELLS):
             mb.face((DX(i, j + q), DX(i, j + q + 1), DX(i + 1, j + q + 1), DX(i + 1, j + q)), sm,
                     [(0, 0), (1, 0), (1, 1), (0, 1)], A - cen_d, False)
     shell_objs.append(mb.finish())
@@ -738,40 +764,81 @@ def star_outline_px(cx, cy, Ro, ratio, squash, rot, iters=2):
     return pts
 
 
+from mathutils import Quaternion
+from mathutils.kdtree import KDTree
+KD = KDTree(len(TR.P))
+for _i, _p in enumerate(TR.P):
+    KD.insert(_p, _i)
+KD.balance()
+
+
+def drum_r(P):
+    """radial distance of a Unity point from the local drum axis (nearest centreline sample)."""
+    _, idx, _ = KD.find(P)
+    A_, t_, r_ = axis(TR.S[idx])
+    d_ = P - A_
+    return (d_ - t_ * d_.dot(t_)).length
+
+
+def U_v(bv):
+    return Vector((-bv.x, bv.z, -bv.y))
+
+
+# r1: ray-cast (fully conforming) outlines stretched 2x (yellow), 4x (cyan) and broke (orange, 10 m) in depth because the
+# camera sees those wall patches at grazing angles. Now: each star is a flat neon outline mounted at its wall point; its plane
+# normal is the reversed view ray turned towards the wall normal by min(angle, 35 deg) (= flush with the wall where the wall is
+# within 35 deg of facing the camera, else <= 1.22x stretch); outline points = exact pixel rays (screen shape kept), then
+# pulled along their rays until the tube clears the wall by 2 cm (the star touches the wall at its outer edge).
+MAX_TILT = 35.0
 STARS = [  # name, material, centre (u, v) approved, Ro px (tube centreline), inner ratio, squash, rotation deg
-    ("VRD2_Star_Yellow", "VRM_NeonStarY", (0.6804, 0.2763), 27.5, 0.5, 0.86, 4.0),
-    ("VRD2_Star_Cyan", "VRM_NeonStarC", (0.7377, 0.3054), 29.0, 0.5, 0.79, -14.0),
+    ("VRD2_Star_Yellow", "VRM_NeonStarY", (0.6804, 0.2763), 31.0, 0.5, 0.86, 4.0),
+    ("VRD2_Star_Cyan", "VRM_NeonStarC", (0.7377, 0.3054), 31.5, 0.5, 0.79, -14.0),
     ("VRD2_Star_Orange", "VRM_DV2_StarOrange", (0.7838, 0.3301), 13.5, 0.5, 0.86, -12.0),
 ]
 star_report = []
 mb = MB("VRD2_Stars")
 for (nm, mname, (su, sv), Ro, ratio, sq, rot) in STARS:
+    hit = cast(su, sv)
+    Pc, Nw = U_v(hit[0]), U_v(hit[1])
+    vd = ray_dir(su, sv)
+    if Nw.dot(vd) > 0:
+        Nw = -Nw
+    ang = math.degrees(Nw.angle(-vd))
+    tilt = min(ang, MAX_TILT)
+    n_s = (Quaternion((-vd).cross(Nw).normalized(), math.radians(tilt)) @ (-vd)) if ang > 1e-3 else Nw.copy()
+    tr_ = max(0.03, 3.4 * proj(Pc)[2] / FPX)                 # neon tube ~7 px thick at any depth
     outline = star_outline_px(su * 1536, sv * 864, Ro, ratio, sq, rot)
-    P3, N3 = [], []
+    pts = []
     for (x, y) in outline:
-        hit = cast(x / 1536, y / 864)
-        if hit is None:
-            continue
-        loc, nrm = hit[0], hit[1]
-        d = B(ray_dir(x / 1536, y / 864))
-        if nrm.dot(d) > 0:
-            nrm = -nrm
-        pb = loc + nrm * 0.03
-        P3.append(Vector((-pb.x, pb.z, -pb.y)))
-        N3.append(Vector((-nrm.x, nrm.z, -nrm.y)))
-    tube_path(mb, P3, 0.03, mname, normals=N3, closed=True, sides=10)
+        rd = ray_dir(x / 1536, y / 864)
+        pts.append(CAM_C + rd * ((Pc - CAM_C).dot(n_s) / rd.dot(n_s)))
+    lim = R_D - tr_ - 0.02
+    f = 1.0
+    if max(drum_r(p) for p in pts) > lim:
+        lo, hi = 0.5, 1.0
+        for _ in range(30):
+            mid = 0.5 * (lo + hi)
+            if max(drum_r(CAM_C + (p - CAM_C) * mid) for p in pts) <= lim:
+                lo = mid
+            else:
+                hi = mid
+        f = lo
+    P3 = [CAM_C + (p - CAM_C) * f for p in pts]
+    tube_path(mb, P3, tr_, mname, normals=[n_s] * len(P3), closed=True, sides=10)
     c3 = sum(P3, Vector()) / len(P3)
     ext = max((p - c3).length for p in P3)
     pr = proj(c3)
     sv_s = min((abs((TR.point(s) - c3).dot(axis(s)[1])), s) for s in [k * 0.05 for k in range(200, 1200)])[1]
     star_report.append({"name": nm, "centre_world": [round(c, 3) for c in c3], "s": round(sv_s, 2), "proj": [round(pr[0], 4), round(pr[1], 4)],
-                        "max_extent_m": round(ext, 3), "points": len(P3)})
+                        "max_extent_m": round(ext, 3), "tube_r": round(tr_, 3), "wall_angle_deg": round(ang, 1), "tilt_deg": round(tilt, 1),
+                        "pull_factor": round(f, 3), "min_r_from_axis": round(min(drum_r(p) for p in P3), 3),
+                        "max_r_from_axis": round(max(drum_r(p) for p in P3), 3)})
 shell_objs.append(mb.finish())
 print("CHECK stars", star_report)
 
 # ================================================================== 4. RIGHT MACHINE: lavender column + gold bands + elbow pipe + paw medallion
 mach = MB("VRD2_Machine")
-COL_LAT, COL_ZL, COL_R, COL_Y0, COL_Y1 = 2.5, 0.3, 0.6, 0.45, 2.85
+COL_LAT, COL_ZL, COL_R, COL_Y0, COL_Y1 = 2.42, 0.3, 0.6, 0.45, 2.85     # r1: left edge u 0.939 vs approved 0.927-0.936
 cc = PD + E1 * COL_LAT + ND * COL_ZL
 cc.y = 0.0
 prof = [(0.0, COL_Y0), (COL_R - 0.08, COL_Y0), (COL_R, COL_Y0 + 0.08), (COL_R, COL_Y1 - 0.12), (COL_R - 0.12, COL_Y1), (0.0, COL_Y1)]
@@ -786,14 +853,16 @@ def dp(lat, y, zl):
     return Vector((p.x, y, p.z))
 
 
-path = [dp(3.6, 3.02, 0.25), dp(2.9, 3.02, 0.25), dp(2.3, 3.02, 0.25)]
+# r1: the vertical leg projected at u 0.950; approved elbow comes down at u ~0.90 onto the casing top-right (v ~0.13-0.16)
+PIPE_LAT, PIPE_Y, PIPE_RB = 1.5, 3.05, 0.34
+path = [dp(3.9, PIPE_Y, 0.25), dp(3.0, PIPE_Y, 0.25), dp(PIPE_LAT + PIPE_RB, PIPE_Y, 0.25)]
 for k in range(1, 10):
     a = math.radians(90.0 + 90.0 * k / 9)
-    path.append(dp(1.98 + 0.32 * math.cos(a) + 0.32, 2.70 + 0.32 * math.sin(a), 0.25))
-path += [dp(1.98, 2.52, 0.25), dp(1.98, 2.36, 0.25)]
-PIPE_LAT = 1.98
-tube_path(mach, path, 0.1, GOLD, sides=16)
-disc_cyl(mach, dp(PIPE_LAT, 2.45, 0.25), UPV, 0.15, 0.1, GOLD, 24)
+    path.append(dp(PIPE_LAT + PIPE_RB + PIPE_RB * math.cos(a), PIPE_Y - PIPE_RB + PIPE_RB * math.sin(a), 0.25))
+path += [dp(PIPE_LAT, 2.55, 0.25), dp(PIPE_LAT, 2.36, 0.25)]
+tube_path(mach, path, 0.095, GOLD, sides=16)
+disc_cyl(mach, dp(PIPE_LAT, 2.46, 0.25), UPV, 0.145, 0.1, GOLD, 24)
+disc_cyl(mach, dp(PIPE_LAT + PIPE_RB * 2.2, PIPE_Y, 0.25), E1, 0.14, 0.09, GOLD, 24)   # flange on the horizontal run
 # medallion on the column front where the approved shows it
 mu, mv, mr_px = 0.974, 0.195, 55.0
 o, d = CAM_C, ray_dir(mu, mv)
@@ -905,13 +974,14 @@ def add_light(name, pu, energy, color, radius=0.3):
     return lo
 
 
-add_light("L_key", CAM_C + FWD * 1.5 + UPV * 1.2 + RIGHT * 0.6, 900.0, (1.0, 0.85, 0.75), 1.5)
-add_light("L_door", PD - ND * 1.2 + UPV * 0.5, 600.0, (1.0, 0.8, 0.6), 1.0)
-add_light("L_mach", cc - E1 * 0.2 - ND * 2.5 + UPV * 2.0, 500.0, (1.0, 0.9, 0.95), 1.0)
+# r1 preview was blown out (casing / gasket white, walls pale pink): ~1/3 of the r1 light energy
+add_light("L_key", CAM_C + FWD * 1.5 + UPV * 1.2 + RIGHT * 0.6, 260.0, (1.0, 0.85, 0.75), 1.5)
+add_light("L_door", PD - ND * 1.2 + UPV * 0.5, 160.0, (1.0, 0.8, 0.6), 1.0)
+add_light("L_mach", cc - E1 * 0.2 - ND * 2.5 + UPV * 2.0, 160.0, (1.0, 0.9, 0.95), 1.0)
 for sk in seams:
     A, t, r = axis(sk)
     is_ring = any(abs(sk - x) < 1e-3 for x in ring_s)
-    add_light("L_seam_%.0f" % sk, A - t * 0.6, 220.0 if is_ring else 140.0, (1.0, 0.7, 0.4) if is_ring else (0.75, 0.4, 1.0), 0.5)
+    add_light("L_seam_%.0f" % sk, A - t * 0.6, 110.0 if is_ring else 70.0, (1.0, 0.7, 0.4) if is_ring else (0.75, 0.4, 1.0), 0.5)
 
 camd = bpy.data.cameras.new("DV2_Cam")
 camd.sensor_fit = "HORIZONTAL"

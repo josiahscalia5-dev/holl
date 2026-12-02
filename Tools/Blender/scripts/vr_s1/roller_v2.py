@@ -623,7 +623,7 @@ info = {
     "tip_radius": round(float(R), 4), "core_radius": round(float(R_CORE), 4),
     "band_radius_scales": BSCALE, "undercoat_radius_fraction": UND, "side_fibre_root_fraction": ROOT_FR,
     "band_shift_vs_envelope_fit": BAND_SHIFT,
-    "max_tip_radius": round(float(R * max(BSCALE) * 1.05), 4),
+    "max_tip_radius": round(float(R * max(BSCALE) * 1.08), 4),
     "hub_radius": round(float(R_HUB), 4), "connector_radius": round(float(R_CON), 4),
     "band_edges_t_from_E": [round(float(x), 4) for x in BAND_EDGES], "band_classes": BAND_CLS,
     "arm_attach": [round(float(x), 4) for x in P_attach], "arm_top_mount": [round(float(x), 4) for x in p_end],
@@ -640,7 +640,7 @@ def hdist(q):
     return best
 low = []
 for t in np.linspace(-DL, L + 0.08 * F, 30):
-    rr = R * 1.05 * scale_at(min(t, L)) if t >= 0 else R * 1.04
+    rr = R * 1.08 * scale_at(min(t, L)) if t >= 0 else R * 1.04       # side-fibre tips reach 1.08 x the band radius
     for ang in np.linspace(0, 2 * math.pi, 48, endpoint=False):
         q = ring_pt(t, rr, ang)
         low.append((q[1], hdist(q)))
