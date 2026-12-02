@@ -204,30 +204,54 @@ approved video and give honest, concrete fixes; plan or prepare non-Unity materi
 Captures/handoff/NEXT_ACCOUNT_START.md (below the AUTO-STATUS block) so every agent sees it, and give honest scores (no inflation).""",
         status)
 
+    # owner 2026-12-02 ~09:12: "one file just for ChatGPT" -> current status first (Captures/handoff/CHATGPT_LATEST_SUMMARY.md, written by
+    # the lead after every finished task), the newest images to attach, the lead's newest STATE block; also Downloads/BWK_FOR_CHATGPT.md
+    import glob as _glob
+    latest = _read(f"{HAND}/CHATGPT_LATEST_SUMMARY.md") or "(no summary written yet)"
+    newest_state = ""
+    try:
+        nas = open(f"{HAND}/NEXT_ACCOUNT_START.md", encoding="utf-8").read()
+        i = nas.find("## STATE", max(0, nas.find("<!-- AUTO-STATUS:END -->")))
+        j = nas.find("\n## STATE", i + 10)
+        newest_state = nas[i:(j if j > 0 else i + 4000)].strip() if i >= 0 else ""
+    except Exception:
+        pass
+    imgs = []
+    for pat, what in (("Captures/vr_s1/lead_09a3/EVIDENCE_it*.png", "evidence sheet: approved original | approved scenery-only | Unity scenery-only | 50 % overlay | Unity with mascot | previous"),
+                      ("Captures/vr_s1/lead_5400/PROOF_regions_*.png", "region close-ups: approved | before | now (door + tunnel, roller + back wall, waterway)"),
+                      ("Captures/vr_s1/lead_5400/PLAYMODE_*_jump_frames.png", "real Play Mode frames (portrait gameplay camera) with jumps"),
+                      ("Captures/playmode/vr_s1_entrance_it*_9x16.mp4", "real Play Mode gameplay video")):
+        fs = sorted(_glob.glob(os.path.join(ROOT, pat)), key=os.path.getmtime)
+        if fs:
+            imgs.append(f"- {os.path.basename(fs[-1])} = {what}")
     chatgpt = head + "\n".join([
-        "# Handoff for CHATGPT (context for advice / review - you cannot see the laptop files)",
+        "# Bubble Wash Kingdom - HANDOFF FOR CHATGPT (one file, refreshed every 5 minutes)",
         "",
-        """You are helping the owner of a Unity mobile game project. Several AI agents work on it on his Windows laptop: Codex (drives the
-Unity project since 2026-11-30 06:15), Claude (assets outside Unity, recovery files, honest reviews) and Google Antigravity (earlier visual
-passes; now review / planning). Use this summary to give clear, honest advice; ask the owner for screenshots when you need to see the game.""",
+        """You are advising the owner of a Unity mobile game (a fluffy hot-pink mascot slides through the inside of a giant magical washing
+machine). Claude (the lead, also called Claudia) builds the real 3D assets and drives the Unity project on the owner's laptop; you cannot
+see the files - ask the owner to attach the images listed below. The owner's APPROVED ORIGINAL screen is the final artistic authority.
+Give honest, concrete visual feedback: what still differs most from the approved original, ordered by visual impact, and what to fix next.
+Never inflate scores; never suggest flat images, video or 2D backgrounds instead of real editable 3D; gameplay must keep working.""",
         "",
-        GOAL,
+        "## LATEST STATUS (written by the lead after each finished task)",
         "",
-        TARGETS.replace("Files: Captures/agents/_shared/owner_screens_1130/screen_1..6.jpg (4K), owner text: "
-                        "Captures/agents/_shared/OWNER_BRIEF_0620_six_screens_visual_only.txt", "(ask the owner to attach the six screens)"),
+        latest.strip(),
         "",
-        """## What has been tried (short)
-- Many AI 3D / world generators (Marble, OTOY Marble 2, Hyper3D Rodin WorldGen, Mira-Scene, TRELLIS, Echo-2 GLB, WorldBuilder, HunyuanWorld,
-  Scenario): rejected - soft, not editable, wrong proportions or paid-only.
-- Splat2Mesh on the owner's Echo-2 Gaussian splat of the opening hall: kept for two machinery sections (real textured meshes), small gain.
-- Unity look passes by Claude and Antigravity: water (Uber Stylized Water shader), colour depth, tunnel glow, splash fans, rails - real gains,
-  still about 7/10. Codex moved the camera closer and lower like the video, which helps the composition most.
-- Honest limits: a live phone game cannot be pixel-identical to an AI-generated movie; about 8 is likely and 8.5 possible for the main screen
-  with one driver, one scene, the video framing, a rebuilt plush-fur mascot, video-matched glow / colour, milky splashes and wide pink rails.""",
+        "## Newest images to attach (ask the owner for these)",
+    ] + (imgs or ["- (none found)"]) + [
         "",
-        "## Rules the owner set",
-        "- One agent drives Unity (Codex); one heavy program at a time on the 8 GB laptop; exactly one 5-minute autosave; no spending; no merge into",
-        "  the main game without approval; real editable 3D only; gameplay + Android preserved; honest scores only.",
+        "## Lead's newest technical state block (detail; file paths are on the owner's laptop)",
+        "",
+        newest_state,
+        "",
+        "## Standing rules the owner set (condensed)",
+        "- Approved original WITH the mascot is the final authority; the same recognizable entrance as real editable 3D, not an alternative world.",
+        "- Order: door + tunnel -> roller -> continuous waterway + both pink rails + integrated arrows -> thick cyan arch, rounded pink console +",
+        "  towels, right housing -> foam / bubbles / coins / gems / light. Each pass fixes the THREE largest gaps; a fix that does not improve the",
+        "  comparison is reverted.",
+        "- Proof per checkpoint: approved vs Unity scenery-only + with mascot, side-by-side + 50 % overlay at the locked camera, a second 3D angle,",
+        "  a real Play Mode video (honest pass / fail, errors, jump clearance). No 8.5/10 claim without convincing evidence and the owner's approval.",
+        "- One agent drives Unity at a time; asset builders work separately in Blender; one 5-minute autosave; no spending; protected scenes / backups.",
         "",
         "## Owner decisions, newest first (condensed)",
     ] + ["- " + r for r in owner_rules(10, 300)] + [""])
@@ -248,6 +272,7 @@ passes; now review / planning). Use this summary to give clear, honest advice; a
             _write(f"{DL_DIR}/{name}", text)
     if os.path.isdir(DL):
         _write(f"{DL}/BWK_ALL_AGENTS_HANDOFF.md", allin)
+        _write(f"{DL}/BWK_FOR_CHATGPT.md", chatgpt)
     return {k: len(v) for k, v in files.items()}
 
 
