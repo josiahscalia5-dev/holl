@@ -214,7 +214,7 @@ def line(p, q, x):
 # approved silhouette lines (px)
 TOPA, TOPB = (28, 48), (436, 163)
 BOTA, BOTB = (112, 274), (436, 313)
-XR = 457.0
+XR = 466.0
 TL_, TR_ = st(-110, line(TOPA, TOPB, -110)), st(XR, line(TOPA, TOPB, XR))
 BL_, BR_ = st(-110, line(BOTA, BOTB, -110)), st(XR, line(BOTA, BOTB, XR))
 seamL, seamR = st(48, 231), st(397, 277)
@@ -242,13 +242,13 @@ print("CHECK corners", [tuple(round(v, 3) for v in q) for q in (TL_, TR_, BL_, B
 RB = 0.26
 DEPTH = 2.1
 # ---- cabinet body
-G_FACE, G_LIP, G_LOW = grp((252, 145, 210)), grp((252, 165, 228)), grp((250, 134, 200))
+G_FACE, G_LIP, G_LOW = grp((253, 147, 212)), grp((252, 165, 228)), grp((250, 134, 200))
 pts = ccw(rounded([BL_, BR_, TR_, TL_], [0.3, 0.36, 0.34, 0.3], 10))
 rings = [[P3(s, t, 0) + BDIR * DEPTH for s, t in inset(pts, 0.12)], [P3(s, t, 0) + BDIR * (DEPTH - .25) for s, t in pts]]
 rings += plate_rings(pts, -RB - 0.02, 0.0, RB, 7)
 bm = bmesh.new()
 loft(bm, rings, True, True)
-bisect_grid(bm, E1, TL_[0] + 0.3, TR_[0], 0.10)
+bisect_grid(bm, E1, TL_[0] + 0.3, TR_[0], 0.11)
 bisect_grid(bm, E2, BR_[1] - 0.2, TL_[1], 0.085)
 for v in bm.verts:
     q = v.co - A
@@ -265,7 +265,7 @@ def c_cab(co, n):
     if w < 0:
         return (248, 122, 190), G_LOW
     k = smoothstep(20, 300, px(co)[0])
-    return mix(mix((246, 92, 158), (250, 122, 190), k), mix((254, 118, 184), (255, 156, 220), k), smoothstep(-0.1, 1.0, w)), G_FACE
+    return mix(mix((252, 98, 178), (252, 122, 194), k), mix((255, 118, 196), (255, 158, 222), k), smoothstep(-0.1, 1.0, w)), G_FACE
 
 
 CAB = mesh_obj("VRC3_Cabinet", bm, M_EN, c_cab)
@@ -295,7 +295,7 @@ ribbon("VRC3_Seam", 0.0, 0.024, 0.014, (225, 85, 165), G_SEAM)
 ribbon("VRC3_SeamLight", 0.024, 0.038, 0.014, (255, 190, 236), G_SEAML)
 
 # ---- straps / corner guards wrapped over the top edge
-G_STR = grp((252, 203, 247))
+G_STR = grp((252, 196, 243))
 
 
 def strap(name, xl, xr, yref, yt_end):
@@ -320,7 +320,7 @@ def strap(name, xl, xr, yref, yt_end):
         for j in range(NA + 1):
             x = -1 + 2 * j / NA
             s = sm + 0.5 * (s1 - s0) * x * w
-            off = 0.055 * max(0.0, 1 - abs(x) ** 6) ** 0.5 - 0.012
+            off = 0.065 * max(0.0, 1 - abs(x) ** 4) ** 0.5 - 0.012
             if i == 0:
                 off = -0.012
             row.append(bm.verts.new(P3(s, t + (tt(s) - tt(sm)), h) + E2 * nt_ * off + NF * nh * off))
@@ -341,7 +341,7 @@ strap("VRC3_StrapL", 4, 37, 120, 168)
 
 
 def sphere(bm, c, r):
-    bmesh.ops.create_uvsphere(bm, u_segments=16, v_segments=10, radius=r, matrix=Matrix.Translation(c))
+    bmesh.ops.create_uvsphere(bm, u_segments=12, v_segments=8, radius=r, matrix=Matrix.Translation(c))
 
 
 G_KNOB = grp((250, 172, 230))
@@ -462,7 +462,7 @@ def lathe(bm, cs, ct, prof, seg):
 
 G_SEAT = grp((250, 138, 205))
 for nm, cx, cy, rpx, HB, wall, cap, g in (("Yellow", 298, 190, 22.5, 0.27, (252, 140, 8), (254, 212, 18), grp((253, 214, 20))),
-                                          ("Blue", 362, 204, 19.5, 0.25, (14, 100, 220), (30, 150, 240), grp((32, 158, 244)))):
+                                          ("Blue", 362, 204, 19.5, 0.25, (14, 100, 220), (30, 150, 240), grp((28, 168, 248)))):
     cs, ct = st(cx, cy, HB)
     r = rpx / ppu(cx, cy, HB)
     prof = [(r, -0.01)] + [(r, HB * k) for k in (.25, .45, .6)]
@@ -475,12 +475,12 @@ for nm, cx, cy, rpx, HB, wall, cap, g in (("Yellow", 298, 190, 22.5, 0.27, (252,
     lathe(bm, cs, ct, prof, 36)
     mesh_obj("VRC3_Button" + nm, bm, M_EN, (lambda co, n, w=wall, c=cap, g=g, hb=HB: (mix(w, c, smoothstep(.62, .86, (co - A).dot(NF) / hb)), g)))
     bm = bmesh.new()
-    lathe(bm, cs, ct, [(1.24 * r, -0.01), (1.23 * r, .02), (1.19 * r, .04), (1.12 * r, .048), (1.05 * r, .04), (1.0 * r, 0.01)], 36)
+    lathe(bm, cs, ct, [(1.17 * r, -0.01), (1.165 * r, .02), (1.14 * r, .04), (1.10 * r, .048), (1.05 * r, .04), (1.0 * r, 0.01)], 36)
     mesh_obj("VRC3_Seat" + nm, bm, M_EN, lambda co, n: ((250, 135, 202), G_SEAT))
 
 # ---- foam drape (px x, y, r, height over the face plane)
-G_FOAM = grp((243, 226, 250))
-FO = [(253, 93, 35, -.12), (331, 118, 28, -.10), (374, 141, 20, -.06), (230, 110, 16, .18), (217, 100, 13, .06), (206, 96, 12, .04), (197, 92, 10, .02), (190, 89, 7, .0),
+G_FOAM = grp((239, 215, 247))
+FO = [(253, 93, 35, -.12), (331, 118, 28, -.10), (374, 141, 20, -.06), (230, 110, 16, .18), (217, 100, 13, .06), (207, 97, 13, .05), (198, 93, 11, .03),
       (247, 111, 17, .24), (246, 127, 13, .36), (240, 133, 8, .38), (222, 117, 11, .20), (236, 121, 13, .30), (258, 122, 11, .28), (270, 106, 19, .12), (268, 117, 13, .18), (295, 109, 18, .04), (304, 121, 12, .12),
       (318, 125, 13, .12), (289, 129, 9, .12), (295, 137, 7, .10), (302, 131, 7, .10), (332, 138, 9, .08), (345, 135, 13, .08), (355, 143, 14, .10),
       (367, 155, 11, .10), (367, 165, 7, .08), (353, 152, 6, .08), (381, 151, 13, .08), (390, 158, 8, .06), (282, 98, 15, 0), (310, 108, 14, -.02), (354, 127, 13, -.02)]
@@ -502,7 +502,7 @@ m = fo.modifiers.new("d", 'DECIMATE')
 m.ratio = 1.0
 bpy.context.view_layer.update()
 n = len(fo.evaluated_get(bpy.context.evaluated_depsgraph_get()).data.polygons)
-m.ratio = min(1.0, 11000 / (2.0 * n))
+m.ratio = min(1.0, 9600 / (2.0 * n))
 bpy.context.view_layer.update()
 bm = bmesh.new()
 bm.from_mesh(fo.evaluated_get(bpy.context.evaluated_depsgraph_get()).data)
@@ -511,7 +511,7 @@ mesh_obj("VRC3_Foam", bm, M_SOFT, lambda co, n: ((250, 238, 253), G_FOAM))
 
 # ---- towels
 AQ, PK, WP, LV, CY = (110, 203, 228), (245, 130, 182), (250, 215, 236), (190, 140, 236), (150, 225, 248)
-G_AQ, G_PK, G_WP, G_LV, G_CY = grp((118, 206, 235)), grp((249, 148, 206)), grp((243, 212, 238)), grp((190, 141, 243)), grp((160, 226, 248))
+G_AQ, G_PK, G_WP, G_LV, G_CY = grp((102, 184, 224)), grp((248, 140, 202)), grp((228, 192, 226)), grp((172, 130, 240)), grp((150, 214, 246))
 
 
 def towel(name, pl, pr, hl, hr, hpx, depth, bands, seed, seams):
@@ -534,6 +534,9 @@ def towel(name, pl, pr, hl, hr, hpx, depth, bands, seed, seams):
 
     def strip(hh, zc, th, d0, d1, x0, x1, nr, na, nback):
         path = []
+        for j in range(7 if nr > 10 else 0):               # back fold: rounded, closes the outer layer into a roll
+            t = math.pi * j / 7
+            path.append((d1 + hh * math.sin(t), zc - hh * math.cos(t), math.sin(t), -math.cos(t)))
         for j in range(nback):
             path.append((d1 + (d0 + hh - d1) * j / nback, zc + hh, 0, 1))
         for j in range(na + 1):
@@ -556,7 +559,7 @@ def towel(name, pl, pr, hl, hr, hpx, depth, bands, seed, seams):
             ro, ri = [], []
             for (d, z, nd, nz) in path:
                 p = Vector((xx, d, z)) * 5.0 + Vector((seed * 3.1, 0, 0))
-                o = th * 0.5 * f + (0.026 * noise.noise(p) + 0.018 * noise.noise(p * 2.6) - 0.032 * crease) * f
+                o = th * 0.5 * f + (0.028 * noise.noise(p) + 0.030 * noise.noise(p * 2.4) - 0.032 * crease) * f
                 ro.append((xx, d + nd * o, z + nz * o + sag))
                 ri.append((xx, d - nd * th * 0.5 * f, z - nz * th * 0.5 * f + sag))
             row = []
@@ -572,8 +575,8 @@ def towel(name, pl, pr, hl, hr, hpx, depth, bands, seed, seams):
         bm.faces.new(R[-1])
 
     th = ht * 0.26
-    strip(ht * 0.5 - th * 0.5, ht * 0.5, th, 0.0, depth, 0.0, LEN, 18, 8, 3)
-    strip(ht * 0.12, ht * 0.5 + 0.004, ht * 0.21, th * 1.15, depth * 0.96, 0.03, LEN - 0.03, 4, 6, 2)
+    strip(ht * 0.5 - th * 0.5, ht * 0.5, th, 0.0, depth - ht * 0.37, 0.0, LEN, 18, 8, 2)
+    strip(ht * 0.12, ht * 0.5 + 0.004, ht * 0.21, th * 1.15, depth - ht * 0.3, 0.03, LEN - 0.03, 4, 6, 2)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     mesh_obj(name, bm, M_SOFT, cols=cols, recalc=False)
     return a, X, Y, Z, ht, LEN
@@ -661,14 +664,14 @@ print("CHECK gains", {k: [round(x, 2) for x in g] for k, g in gain.items()})
 
 
 def shoulder(x):
-    return x if x < 0.8 else 0.8 + 0.2 * (1 - math.exp(-(x - 0.8) / 0.2))
+    return x if x < 0.92 else 0.92 + 0.08 * (1 - math.exp(-(x - 0.92) / 0.08))
 
 
 for o in BAKED:
     gi = [d.value for d in o.data.attributes["grp"].data]
     out = []
     cloth = o.name.startswith(("VRC3_Towel", "VRC3_Foam"))
-    gam = 0.55 if o is CAB else 0.5 if "Strap" in o.name else 0.7 if o.name.startswith("VRC3_Towel") else 0.8
+    gam = 0.55 if o is CAB else 0.5 if "Strap" in o.name else 0.95 if o.name.startswith("VRC3_Towel") else 0.8
     flat = {"VRC3_Seam": (226, 96, 168), "VRC3_SeamLight": (255, 186, 234)}.get(o.name)
     for i, c in enumerate(raw[o.name]):
         g, tg = gain.get(gi[i], [1, 1, 1]), lin(GROUPS[gi[i]])
@@ -681,6 +684,13 @@ for o in BAKED:
         if flat:
             v = lin(flat)
         out.append([shoulder(x) for x in v])
+    if o is CAB or "Strap" in o.name:                      # light smoothing of the bake noise
+        nb = [[] for _ in out]
+        for e in o.data.edges:
+            nb[e.vertices[0]].append(e.vertices[1])
+            nb[e.vertices[1]].append(e.vertices[0])
+        for _ in range(3):
+            out = [[0.5 * out[i][j] + 0.5 * sum(out[k][j] for k in nb[i]) / len(nb[i]) if nb[i] else out[i][j] for j in range(3)] for i in range(len(out))]
     for n in [a.name for a in o.data.color_attributes]:
         o.data.color_attributes.remove(o.data.color_attributes[n])
     o.data.attributes.remove(o.data.attributes["grp"])

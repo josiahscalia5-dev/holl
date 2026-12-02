@@ -5,7 +5,12 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
-- OWNER 2026-12-02 13:14 (NEWEST, every account; STRICT VISUAL MATCH ORDER; verbatim Captures/agents/_shared/OWNER_BRIEF_1314_strict_visual_match_order.txt,
+- OWNER 2026-12-02 13:33 (NEWEST, every account; COMPLETE APPROVED 3D ARTWORK REQUIREMENTS + 35-ITEM ASSET REGISTER; verbatim order Captures/agents/_shared/
+  OWNER_BRIEF_1333_approved_3d_artwork_35_assets.txt, package Captures/owner_uploads_1202/approved_3d_artwork_1333/zip/): same target as 13:14 (approved original only);
+  use the 35-item register as the modelling checklist; first deliverable = the 35-asset reality audit (ASSET_AUDIT_35.csv: status + real Unity objects / files); no new
+  meshes unless the existing ones cannot reach the reference; finish active work before any additional builder; one agent edits the live Unity scene at a time;
+  palette swatches are screen colours, not PBR base colours; group-level checkpoints with rollback + proofs incl. second 3D angle and Play Mode jumps.
+- OWNER 2026-12-02 13:14 (every account; STRICT VISUAL MATCH ORDER; verbatim Captures/agents/_shared/OWNER_BRIEF_1314_strict_visual_match_order.txt,
   package Captures/owner_uploads_1202/strict_redo_1330/): he does NOT want credits wasted (no duplicate work, no tiny polish while big areas differ). Target = his
   ORIGINAL approved screen only (image 1); image 2 = Unity it116 = to be corrected. Order: P0 door / jump safety verified, P1 gold doorway + violet / cobalt
   drum (real geometry, shells, rings, materials, lighting - not just saturation / bloom), P2 water + arrows + both pink rails as ONE continuous waterway, P3
