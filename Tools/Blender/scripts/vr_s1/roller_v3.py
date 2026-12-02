@@ -102,8 +102,11 @@ RH, LH, RD, DD, DL = P_["rh"], P_["lh"], P_["rd"], P_["dd"], P_["DL"]
 EDG = np.array(P_["edges"], float)        # band edges along the axis from the hub face (e0 = near fan rim, e5 = far end)
 # b3: the approved cyan runs further toward the far end (top C>W at u .545 / bottom C>P at .504 vs b2 .526 / .490) -> cyan / far
 # white edges moved +0.10 / +0.08 m (override RV3_EDGES = 6 values)
-EDG = np.array(json.loads(os.environ.get("RV3_EDGES", json.dumps([EDG[0], EDG[1], EDG[2], EDG[3] + 0.10, EDG[4] + 0.08, EDG[5]]))), float)
-RK = np.array(P_["R"], float) * np.array(json.loads(os.environ.get("RV3_BSCALE", "[1.0, 1.17, 1.03, 1.16, 0.94]")), float)
+# b5: the approved shows NARROW white rings and a broad cyan band (b5a cyan top W>C .502 .. C>W .531 vs approved P>C .498 .. C>W
+# .545, bottom .471 .. .494 vs .453 .. .504) -> near pink -0.02, near white 0.070 -> 0.045 m, cyan +0.115 m, far white 0.083 -> 0.063 m
+# (b4 = fit + [0, 0, 0, .10, .08, 0]); whites less proud (1.17 / 1.16 -> 1.10 / 1.10), cyan a little fuller (1.03 -> 1.06)
+EDG = np.array(json.loads(os.environ.get("RV3_EDGES", json.dumps([EDG[0], EDG[1] - 0.02, EDG[2] - 0.045, EDG[3] + 0.17, EDG[4] + 0.13, EDG[5]]))), float)
+RK = np.array(P_["R"], float) * np.array(json.loads(os.environ.get("RV3_BSCALE", "[1.0, 1.10, 1.06, 1.10, 0.94]")), float)
 MM, MF = P_["m"], P_["mf"]
 TB = LH + DD                               # brush end-face plane (fan roots, just behind the disc)
 E1 = nrm(np.cross(UP, A))
@@ -154,7 +157,7 @@ def face_t(rho):
 BCOL = [
     {"root": (0.80, 0.17, 0.47), "mid": (0.99, 0.25, 0.56), "tip": (1.00, 0.45, 0.70), "under": (0.82, 0.20, 0.47)},   # near pink
     {"root": (0.84, 0.76, 0.94), "mid": (0.95, 0.86, 1.00), "tip": (0.98, 0.92, 1.00), "under": (0.84, 0.76, 0.94)},   # near white
-    {"root": (0.08, 0.55, 0.86), "mid": (0.16, 0.70, 0.97), "tip": (0.36, 0.80, 1.00), "under": (0.12, 0.58, 0.84)},   # cyan
+    {"root": (0.07, 0.58, 0.85), "mid": (0.12, 0.76, 0.96), "tip": (0.34, 0.84, 1.00), "under": (0.10, 0.62, 0.83)},   # cyan (b5b H194)
     {"root": (0.84, 0.76, 0.94), "mid": (0.95, 0.86, 1.00), "tip": (0.98, 0.92, 1.00), "under": (0.84, 0.76, 0.94)},   # far white
     {"root": (0.82, 0.20, 0.50), "mid": (0.98, 0.29, 0.58), "tip": (1.00, 0.48, 0.72), "under": (0.83, 0.23, 0.50)},   # far pink
 ]
@@ -488,7 +491,7 @@ root, tip = tuft_strands(Pr, Dd, Lt, np.full(nf, 0.031), CONV)
 band_t = np.zeros(nf, int)
 cr, cm, ct = tuft_colours(band_t, SPT)
 cr = 0.30 * cr + 0.70 * cm
-pn = np.repeat(nrm_rows(-A[None] * 0.85 + radial * 0.45), SPT, axis=0)                  # face proxy normal (toward camera)
+pn = np.repeat(nrm_rows(-A[None] * 0.92 + radial * 0.22 + UP[None] * 0.12), SPT, axis=0)  # face proxy normal (b5: flatter + slightly up = no dark lower half)
 SS["Face"].add(root, tip, np.full(len(root), SW * 1.04), np.full(len(root), FM), np.repeat(band_t, SPT), cr, cm, ct, pn)
 
 # (b) BAND SIDES: tufts rooted on a core inside each band disc, radial with an axial splay that rounds each disc (thin white

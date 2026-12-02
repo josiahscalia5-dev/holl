@@ -5,7 +5,15 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
-- OWNER 2026-12-02 ~07:30 (NEWEST, every account; STANDING ACCEPTANCE CHECKLIST, verbatim Captures/agents/_shared/OWNER_BRIEF_0730_strict_visual_3d_asset_checklist.md,
+- OWNER 2026-12-02 ~10:00 (NEWEST, every account; GOOGLE FLOW FUTURE WORLD = PLANNING ONLY; verbatim Captures/agents/_shared/
+  OWNER_BRIEF_1000_googleflow_future_world.txt + _STANDING.md, pack Captures/owner_uploads_1202/googleflow_future_1000/, plan
+  Captures/handoff/FUTURE_WORLD_GOOGLEFLOW_PLAN_1202.md): the owner makes the intro cinematic (girl throws the mascot into the washer,
+  spin, release toward a turquoise slide) in GOOGLE FLOW. Do NOT build the girl, throw, spin drum, release chute, left spiral slide,
+  facade / logo, extra level or a new camera in Unity, and assign no specialists to them; never stop the approved-opening work for it.
+  The wide image is a FUTURE CONCEPT only - never change the entrance composition to resemble it; the approved opening WITH mascot
+  stays the authority. Junctions J01-J05 are UNVERIFIED (no invented coordinates); the Flow -> Unity cut is planned later against the
+  FINAL Flow clip (gates M01-M07). Only keep the planning note current.
+- OWNER 2026-12-02 ~07:30 (every account; STANDING ACCEPTANCE CHECKLIST, verbatim Captures/agents/_shared/OWNER_BRIEF_0730_strict_visual_3d_asset_checklist.md,
   tracker OWNER_0730_REAL_3D_ASSET_TRACKER.csv, boards + sources Captures/owner_uploads_1202/strict_it101_0730/zip/): the approved original WITH mascot is the
   final art authority; same recognizable entrance as real editable 3D, not an alternative world. Order: verify state (DONE / RUNNING / QUEUED /
   UNVERIFIED) -> finish it102 + evidence -> inspect + integrate DOOR v3 (double gold rim, 3-4 violet/cobalt layers, magenta lips, slots; grow rims
