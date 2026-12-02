@@ -335,7 +335,10 @@ GOLD = "VRM_Gold"
 def make_materials():
     for name, (base, met, rough, em, es) in PV.items():
         m = bpy.data.materials.get(name) or bpy.data.materials.new(name)
-        m.use_nodes = True
+        try:
+            m.use_nodes = True
+        except Exception:
+            pass
         nt = m.node_tree
         for nd in list(nt.nodes):
             nt.nodes.remove(nd)
@@ -350,7 +353,10 @@ def make_materials():
         m.diffuse_color = (*base, 1.0)
     # neon arch preview = BWK/Emissive look: white-cyan hot core facing the camera, saturated cyan / blue at grazing angles
     m = bpy.data.materials.get(NEON) or bpy.data.materials.new(NEON)
-    m.use_nodes = True
+    try:
+        m.use_nodes = True
+    except Exception:
+        pass
     nt = m.node_tree
     for nd in list(nt.nodes):
         nt.nodes.remove(nd)
@@ -733,7 +739,10 @@ def ctx_style(objs):
                     emc, es = col, 0.4
             nm = "CTX_" + base + ("_vc" if ca else "")
             m = bpy.data.materials.new(nm)
-            m.use_nodes = True
+            try:
+                m.use_nodes = True
+            except Exception:
+                pass
             nt = m.node_tree
             for nd in list(nt.nodes):
                 nt.nodes.remove(nd)
@@ -785,3 +794,489 @@ def locate_fast_factory():
         d = Vector((P.x - p.x, 0.0, P.z - p.z))
         return s, d.dot(r)
     return loc
+
+
+# objects the kit takes the place of (hide_exact in the patch; families expand to every _NNN copy present in the kept study)
+MY_HIDE_FIXED = ["VRS_Violet_control_room_wall_004", "VRS_Violet_control_room_wall_005", "VRS_Violet_control_room_wall_006",
+                 "VRS_Brass_panel_seam_004", "VRS_Brass_panel_seam_005", "VRS_Brass_panel_seam_006", "VRS_Rear_machinery_wall",
+                 "VRS_Overhead_support", "VRS_Curved_teal_service_line", "VRS_Curved_teal_service_line_001",
+                 "VRS_Aqua_strip_inside_service_pipe", "VRS_Aqua_strip_inside_service_pipe_001",
+                 "VRS_Horizontal_brass_supply_pipe", "VRS_Brass_support_below_cabinet"]
+MY_HIDE_FAMILIES = ["VRS_Recessed_service_panel", "VRS_Gilt_panel_conduit", "VRS_Panel_louvre", "VRS_Rear_laundry_pipe",
+                    "VRS_Washer_pipe_nut"]
+PROTECT_ASSETS = ("VRS_Console", "VR_TowelStacks", "VR_RollerV2")
+PVI, DPI, LII, DKI = "VRM_BW1_PanelViolet", "VRM_BW1_PanelDeep", "VRM_BW1_Lilac", "VRM_BW1_Dark"
+
+
+def lamp(mb, F, w, y, d, mat):
+    c = F.p(w, y, d)
+    cyl(mb, c + F.n * 0.012, F.n, 0.046, 0.024, GOLD, 18, bevel=0.006)
+    cyl(mb, c + F.n * 0.03, F.n, 0.031, 0.016, mat, 18, bevel=0.004)
+
+
+def build():
+    make_materials()
+    owner = import_context()
+    my_hide = []
+    for o in list(bpy.data.objects):
+        nm = o.name
+        if nm in MY_HIDE_FIXED or any(re.fullmatch(re.escape(f) + r"(_\d{3})?", nm) for f in MY_HIDE_FAMILIES):
+            my_hide.append(nm)
+            owner.pop(nm, None)
+            bpy.data.objects.remove(o, do_unlink=True)
+    for o in list(bpy.data.objects):                         # bubbles are Pass 3: out of this preview
+        if o.name in owner and "bubble" in o.name.lower():
+            owner.pop(o.name)
+            bpy.data.objects.remove(o, do_unlink=True)
+    ctx = [bpy.data.objects[n] for n in owner if n in bpy.data.objects]
+    print("CHECK kit replaces %d study objects: %s" % (len(my_hide), sorted(my_hide)))
+    cons = [o for o in ctx if owner.get(o.name) in ("VRS_Console", "VR_TowelStacks")]
+    cbvh, _ = build_bvh(cons)
+
+    def underside(P):
+        hit = cbvh.ray_cast(B(Vector((P.x, -0.4, P.z))), B(UPV), 10.0)
+        return U_v(hit[0]).y if hit[0] is not None else None
+
+    rep = {"tag": TAG, "replaced_study_objects": sorted(my_hide)}
+    kit = []
+    # ------------------------------------------------------------------------------------------------ A. back wall (4 segments)
+    mw, mt, mbolt, mlamp, mglow = MB("VRB1_Wall"), MB("VRB1_WallTrim"), MB("VRB1_Bolts"), MB("VRB1_Lamps"), MB("VRB1_GlowStrip")
+    segs = [("S1", Q0, Q1, ("free", "col")), ("S2", Q1, Q2, ("col", "col")), ("S3", Q2, Q3, ("col", "col")),
+            ("S4", Q3, QE, ("col", "free"))]
+    seg_rep = []
+    frames = {}
+    for (nm, A_, B_, ends) in segs:
+        F = Frame(A_, B_)
+        frames[nm] = F
+        L = F.L
+        fbox(mw, F, 0.0, L, WALL_Y[0], WALL_Y[1], -0.30, 0.0, DPI, side=PVI, top=PVI)
+        e0 = (COL_R + 0.02) if ends[0] == "col" else 0.0
+        e1 = L - ((COL_R + 0.02) if ends[1] == "col" else 0.0)
+        first = (0.11, 0.11, "pil") if ends[0] == "free" else (0.0, COL_R, "col")
+        last = (L - 0.11, 0.11, "pil") if ends[1] == "free" else (L, COL_R, "col")
+        a0, a1 = first[0] + first[1], last[0] - last[1]
+        nb = max(1, int(math.ceil((a1 - a0) / 1.30)))
+        verts = [first] + [(a0 + (a1 - a0) * k / nb, 0.10, "pil") for k in range(1, nb)] + [last]
+        # horizontal bands: plinth (+ pink glow strip), ledge, mid band, cornice
+        fbox(mw, F, e0, e1, -0.25, 0.30, 0.0, 0.15, DPI, side=PVI, bevel=0.03, bevel_mat=LII, top=LII)
+        fbox(mw, F, e0, e1, 1.10, 1.28, 0.0, 0.19, PVI, side=PVI, bevel=0.03, bevel_mat=LII, top=LII, bottom=DKI)
+        fbox(mw, F, e0, e1, 2.60, 2.72, 0.0, 0.08, LII, side=PVI, bevel=0.02, bevel_mat=LII)
+        fbox(mw, F, e0, e1, 3.90, 4.06, 0.0, 0.16, LII, side=PVI, bevel=0.03, bevel_mat=LII, bottom=DKI)
+        tube_path(mglow, [F.p(e0 + 0.02, 0.318, 0.148), F.p(e1 - 0.02, 0.318, 0.148)], 0.022, "VRM_BW1_GlowBase", sides=8)
+        bays = 0
+        for (wa, ha, ka), (wb, hb, kb) in zip(verts, verts[1:]):
+            x0, x1 = wa + ha + 0.035, wb - hb - 0.035
+            if x1 - x0 < 0.25:
+                continue
+            bays += 1
+            fbox(mw, F, x0, x1, 0.34, 1.06, 0.0, 0.03, PVI, bevel=0.015, bevel_mat=LII)               # lower vent bay
+            for i in range(7):
+                ys = 0.40 + 0.095 * i
+                fbox(mw, F, x0 + 0.06, x1 - 0.06, ys, ys + 0.035, 0.03, 0.072, LII, side=PVI, top=LII, bottom=DKI)
+            fbox(mw, F, x0, x1, 1.32, 2.56, 0.0, 0.045, PVI, bevel=0.022, bevel_mat=LII)              # main framed panel
+            fbox(mw, F, x0 + 0.13, x1 - 0.13, 1.46, 2.42, 0.045, 0.052, DPI)                           # its dark inset
+            fbox(mw, F, x0, x1, 2.76, 3.86, 0.0, 0.04, DPI, bevel=0.02, bevel_mat=LII)               # upper framed panel
+            fbox(mw, F, x0 + 0.13, x1 - 0.13, 2.90, 3.72, 0.04, 0.046, DKI)                          # its darker inset
+            if nm != "S3":
+                lamp(mlamp, F, 0.5 * (x0 + x1), 1.19, 0.19, "VRM_BW1_LampPink")                       # ledge indicator
+            if nm == "S4":
+                for i, mat in enumerate(("VRM_BW1_LampPink", "VRM_NeonCyan", "VRM_BW1_LampPink")):
+                    lamp(mlamp, F, x1 - 0.22 - 0.17 * i, 3.36, 0.046, mat)
+                if x1 - 0.85 > x0 + 0.3:
+                    fbox(mw, F, x0 + 0.2, x1 - 0.85, 3.30, 3.42, 0.046, 0.06, "VRM_NeonCyan")          # short cyan status bar
+        for (wc, hw, kind) in verts:
+            if kind != "pil":
+                continue
+            fbox(mt, F, wc - 0.10, wc + 0.10, -0.25, 4.06, -0.02, 0.13, LII, side=PVI, bevel=0.03, bevel_mat=LII, top=LII)
+            for yb in (0.62, 0.92, 1.55, 1.95, 2.35, 3.15, 3.55):
+                sphere(mbolt, F.p(wc, yb, 0.128), 0.021, GOLD, nu=10, nv=5, squash=0.6, axis=F.n)
+        seg_rep.append({"seg": nm, "from": [round(A_.x, 3), round(A_.z, 3)], "to": [round(B_.x, 3), round(B_.z, 3)],
+                        "length_m": round(L, 3), "bays": bays, "pilasters": [round(v[0], 3) for v in verts if v[2] == "pil"],
+                        "img_u_from_to": [round(img_uv_zc(A_)[0], 4), round(img_uv_zc(B_)[0], 4)],
+                        "zc_from_to": [round(img_uv_zc(A_)[1], 3), round(img_uv_zc(B_)[1], 3)]})
+    for Qc in (Q1, Q2, Q3):                                                                          # corner machine columns
+        c = Vector((Qc.x, 0.0, Qc.z))
+        cyl(mt, c + UPV * ((WALL_Y[0] + 4.06) / 2), UPV, COL_R, 4.06 - WALL_Y[0], PVI, 28, bevel=0.03)
+        for (y0, y1, rr, mat) in ((1.08, 1.30, COL_R + 0.035, LII), (2.58, 2.74, COL_R + 0.03, LII), (3.88, 4.08, COL_R + 0.04, LII),
+                                  (-0.25, 0.32, COL_R + 0.03, DPI), (1.62, 1.70, COL_R + 0.02, GOLD), (3.30, 3.38, COL_R + 0.02, GOLD)):
+            cyl(mt, c + UPV * ((y0 + y1) / 2), UPV, rr, y1 - y0, mat, 28, bevel=0.012)
+    rep["wall_segments"] = seg_rep
+    kit += [mw.finish(), mt.finish(), mbolt.finish(), mlamp.finish(), mglow.finish()]
+
+    # ------------------------------------------------------------------------------------------------ B. machine block (frontal)
+    FB = Frame(plan_pt(BLOCK_U[0], ZB), t=RIGHT)
+    WB = (BLOCK_U[1] - BLOCK_U[0]) / FX * ZB
+    mbk = MB("VRB1_Block")
+    fbox(mbk, FB, 0.0, WB, BLOCK_Y[0], BLOCK_Y[1], -BLOCK_DEPTH, 0.0, DPI, side=PVI, top=PVI, bottom=DKI)
+    for (w0, w1, y0, y1) in ((0.0, 0.10, BLOCK_Y[0], BLOCK_Y[1]), (WB - 0.10, WB, BLOCK_Y[0], BLOCK_Y[1]),
+                             (0.10, WB - 0.10, BLOCK_Y[0], BLOCK_Y[0] + 0.10), (0.10, WB - 0.10, BLOCK_Y[1] - 0.10, BLOCK_Y[1])):
+        fbox(mbk, FB, w0, w1, y0, y1, 0.0, 0.05, PVI, bevel=0.022, bevel_mat=LII)
+    fbox(mbk, FB, 0.10, WB - 0.10, 1.98, 2.10, 0.0, 0.07, LII, side=PVI, bevel=0.02, bevel_mat=LII)      # flange shelf band
+    fbox(mbk, FB, 0.13, WB - 0.13, 1.13, 1.95, 0.0, 0.03, PVI, bevel=0.018, bevel_mat=LII)            # lower panel
+    fbox(mbk, FB, 0.13, WB - 0.13, 2.13, BLOCK_Y[1] - 0.13, 0.0, 0.022, DPI, bevel=0.016, bevel_mat=LII)  # upper panel
+    for i in range(3):                                                                                # side vents (gameplay views)
+        yv = 1.35 + 0.22 * i
+        fbox(mbk, Frame(FB.p(WB, 0, 0), t=FWD), 0.35, BLOCK_DEPTH - 0.45, yv, yv + 0.08, 0.0, 0.03, LII, side=PVI)
+    kit.append(mbk.finish())
+    rep["block"] = {"front_zc": ZB, "img_u": list(BLOCK_U), "y": list(BLOCK_Y), "width_m": round(WB, 3), "depth_m": BLOCK_DEPTH,
+                    "front_left_bottom": [round(c, 3) for c in FB.p(0, BLOCK_Y[0], 0)],
+                    "front_right_bottom": [round(c, 3) for c in FB.p(WB, BLOCK_Y[0], 0)]}
+
+    # ------------------------------------------------------------------------------------------------ C. cyan arch + gold pipes
+    mneon, mag, mcu = MB("VRB1_ArchNeon"), MB("VRB1_ArchGold"), MB("VRB1_ArchCopper")
+    r_cy = 17.0 * Z_CYAN / FPX
+    arch_px = {"outer": (403.5, 606.7, 7.9, 78.5), "inner": (443.5, 566.7, 47.9, 38.5)}
+    for key, (xl, xr, yt, rc) in arch_px.items():
+        pts = [px(x, y, Z_CYAN) for (x, y) in rounded_u(xl, xr, yt, rc, 142.5, 182.0, 14)]
+        tube_path(mneon, pts, r_cy, NEON, sides=18)
+    for (fx, fy) in ((423.5, 142.5), (586.7, 182.0)):                                               # gold flanges at the feet
+        c = px(fx, fy, Z_CYAN)
+        cyl(mag, c, UPV, 0.24, 0.065, GOLD, 36, bevel=0.014)
+        cyl(mag, c - UPV * 0.055, UPV, 0.16, 0.05, GOLD, 30, bevel=0.01)
+        cyl(mag, c + UPV * 0.04, UPV, r_cy * 1.25, 0.03, GOLD, 24, bevel=0.006)
+    r_dp = 10.0 * Z_CYAN / FPX
+    dp = [px(x, y, Z_CYAN) for (x, y) in ((452, 150), (478, 160), (505, 172), (530, 184), (548, 192), (560, 201), (566, 214),
+                                          (568, 236))]
+    dp = elbow_into_block(dp, ZB + 0.15, r_bend=0.08)
+    tube_path(mag, dp, r_dp, GOLD, sides=14)
+    cyl(mag, dp[0], (dp[1] - dp[0]).normalized(), r_dp * 1.4, 0.05, GOLD, 18, bevel=0.006)
+    r_g = 8.5 * Z_GOLD / FPX
+    gp = [px(x, y, Z_GOLD) for (x, y) in rounded_u(351.0, 659.2, -44.6, 131.0, 150.0, 150.0, 18)]
+    le = elbow_into_block([gp[0].copy()], ZB + 0.12, r_bend=0.08)
+    re_ = elbow_into_block([gp[-1].copy()], ZB + 0.12, r_bend=0.08)
+    tube_path(mag, list(reversed(le))[:-1] + gp + re_[1:], r_g, GOLD, sides=16)
+    for c in (gp[0], gp[-1]):
+        cyl(mag, c + UPV * 0.03, UPV, r_g * 1.5, 0.05, GOLD, 18, bevel=0.006)
+    r_cu = 7.0 * Z_COPPER / FPX
+    cp = [px(x, y, Z_COPPER) for (x, y) in rounded_u(485.7, 565.0, 76.0, 28.0, 300.0, 300.0, 10)]
+    le = elbow_into_block([cp[0].copy()], ZB + 0.10, r_bend=0.06)
+    re_ = elbow_into_block([cp[-1].copy()], ZB + 0.10, r_bend=0.06)
+    tube_path(mcu, list(reversed(le))[:-1] + cp + re_[1:], r_cu, GOLD, sides=14)
+    for yy in (200.0, 268.0):
+        cyl(mcu, px(485.7, yy, Z_COPPER), UPV, r_cu * 1.5, 0.04, GOLD, 16, bevel=0.005)
+    kit += [mneon.finish(), mag.finish(), mcu.finish()]
+    rep["arch"] = {"plane_zc": {"cyan": Z_CYAN, "gold": Z_GOLD, "copper": Z_COPPER}, "cyan_tube_r_m": round(r_cy, 4),
+                   "gold_arch_r_m": round(r_g, 4), "copper_r_m": round(r_cu, 4), "diag_pipe_r_m": round(r_dp, 4),
+                   "outer_corner_r_m": round(78.5 * Z_CYAN / FPX, 3), "outer_leg_span_m": round((606.7 - 403.5) * Z_CYAN / FPX, 3),
+                   "cyan_top_y": round(px(482, 7.9, Z_CYAN).y, 3), "cyan_foot_y": round(px(403.5, 142.5, Z_CYAN).y, 3),
+                   "left_flange_centre": [round(c, 3) for c in px(423.5, 142.5, Z_CYAN)]}
+
+    # ------------------------------------------------------------------------------------------------ D. vertical gold wall pipes
+    mp = MB("VRB1_WallPipes")
+    pipes_rep = []
+    for (nm, seg, u_t, d_off, r_p, y0, y1) in (("far_left", "S1", 0.019, 0.20, 0.062, 1.55, 4.40),
+                                                ("right_of_roller", "S4", 0.520, 0.18, 0.058, 1.30, 4.40)):
+        F = frames[seg]
+        lo, hi = 0.0, F.L
+        for _ in range(40):
+            mid = 0.5 * (lo + hi)
+            if img_uv_zc(F.p(mid, 2.6, d_off))[0] < u_t:
+                lo = mid
+            else:
+                hi = mid
+        wc = 0.5 * (lo + hi)
+        base = F.p(wc, 0.0, d_off)
+        tube_path(mp, [base + UPV * y0, base + UPV * y1], r_p, GOLD, sides=16)
+        sphere(mp, base + UPV * y1, r_p * 1.05, GOLD, nu=16, nv=8, squash=0.7)
+        for yc in (y0 + 0.04, 2.66, 3.30):
+            cyl(mp, base + UPV * yc, UPV, r_p * 1.4, 0.05, GOLD, 20, bevel=0.008)
+        for yb in (2.25, 3.65):
+            fbox(mp, F, wc - 0.035, wc + 0.035, yb - 0.035, yb + 0.035, 0.0, d_off, GOLD)
+        pipes_rep.append({"name": nm, "segment": seg, "u_target": u_t, "base": [round(c, 3) for c in base], "r": r_p, "y": [y0, y1]})
+    kit.append(mp.finish())
+    rep["wall_pipes"] = pipes_rep
+
+    # ------------------------------------------------------------------------------------------------ E. thick gold railing + posts
+    post_pts = {nm: plan_pt(u, zc) for (nm, u, zc, r) in POSTS}
+    radii = {nm: r for (nm, u, zc, r) in POSTS}
+    post_pts["D"], radii["D"] = Vector((POST_D.x, 0.0, POST_D.z)), 0.10
+    order = ["L", "A", "B", "C", "D"]
+    ctrl = []
+    for nm in order:
+        P = post_pts[nm]
+        if nm in ("L", "D"):
+            ctrl.append(P.copy())
+        else:
+            h = Vector((CAM_C.x - P.x, 0.0, CAM_C.z - P.z)).normalized()
+            ctrl.append(P + h * (radii[nm] + 0.2 * R_RAIL))
+    path = catmull(ctrl, 0.06)
+    acc = [0.0]
+    for i in range(1, len(path)):
+        acc.append(acc[-1] + (path[i] - path[i - 1]).length)
+    y_img = []
+    for P in path:
+        u, zc = img_uv_zc(P)
+        y_img.append(y_from_v(interp(RAIL_V, u), zc))
+    ys = smooth_list(y_img, acc, 0.45)
+    lim = []
+    for P in path:
+        us = underside(P)
+        lim.append(us - R_RAIL - 0.035 if us is not None else 9.0)
+    ys = [min(a, b) for a, b in zip(ys, lim)]
+    ys = [min(a, b) for a, b in zip(smooth_list(ys, acc, 0.25), lim)]
+    rail = [Vector((P.x, y, P.z)) for P, y in zip(path, ys)]
+    mrail = MB("VRB1_Rail")
+    tube_path(mrail, rail, R_RAIL, GOLD, sides=20)
+    kit.append(mrail.finish())
+    mpost = MB("VRB1_Posts")
+    posts_rep = []
+    for nm, cp_ in zip(order, ctrl):
+        P, r = post_pts[nm], radii[nm]
+        k = min(range(len(path)), key=lambda i: (path[i] - cp_).length)
+        yr = ys[k]
+        us = underside(P)
+        u_img, zc_img = img_uv_zc(P)
+        if nm in ("L", "A") and us is not None:
+            top = us - 0.01
+        elif nm == "B":
+            top = max(yr + R_RAIL + 0.10, y_from_v(0.346, zc_img))
+        elif nm == "C":
+            top = yr + R_RAIL + 0.12
+        else:
+            top = yr + 0.28
+        bot = -0.15
+        cyl(mpost, P + UPV * (0.5 * (top + bot)), UPV, r, top - bot, GOLD, 30, bevel=0.015)
+        for yc in (yr + R_RAIL + 0.045, yr - R_RAIL - 0.045, 0.32):
+            cyl(mpost, P + UPV * yc, UPV, r * 1.24, 0.055, GOLD, 30, bevel=0.01)
+        cyl(mpost, P + UPV * (top - 0.03), UPV, r * 1.32, 0.06, GOLD, 30, bevel=0.012)
+        if not (nm in ("L", "A") and us is not None):
+            sphere(mpost, P + UPV * top, r * 0.82, GOLD, nu=20, nv=10, squash=0.55)
+        posts_rep.append({"post": nm, "centre": [round(P.x, 3), round(P.z, 3)], "r": r, "img_u": round(u_img, 4),
+                          "zc": round(zc_img, 3), "img_width_px": round(2 * r * FPX / zc_img, 1), "rail_y": round(yr, 3),
+                          "top_y": round(top, 3), "console_underside_y": round(us, 3) if us is not None else None})
+    kit.append(mpost.finish())
+    rail_rep = []
+    for i in range(0, len(rail), max(1, len(rail) // 24)):
+        u, zc = img_uv_zc(rail[i])
+        v = CY - FY * (rail[i].y - CAM_C.y) / zc
+        rail_rep.append({"u": round(u, 4), "v_built": round(v, 4), "v_approved": round(interp(RAIL_V, u), 4),
+                         "y": round(rail[i].y, 3), "zc": round(zc, 3), "img_thick_px": round(2 * R_RAIL * FPX / zc, 1),
+                         "clipped_by_console": lim[i] < 8.0 and ys[i] >= lim[i] - 1e-4})
+    rep["posts"], rep["rail_samples"], rep["rail_r_m"] = posts_rep, rail_rep, R_RAIL
+    print("CHECK posts", posts_rep)
+    print("CHECK rail (u, v built / approved)", [(r["u"], r["v_built"], r["v_approved"]) for r in rail_rep])
+    return kit, ctx, owner, rep
+
+
+def checks(kit, ctx, owner, rep):
+    """gameplay clearance (every kit vertex vs slide.edges L2), what the kit hides from the compare camera, triangles."""
+    loc = locate_fast_factory()
+    worst = None
+    lat_max = -99.0
+    per_obj = {}
+    for ob in kit:
+        mwx = ob.matrix_world
+        mo = None
+        for v in ob.data.vertices:
+            P = U_v(mwx @ v.co)
+            s, lat = loc(P)
+            m = edge_lat("L2", s) - lat
+            lat_max = max(lat_max, lat)
+            if mo is None or m < mo[0]:
+                mo = (m, s, lat, P)
+        per_obj[ob.name] = {"min_clear_to_L2_m": round(mo[0], 3), "at_s": round(mo[1], 2), "lateral": round(mo[2], 3),
+                            "point": [round(c, 3) for c in mo[3]]}
+        if worst is None or mo[0] < worst[0]:
+            worst = (mo[0], ob.name)
+    rep["clearance"] = {"rule": "every kit vertex lateral <= slide.edges L2(s) - 0.4 m", "min_clear_to_L2_m": round(worst[0], 3),
+                        "worst_object": worst[1], "max_lateral_any_vertex": round(lat_max, 3), "per_object": per_obj}
+    print("CHECK clearance to L2: min %.3f m (%s), max lateral of any kit vertex %.3f" % (worst[0], worst[1], lat_max))
+    kb, kown = build_bvh(kit)
+    cb, cown = build_bvh(ctx)
+    occl, kit_px, n = {}, 0, 0
+    step = 4
+    for py in range(0, int(0.52 * H_IMG), step):
+        for pxx in range(0, int(0.62 * W_IMG), step):
+            u, v = (pxx + 0.5) / W_IMG, (py + 0.5) / H_IMG
+            o, d = B(CAM_C), B(ray_dir(u, v))
+            hk, hc = kb.ray_cast(o, d, 200.0), cb.ray_cast(o, d, 200.0)
+            n += 1
+            if hk[0] is None:
+                continue
+            if hc[0] is None or hk[3] < hc[3] - 1e-3:
+                kit_px += 1
+                if hc[0] is not None:
+                    cn = ctx[cown[hc[2]]].name
+                    if owner.get(cn) in PROTECT_ASSETS:
+                        occl[cn] = occl.get(cn, 0) + 1
+    rep["occlusion"] = {"grid_step_px": step, "samples": n, "kit_first_visible_fraction": round(kit_px / n, 3),
+                        "protected_samples_covered_by_kit": occl}
+    print("CHECK kit visible in %.1f %% of the region; protected samples covered by the kit: %s" % (100.0 * kit_px / n, occl))
+    rep["tris"] = {ob.name: tris(ob) for ob in kit}
+    rep["tris_total"] = sum(rep["tris"].values())
+    print("CHECK tris", rep["tris_total"], rep["tris"])
+
+
+def setup_scene_and_render(kit, ctx, rep):
+    scene = bpy.context.scene
+    for eng in ("BLENDER_EEVEE", "BLENDER_EEVEE_NEXT"):
+        try:
+            scene.render.engine = eng
+            break
+        except TypeError:
+            continue
+    try:
+        scene.eevee.taa_render_samples = 16
+    except Exception:
+        pass
+    scene.view_settings.view_transform = "Standard"
+    world = bpy.data.worlds.new("BW1_World")
+    scene.world = world
+    try:
+        world.use_nodes = True
+    except Exception:
+        pass
+    wnt = world.node_tree
+    bg = next((n for n in wnt.nodes if n.type == "BACKGROUND"), None) or wnt.nodes.new("ShaderNodeBackground")
+    wout = next((n for n in wnt.nodes if n.type == "OUTPUT_WORLD"), None) or wnt.nodes.new("ShaderNodeOutputWorld")
+    wnt.links.new(bg.outputs[0], wout.inputs[0])
+    bg.inputs[0].default_value = (*s2l((0.2, 0.1, 0.38)), 1.0)
+    bg.inputs[1].default_value = 1.0
+    if not CONTEXT:
+        for o in ctx:
+            o.hide_render = True
+
+    def add_light(name, pu, energy, color, radius=0.3):
+        ld = bpy.data.lights.new(name, "POINT")
+        ld.energy, ld.color, ld.shadow_soft_size = energy, color, radius
+        try:
+            ld.use_shadow = False
+        except Exception:
+            pass
+        lo = bpy.data.objects.new(name, ld)
+        lo.location = B(pu)
+        scene.collection.objects.link(lo)
+
+    # Unity-like hall fills (vr2_config VR_StudyL18 / L19 / L08 positions) + key + the suggested arch / base lights
+    add_light("L_key", CAM_C + FWD * 1.5 + UPV * 1.5 + RIGHT * 0.8, 220.0, (1.0, 0.9, 0.85), 1.5)
+    add_light("L_hall18", Vector((0.576, 3.734, 7.929)), 300.0, (1.0, 0.93, 0.99), 1.0)
+    add_light("L_hall19", Vector((2.802, 2.994, 11.021)), 260.0, (1.0, 0.84, 0.67), 1.0)
+    add_light("L_hall08", Vector((-1.826, 2.069, 11.297)), 160.0, (0.69, 0.91, 1.0), 1.0)
+    for nm, pos, e, col in SUGGESTED_LIGHTS_PREVIEW:
+        add_light(nm, pos, e, col, 0.3)
+    camd = bpy.data.cameras.new("BW1_Cam")
+    camd.sensor_fit = "HORIZONTAL"
+    camd.sensor_width, camd.sensor_height, camd.lens = 36.0, 20.25, 25.0
+    camd.shift_y = -0.13 * 20.25 / 36.0
+    camd.clip_start, camd.clip_end = 0.05, 300.0
+    cam = bpy.data.objects.new("BW1_Cam", camd)
+    scene.collection.objects.link(cam)
+    cam.location = B(CAM_C)
+    cam.rotation_euler = (B(CAM_L) - B(CAM_C)).to_track_quat("-Z", "Y").to_euler()
+    scene.camera = cam
+    scene.render.resolution_x, scene.render.resolution_y, scene.render.resolution_percentage = W_IMG, H_IMG, 100
+    bpy.context.view_layer.update()
+    from bpy_extras.object_utils import world_to_camera_view
+    ver = []
+    for P in (Q2, px(482, 7.9, Z_CYAN), POST_D + UPV * 0.8):
+        wc = world_to_camera_view(scene, cam, B(P))
+        pu = proj(P)
+        ver.append([round(wc.x, 4), round(1 - wc.y, 4), round(pu[0], 4), round(pu[1], 4)])
+    print("VERIFY camera (blender u, v | formula u, v):", ver)
+    rep["camera_verify"] = ver
+    scene.render.image_settings.file_format = "PNG"
+    scene.render.image_settings.color_mode = "RGB"
+    scene.render.filepath = CAP + "/preview_%s.png" % TAG
+    t0 = time.time()
+    bpy.ops.render.render(write_still=True)
+    print("PREVIEW", scene.render.filepath, "%.0f s" % (time.time() - t0))
+    if VIEW2:
+        cam2d = bpy.data.cameras.new("BW1_Cam2")
+        cam2d.lens, cam2d.clip_start, cam2d.clip_end = 17.0, 0.05, 300.0
+        cam2 = bpy.data.objects.new("BW1_Cam2", cam2d)
+        scene.collection.objects.link(cam2)
+        eye = TR.point(12.6) + UPV * 1.55 + Vector((0.25, 0.0, 0.0))
+        look = Vector((-2.75, 1.55, 12.55))
+        cam2.location = B(eye)
+        cam2.rotation_euler = (B(look) - B(eye)).to_track_quat("-Z", "Y").to_euler()
+        scene.camera = cam2
+        scene.render.resolution_x, scene.render.resolution_y = 960, 540
+        scene.render.filepath = CAP + "/view34_%s.png" % TAG
+        bpy.ops.render.render(write_still=True)
+        print("PREVIEW", scene.render.filepath)
+        rep["view34_camera"] = {"eye": [round(c, 3) for c in eye], "look": [round(c, 3) for c in look], "lens_mm": 17}
+        scene.camera = cam
+
+
+# suggested Unity point lights (NOT merged by merge(); listed in the patch for the lead) - also used in the Blender preview
+ARCH_LIGHT = px(505.0, 95.0, Z_CYAN - 0.45)
+SUGGESTED_LIGHTS = [
+    {"name": "VR_BW1_ArchCyan", "type": "Point", "color": [0.2, 0.8, 1.0], "intensity": 1.4, "range": 1.8,
+     "pos": [round(c, 3) for c in ARCH_LIGHT], "why": "cyan spill of the neon arch on the block face (approved inside-arch wall "
+                                                       "(122,135,209) is cyan-lit)"},
+    {"name": "VR_BW1_BasePink", "type": "Point", "color": [1.0, 0.45, 0.85], "intensity": 0.9, "range": 2.6,
+     "pos": [round(c, 3) for c in Frame(Q1, Q2).p(0.95, 0.55, 0.7)], "why": "pink-lilac glow below the railing (approved "
+                                                                             "(170,107,181) -> (241,181,230) toward the foam)"},
+    {"name": "VR_BW1_BasePink2", "type": "Point", "color": [1.0, 0.45, 0.85], "intensity": 0.8, "range": 2.4,
+     "pos": [round(c, 3) for c in Frame(Q3, QE).p(0.8, 0.55, 0.7)], "why": "same, under the roller toward the door"},
+]
+SUGGESTED_LIGHTS_PREVIEW = [("L_arch", ARCH_LIGHT, 35.0, (0.2, 0.8, 1.0)),
+                            ("L_base1", Vector(SUGGESTED_LIGHTS[1]["pos"]), 45.0, (1.0, 0.45, 0.85)),
+                            ("L_base2", Vector(SUGGESTED_LIGHTS[2]["pos"]), 40.0, (1.0, 0.45, 0.85))]
+
+
+def export_and_patch(kit, rep):
+    os.makedirs(FBX_DIR, exist_ok=True)
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in kit:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = kit[0]
+    path = FBX_DIR + "/VR_BackWallV1.fbx"
+    bpy.ops.export_scene.fbx(
+        filepath=path, use_selection=True, object_types={"MESH", "EMPTY"},
+        apply_unit_scale=True, apply_scale_options="FBX_SCALE_ALL", axis_forward="-Z", axis_up="Y",
+        bake_space_transform=False, use_mesh_modifiers=True, mesh_smooth_type="FACE", use_tspace=False,
+        add_leaf_bones=False, bake_anim=False, path_mode="AUTO", embed_textures=False, colors_type="SRGB")
+    print("EXPORTED", path, "objects", len(kit), "tris", sum(tris(o) for o in kit))
+    used = sorted({m.name for ob in kit for m in ob.data.materials})
+    lit = {"_Smoothness": 0.35, "_Metallic": 0.3, "_EnvironmentReflections": 0.0, "_SpecularHighlights": 0.0}
+    kw = ["_EMISSION", "_ENVIRONMENTREFLECTIONS_OFF", "_SPECULARHIGHLIGHTS_OFF"]
+
+    def wall_mat(c, base_k=0.3):
+        e = [round(x, 4) for x in s2l(c)]
+        return {"shader": "Universal Render Pipeline/Lit", "colors": {"_BaseColor": [round(x * base_k, 4) for x in e] + [1],
+                                                                      "_EmissionColor": e + [1]},
+                "floats": dict(lit), "keywords": list(kw)}
+    mats = {"VRM_BW1_PanelViolet": wall_mat(C_PANEL), "VRM_BW1_PanelDeep": wall_mat(C_DEEP), "VRM_BW1_Lilac": wall_mat(C_LILAC),
+            "VRM_BW1_Dark": wall_mat(C_DARK),
+            "VRM_BW1_GlowBase": {"shader": "BWK/Emissive", "colors": {"_Color": [1.0, 0.42, 0.86, 1]},
+                                 "floats": {"_Intensity": 1.6, "_CoreWhite": 0.0, "_PulseAmount": 0.0, "_HaloBoost": 0.8}},
+            "VRM_BW1_LampPink": {"shader": "BWK/Emissive", "colors": {"_Color": [1.0, 0.3, 0.72, 1], "_CoreColor": [1.0, 0.9, 0.97, 1]},
+                                 "floats": {"_Intensity": 4.0, "_CoreWhite": 0.35, "_PulseAmount": 0.1, "_HaloBoost": 1.0}},
+            NEON: {"shader": "BWK/Emissive", "colors": {"_Color": [0.06, 0.72, 1.0, 1], "_CoreColor": [0.85, 1.0, 1.0, 1]},
+                   "floats": {"_Intensity": 4.5, "_CoreWhite": 0.55, "_CorePower": 3.0, "_HaloBoost": 1.2, "_EdgeSaturate": 0.5,
+                              "_PulseAmount": 0.0}}}
+    patch = {
+        "assets": [{"name": "VR_BackWallV1", "fbx": "Assets/BubbleWashKingdom/Art/VideoRebuild_S1/BackWallV1/VR_BackWallV1.fbx",
+                    "pos": [0, 0, 0], "rot": [0, 0, 0], "scale": 1, "materials": {m: m for m in used}}],
+        "materials": {k: v for k, v in mats.items() if k in used},
+        "materials_kept_from_unity": [m for m in used if not m.startswith("VRM_BW1_")],
+        "hide_prefixes": [],
+        "hide_exact": rep["replaced_study_objects"],
+        "drop_assets": [],
+        "suggested_lights_not_merged": SUGGESTED_LIGHTS,
+        "notes": ("Back-wall machinery v1 (deep violet panelled machinery wall in 4 segments + frontal machine block carrying the double "
+                  "cyan neon arch, outer gold pipe arch, inner copper-gold arch, gold flanges + feed pipe; thick gold railing on 5 posts; "
+                  "2 vertical gold wall pipes; pink / cyan indicator lamps; pink base glow strip). Vertices in Unity world metres -> "
+                  "pos 0 / rot 0 / scale 1, %d objects VRB1_*, %d tris. Only the new VRM_BW1_* materials are defined (URP Lit walls = "
+                  "colour from emission (approved medians in linear), base 0.3x so the hall fills do not wash them pale; BWK/Emissive "
+                  "glows); VRM_Gold / VRM_NeonCyan keep their Unity values. hide_exact = the study pieces this kit takes the place of "
+                  "(merge() ignores hide_exact: extend cfg['hide_exact'] like it96). The lavender far wall stays as a backdrop (fully "
+                  "behind the new wall in the compare frame). Numbers: Captures/vr_s1/backwall_v1/NOTES.md."
+                  % (len(kit), sum(tris(o) for o in kit)))}
+    with open(CAP + "/unity_patch.json", "w", encoding="utf-8") as f:
+        json.dump(patch, f, indent=1)
+    print("EXPORTED", CAP + "/unity_patch.json")
+
+
+if MODE == "build":
+    KIT, CTX, OWNER, REP = build()
+    styled = ctx_style(CTX)
+    print("CHECK context styled: %d preview materials, %d objects, %.0f s" % (styled, len(CTX), time.time() - T0))
+    checks(KIT, CTX, OWNER, REP)
+    setup_scene_and_render(KIT, CTX, REP)
+    if EXPORT:
+        export_and_patch(KIT, REP)
+    with open(CAP + "/fit_%s.json" % TAG, "w", encoding="utf-8") as f:
+        json.dump(REP, f, indent=1)
+    print("DONE backwall_v1 %s in %.0f s" % (TAG, time.time() - T0))
