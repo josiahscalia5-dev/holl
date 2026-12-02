@@ -1,11 +1,14 @@
 # VR_S1 Pass 1 follow-up, DRUM V3 (lead efa0e00d brief 2026-12-02 ~00:00): the washing-machine drum interior behind the gold door,
 # upgraded from drum v2 (Tools/Blender/scripts/vr_s1/drum_v2.py, left unchanged) toward the owner's approved scenery-only frame
 # (Captures/vr_s1/scenery_ref/scenery_aligned_1536.png; final authority Reference/approved_opening_screen_1536.png).
-#  A. PERFORATION: rounded "scoop" slots (stadium outline, recess deepening toward the far end so the dark back wall faces the incoming
-#     camera and still reads at grazing angles), rows 0.5 m apart for s < 35 (section A = the 3 left-wall columns measured in the
-#     approved), 0.9 m to s 62, 1.3 m to s 78; ceiling 45-135 deg, left wall 150-205 deg (shorter "tall" slots), right wall 335-40 deg.
-#  B. GOLD BULB RINGS: bold band with a sloped front face (wall -> inner face 1.946 m; apparent ~2x v2's tube), 1.5x bulbs (r 0.095)
-#     40 per 360 deg over the arc above the rails, thin magenta neon lips on the outer and inner edge. Ring s / radii as v2 (100 / 61 px).
+#  A. PERFORATION: raised scoop louvres = short hood rising from the wall toward the incoming camera, ending in a rounded dark MOUTH
+#     (superellipse arch) that faces the compare / gameplay camera head-on, so the slots read as bold dashes even at grazing angles
+#     (r1 tried recessed slots cut into the wall: sub-pixel on the deeper ceiling). Rows 0.5 m apart for s < 35 (section A = the 3
+#     left-wall columns measured in the approved), 0.9 m to s 62, 1.3 m to s 78; ceiling 45-135 deg, left wall 150-205 deg (shorter
+#     "tall" slots), right wall 335-40 deg; glowing mouths in the ceiling fields (pink section B, blue C / D).
+#  B. GOLD BULB RINGS: bold band with a long sloped front face (wall at z -1.0 -> inner face 1.946 m; apparent ~2x v2's tube), 1.46x
+#     bulbs (r 0.095), 40 per 360 deg over the arc above the rails, thin magenta neon lips on the outer and inner edge. Ring s / radii
+#     as v2 (100 / 61 px).
 #  C. SEAM FLANGES: slimmer (20 cm wide, 4 cm proud) with a thin magenta neon crest; none between ring 1 and ring 2 (approved has none).
 #  D. COLOUR ZONES nearer the door: violet < 19.73 (seam), blue-violet < 24.79 (seam), indigo < 32, cobalt beyond + lit ceiling fields
 #     (magenta field in section B, blue fields in sections C / D) as new materials VRM_DV3_FieldPink / VRM_DV3_FieldBlue.
@@ -188,7 +191,7 @@ def axis_coords(P):
 # Preview colours mimic the lead's tuned Unity values (it94 vr2_config.json: URP Lit walls, colour mostly from emission = approved wall
 # medians in linear; flange dark violet + magenta emission; BWK/Emissive glows) so the hue balance of the preview is comparable.
 PV = {  # name: (base rgb sRGB, metallic, roughness, emission rgb sRGB, emission strength)
-    "VRM_Gold": ((1.0, 0.74, 0.27), 0.65, 0.3, (1.0, 0.62, 0.18), 0.55),
+    "VRM_Gold": ((1.0, 0.74, 0.27), 0.65, 0.3, (1.0, 0.62, 0.18), 0.85),
     "VRM_Bulb": ((1.0, 0.9, 0.7), 0.0, 0.3, (1.0, 0.86, 0.62), 9.0),
     "VRM_DV2_BulbAmber": ((1.0, 0.62, 0.22), 0.0, 0.3, (1.0, 0.6, 0.2), 7.0),
     "VRM_DV2_Gasket": ((0.72, 0.52, 0.92), 0.0, 0.25, (0.55, 0.35, 0.8), 0.5),
@@ -591,10 +594,14 @@ SEAMS = [x for x in seams_v2 if all(abs(x - y) > 1e-3 for y in ring_s) and not (
 print("CHECK layout: s0 %.2f rings %s seams %s (v2 seams %s)" % (s0, ring_s, SEAMS, seams_v2))
 FEATS = sorted([(s0, "start")] + [(x, "seam") for x in SEAMS] + [(x, "ring") for x in ring_s] + [(S_END, "end")])
 ZONES = [(SEAMS[0], "VRM_DV2_WallViolet"), (SEAMS[1], "VRM_DV2_WallPurple"), (32.0, "VRM_DV2_WallIndigo"), (1e9, "VRM_DV2_WallCobalt")]
-FIELDS = [  # lit ceiling fields (material, s centre, s half-length, theta centre, theta half-width deg) - ellipses in (s, theta)
-    ("VRM_DV3_FieldPink", 0.5 * (SEAMS[0] + SEAMS[1]), 0.5 * (SEAMS[1] - SEAMS[0]) - 0.35, 93.0, 31.0),
-    ("VRM_DV3_FieldBlue", 0.5 * (SEAMS[1] + ring_s[0]) - 0.35, 0.5 * (ring_s[0] - SEAMS[1]) - 0.75, 93.0, 27.0),
-    ("VRM_DV3_FieldBlue", 37.2, 5.0, 93.0, 25.0),
+FIELDS = [  # lit wall fields (material, s centre, s half-length, theta centre, theta half-width deg) - ellipses in (s, theta)
+    # section A upper-left wall behind the rim (approved median (231, 99, 151), hue 336 = magenta class) around the yellow star
+    ("VRM_DV3_FieldPink", 17.45, 1.75, 140.0, 34.0),
+    # section B ceiling: the magenta-glowing slot field near the mouth (approved median (247, 66, 252), hue 298)
+    ("VRM_DV3_FieldPink", 0.5 * (SEAMS[0] + SEAMS[1]), 0.5 * (SEAMS[1] - SEAMS[0]) - 0.6, 93.0, 31.0),
+    # sections C / D ceiling: blue / cyan-lit slot rows (approved C ceiling (83, 80, 214) hue 241, p75 (93, 117, 240))
+    ("VRM_DV3_FieldBlue", 0.5 * (SEAMS[1] + ring_s[0]) - 0.45, 0.5 * (ring_s[0] - SEAMS[1]) - 0.95, 93.0, 27.0),
+    ("VRM_DV3_FieldBlue", 37.4, 3.6, 93.0, 22.0),
 ]
 
 
@@ -718,7 +725,58 @@ for (nm, mname, (su, sv), Ro, ratio, sq, rot) in STARS:
 print("CHECK stars", star_report)
 
 
-# ================================================================== 4. slot rows (perforation layout)
+# ================================================================== 4. far-glow points (v2 method) + perforation layout = raised scoop louvres
+# r1 (recessed scoop slots cut into the wall) showed the hard limit: a hole can never look larger than its opening seen at the camera's
+# grazing angle (~0.7 px tall on the ceiling of sections C / D) while the approved shows 3-8 px dashes. Raised louvres solve it: a short
+# hood rises from the wall toward the incoming camera and ends in a rounded dark MOUTH (superellipse arch) that faces the compare /
+# gameplay camera nearly head-on, so its apparent height = louvre height (5.5-8.5 cm) at any depth; no holes in the wall grid.
+GLOW_C, GLOW_A, GLOW_B = (0.8417, 0.3824), 52.0, 34.0
+RHOS = [0.0, 0.08, 0.16, 0.25, 0.34, 0.44, 0.55, 0.66, 0.78, 0.89, 1.0]
+CORE_RHO, HALO_RHO = 0.25, 0.55
+NA_G = 48
+
+
+def wall_point(u, v):
+    d = ray_dir(u, v)
+    t = 12.0
+    if drum_r(CAM_C + d * t) >= R_D - 0.02:
+        return None
+    while t < 140.0:
+        t2 = t + 0.4
+        if drum_r(CAM_C + d * t2) >= R_D - 0.02:
+            lo, hi = t, t2
+            for _ in range(22):
+                mid = 0.5 * (lo + hi)
+                if drum_r(CAM_C + d * mid) >= R_D - 0.02:
+                    hi = mid
+                else:
+                    lo = mid
+            return CAM_C + d * lo
+        t = t2
+    return None
+
+
+GRID = []
+for rho in RHOS:
+    row = []
+    for m in range(NA_G if rho > 0 else 1):
+        a = 2 * math.pi * m / NA_G
+        P = wall_point((GLOW_C[0] * 1536 + GLOW_A * rho * math.cos(a)) / 1536, (GLOW_C[1] * 864 + GLOW_B * rho * math.sin(a)) / 864)
+        if P is not None:
+            _, idx, _ = KD.find(P)
+            if P.y - TR.point(TR.S[idx]).y < 0.1:          # at / below the waterline -> no glow geometry
+                P = None
+            elif TR.S[idx] > S_END - 0.3:                   # behind the end cap (v2 open issue 1: trimmed now)
+                P = None
+        row.append(P)
+    GRID.append(row)
+gpts = [p for row in GRID for p in row if p is not None]
+KDG = KDTree(max(1, len(gpts)))
+for _i, _p in enumerate(gpts):
+    KDG.insert(_p, _i)
+KDG.balance()
+
+
 def ray_wall(u, v, Rw=R_D, t0=7.0, t1=60.0, step=0.1):
     """first exit of the pixel ray through the ideal drum wall (inside the drum, s > s0)."""
     d = ray_dir(u, v)
@@ -741,16 +799,23 @@ def ray_wall(u, v, Rw=R_D, t0=7.0, t1=60.0, step=0.1):
     return None
 
 
-SLOT_W = 0.10                      # slot width along s
-D_NEAR, D_FAR = 0.012, 0.085       # scoop depth at the near / far end of the slot (back wall faces the incoming camera)
-CAP_MARGIN = 0.010                 # cap tip stops 1 cm short of the hole end
+LV_LEN_S = 0.22                    # hood length along s (mouth at the near end, hood meets the wall at the far end)
+LV_P = 3.0                         # superellipse exponent of the mouth arch (rounded-rectangle look)
+LV_XS = (-1.0, -0.8, -0.45, 0.0, 0.45, 0.8, 1.0)
+
+
+def lv_h(s_):
+    """louvre (mouth) height: 5.5 cm near the door -> 8.5 cm deep (approved dash heights 5-8 px in B, 4-5 px in C, 3-4 px in D)."""
+    return min(0.085, max(0.055, 0.055 + 0.0015 * (s_ - 16.0)))
+
+
 APPROVED_COLS_U = (0.648, 0.665, 0.677)   # approved left-wall slot columns near the door (dark blob centroids, v 0.34-0.45)
 COLS_A = []
 for cu_ in APPROVED_COLS_U:
     P_ = ray_wall(cu_, 0.39)
     if P_ is not None:
         COLS_A.append(round(axis_coords(P_)[0], 3))
-print("CHECK section A columns (approved u %s) -> s %s" % (APPROVED_COLS_U, COLS_A))
+print("CHECK section A columns (approved u %s) -> mouth s %s" % (APPROVED_COLS_U, COLS_A))
 
 
 def pitch(c):
@@ -758,42 +823,24 @@ def pitch(c):
 
 
 SLOT_S_MAX = 78.0
-M_AFTER = {"start": 0.22, "seam": 0.3, "ring": 0.36}
-M_BEFORE = {"seam": 0.3, "ring": 1.0, "end": 0.5}
-slot_rows = []
+M_AFTER = {"start": 0.02, "seam": 0.18, "ring": 0.36}     # mouth s >= feature + margin
+M_BEFORE = {"seam": 0.18, "ring": 1.12, "end": 0.5}       # hood end <= feature - margin (ring front face starts at -1.0)
+lv_rows = []                                              # (mouth s, segment index)
 for k in range(len(FEATS) - 1):
     (a, ka), (b, kb) = FEATS[k], FEATS[k + 1]
     lo_lim, hi_lim = a + M_AFTER[ka], min(b - M_BEFORE[kb], SLOT_S_MAX)
     if ka == "start":
-        cs = [c for c in COLS_A if lo_lim + SLOT_W / 2 <= c <= hi_lim - SLOT_W / 2]
+        cs = [c for c in COLS_A if lo_lim <= c and c + LV_LEN_S <= hi_lim]
     else:
         cs = []
-        c = lo_lim + SLOT_W / 2
-        while c + SLOT_W / 2 <= hi_lim:
-            cs.append(c)
+        c = lo_lim
+        while c + LV_LEN_S <= hi_lim:
+            cs.append(round(c, 4))
             c += pitch(c)
-    for c in cs:
-        slot_rows.append((round(c - SLOT_W / 2, 4), round(c + SLOT_W / 2, 4), k))
-breaks = set(round(x, 4) for x, _ in FEATS)
-for (lo, hi, _) in slot_rows:
-    breaks.add(lo)
-    breaks.add(hi)
-pts_ = sorted(breaks)
-for i in range(len(pts_) - 1):
-    lo, hi = pts_[i], pts_[i + 1]
-    stp = 0.6 if lo < 60 else 1.2
-    n_ = max(1, int(math.ceil((hi - lo) / stp - 1e-9)))
-    for q in range(1, n_):
-        breaks.add(round(lo + (hi - lo) * q / n_, 4))
-S_LIST = sorted(breaks)
-row_index = {s_: i for i, s_ in enumerate(S_LIST)}
+    lv_rows += [(c, k) for c in cs]
 
-SLOT_ZONES = {"top": (45.0, 135.0, 3, 4), "left": (150.0, 205.0, 2, 3), "right": (335.0, 400.0, 3, 4)}   # deg range, k cells, pitch
-
-
-def zone_cells(z):
-    a0, a1, k, p = SLOT_ZONES[z]
-    return [jj for jj in range(int(a0 / 360 * NT) - 2, int(a1 / 360 * NT) + 3) if a0 <= (jj + 0.5) * 360.0 / NT <= a1]
+LV_ZONES = {"top": (45.0, 135.0, 0.28, 0.09), "left": (150.0, 205.0, 0.20, 0.07), "right": (335.0, 400.0, 0.26, 0.09)}
+# deg range (right wraps past 360), mouth length around (m), gap (m); the left wall gets shorter "tall" slots (approved 16-27 px)
 
 
 def slot_mat(z, thc, sm):
@@ -805,38 +852,86 @@ def slot_mat(z, thc, sm):
     return "VRM_DV2_Slot"
 
 
-slot_cells = {}
-slots = []
-skipped_star = 0
-for ri, (lo, hi, seg) in enumerate(slot_rows):
-    i = row_index[lo]
-    assert abs(S_LIST[i + 1] - hi) < 1e-6, (lo, hi, S_LIST[i + 1])
-    for z in ("top", "left", "right"):
-        cells = zone_cells(z)
-        a0, a1, k, p = SLOT_ZONES[z]
-        n_ = 0 if ri % 2 == 0 else p // 2
-        while n_ + k <= len(cells):
-            j = cells[n_]
-            thc = (j + k / 2.0) * 360.0 / NT
-            cen = wpt(0.5 * (lo + hi), math.radians(thc))
+louvres = []
+skipped_star = skipped_glow = 0
+for ri, (c, seg) in enumerate(lv_rows):
+    for z, (a0, a1, L, gap) in LV_ZONES.items():
+        span = math.radians(a1 - a0) * R_D
+        pm = L + gap
+        n_ = int((span - L) / pm) + 1
+        start = math.radians(a0) * R_D + 0.5 * (span - (n_ - 1) * pm)
+        off = 0.0 if ri % 2 == 0 else 0.5 * pm
+        for q in range(n_):
+            arc = start + off + q * pm
+            if arc + 0.5 * L > math.radians(a1) * R_D + 1e-6:
+                continue
+            thc = arc / R_D
+            cen = wpt(c + 0.5 * LV_LEN_S, thc)
             if any((cen - sc).length < sr for sc, sr in star_keep):
                 skipped_star += 1
-                n_ += p
                 continue
-            key = len(slots)
-            slots.append({"i": i, "j": j, "k": k, "z": z, "seg": seg, "mat": slot_mat(z, thc % 360.0, 0.5 * (lo + hi))})
-            for q in range(k):
-                slot_cells[(i, (j + q) % NT)] = key
-            n_ += p
-print("CHECK slots: rows %d slots %d (skipped near stars %d) breaks %d  by zone %s  glow pink %d blue %d"
-      % (len(slot_rows), len(slots), skipped_star, len(S_LIST), {z: sum(1 for x in slots if x["z"] == z) for z in SLOT_ZONES},
-         sum(1 for x in slots if x["mat"].endswith("Pink")), sum(1 for x in slots if x["mat"].endswith("Blue"))))
+            if gpts and KDG.find(cen)[2] < 0.45:
+                skipped_glow += 1
+                continue
+            thd = math.degrees(thc) % 360.0
+            louvres.append({"s": c, "th": thc, "L": L, "h": lv_h(c), "z": z, "seg": seg,
+                            "mat": slot_mat(z, thd, c + 0.5 * LV_LEN_S), "hood": wall_mat(c + 0.5 * LV_LEN_S, thd)})
+print("CHECK louvres: rows %d louvres %d (skipped near stars %d, on the far glow %d) by zone %s glow pink %d blue %d"
+      % (len(lv_rows), len(louvres), skipped_star, skipped_glow, {z: sum(1 for x in louvres if x["z"] == z) for z in LV_ZONES},
+         sum(1 for x in louvres if x["mat"].endswith("Pink")), sum(1 for x in louvres if x["mat"].endswith("Blue"))))
 
-# ================================================================== 5. SHELL walls + rounded scoop slots (chunked)
+# ================================================================== 5. SHELL walls (uniform rows, no holes) + louvres (chunked)
+breaks = set(round(x, 4) for x, _ in FEATS)
+
+
+def wall_step(s_):
+    return 0.3 if s_ < 45.0 else (0.6 if s_ < 62.0 else 1.2)
+
+
+pts_ = sorted(breaks)
+for i in range(len(pts_) - 1):
+    lo, hi = pts_[i], pts_[i + 1]
+    n_ = max(1, int(math.ceil((hi - lo) / wall_step(lo) - 1e-9)))
+    for q in range(1, n_):
+        breaks.add(round(lo + (hi - lo) * q / n_, 4))
+S_LIST = sorted(breaks)
 RINGPTS = [[wpt(s_, th) for th in THETA[:-1]] for s_ in S_LIST]
 CHUNKS = [s0, 24.0, 32.0, 42.0, 56.0, 72.0]
 CH_IDX = [0] + [min(i for i, s_ in enumerate(S_LIST) if s_ >= c - 1e-6) for c in CHUNKS[1:]] + [len(S_LIST) - 1]
 TH = lambda jj: 2 * math.pi * jj / NT
+
+
+def uv_of(s_, th_):
+    return (th_ / (2 * math.pi) * 16.0, s_ / 2.0)
+
+
+def louvre(mb, lv):
+    s_m, thc, L, h = lv["s"], lv["th"], lv["L"], lv["h"]
+    half = 0.5 * L / R_D
+    s_f = s_m + LV_LEN_S
+    A_m, t_m, r_m = axis(s_m)
+    ths = [thc + x * half for x in LV_XS]
+    hs = [h * (1.0 - abs(x) ** LV_P) ** (1.0 / LV_P) if abs(x) < 1.0 else 0.0 for x in LV_XS]
+    n = len(LV_XS)
+    e0, e1 = mb.v(wpt(s_m, ths[0], 0.002)), mb.v(wpt(s_m, ths[-1], 0.002))
+    near = [e0] + [mb.v(wpt(s_m, ths[k], 0.002 - hs[k])) for k in range(1, n - 1)] + [e1]
+    base = [e0] + [mb.v(wpt(s_m, ths[k], 0.002)) for k in range(1, n - 1)] + [e1]
+    far = [mb.v(wpt(s_f, ths[k], 0.002)) for k in range(n)]
+    A_c = axis(s_m + 0.5 * LV_LEN_S)[0]
+    for k in range(n - 1):                                   # hood (wall material), faces the drum axis
+        pc_ = (wpt(s_m, ths[k], -hs[k]) + wpt(s_f, ths[k + 1])) * 0.5
+        mb.face((near[k], near[k + 1], far[k + 1], far[k]), lv["hood"],
+                [uv_of(s_m, ths[k]), uv_of(s_m, ths[k + 1]), uv_of(s_f, ths[k + 1]), uv_of(s_f, ths[k])], A_c - pc_, True)
+    for k in range(n - 1):                                   # mouth (dark / glowing), faces the incoming camera (-t)
+        if k == 0:
+            mb.face((base[0], base[1], near[1]), lv["mat"], [(0, 0), (0.1, 0), (0.1, 1)], -t_m, False)
+        elif k == n - 2:
+            mb.face((base[k], base[k + 1], near[k]), lv["mat"], [(0.9, 0), (1, 0), (0.9, 1)], -t_m, False)
+        else:
+            mb.face((base[k], base[k + 1], near[k + 1], near[k]), lv["mat"],
+                    [(k / (n - 1), 0), ((k + 1) / (n - 1), 0), ((k + 1) / (n - 1), 1), (k / (n - 1), 1)], -t_m, False)
+
+
 shell_objs = []
 for ci in range(len(CH_IDX) - 1):
     i0, i1 = CH_IDX[ci], CH_IDX[ci + 1]
@@ -849,80 +944,17 @@ for ci in range(len(CH_IDX) - 1):
             VV[key] = mb.v(RINGPTS[i][j % NT])
         return VV[key]
 
-    def uv_of(s_, th_):
-        return (th_ / (2 * math.pi) * 16.0, s_ / 2.0)
-
     for i in range(i0, i1):
         A = (axis(S_LIST[i])[0] + axis(S_LIST[i + 1])[0]) * 0.5
         sm = 0.5 * (S_LIST[i] + S_LIST[i + 1])
         for j in range(NT):
-            if (i, j) in slot_cells:
-                continue
             wm = wall_mat(sm, (j + 0.5) * 360.0 / NT)
             c = (RINGPTS[i][j] + RINGPTS[i + 1][(j + 1) % NT]) * 0.5
             uvs = [uv_of(S_LIST[i], TH(j)), uv_of(S_LIST[i], TH(j + 1)), uv_of(S_LIST[i + 1], TH(j + 1)), uv_of(S_LIST[i + 1], TH(j))]
             mb.face((VX(i, j), VX(i, j + 1), VX(i + 1, j + 1), VX(i + 1, j)), wm, uvs, A - c, True)
-    for sl in slots:
-        i, j, k, sm_ = sl["i"], sl["j"], sl["k"], sl["mat"]
-        if not (i0 <= i < i1):
-            continue
-        s_lo, s_hi = S_LIST[i], S_LIST[i + 1]
-        w = s_hi - s_lo
-        s_mid = 0.5 * (s_lo + s_hi)
-        a_ang = TH(1) - CAP_MARGIN / R_D
-        b_ = 0.5 * w
-        wm = wall_mat(s_mid, (j + k / 2.0) * 360.0 / NT)
-        A_mid = axis(s_mid)[0]
-
-        def depth(s_):
-            return D_NEAR + (D_FAR - D_NEAR) * (s_ - s_lo) / w
-
-        loop = []                                            # (grid key or None, s, theta)
-        for q in range(1, k):
-            loop.append(((i, j + q), s_lo, TH(j + q)))
-        for ph in (math.pi / 4, math.pi / 2, 3 * math.pi / 4):        # cap at the j+k end: near -> far
-            loop.append((None, s_mid - b_ * math.cos(ph), TH(j + k - 1) + a_ang * math.sin(ph)))
-        for q in range(k - 1, 0, -1):
-            loop.append(((i + 1, j + q), s_hi, TH(j + q)))
-        for ph in (math.pi / 4, math.pi / 2, 3 * math.pi / 4):        # cap at the j end: far -> near
-            loop.append((None, s_mid + b_ * math.cos(ph), TH(j + 1) - a_ang * math.sin(ph)))
-        M = len(loop)
-        rim = [VX(*key) if key is not None else mb.v(wpt(s_, t_)) for (key, s_, t_) in loop]
-        botp = [wpt(s_, t_, depth(s_)) for (key, s_, t_) in loop]
-        bot = [mb.v(p) for p in botp]
-        rimp = [wpt(s_, t_) for (key, s_, t_) in loop]
-        rim_c = sum(rimp, Vector()) / M
-        bot_c = sum(botp, Vector()) / M
-        mid = (rim_c + bot_c) * 0.5
-        for q in range(M):
-            q2 = (q + 1) % M
-            wc = (rimp[q] + botp[q2]) * 0.5
-            mb.face((rim[q], rim[q2], bot[q2], bot[q]), sm_, [(0, 0), (1, 0), (1, 1), (0, 1)], mid - wc, False)
-        for q in range(1, M - 1):
-            mb.face((bot[0], bot[q], bot[q + 1]), sm_, [(0, 0), (1, 0), (1, 1)], A_mid - bot_c, False)
-        # wall fill between the rectangular hole and the rounded caps (no T-junctions: caps only touch the hole's inner grid verts)
-        # cap at the j end: hole corners TL (far, j), BL (near, j); arc F=(far, j+1) c1 c2 c3 N=(near, j+1)
-        F, c1, c2, c3, Nn = VX(i + 1, j + 1), rim[2 * k + 1], rim[2 * k + 2], rim[2 * k + 3], rim[0]
-        TL, BL = VX(i + 1, j), VX(i, j)
-
-        def fill(tri, sts):
-            mb.face(tri, wm, [uv_of(*x) for x in sts], A_mid - rim_c, True)
-
-        capA = loop[2 * k + 1:2 * k + 4]
-        capB = loop[k - 1:k + 2]
-        fill((TL, c1, F), [(s_hi, TH(j)), capA[0][1:], (s_hi, TH(j + 1))])
-        fill((TL, c2, c1), [(s_hi, TH(j)), capA[1][1:], capA[0][1:]])
-        fill((TL, BL, c2), [(s_hi, TH(j)), (s_lo, TH(j)), capA[1][1:]])
-        fill((BL, c3, c2), [(s_lo, TH(j)), capA[2][1:], capA[1][1:]])
-        fill((BL, Nn, c3), [(s_lo, TH(j)), (s_lo, TH(j + 1)), capA[2][1:]])
-        # cap at the j+k end: hole corners BR (near, j+k), TR (far, j+k); arc N'=(near, j+k-1) d1 d2 d3 F'=(far, j+k-1)
-        Np, d1, d2, d3, Fp = VX(i, j + k - 1), rim[k - 1], rim[k], rim[k + 1], VX(i + 1, j + k - 1)
-        BR, TRc = VX(i, j + k), VX(i + 1, j + k)
-        fill((BR, d1, Np), [(s_lo, TH(j + k)), capB[0][1:], (s_lo, TH(j + k - 1))])
-        fill((BR, d2, d1), [(s_lo, TH(j + k)), capB[1][1:], capB[0][1:]])
-        fill((BR, TRc, d2), [(s_lo, TH(j + k)), (s_hi, TH(j + k)), capB[1][1:]])
-        fill((TRc, d3, d2), [(s_hi, TH(j + k)), capB[2][1:], capB[1][1:]])
-        fill((TRc, Fp, d3), [(s_hi, TH(j + k)), (s_hi, TH(j + k - 1)), capB[2][1:]])
+    for lv in louvres:
+        if S_LIST[i0] <= lv["s"] < S_LIST[i1]:
+            louvre(mb, lv)
     shell_objs.append(mb.finish())
 print("CHECK shell chunks", [(o.name, tris(o)) for o in shell_objs], "%.0f s" % (time.time() - T0))
 
@@ -937,15 +969,37 @@ shell_objs.append(mb.finish())
 
 # ================================================================== 6. slim seam flanges + magenta neon crest; bold gold bulb rings
 ARC = (-12.0, 192.0)               # arcs stop above the rails (v2)
-FL_PROF = [(2.118, -0.10), (2.10, -0.098), (2.08, -0.085), (2.064, -0.055), (2.058, -0.02), (2.058, 0.02), (2.064, 0.055),
-           (2.08, 0.085), (2.10, 0.098), (2.118, 0.10)]
-# convex (r, z) profile: sloped front face r = 2.10 - 0.2 (z + 0.82) from the wall down to the inner face r 1.946, rounded back to the wall
-RB_PROF = [(2.12, -0.84), (2.10, -0.82), (2.04, -0.52), (1.98, -0.22), (1.96, -0.12), (1.949, -0.06), (1.946, -0.02),
-           (1.946, 0.06), (1.95, 0.11), (1.962, 0.15), (2.0, 0.185), (2.06, 0.205), (2.10, 0.212), (2.12, 0.212)]
-BULB_R = 0.095
-BULB_RZ = (2.0306, -0.6259)        # on the sloped front: cone point (2.06, -0.62) + 0.03 along its inward normal
-LIP_OUT = (2.087, -0.855, 0.024)   # magenta neon: outer edge (where the band leaves the wall) ...
-LIP_IN = (1.957, -0.11, 0.018)     # ... and the inner front edge (centre on the sloped face, half embedded)
+# slim flange: 24 cm wide (v2 28), 5 cm proud (v2 7.4), rounded crest + magenta neon line on the crest
+FL_PROF = [(2.118, -0.12), (2.10, -0.118), (2.082, -0.104), (2.066, -0.072), (2.054, -0.03), (2.052, 0.0), (2.054, 0.03),
+           (2.066, 0.072), (2.082, 0.104), (2.10, 0.118), (2.118, 0.12)]
+
+
+def ring_profile(k=0.11):
+    """convex (r, z) band profile: front bevel off the wall at z -1.0, long sloped face r = 2.05 - k (z + 0.93) toward the camera,
+    rounded into the inner face r 1.946 (>= the 1.915 m clearance), rounded back to the wall. Apparent band at ring 1 ~97-110 px."""
+    cone = lambda z: 2.05 - k * (z + 0.93)
+    pts = [(2.12, -1.02), (2.10, -1.0), (2.075, -0.97), (2.05, -0.93)] + [(round(cone(z), 4), z) for z in (-0.6, -0.3, -0.12)]
+    z_star = -0.93 + (2.05 - 1.946) / k
+    P0, P1, P2 = (cone(-0.12), -0.12), (1.946, z_star), (1.946, z_star + 0.1)
+    for t in (0.25, 0.5, 0.75, 1.0):
+        pts.append((round((1 - t) ** 2 * P0[0] + 2 * (1 - t) * t * P1[0] + t * t * P2[0], 4),
+                    round((1 - t) ** 2 * P0[1] + 2 * (1 - t) * t * P1[1] + t * t * P2[1], 4)))
+    Q0, Q1, Q2 = P2, (1.946, P2[1] + 0.17), (2.10, P2[1] + 0.17)
+    for t in (0.25, 0.5, 0.75, 1.0):
+        pts.append((round((1 - t) ** 2 * Q0[0] + 2 * (1 - t) * t * Q1[0] + t * t * Q2[0], 4),
+                    round((1 - t) ** 2 * Q0[1] + 2 * (1 - t) * t * Q1[1] + t * t * Q2[1], 4)))
+    pts.append((2.12, round(P2[1] + 0.17, 4)))
+    # convexity check: dr/dz must not decrease along the open chain
+    sl = [(pts[i + 1][0] - pts[i][0]) / (pts[i + 1][1] - pts[i][1]) for i in range(len(pts) - 2)]
+    assert all(sl[i + 1] >= sl[i] - 1e-6 for i in range(len(sl) - 1)), ("ring profile not convex", sl)
+    return pts
+
+
+RB_PROF = ring_profile()
+BULB_R = 0.095                     # v2 0.065 -> 1.46x
+BULB_RZ = (2.031, -0.885)          # sits on the outer part of the band (centre >= 1.915 + r + margin)
+LIP_OUT = (2.088, -1.03, 0.024)    # magenta neon: outer edge (where the band leaves the wall) ...
+LIP_IN = (1.952, -0.095, 0.018)    # ... and the inner front edge (on the sloped face, half embedded)
 mb_f = MB("VRD3_Seams")
 mb_r = MB("VRD3_BulbRings")
 mb_l = MB("VRD3_RingLips")
@@ -973,7 +1027,7 @@ for sk in ring_s:
     pr = proj(A)
     zc_ = pr[2]
     ring_report.append({"s": round(sk, 2), "centre_uv": [round(pr[0], 4), round(pr[1], 4)], "radius_px_ref2.0": round(R_REF * FPX / zc_, 1),
-                        "band_px_top": [round(1.946 * FPX / (zc_ - 0.07), 1), round(2.10 * FPX / (zc_ - 0.82), 1)], "bulbs": nb})
+                        "band_px_top": [round(1.946 * FPX / (zc_ + 0.06), 1), round(2.10 * FPX / (zc_ - 1.0), 1)], "bulbs": nb})
 shell_objs += [mb_f.finish(), mb_r.finish(), mb_l.finish(), mb_rb.finish()]
 print("CHECK rings", ring_report)
 
@@ -1002,47 +1056,7 @@ print("CHECK far end visible from the compare camera:", far_visible)
 
 # --- far glow: v2 wall patch where the compare view of the tunnel ends; v3 = white core rho < 0.25 (v2 0.36 -> 48 % of the area),
 # pink-lilac halo to 0.55, blue spill to 1.0; the part behind the end cap is trimmed (v2 open issue 1)
-GLOW_C, GLOW_A, GLOW_B = (0.8417, 0.3824), 52.0, 34.0
-RHOS = [0.0, 0.08, 0.16, 0.25, 0.34, 0.44, 0.55, 0.66, 0.78, 0.89, 1.0]
-CORE_RHO, HALO_RHO = 0.25, 0.55
-NA_G = 48
-
-
-def wall_point(u, v):
-    d = ray_dir(u, v)
-    t = 12.0
-    if drum_r(CAM_C + d * t) >= R_D - 0.02:
-        return None
-    while t < 140.0:
-        t2 = t + 0.4
-        if drum_r(CAM_C + d * t2) >= R_D - 0.02:
-            lo, hi = t, t2
-            for _ in range(22):
-                mid = 0.5 * (lo + hi)
-                if drum_r(CAM_C + d * mid) >= R_D - 0.02:
-                    hi = mid
-                else:
-                    lo = mid
-            return CAM_C + d * lo
-        t = t2
-    return None
-
-
 gmb = MB("VRD3_FarGlowWall")
-GRID = []
-for rho in RHOS:
-    row = []
-    for m in range(NA_G if rho > 0 else 1):
-        a = 2 * math.pi * m / NA_G
-        P = wall_point((GLOW_C[0] * 1536 + GLOW_A * rho * math.cos(a)) / 1536, (GLOW_C[1] * 864 + GLOW_B * rho * math.sin(a)) / 864)
-        if P is not None:
-            _, idx, _ = KD.find(P)
-            if P.y - TR.point(TR.S[idx]).y < 0.1:
-                P = None
-            elif TR.S[idx] > S_END - 0.3:
-                P = None
-        row.append(P)
-    GRID.append(row)
 
 
 def glow_mat(rho_mid):
@@ -1066,7 +1080,6 @@ for k in range(1, len(RHOS) - 1):
             gmb.face(q, glow_mat(0.5 * (RHOS[k] + RHOS[k + 1])), None, CAM_C - GRID[k][m], True)
     prev_v = cur_v
 glow_obj = gmb.finish()
-gpts = [p for row in GRID for p in row if p is not None]
 glow_s = sorted(TR.S[KD.find(p)[1]] for p in gpts) if gpts else [0, 0]
 print("CHECK far glow wall patch: %d points, s %.1f..%.1f, tris %d" % (len(gpts), glow_s[0], glow_s[-1], tris(glow_obj)))
 shell_objs.append(mb_st.finish())
@@ -1140,17 +1153,19 @@ for ob in shell_objs:
         clear[ob.name] = {"min_r": radial_stats(ob, 1 if len(ob.data.vertices) < 60000 else 2)[0],
                           "drum_r_v2_metric_min": round(min(drum_r(U_v(ob.matrix_world @ v.co)) for v in ob.data.vertices), 4)}
 chunk_min = min(radial_stats(ob, 7)[0] for ob in shell_objs if ob.name.startswith("VRD3_Shell_"))
-clear["VRD3_Shell_* (walls + slots)"] = {"min_r": chunk_min}
+clear["VRD3_Shell_* (walls + louvres)"] = {"min_r": chunk_min}
 print("CHECK clearances (exact axis distance, m)", clear)
 
 report = {"tag": TAG, "s0": s0, "s_end": S_END, "rings": ring_report, "ring_s": ring_s, "seams": SEAMS, "seams_v2": seams_v2,
           "zones": [[round(a, 3), m] for a, m in ZONES[:-1]] + [["inf", ZONES[-1][1]]],
           "fields": [[m, round(sc, 2), round(sh, 2), tc, th] for (m, sc, sh, tc, th) in FIELDS],
-          "slots": {"count": len(slots), "rows": len(slot_rows), "by_zone": {z: sum(1 for x in slots if x["z"] == z) for z in SLOT_ZONES},
-                    "glow_pink": sum(1 for x in slots if x["mat"].endswith("Pink")), "glow_blue": sum(1 for x in slots if x["mat"].endswith("Blue")),
-                    "in_s_lt_35": sum(1 for x in slots if S_LIST[x["i"]] < 35.0), "skipped_near_stars": skipped_star,
-                    "row_s": [round(0.5 * (lo + hi), 3) for lo, hi, _ in slot_rows], "section_A_cols_s": COLS_A,
-                    "width_along_s": SLOT_W, "depth_near_far": [D_NEAR, D_FAR], "zones_deg_k_pitch": SLOT_ZONES},
+          "louvres": {"count": len(louvres), "rows": len(lv_rows), "by_zone": {z: sum(1 for x in louvres if x["z"] == z) for z in LV_ZONES},
+                      "glow_pink": sum(1 for x in louvres if x["mat"].endswith("Pink")),
+                      "glow_blue": sum(1 for x in louvres if x["mat"].endswith("Blue")),
+                      "in_s_lt_35": sum(1 for x in louvres if x["s"] < 35.0), "skipped_near_stars": skipped_star,
+                      "skipped_on_far_glow": skipped_glow, "mouth_s_rows": [c for c, _ in lv_rows], "section_A_cols_s": COLS_A,
+                      "hood_len_s": LV_LEN_S, "height_m": [round(lv_h(16.0), 3), round(lv_h(78.0), 3)], "arch_exponent": LV_P,
+                      "zones_deg_len_gap_m": LV_ZONES, "wall_rows": len(S_LIST)},
           "ring_geometry": {"profile_r_z": RB_PROF, "bulb_r": BULB_R, "bulb_centre_r_z": BULB_RZ, "bulbs_per_360": RING_BULBS,
                             "lip_outer_r_z_tube": LIP_OUT, "lip_inner_r_z_tube": LIP_IN, "arc_deg": ARC},
           "flange_profile_r_z": FL_PROF, "stars": star_report, "clearances": clear,
