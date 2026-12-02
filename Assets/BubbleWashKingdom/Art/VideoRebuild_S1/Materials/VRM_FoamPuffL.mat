@@ -32,8 +32,8 @@ Material:
     - _FormGamma: 1.5
     - _GlintAmount: 0.1
     - _Glow: 0
-    - _HotAmount: 2
-    - _HotPow: 28
+    - _HotAmount: 3
+    - _HotPow: 20
     - _KeyWeight: 0.95
     - _RimPower: 3
     - _RimStrength: 0.04

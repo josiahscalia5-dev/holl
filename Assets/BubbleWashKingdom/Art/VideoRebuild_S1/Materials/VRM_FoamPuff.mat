@@ -36,11 +36,11 @@ Material:
     - _FormShade: 1
     - _GlintAmount: 0.1
     - _Glow: 0
-    - _HotAmount: 2
+    - _HotAmount: 3
     - _HotBoost: 0.6
     - _HotFar: 3.5
     - _HotNear: 3
-    - _HotPow: 28
+    - _HotPow: 20
     - _KeyWeight: 0.95
     - _Metallic: 0
     - _MilkAlpha: 1
