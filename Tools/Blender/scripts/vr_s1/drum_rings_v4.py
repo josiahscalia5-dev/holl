@@ -1,6 +1,6 @@
 # VR_S1 owner item A03 (P0) - DRUM RINGS V4 (lead brief 2026-12-02): telescoping lit gold bulb rings inside the drum, replacing drum v3's
 # VRD3_BulbRings / VRD3_RingLips / VRD3_RingBulbs (drum_v3.py and its FBX stay unchanged; Unity hides those three objects).
-#  a. BAND: each ring is a ~3 m long gold funnel swept along the exact bent track axis (s_ring - 1.86 .. + 1.22): skirt off the wall,
+#  a. BAND: each ring is a ~3 m long gold funnel swept along the exact bent track axis (s_ring - 2.02 .. + 1.22): neon chamfer off the wall,
 #     a camera-facing STEP (2.04 -> 1.937 m) that carries the bulbs, then a long gently sloped band (1.937 -> 1.975 m) back to the rear lip.
 #     From the locked compare camera ring 1 reads ~92-114 px at the top (approved: magenta 92-94 / band 95-109 / magenta 110-114).
 #  b. LIPS: magenta neon tubes on BOTH edges (outer in front of the step, inner at the band's rear edge), thick enough for 2-4 px at ring 1.
@@ -383,15 +383,17 @@ S_END = 95.0
 ARC = (-12.0, 192.0)                 # arcs stop above the rails (drum v3)
 GOLD, NEON, AMBER, RIBM = "VRM_Gold", "VRM_DV2_SeamNeon", "VRM_DV2_BulbAmber", "VRM_R4_Rib"
 # band profile (rho m from the axis, z m along s from the ring station; front = negative z = toward the incoming camera), one material per edge.
-BAND = [(2.13, -1.90), (2.10, -1.88), (2.075, -1.80), (2.055, -1.72), (2.045, -1.68),           # wall-buried, neon chamfer (outer lip)
-        (2.035, -1.635), (2.012, -1.612), (1.985, -1.598), (1.962, -1.585), (1.946, -1.565),    # camera-facing step (carries the bulbs)
-        (1.939, -1.53), (1.937, -1.47), (1.940, -1.0), (1.946, -0.5), (1.953, 0.0), (1.961, 0.4), # long gently sloped band
-        (1.969, 0.7), (1.975, 0.85), (1.979, 0.98), (1.995, 1.1), (2.04, 1.16), (2.10, 1.2), (2.13, 1.22)]   # rear, back to the wall
+BAND = [(2.13, -2.04), (2.10, -2.02), (2.085, -1.985), (2.06, -1.965), (2.035, -1.955),         # wall-buried, neon chamfer (outer lip)
+        (2.0, -1.945), (1.97, -1.935), (1.95, -1.92), (1.94, -1.90), (1.937, -1.85),            # camera-facing step (carries the bulbs)
+        (1.938, -1.4), (1.941, -1.0), (1.946, -0.5), (1.953, 0.0), (1.961, 0.4), (1.969, 0.7),   # long gently sloped band
+        (1.975, 0.85), (1.979, 0.98), (1.995, 1.1), (2.04, 1.16), (2.10, 1.2), (2.13, 1.22)]     # rear, back to the wall
+# r2: the front (chamfer + step + bulbs) sits at z -2.02..-1.85, in FRONT of drum v3's louvre mouths at ring -1.87 / -1.70 (r1: they hid
+# the outer lip and most of each bulb)
 BAND_M = [GOLD, NEON, NEON, NEON] + [GOLD] * (len(BAND) - 5)
-LIP_OUT = (2.05, -1.70, 0.028)       # magenta neon tube on the outer chamfer (rho, z, tube radius)
+LIP_OUT = (2.068, -1.995, 0.028)       # magenta neon tube on the outer chamfer (rho, z, tube radius)
 LIP_IN = (1.962, 1.04, 0.030)        # magenta neon tube at the band's rear (inner) edge, surface 1.932 m
-BULB_C = (2.008, -1.66)              # bulb centre (rho, z) just in front of the step
-BULB_AX = (0.095, 0.072, 0.05)       # semi-axes: around the ring, radial, toward the camera
+BULB_C = (1.997, -1.985)             # bulb centre (rho, z) just in front of the step
+BULB_AX = (0.11, 0.065, 0.045)       # semi-axes: around the ring, radial, toward the camera
 BULBS_PER_360 = [18, 24, 28, 30, 32]
 BULB_MIN = 1.93
 RIB = [(2.13, -0.09), (2.10, -0.08), (2.06, -0.068), (2.02, -0.055), (1.998, -0.035), (1.99, 0.0), (1.995, 0.04), (2.02, 0.1),
@@ -476,9 +478,9 @@ for ri, sk in enumerate(RING_S):
         pp = proj(P)
         return round(math.hypot((pp[0] - pc[0]) * 1536, (pp[1] - pc[1]) * 864), 1)
     ring_report.append({"s": sk, "centre_uv": [round(pc[0], 4), round(pc[1], 4)], "bulbs": nb, "bulbs_per_360": n360,
-                        "top_px": {"outer_chamfer": [rpx(2.045, -1.68), rpx(2.10, -1.88)],
+                        "top_px": {"outer_chamfer": [rpx(2.035, -1.955), rpx(2.10, -2.02)],
                                    "lip_out": [rpx(LIP_OUT[0] - LIP_OUT[2], LIP_OUT[1]), rpx(LIP_OUT[0] + LIP_OUT[2], LIP_OUT[1])],
-                                   "step": [rpx(1.937, -1.47), rpx(2.045, -1.68)], "band": [rpx(1.975, 0.85), rpx(1.937, -1.47)],
+                                   "step": [rpx(1.937, -1.85), rpx(2.035, -1.955)], "band": [rpx(1.975, 0.85), rpx(1.937, -1.85)],
                                    "lip_in": [rpx(LIP_IN[0] - LIP_IN[2], LIP_IN[1]), rpx(LIP_IN[0] + LIP_IN[2], LIP_IN[1])],
                                    "bulb": [rpx(BULB_C[0] - BULB_AX[1], BULB_C[1]), rpx(BULB_C[0] + BULB_AX[1], BULB_C[1])],
                                    "bulb_width_px": round(2 * BULB_AX[0] * FPX / pc[2], 1)}})
