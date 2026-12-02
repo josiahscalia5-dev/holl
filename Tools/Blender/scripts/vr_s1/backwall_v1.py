@@ -900,7 +900,7 @@ def build():
                         "zc_from_to": [round(img_uv_zc(A_)[1], 3), round(img_uv_zc(B_)[1], 3)]})
     for Qc in (Q1, Q2, Q3):                                                                          # corner machine columns
         c = Vector((Qc.x, 0.0, Qc.z))
-        cyl(mt, c + UPV * ((WALL_Y[0] + 4.06) / 2), UPV, COL_R, 4.06 - WALL_Y[0], PVI, 28, bevel=0.03)
+        cyl(mt, c + UPV * ((WALL_Y[0] + 4.06) / 2), UPV, COL_R, 4.06 - WALL_Y[0], DPI, 28, bevel=0.03)   # final: deep (approved (123,81,164))
         for (y0, y1, rr, mat) in ((1.08, 1.30, COL_R + 0.035, LII), (2.58, 2.74, COL_R + 0.03, LII), (3.88, 4.08, COL_R + 0.04, LII),
                                   (-0.25, 0.32, COL_R + 0.03, DPI), (1.62, 1.70, COL_R + 0.02, GOLD), (3.30, 3.38, COL_R + 0.02, GOLD)):
             cyl(mt, c + UPV * ((y0 + y1) / 2), UPV, rr, y1 - y0, mat, 28, bevel=0.012)
@@ -1248,8 +1248,12 @@ def export_and_patch(kit, rep):
         if src is None:
             bad.append(o.name)
             continue
-        a_ = [o.matrix_world @ v.co for v in o.data.vertices[:: max(1, len(o.data.vertices) // 50)]]
-        b_ = [src.matrix_world @ v.co for v in src.data.vertices[:: max(1, len(src.data.vertices) // 50)]]
+        st_ = max(1, len(o.data.vertices) // 50)
+        a_ = [o.matrix_world @ o.data.vertices[i].co for i in range(0, len(o.data.vertices), st_)]
+        b_ = [src.matrix_world @ src.data.vertices[i].co for i in range(0, len(src.data.vertices), st_)] if len(src.data.vertices) == len(o.data.vertices) else []
+        if not b_:
+            bad.append(o.name + " (vertex count)")
+            continue
         if max((x - y).length for x, y in zip(a_, b_)) > 1e-3:
             bad.append(o.name)
     rep["fbx_reimport_check"] = {"objects": len(new), "names": sorted(re.sub(r"\.\d{3}$", "", o.name) for o in new), "mismatch": bad}

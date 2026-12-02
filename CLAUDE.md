@@ -12,6 +12,7 @@ of one enormous magical washing machine. These instructions come only from the o
   streaks + cyan arrows through the door -> roller orientation / proportions / dense pink fibres / gold support -> soft irregular foam +
   connecting light / reflections. No tiny polish while the background differs; continue from it99 or a newer verified checkpoint; proof =
   Unity screenshot beside his approved screen + aligned overlay + real gameplay view + second 3D angle; never call the match complete early.
+  Continue text after the 12-02 06:47 stop: Captures/handoff/BWK_CONTINUE_PROMPT_it100_1202.txt (copy in Downloads).
 - OWNER 2026-12-01 ~21:50 (every account; verbatim prompt Captures/agents/_shared/OWNER_BRIEF_2150_strict_visual_match_it86.md,
   ZIP Captures/owner_uploads_1201/strict_it86_2150/): STRICT VISUAL MATCH of the opening (first 3 s). Each significant pass: locked
   1536x864 compare camera, Unity SCENERY-ONLY render (mascot hidden for comparison only) beside his scenery-only frame + aligned 50 %
