@@ -59,7 +59,8 @@ P = {"R_O": 1.746, "Z_O": 0.0, "B_O": 0.13, "Z_F": -0.13, "R_FI": 1.54, "B_I": 0
      "R_II": 1.413, "B_II": 0.035, "Z_IF": -0.065, "R_IO": 1.517, "Z_IB": 0.045}
 WATER_Y = 0.034
 BORE_Z1 = 0.75                      # current bore end (drum_v2) = start of the current throat taper
-G = 0.12                            # valley depth OUTSIDE the envelope
+G = 0.18                            # valley depth OUTSIDE the envelope (deeper than z 0.17, behind the front tier)
+G0 = 0.12                           # cavity right behind the inner tier (r 1.533 < front tier inner face 1.54 while z < 0.16)
 NT = 160
 S0 = 15.81                          # drum v3 shell start (fit_final.json)
 R_D, HAX = 2.10, 1.0
@@ -96,10 +97,10 @@ PV = {  # name: (base sRGB, metallic, roughness, emission sRGB, strength) - drum
     "VRM_Gold": ((1.0, 0.74, 0.27), 0.65, 0.3, (1.0, 0.62, 0.18), 0.85),
     "VRM_DR3_GoldDeep": ((0.95, 0.5, 0.16), 0.7, 0.28, (0.92, 0.36, 0.08), 0.75),
     "VRM_Bulb": ((1.0, 0.9, 0.7), 0.0, 0.3, (1.0, 0.86, 0.62), 9.0),
-    "VRM_DR3_RibViolet": ((0.36, 0.16, 0.6), 0.2, 0.35, (0.62, 0.3, 0.9), 0.95),
-    "VRM_DR3_RibBlueViolet": ((0.26, 0.16, 0.6), 0.2, 0.35, (0.46, 0.32, 0.92), 0.95),
-    "VRM_DR3_RibCobalt": ((0.14, 0.14, 0.5), 0.2, 0.35, (0.3, 0.34, 0.9), 0.95),
-    "VRM_DR3_ThroatWall": ((0.16, 0.04, 0.24), 0.2, 0.45, (0.42, 0.1, 0.58), 0.85),
+    "VRM_DR3_RibViolet": ((0.12, 0.04, 0.2), 0.2, 0.35, (0.58, 0.2, 0.9), 1.0),
+    "VRM_DR3_RibBlueViolet": ((0.08, 0.05, 0.2), 0.2, 0.35, (0.42, 0.26, 0.92), 1.0),
+    "VRM_DR3_RibCobalt": ((0.05, 0.06, 0.2), 0.2, 0.35, (0.24, 0.3, 0.9), 1.0),
+    "VRM_DR3_ThroatWall": ((0.06, 0.02, 0.1), 0.2, 0.45, (0.36, 0.06, 0.5), 0.85),
     "VRM_DR3_RibGlow": ((1.0, 0.3, 0.82), 0.0, 0.3, (1.0, 0.3, 0.82), 3.0),
     "VRM_DV2_Slot": ((0.05, 0.02, 0.14), 0.0, 0.6, (0.18, 0.06, 0.47), 1.0),
     "VRM_DV2_Casing": ((0.72, 0.5, 0.84), 0.0, 0.35, (0.5, 0.3, 0.65), 0.35),
@@ -354,7 +355,8 @@ def env_pts(th):
 
 def breakpoints(T):
     L1 = BORE_Z1 - P["Z_IB"]
-    return [(0.0, 0.0, "W"), (0.035, G, "W"), (0.12, G, "W"), (0.20, 0.0, "R1"), (0.40, G, "W"), (L1 - 0.08, G, "W"),
+    return [(0.0, 0.0, "W"), (0.035, G0, "W"), (0.125, G0, "W"), (0.16, G, "W"), (0.21, G, "W"), (0.30, 0.0, "R1"),
+            (0.45, G, "W"), (L1 - 0.09, G, "W"),
             (L1, 0.0, "R2"), (L1 + 0.20 * T, G, "W"), (L1 + 0.36 * T, G, "W"), (L1 + 0.46 * T, 0.0, "R3"),
             (L1 + 0.68 * T, G, "W"), (L1 + 0.86 * T, G, "W"), (L1 + T, 0.0, "R4")]
 
@@ -431,7 +433,7 @@ new_objs.append(throat_obj)
 # magenta glow lips on the three rib crests (tube surface stays >= 2 mm outside the envelope)
 mb = MB("VRDR3_RibLips")
 LIP_R = 0.014
-for crest in (3, 6, 9):
+for crest in (5, 8, 11):
     pts = []
     for th in TH:
         A, Mm, Bb = env_pts(th)
@@ -447,7 +449,7 @@ new_objs.append(lips_obj)
 mb = MB("VRDR3_Slots")
 nslot = 0
 SL_LEN, SL_W, SL_H = 0.12, 0.045, 0.012
-for (va, vb) in ((4, 5), (7, 8), (10, 11)):
+for (va, vb) in ((6, 7), (9, 10), (12, 13)):
     for k in range(64):
         th = 2 * math.pi * (k + 0.5) / 64
         A, Mm, Bb = env_pts(th)
@@ -619,9 +621,19 @@ if stars:
             oset = set(oi)
             kill = [v for v in bm.verts if (v.index in oset) != keep_orange]
             if keep_orange:
-                for v in bm.verts:
-                    if v.index in oset:
-                        v.co = B(U_v(v.co) + radial * d)
+                oc = star_rep.get("opt_c_rotate_about_wall_contact")
+                if oc:
+                    axv = tc if oc["axis"] == "axial" else circ
+                    Rm = Matrix.Rotation(math.radians(oc["deg"] + (1 if oc["deg"] > 0 else -1)), 3, axv)   # +1 deg margin
+                    for v in bm.verts:
+                        if v.index in oset:
+                            v.co = B(pw + Rm @ (U_v(v.co) - pw))
+                    star_rep["fix_applied"] = "rotate %+d deg (%s) about the wall contact point" % (oc["deg"] + (1 if oc["deg"] > 0 else -1), oc["axis"])
+                else:
+                    for v in bm.verts:
+                        if v.index in oset:
+                            v.co = B(U_v(v.co) + radial * d)
+                    star_rep["fix_applied"] = "radial push %.3f m" % d
             bmesh.ops.delete(bm, geom=kill, context="VERTS")
             bm.to_mesh(ob.data)
             bm.free()

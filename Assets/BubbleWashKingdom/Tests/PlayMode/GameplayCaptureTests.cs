@@ -326,10 +326,56 @@ namespace BubbleWash.Tests
 #endif
             float d0 = runner.Distance;
             int frames = 0, stills = 0, rearChecks = 0, rearViolations = 0;
+            // lead 5400f9d8 2026-12-02 (owner 07:30 checklist: "verify door / tunnel-star jump clearance - a successful running pass
+            // alone is not enough"): optional forced jumps BWK_PLAY_JUMPS="13.5,16,18.5" (track distances; the autopilot keeps steering)
+            // and the minimum distance between the mascot's skinned meshes (world AABB, conservative) and every scenery vertex of the
+            // renderers named BWK_PLAY_CLEAR_PREFIXES while the runner is inside BWK_PLAY_CLEAR_S="from,to" -> summary jumps /
+            // landings / maxJumpHeight / clearMin / clearMinAir + the nearest object. 0 = the AABB touches the geometry.
+            var inv = System.Globalization.CultureInfo.InvariantCulture;
+            var jumpAt = new System.Collections.Generic.List<float>();
+            foreach (var tok in Env("BWK_PLAY_JUMPS", "").Split(','))
+                if (float.TryParse(tok.Trim(), System.Globalization.NumberStyles.Float, inv, out var js)) jumpAt.Add(js);
+            jumpAt.Sort();
+            int jumpIdx = 0, jumps = 0, landings = 0; float maxJumpH = 0f;
+            System.Action onJumpC = () => jumps++, onLandC = () => landings++;
+            runner.Jumped += onJumpC; runner.Landed += onLandC;
+            var clrPrefixes = Env("BWK_PLAY_CLEAR_PREFIXES", "VRD3_,VRDR3_,VRD2_Door").Split(',');
+            var clrS = Env("BWK_PLAY_CLEAR_S", "12,26").Split(',');
+            float clrFrom = float.Parse(clrS[0], inv), clrTo = float.Parse(clrS[1], inv);
+            var clrVerts = new System.Collections.Generic.List<Vector3>(); var clrOwner = new System.Collections.Generic.List<string>();
+            int clrSkipped = 0, clrObjects = 0;
+            foreach (var mf in Object.FindObjectsByType<MeshFilter>(FindObjectsSortMode.None))
+            {
+                if (mf.sharedMesh == null || !mf.gameObject.activeInHierarchy) continue;
+                var mr = mf.GetComponent<MeshRenderer>(); if (mr == null || !mr.enabled) continue;
+                bool hit = false; foreach (var p in clrPrefixes) if (p.Length > 0 && mf.gameObject.name.StartsWith(p)) { hit = true; break; }
+                if (!hit) continue;
+                try
+                {
+                    var vs = mf.sharedMesh.vertices; if (vs == null || vs.Length == 0) { clrSkipped++; continue; }
+                    var m4 = mf.transform.localToWorldMatrix;
+                    foreach (var v in vs) { clrVerts.Add(m4.MultiplyPoint3x4(v)); clrOwner.Add(mf.gameObject.name); }
+                    clrObjects++;
+                }
+                catch (System.Exception) { clrSkipped++; }
+            }
+            var mascotSkins = runner.GetComponentsInChildren<SkinnedMeshRenderer>(false);
+            float clearMin = float.MaxValue, clearMinAir = float.MaxValue; string clearObj = "-", clearObjAir = "-";
             float realStart = Time.realtimeSinceStartup;
             while (runner.Distance < end && !gm.Celebrating && frames < 30 * 30)
             {
+                if (jumpIdx < jumpAt.Count && runner.Distance >= jumpAt[jumpIdx]) { if (runner.Grounded) runner.Jump(); jumpIdx++; }
                 yield return null;
+                if (!runner.Grounded) maxJumpH = Mathf.Max(maxJumpH, runner.Height);
+                if (clrVerts.Count > 0 && mascotSkins.Length > 0 && runner.Distance >= clrFrom && runner.Distance <= clrTo)
+                {
+                    var bb = mascotSkins[0].bounds; for (int q = 1; q < mascotSkins.Length; q++) bb.Encapsulate(mascotSkins[q].bounds);
+                    float best = float.MaxValue; int bi = 0;
+                    for (int q = 0; q < clrVerts.Count; q++) { float dq = (bb.ClosestPoint(clrVerts[q]) - clrVerts[q]).sqrMagnitude; if (dq < best) { best = dq; bi = q; } }
+                    best = Mathf.Sqrt(best);
+                    if (best < clearMin) { clearMin = best; clearObj = clrOwner[bi]; }
+                    if (!runner.Grounded && best < clearMinAir) { clearMinAir = best; clearObjAir = clrOwner[bi]; }
+                }
                 CaptureUtil.RenderHdr(cam, rt);
                 CaptureUtil.ReadBack(rt, tex);
 #if UNITY_EDITOR
@@ -352,9 +398,15 @@ namespace BubbleWash.Tests
             File.WriteAllText(Path.Combine(OutDir, name + "_summary.txt"),
                 $"scene={scenePath}\nframes={frames}\nvideoSeconds={frames / 30f:F2}\nstart={d0:F1}\nend={runner.Distance:F1}\n" +
                 $"coins={gm.items.Coins}\ngems={gm.items.Gems}\nrearChecks={rearChecks}\nrearViolations={rearViolations}\n" +
-                $"editorRenderFps={(realSeconds > 0f ? frames / realSeconds : 0f):F1} (editor batch, not a device measurement)\n");
+                $"editorRenderFps={(realSeconds > 0f ? frames / realSeconds : 0f):F1} (editor batch, not a device measurement)\n" +
+                $"jumpsRequested={jumpAt.Count}\njumps={jumps}\nlandings={landings}\nmaxJumpHeight={maxJumpH:F2}\n" +
+                $"clearCheck s {clrFrom:F1}-{clrTo:F1}: prefixes={string.Join("|", clrPrefixes)} objects={clrObjects} vertices={clrVerts.Count} skipped={clrSkipped} mascotSkins={mascotSkins.Length}\n" +
+                $"clearMin={(clearMin < float.MaxValue ? clearMin.ToString("F3", inv) : "n/a")} nearest={clearObj}\n" +
+                $"clearMinAir={(clearMinAir < float.MaxValue ? clearMinAir.ToString("F3", inv) : "n/a")} nearestAir={clearObjAir}\n");
+            runner.Jumped -= onJumpC; runner.Landed -= onLandC;
             Assert.Greater(runner.Distance, start + (end - start) * 0.8f, "mascot did not travel the segment");
             Assert.AreEqual(0, rearViolations, "camera was not behind the mascot during gameplay");
+            if (jumpAt.Count > 0) Assert.GreaterOrEqual(jumps, 1, "requested jumps (BWK_PLAY_JUMPS) never happened");
         }
     }
 }
