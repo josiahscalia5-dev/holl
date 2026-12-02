@@ -431,6 +431,9 @@ def build_console_stack(S, F, mat, rng):
     hmid = 1.6 * T
     s_l = bisect(lambda s: proj(frame_point(F, s, t_front(s) + S["back"], hmid))[0], s_lo, s_hi, S["u0"])
     s_r = bisect(lambda s: proj(frame_point(F, s, t_front(s) + S["back"], hmid))[0], s_lo, s_hi, S["u1"])
+    if S.get("min_s") is not None and s_l < S["min_s"]:       # never interpenetrate the neighbour stack in 3D
+        print("CHECK stack %s: left end moved from s %.3f to %.3f (neighbour)" % (S["name"], s_l, S["min_s"]))
+        s_l = S["min_s"]
     L = s_r - s_l
     s_c = 0.5 * (s_l + s_r)
     D = S["depth_ratio"] * T
@@ -477,6 +480,7 @@ def build_console_stack(S, F, mat, rng):
             h = (v.co - O).dot(n)
             if h < -0.002:
                 v.co += n * (-h - 0.002)
+    S["_s_r"] = s_r
     info = dict(name=S["name"], L=round(L, 4), D=round(D, 4), T=round(T, 4), s_c=round(s_c, 4), t_c=round(t_c, 4),
                 O=[round(v, 4) for v in O], u_check=[round(proj(frame_point(F, s_l, t_front(s_l) + S["back"], hmid))[0], 4),
                                                     round(proj(frame_point(F, s_r, t_front(s_r) + S["back"], hmid))[0], 4)],
@@ -635,7 +639,9 @@ def main():
     stacks_info = []
     all_objs = []
     tri = {}
-    for S in STACKS:
+    for i, S in enumerate(STACKS):
+        if i > 0:
+            S["min_s"] = STACKS[i - 1]["_s_r"] + 0.12
         objs, datas, specs, planes, T, R, info = build_console_stack(S, F, mat, rng)
         bake_colours(objs, datas, specs, planes, T, rng)
         for ob in objs:
