@@ -27,7 +27,7 @@ Material:
     m_Floats:
     - _BumpScale: 0.6
     - _BumpStrength: 0.5
-    - _Glow: 0.03
+    - _Glow: 0.08
     - _KnitSoft: 0
     - _Metallic: 0
     - _Mode: 4
@@ -44,10 +44,10 @@ Material:
     - _Wrap: 0.5
     - _YarnRelief: 0
     m_Colors:
-    - _ColorA: {r: 0.82, g: 0.4, b: 0.6, a: 1}
+    - _ColorA: {r: 0.96, g: 0.58, b: 0.76, a: 1}
     - _ColorB: {r: 0.78, g: 0.8, b: 1, a: 1}
     - _ColorC: {r: 0.54999995, g: 0.29999998, b: 0.85, a: 1}
     - _FuzzColor: {r: 1, g: 0.92, b: 1, a: 1}
-    - _ShadowColor: {r: 0.6, g: 0.25, b: 0.42, a: 1}
+    - _ShadowColor: {r: 0.72, g: 0.36, b: 0.56, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
