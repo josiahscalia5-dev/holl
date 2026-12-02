@@ -11,6 +11,7 @@ from mathutils import Vector, Matrix
 from mathutils.bvhtree import BVHTree
 
 T0 = time.time()
+bpy.ops.wm.read_factory_settings(use_empty=True)      # no default cube / light / camera in previews
 ROOT = "C:/Users/josia/thanksgiving"
 FBX_DIR = ROOT + "/Assets/BubbleWashKingdom/Art/VideoRebuild_S1/DrumV2"
 CAP = ROOT + "/Captures/vr_s1/drum_v2"
@@ -18,6 +19,7 @@ LAYOUT = ROOT + "/Captures/step1_1130/layout/v5/layout.json"
 EXPORT = os.environ.get("DRUMV2_EXPORT", "1") == "1"
 TAG = os.environ.get("DRUMV2_TAG", "v1")
 VIEW2 = os.environ.get("DRUMV2_VIEW2", "1") == "1"
+CHECKS = os.environ.get("DRUMV2_CHECKS", "1") == "1"     # occluder check against the kept study FBX (read-only import)
 os.makedirs(CAP, exist_ok=True)
 
 
@@ -147,14 +149,14 @@ PV = {  # name: (base rgb, metallic, roughness, emission rgb, emission strength)
     "VRM_Gold": ((1.0, 0.66, 0.24), 1.0, 0.2, (1.0, 0.55, 0.15), 0.55),
     "VRM_Bulb": ((1.0, 0.9, 0.7), 0.0, 0.3, (1.0, 0.86, 0.62), 9.0),
     "VRM_DV2_BulbAmber": ((1.0, 0.6, 0.2), 0.0, 0.3, (1.0, 0.58, 0.16), 9.0),
-    "VRM_DV2_Gasket": ((0.78, 0.6, 0.95), 0.0, 0.25, (0.55, 0.38, 0.8), 0.45),
-    "VRM_DV2_Step": ((0.3, 0.1, 0.55), 0.2, 0.35, (0.22, 0.06, 0.45), 0.45),
-    "VRM_DV2_Casing": ((0.8, 0.64, 0.96), 0.0, 0.3, (0.6, 0.45, 0.85), 0.45),
-    "VRM_DV2_WallViolet": ((0.46, 0.12, 0.8), 0.3, 0.4, (0.44, 0.1, 0.78), 0.55),
-    "VRM_DV2_WallPurple": ((0.36, 0.12, 0.82), 0.3, 0.4, (0.34, 0.1, 0.82), 0.55),
-    "VRM_DV2_WallIndigo": ((0.24, 0.17, 0.88), 0.3, 0.4, (0.22, 0.16, 0.9), 0.6),
-    "VRM_DV2_WallCobalt": ((0.12, 0.26, 0.98), 0.3, 0.4, (0.12, 0.28, 1.0), 0.7),
-    "VRM_DV2_Flange": ((0.66, 0.42, 0.98), 0.2, 0.3, (0.6, 0.32, 0.95), 0.8),
+    "VRM_DV2_Gasket": ((0.78, 0.6, 0.95), 0.0, 0.25, (0.6, 0.42, 0.85), 1.0),
+    "VRM_DV2_Step": ((0.3, 0.1, 0.55), 0.2, 0.35, (0.36, 0.1, 0.66), 1.2),
+    "VRM_DV2_Casing": ((0.8, 0.64, 0.96), 0.0, 0.3, (0.6, 0.45, 0.85), 0.8),
+    "VRM_DV2_WallViolet": ((0.5, 0.16, 0.82), 0.3, 0.4, (0.55, 0.12, 0.85), 1.6),
+    "VRM_DV2_WallPurple": ((0.38, 0.14, 0.85), 0.3, 0.4, (0.4, 0.12, 0.88), 1.6),
+    "VRM_DV2_WallIndigo": ((0.24, 0.17, 0.88), 0.3, 0.4, (0.24, 0.18, 0.92), 1.7),
+    "VRM_DV2_WallCobalt": ((0.12, 0.26, 0.98), 0.3, 0.4, (0.14, 0.32, 1.0), 1.8),
+    "VRM_DV2_Flange": ((0.66, 0.42, 0.98), 0.2, 0.3, (0.66, 0.36, 0.98), 1.6),
     "VRM_DV2_SeamNeon": ((0.92, 0.32, 1.0), 0.0, 0.3, (0.95, 0.3, 1.0), 6.0),
     "VRM_DV2_Slot": ((0.04, 0.015, 0.1), 0.0, 0.6, (0.03, 0.01, 0.08), 0.3),
     "VRM_DV2_SlotGlowPink": ((1.0, 0.35, 0.85), 0.0, 0.4, (1.0, 0.3, 0.85), 4.0),
@@ -164,8 +166,13 @@ PV = {  # name: (base rgb, metallic, roughness, emission rgb, emission strength)
     "VRM_DV2_StarOrange": ((1.0, 0.6, 0.1), 0.0, 0.3, (1.0, 0.55, 0.06), 12.0),
     "VRM_DV2_FarGlow": ((1.0, 0.9, 0.98), 0.0, 0.3, (1.0, 0.88, 0.98), 10.0),
     "VRM_DV2_FarHalo": ((0.8, 0.58, 1.0), 0.0, 0.3, (0.8, 0.55, 1.0), 3.5),
-    "VRM_DV2_EndCap": ((0.25, 0.2, 0.6), 0.0, 0.5, (0.3, 0.25, 0.75), 1.0),
+    "VRM_DV2_EndCap": ((0.25, 0.2, 0.6), 0.0, 0.5, (0.36, 0.3, 0.85), 1.6),
 }
+
+
+def s2l(c):
+    """sRGB 0-1 -> linear (the PV colours are written as sRGB, like the Unity colours in unity_patch.json)."""
+    return tuple(x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c)
 
 
 def make_materials():
@@ -175,11 +182,16 @@ def make_materials():
             m.use_nodes = True
         except Exception:
             pass
-        bsdf = m.node_tree.nodes.get("Principled BSDF")
-        bsdf.inputs["Base Color"].default_value = (*base, 1.0)
+        nt = m.node_tree
+        for nd in list(nt.nodes):
+            nt.nodes.remove(nd)
+        out = nt.nodes.new("ShaderNodeOutputMaterial")
+        bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
+        nt.links.new(bsdf.outputs[0], out.inputs[0])
+        bsdf.inputs["Base Color"].default_value = (*s2l(base), 1.0)
         bsdf.inputs["Metallic"].default_value = met
         bsdf.inputs["Roughness"].default_value = rough
-        bsdf.inputs["Emission Color"].default_value = (*em, 1.0)
+        bsdf.inputs["Emission Color"].default_value = (*s2l(em), 1.0)
         bsdf.inputs["Emission Strength"].default_value = es
         m.diffuse_color = (*base, 1.0)
 
@@ -318,13 +330,20 @@ def tube_path(mb, pts, radius, m, normals=None, closed=False, sides=10, caps=Tru
     """circular tube along a polyline of Unity points; normals = optional reference vectors per point."""
     n = len(pts)
     rings = []
+    a_prev = None
     for i in range(n):
         if closed:
             t = (pts[(i + 1) % n] - pts[i - 1]).normalized()
         else:
             t = (pts[min(n - 1, i + 1)] - pts[max(0, i - 1)]).normalized()
-        ref = normals[i] if normals else (UPV if abs(t.y) < 0.9 else Vector((1, 0, 0)))
+        if normals:
+            ref = normals[i]
+        elif a_prev is None:
+            ref = UPV if abs(t.y) < 0.9 else Vector((1, 0, 0))
+        else:
+            ref = a_prev                        # parallel transport: no twist where the pipe turns vertical
         a = (ref - t * ref.dot(t)).normalized()
+        a_prev = a
         b = t.cross(a).normalized()
         rings.append([pts[i] + (a * math.cos(2 * math.pi * k / sides) + b * math.sin(2 * math.pi * k / sides)) * radius
                       for k in range(sides)])
@@ -423,12 +442,12 @@ for k in range(N_BULB):
     Q = PD + er * RM
     if Q.y < 0.15:                      # below the water: no bulb
         continue
-    disc_cyl(mb, Q - ND * (AT - 0.015), ND, 0.13, 0.07, GOLD, 24)          # socket cup on the front of the tube
-    bulb_pts.append(Q - ND * (AT + 0.03))
+    disc_cyl(mb, Q - ND * (AT - 0.015), ND, 0.105, 0.07, GOLD, 24)         # socket cup on the front of the tube
+    bulb_pts.append(Q - ND * (AT + 0.025))
 door_objs.append(mb.finish())
 mb = MB("VRD2_DoorBulbs")
-for c in bulb_pts:
-    sphere(mb, c, 0.1, BULB, scale=(1, 1, 0.8), basis=(E1, E2, ND), nu=16, nv=10)
+for c in bulb_pts:                     # approved bulbs ~20-22 px across at the door depth -> r ~0.08 m
+    sphere(mb, c, 0.08, BULB, scale=(1, 1, 0.8), basis=(E1, E2, ND), nu=16, nv=10)
 door_objs.append(mb.finish())
 
 # --- layered lip: lavender gasket torus, darker violet bore (step)
@@ -581,11 +600,12 @@ for s in S_LIST:
     RINGPTS.append((A, t, r, [A + (r * math.cos(th) + UPV * math.sin(th)) * R_D for th in THETA[:-1]],
                     [A + (r * math.cos(th) + UPV * math.sin(th)) * (R_D + SLOT_DEPTH) for th in THETA[:-1]]))
 
-CHUNKS = [s0, 26.0, 40.0, 56.0, 72.0, S_END + 0.01]
+CHUNKS = [s0, 26.0, 40.0, 56.0, 72.0]
+# consecutive row ranges (no shared rows between chunks -> no duplicated faces)
+CH_IDX = [0] + [min(i for i, s in enumerate(S_LIST) if s >= c - 1e-6) for c in CHUNKS[1:]] + [len(S_LIST) - 1]
 shell_objs = []
-for ci in range(len(CHUNKS) - 1):
-    i0 = max(i for i, s in enumerate(S_LIST) if s <= CHUNKS[ci] + 1e-6)
-    i1 = min(i for i, s in enumerate(S_LIST) if s >= CHUNKS[ci + 1] - 1e-6) if CHUNKS[ci + 1] <= S_END else len(S_LIST) - 1
+for ci in range(len(CH_IDX) - 1):
+    i0, i1 = CH_IDX[ci], CH_IDX[ci + 1]
     mb = MB("VRD2_Shell_%d" % ci)
     VV = {}
 
@@ -655,14 +675,14 @@ for sk in seams:
     is_ring = any(abs(sk - x) < 1e-3 for x in ring_s)
     if is_ring:
         torus(mb_r, A - t * 0.02, r, UPV, t, R_RING, 0.06, GOLD, nphi=128, nbeta=12, arc=ARC)
-        nb = 18
+        nb = 36                          # approved rings read as rows of many small bulbs (every 10 deg)
         for q in range(nb):
             th = 2 * math.pi * (q + 0.5) / nb
             thd = math.degrees(th) % 360
             if not (thd <= ARC[1] - 4 or thd >= 360 + ARC[0] + 4):
                 continue
             er = r * math.cos(th) + UPV * math.sin(th)
-            sphere(mb_rb, A + er * R_RING - t * 0.09, 0.085, "VRM_DV2_BulbAmber", basis=(r, UPV, t), nu=12, nv=8)
+            sphere(mb_rb, A + er * R_RING - t * 0.08, 0.065, "VRM_DV2_BulbAmber", basis=(r, UPV, t), nu=10, nv=6)
         pr = proj(A)
         ring_report.append({"s": round(sk, 2), "centre_uv": [round(pr[0], 4), round(pr[1], 4)], "radius_px": round(R_RING * FPX / pr[2], 1)})
     else:
@@ -822,13 +842,6 @@ h = PD.y - 0.034
 report["door"]["opening_half_width_at_water_m"] = round(math.sqrt(max(0.0, (RM - AT) ** 2 - h * h)), 3)
 pc_, tc_, rc_ = TR.frame(s_door)
 report["door"]["centre_lateral_vs_track_m"] = round((PD - pc_).dot(rc_), 3)
-minr = 9.0
-for ob in shell_objs:
-    if ob.name.startswith("VRD2_Shell_") or ob.name in ("VRD2_Seams",):
-        for vtx in ob.data.vertices[::7]:
-            P = U_of(vtx.co)
-            sp = TR.frame(min(S_END, max(0.0, 0.0)))
-        break
 # exact keep-out check on the wall rings (analytic: every shell vertex sits at R_D or R_D + depth from the axis)
 report["drum"] = {"R": R_D, "axis_height": HAX, "s0": round(s0, 2), "s_end": S_END, "seams": seams, "rings": ring_report,
                   "slots": len(slots), "wall_clear_of_keepout_m": round(R_D - 1.6, 3),
@@ -843,6 +856,12 @@ report["machine"] = {"medallion_world": [round(c, 3) for c in MC], "medallion_r"
 report["tris"] = {ob.name: tris(ob) for ob in all_objs}
 report["tris_total"] = sum(report["tris"].values())
 print("CHECK tris total", report["tris_total"], report["tris"])
+report["post_top_proj"] = [round(c, 4) for c in proj(pc + UPV * 2.64)[:2]]
+report["post_pipe_top_proj"] = [round(c, 4) for c in proj(pc + UPV * 3.9)[:2]]
+report["column_top_proj_v"] = round(proj(Vector((cc.x, COL_Y1, cc.z)) - E1 * COL_R)[1], 4)
+report["seam_px_radius"] = [[round(sk, 2), round(R_D * FPX / proj(axis(sk)[0])[2], 1)] for sk in seams]
+with open(CAP + "/fit_%s.json" % TAG, "w", encoding="utf-8") as f:
+    json.dump(report, f, indent=1)
 
 # ================================================================== 6. matched-camera EEVEE preview (asset group only, dark violet world)
 scene = bpy.context.scene
@@ -858,14 +877,17 @@ except Exception:
     pass
 scene.view_settings.view_transform = "Standard"
 world = bpy.data.worlds.new("DV2_World")
+scene.world = world
 try:
     world.use_nodes = True
 except Exception:
     pass
-bg = next(n for n in world.node_tree.nodes if n.type == "BACKGROUND")
+wnt = world.node_tree
+bg = next((n for n in wnt.nodes if n.type == "BACKGROUND"), None) or wnt.nodes.new("ShaderNodeBackground")
+wout = next((n for n in wnt.nodes if n.type == "OUTPUT_WORLD"), None) or wnt.nodes.new("ShaderNodeOutputWorld")
+wnt.links.new(bg.outputs[0], wout.inputs[0])
 bg.inputs[0].default_value = (0.05, 0.025, 0.1, 1.0)
 bg.inputs[1].default_value = 1.0
-scene.world = world
 
 
 def add_light(name, pu, energy, color, radius=0.3):
@@ -959,6 +981,64 @@ if EXPORT:
     export(door_objs, "VR_DrumV2_Door.fbx")
     export(shell_objs, "VR_DrumV2_Shell.fbx")
     export([mach_obj], "VR_DrumV2_RightMachine.fbx")
+print("TIME after export %.0f s" % (time.time() - T0))
+
+# ================================================================== 8. occluder check (read-only import of the kept study FBX, study transform)
+# Which kept objects would sit INSIDE the new drum air volume (above the water zone), inside the door casing ring, or inside the
+# right machine column -> candidates for hide_prefixes / hide_exact in unity_patch.json.
+if CHECKS:
+    from mathutils.kdtree import KDTree
+    ART = ROOT + "/Assets/BubbleWashKingdom/Art/VideoRebuild_S1"
+    SYAW = math.radians(154.8085)
+    SS, ST = 0.37, (2.2306, 0.0342, 7.8895)
+
+    def Wst(bv):
+        ux, uy, uz = -bv.x * SS, bv.z * SS, -bv.y * SS
+        c, s_ = math.cos(SYAW), math.sin(SYAW)
+        return Vector((ux * c + uz * s_ + ST[0], uy + ST[1], -ux * s_ + uz * c + ST[2]))
+
+    kd = KDTree(len(TR.P))
+    for i, p in enumerate(TR.P):
+        kd.insert(p, i)
+    kd.balance()
+    occl = []
+    for fname in ("VRS_Flume.fbx", "VRS_Hall.fbx", "VRS_Console.fbx", "VRS_Roller.fbx", "VRS_FoamBubbles.fbx", "VRS_Medallions.fbx"):
+        before = set(bpy.data.objects.keys())
+        try:
+            bpy.ops.import_scene.fbx(filepath=ART + "/OpeningStudy_v2/" + fname)
+        except Exception as ex:
+            print("CHECK import failed", fname, ex)
+            continue
+        for o in [o for o in bpy.data.objects if o.name not in before]:
+            if o.type != "MESH" or not o.data.vertices:
+                continue
+            mw, vs = o.matrix_world, o.data.vertices
+            step = max(1, len(vs) // 300)
+            Ps = [Wst(mw @ vs[k].co) for k in range(0, len(vs), step)]
+            cnt = {"drum": 0, "door": 0, "machine": 0}
+            for P in Ps:
+                _, idx, _ = kd.find(P)
+                s = TR.S[idx]
+                if s0 + 0.3 < s < S_END:
+                    A, t, r = axis(s)
+                    d = P - A
+                    d = d - t * d.dot(t)
+                    if d.length < R_D - 0.05 and P.y - TR.point(s).y > 0.3:
+                        cnt["drum"] += 1
+                z = (P - PD).dot(ND)
+                if -0.4 < z < 1.2:
+                    rr = ((P - PD) - ND * z).length
+                    if R_IN - 0.05 < rr < CAS_R1 + 0.25 and P.y > 0.3:
+                        cnt["door"] += 1
+                if math.hypot(P.x - cc.x, P.z - cc.z) < COL_R + 0.25 and COL_Y0 - 0.2 < P.y < COL_Y1 + 0.6:
+                    cnt["machine"] += 1
+            if any(cnt.values()):
+                mn = [round(min(P[k] for P in Ps), 2) for k in range(3)]
+                mx = [round(max(P[k] for P in Ps), 2) for k in range(3)]
+                occl.append({"fbx": fname, "name": o.name, "samples": len(Ps), **cnt, "min": mn, "max": mx})
+                print("CHECK occluder", fname, o.name, cnt, "of", len(Ps), "min", mn, "max", mx)
+    report["occluders"] = occl
+    print("TIME after checks %.0f s" % (time.time() - T0))
 
 with open(CAP + "/fit_%s.json" % TAG, "w", encoding="utf-8") as f:
     json.dump(report, f, indent=1)
