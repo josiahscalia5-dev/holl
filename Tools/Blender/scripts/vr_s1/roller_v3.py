@@ -46,9 +46,9 @@ FIT_PATH = os.environ.get("RV3_FIT", CAP + "/tools/fit_p0.json")
 # colours (root -> body -> lighter tip x soft whole-brush light), exported sRGB for Unity BWK/VRBaked; band edges clamped straight.
 # Defaults below = b7 (b6 = work_roller_v3_b6_backup.py).
 # SW / FM / CONV / SPLAY / SPT below are b5 leftovers (unused by the b6 locks; b5 = work_roller_v3_b5_backup.py).
-N_FACE = int(os.environ.get("RV3_FACE", "6000"))
-N_SIDE = int(os.environ.get("RV3_SIDE", "22000"))
-N_FAR = int(os.environ.get("RV3_FAR", "1200"))
+N_FACE = int(os.environ.get("RV3_FACE", "12000"))
+N_SIDE = int(os.environ.get("RV3_SIDE", "31000"))
+N_FAR = int(os.environ.get("RV3_FAR", "2500"))
 SPT = 1
 SW = float(os.environ.get("RV3_SW", "0.0135"))            # strand ring radius (b4 0.0108-0.0112)
 FM = float(os.environ.get("RV3_FM", "0.70"))              # widest ring at FM of the length (b4 0.40-0.42)
@@ -56,7 +56,7 @@ CONV = tuple(json.loads(os.environ.get("RV3_CONV", "[0.82, 1.0]")))   # tip offs
 SPLAY = float(os.environ.get("RV3_SPLAY", "0.0"))          # stray splay strands (b4 0.06)
 UND = float(os.environ.get("RV3_UND", "0.60"))
 RC = float(os.environ.get("RV3_RC", "0.50"))
-TIPS = float(os.environ.get("RV3_TIP", "1.0"))
+TIPS = float(os.environ.get("RV3_TIP", "1.025"))
 nrng = np.random.default_rng(1202)
 os.makedirs(WORK, exist_ok=True)
 
@@ -175,7 +175,7 @@ def _c(*v):
 
 
 _PK = {"root": _c(215, 60, 140), "mid": _c(250, 110, 180), "tip": _c(255, 185, 220), "under": _c(215, 60, 140)}
-_WH = {"root": _c(205, 185, 225), "mid": _c(250, 235, 248), "tip": _c(255, 248, 255), "under": _c(205, 185, 225)}
+_WH = {"root": _c(205, 185, 225), "mid": _c(246, 226, 248), "tip": _c(253, 244, 255), "under": _c(205, 185, 225)}   # mid a touch lavender (b7c S.07 vs approved .16)
 _CY = {"root": _c(60, 160, 200), "mid": _c(110, 205, 230), "tip": _c(185, 238, 245), "under": _c(60, 160, 200)}
 BCOL = [_PK, _WH, _CY, _WH, _PK]
 
@@ -406,7 +406,7 @@ for nm in ("P", "W", "C"):
     und.mi(BAND_MAT[nm])
 UPLATE = 0.034
 und_prof = [(0.0, TB + UPLATE + 0.01), (0.90 * RD, TB + UPLATE)]
-r_rim = UND * RK[0]
+r_rim = float(os.environ.get("RV3_FPLATE", "0.92")) * RK[0]          # b7: face plate backs the whole fan
 for k in range(1, 11):
     rr = 0.90 * RD + (r_rim - 0.90 * RD) * k / 10
     und_prof.append((rr, float(face_t(rr)) + UPLATE))
@@ -454,19 +454,21 @@ def under_cols(me):
 # b6 final (b6a = LK 6, rings [.40 .72 .88 .96] x [.70 1 .78 .42], r .034 / .019 / .030, 800 / 2500 / 240 locks, UND .88, PNB .68 read as
 # lumpy popcorn domes): thinner, longer-exposed 5-sided locks with 3 rings (17 verts / 30 tris) -> more of them for the same budget
 LK = int(os.environ.get("RV3_LK", "3"))
-LS = np.array(json.loads(os.environ.get("RV3_LS", "[0.30]")), float)     # ring positions along the lock
+LS = np.array(json.loads(os.environ.get("RV3_LS", "[0.18]")), float)     # ring positions along the lock
 LR = np.array(json.loads(os.environ.get("RV3_LR", "[1.00]")), float)     # ring radius factors (rounded tip)
-LW = float(os.environ.get("RV3_LW", "0.0095"))            # side lock radius at the widest ring (m)
+LW = float(os.environ.get("RV3_LW", "0.0100"))            # side lock radius at the widest ring (m)
 LWW = float(os.environ.get("RV3_LWW", "0.0085"))          # white-band lock radius (narrow rings stay clean)
 LWF = float(os.environ.get("RV3_LWF", "0.0095"))          # near-face lock radius (flattened across the face, RV3_FFLAT)
 FFLAT = float(os.environ.get("RV3_FFLAT", "0.75"))
 CURL = tuple(json.loads(os.environ.get("RV3_CURL", "[0.0, 0.015]")))   # tip curl offset / lock length
 PNB = float(os.environ.get("RV3_PNB", "1.0"))           # proxy-normal weight (rest = the lock's own ring normal)
-VJ = float(os.environ.get("RV3_VJ", "0.04"))
+VJ = float(os.environ.get("RV3_VJ", "0.02"))
 CLUMP = (3, 5)                                           # b7 bristles per clump
-CL_R = float(os.environ.get("RV3_CLR", "0.011"))         # clump root spread (m)
+CL_R = float(os.environ.get("RV3_CLR", "0.008"))         # clump root spread (m)
 CL_TILT = math.radians(6.0)                              # +- tilt per bristle
-RING_MIX = float(os.environ.get("RV3_RMIX", "0.45"))     # widest-ring colour = root -> body mix (area-weighted visible ~ body)             # per-lock value spread (+-)
+RING_MIX = float(os.environ.get("RV3_RMIX", "0.50"))     # widest-ring colour = root -> body mix
+TIP_MIX = float(os.environ.get("RV3_TMIX", "0.30"))      # tip vertex = body -> tip mix (b7b: the dense outer layer = tips read pastel)
+CLV = (0.92, 1.06)                                       # per-clump value (coherent clumps)             # per-lock value spread (+-)
 EDGE_SPL = float(os.environ.get("RV3_ESPL", "0.04"))     # tilt of pink / cyan locks toward a white ring (b5 0.16)
 UVS = 0.25                                               # coherent UV scale (BWK/Soft noise x40 -> ~10 cm cells)
 NV_LOCK = 2 + len(LS) * LK
@@ -514,11 +516,16 @@ def lock_colours(band_t, root_mix=0.0):
 
 def clumps(n_target):
     """b7: clump index per bristle (clumps of CLUMP[0]..CLUMP[1] bristles, ~n_target / 4 clumps)"""
-    nc = int(math.ceil(n_target / 4.0)) + 4
+    nc = int(math.ceil(n_target / 3.0)) + 4
     sz = nrng.integers(CLUMP[0], CLUMP[1] + 1, nc)
     idx = np.repeat(np.arange(nc), sz)[:n_target]
     assert len(idx) == n_target, (len(idx), n_target)
     return idx
+
+
+def clump_shade(ci, cr, cm, ct):
+    f = nrng.uniform(CLV[0], CLV[1], int(ci.max()) + 1)[ci][:, None]
+    return np.clip(cr * f, 0, 1), np.clip(cm * f, 0, 1), np.clip(ct * f, 0, 1)
 
 
 def clump_jitter(Pr, Dd):
@@ -538,9 +545,11 @@ BOUNCE = np.array([0.10, 0.02, 0.13])
 
 def bake_light(cols, nrmls):
     d = np.clip(((nrmls @ KEYL) + 0.5) / 1.5, 0, 1)
-    f = 0.80 + 0.32 * d
+    f = 0.84 + 0.34 * d                                       # b7c read ~7 % dark (V .87 vs approved .94)
     up = np.clip(-(nrmls @ UP), 0, 1)
-    return np.clip(cols * f[:, None] + BOUNCE[None] * up[:, None], 0, 1)
+    c = np.clip(cols * f[:, None] + BOUNCE[None] * up[:, None], 0, 1)
+    sheen = 0.28 * np.clip(nrmls @ KEYL, 0, 1)[:, None] ** 2   # lit upper-left tips go pastel like the approved top (S .34)
+    return np.clip(c + (1 - c) * sheen, 0, 1)
 
 
 SS = {"Face": LockSet(), "Body": LockSet(), "Far": LockSet()}
@@ -564,7 +573,8 @@ Lt = np.linalg.norm(vec, axis=1); Dd = vec / Lt[:, None]
 Pr, Dd = clump_jitter(Pr, Dd)
 tip, q, cu, wv = lock_params(Pr, Dd, Lt, LWF, q=tang * nrng.choice([-1.0, 1.0], nf)[:, None])
 band_t = np.zeros(nf, int)
-cr, cm, ct = lock_colours(band_t, root_mix=0.45)
+cr, cm, ct = lock_colours(band_t, root_mix=0.25)
+cr, cm, ct = clump_shade(_ci, cr, cm, ct)
 pn = nrm_rows(-A[None] * 0.92 + radial * 0.22 + UP[None] * 0.12)    # face proxy normal (flatter + slightly up)
 SS["Face"].add(root=Pr, tip=tip, w=wv, flat=FFLAT, fax=np.repeat(A[None], nf, 0), band=band_t, cr=cr, cm=cm, ct=ct, pn=pn, q=q, curl=cu)
 
@@ -629,6 +639,7 @@ for bi in range(5):
         _arr += A[None] * (np.clip(_t, e_lo, e_hi) - _t)[:, None]
     band_t = np.full(n, bi)
     cr, cm, ct = lock_colours(band_t)
+    cr, cm, ct = clump_shade(_ci, cr, cm, ct)
     dt = 0.004                                                   # proxy normal = outward normal of the rounded band disc
     slope = (profile(np.clip(tr + dt, EDG[0], EDG[5] - 1e-5))[0] - profile(np.clip(tr - dt, EDG[0], EDG[5] - 1e-5))[0]) / (2 * dt)
     pnt = nrm_rows(radial - A[None] * np.clip(slope, -2.5, 2.5)[:, None] * 0.8)
@@ -651,6 +662,7 @@ Pr, Dd = clump_jitter(Pr, Dd)
 tip, q, cu, wv = lock_params(Pr, Dd, Lt, LW)
 band_t = np.full(n, 4)
 cr, cm, ct = lock_colours(band_t)
+cr, cm, ct = clump_shade(_ci, cr, cm, ct)
 pn = nrm_rows(A[None] * 0.75 + radial * 0.55)
 SS["Far"].add(root=Pr, tip=tip, w=wv, flat=1.0, fax=np.repeat(E1[None], n, 0), band=band_t, cr=cr, cm=cm, ct=ct, pn=pn, q=q, curl=cu)
 
@@ -663,7 +675,7 @@ def ring_mix(s):
     return (0, (s / SMID) ** 0.7) if s <= SMID else (1, (s - SMID) / (1 - SMID))
 
 
-def build_locks(name, d):
+def build_locks(name, d, noroot=False):
     """vectorized soft locks -> one mesh (Unity-space CCW-outward faces reversed for the reflecting B())"""
     root, tip, w, q, cu, flat = d["root"], d["tip"], d["w"], d["q"], d["curl"], d["flat"]
     n = len(root); NR = len(LS)
@@ -696,7 +708,7 @@ def build_locks(name, d):
             VC[:, 1 + j * LK + k] = rc
     V[:, -1] = tip + q * cu[:, None]
     NV[:, -1] = pn if PNB >= 1.0 else nrm_rows(0.6 * pn + 0.4 * dirv)
-    VC[:, -1] = ct
+    VC[:, -1] = cm + (ct - cm) * TIP_MIX
     VC = srgb2lin(bake_light(VC.reshape(-1, 3), NV.reshape(-1, 3))).reshape(n, NVL, 3)
     LOCK_PTS.append(V.reshape(-1, 3).copy())
     # faces (local): root cone, ring quads, tip cone
@@ -714,6 +726,9 @@ def build_locks(name, d):
         k1 = (k + 1) % LK
         loc.append((1 + (NR - 1) * LK + k, 1 + (NR - 1) * LK + k1, NVL - 1))
     loc = np.array(loc)
+    if noroot:                                   # b7 side bristles: root cone hidden in the undercoat -> dropped (3 tris / 4 verts each)
+        loc = loc[LK:] - 1
+        V = V[:, 1:]; NV = NV[:, 1:]; VC = VC[:, 1:]; NVL -= 1
     TPL = len(loc)
     Fa = ((np.arange(n) * NVL)[:, None, None] + loc[None]).reshape(-1, 3)[:, ::-1]      # reversed for Blender
     o = np.array(B(H))
@@ -765,13 +780,13 @@ fib_count = 0
 for key, nm in (("Body", "VR_RollerV3_Brush_FibresBody"), ("Face", "VR_RollerV3_Brush_FibresFace"), ("Far", "VR_RollerV3_Brush_FibresFar")):
     d = SS[key].cat()
     nlk = len(d["root"])
-    nsp = max(2 if key == "Body" else 1, int(math.ceil(nlk * NV_LOCK / 60000)))   # 60,000 verts per mesh (16-bit indices)
+    nsp = max(2 if key == "Body" else 1, int(math.ceil(nlk * (NV_LOCK - (1 if key == "Body" else 0)) / 64000)))   # 64,000 verts per mesh (16-bit indices)
     assert key == "Body" or nsp == 1, (key, nsp)
     assert nsp <= 2, (key, nsp)                                                       # same object names as b5
     per = int(math.ceil(nlk / nsp))
     for i in range(nsp):
         sub = {k: v[i * per:(i + 1) * per] for k, v in d.items()}
-        fib_objs.append(build_locks(nm + ("" if i == 0 else "_%d" % (i + 1)), sub))
+        fib_objs.append(build_locks(nm + ("" if i == 0 else "_%d" % (i + 1)), sub, noroot=(key == "Body")))
     fib_count += nlk
 
 # envelope check (side locks): every lock vertex radius / band profile radius at its axial position
