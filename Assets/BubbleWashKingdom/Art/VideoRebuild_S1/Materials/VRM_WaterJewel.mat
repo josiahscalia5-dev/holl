@@ -26,8 +26,8 @@ Material:
     m_Ints: []
     m_Floats:
     - _BreakFreq: 0.9
-    - _BreakHi: 0.55
-    - _BreakLo: 0.35
+    - _BreakHi: 0.52
+    - _BreakLo: 0.3
     - _CausticAlong: 0.8
     - _CausticAmount: 1.8
     - _CausticPower: 20
@@ -46,16 +46,17 @@ Material:
     - _LineCell: 0.06
     - _LineMinPx: 1.1
     - _Morph: 0.9
-    - _Mottle: 0.3
+    - _Mottle: 0.5
     - _NodeAmount: 1.5
     - _NodeSharp: 9
     - _Reflect: 0
     - _Ripple: 0.6
     - _SparkleAmount: 2.5
-    - _SparkleDensity: 0.06
+    - _SparkleDensity: 0.04
     - _SparkleFar: 14
     - _SparkleFreq: 9
     - _SparkleSize: 2.6
+    - _Squiggle: 0.012
     - _StreakAll: 0.04
     - _StreakAmount: 0.2
     - _Warp: 0.5

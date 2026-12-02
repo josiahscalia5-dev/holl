@@ -49,6 +49,7 @@ Shader "BWK/VRWaterJewel"
         _SparkleSize ("it122 sparkle size (px)", Range(0.3, 6)) = 1.4
         _SparkleFar ("it122 sparkle density falloff (m)", Float) = 14
         _Mottle ("it122 soft mottle", Range(0, 1)) = 0.25
+        _Squiggle ("it125 small-scale line curl (m)", Float) = 0
     }
     SubShader
     {
@@ -60,7 +61,7 @@ Shader "BWK/VRWaterJewel"
             half _Gain, _CausticPower, _CausticAmount, _HaloAmount, _Contrast, _EdgeWidth, _EdgeAmount, _StreakAmount, _StreakAll, _GlintAmount, _Reflect, _Ripple;
             float _CausticScale, _CausticAlong, _FlowSpeed, _Morph, _Warp, _Wave, _FadeStart, _FadeEnd;
             half _LineCell, _LineMinPx, _LineBase, _NodeAmount, _Layer2, _SparkleDensity, _SparkleAmount, _SparkleSize, _Mottle, _BreakLo, _BreakHi;
-            float _NodeSharp, _BreakFreq, _SparkleFreq, _SparkleFar;
+            float _NodeSharp, _BreakFreq, _SparkleFreq, _SparkleFar, _Squiggle;
         CBUFFER_END
         ENDHLSL
         Pass
@@ -115,6 +116,7 @@ Shader "BWK/VRWaterJewel"
                 // it122 (lead 7794, owner P2 "fine varied caustics, not white web lines"): ~3x finer warped cells, thin anti-aliased border
                 // lines (cell fraction, never below _LineMinPx px), broken by a low-frequency mask so about half of the segments fade,
                 // bright mainly at the triple nodes; a weaker finer second network; soft mottle instead of dark cell interiors
+                q += float2(sin(q.y * 31.0 + q.x * 7.0 + t * 0.9), sin(q.x * 27.0 - q.y * 9.0 - t * 0.8)) * _Squiggle;   // it125: curl the cell borders
                 float2 cq1 = float2(q.x, q.y * _CausticAlong) * _CausticScale;
                 float2 cq2 = float2(q.x + 0.37, q.y * _CausticAlong * 0.8 + 0.21) * _CausticScale * 1.6;
                 float3 c1 = Cells(cq1, t * _Morph);
