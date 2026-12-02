@@ -161,7 +161,7 @@ Shader "BWK/VRWaterJewel"
                 float2 gd = (gf - (0.2 + 0.6 * float2(gh2, gh3))) / gpx;
                 float dash = lerp(1.0, 0.45, step(0.6, gh2));
                 float gr = length(gd * float2(dash, 1.0));
-                float band = saturate(0.35 + 0.9 * vary + 0.5 * patchy);
+                float band = saturate(0.15 + 0.5 * vary + 0.3 * patchy + 1.6 * halo);   // glitter clusters on the light lines
                 float dens = _SparkleDensity * lerp(1.0, 0.2, saturate(dist / _SparkleFar)) * band;
                 float tw = saturate(0.35 + 0.65 * sin(t * (2.5 + gh2 * 6.0) + gh3 * 40.0));
                 float spk = (1.0 - smoothstep(_SparkleSize * 0.4, _SparkleSize, gr)) * step(gh, dens) * tw * (1.0 - e * 0.6);
