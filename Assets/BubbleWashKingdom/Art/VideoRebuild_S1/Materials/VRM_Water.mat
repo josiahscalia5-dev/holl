@@ -76,12 +76,12 @@ Material:
     - _StreakAmount: 0.4
     - _StreakDensity: 0.72
     - _Translucency: 0
-    - _VTile: 8
+    - _VTile: 10
     - _WaveHeight: 0.025
     - _WeaveAmp: 0
     - _WeaveLen: 22
     - _WeaveZero: 0
-    - _Width: 7
+    - _Width: 9
     m_Colors:
     - _CausticColor: {r: 0.9, g: 1, b: 1, a: 1}
     - _ChevronColor: {r: 0.29999998, g: 0.95, b: 1, a: 1}
