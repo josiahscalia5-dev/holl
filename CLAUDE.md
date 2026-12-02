@@ -5,7 +5,14 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
-- OWNER 2026-12-01 ~21:50 (NEWEST, every account; verbatim prompt Captures/agents/_shared/OWNER_BRIEF_2150_strict_visual_match_it86.md,
+- OWNER 2026-12-02 ~05:51 (NEWEST, every account; verbatim Captures/agents/_shared/OWNER_BRIEF_0551_whole_opening_world.txt): after it99
+  (keep the drum v3 tunnel + working gameplay) make the whole opening ONE rich washing-machine world, in this order: back-wall machinery
+  (deep violet layers, big glowing cyan arch, polished-gold railing, curved pipes, machine structures) -> thicker dimensional gold door +
+  layered violet/cobalt tunnel depth (keep the it99 perforation / colour) -> waterway sweep + continuous glossy pink rails + long light
+  streaks + cyan arrows through the door -> roller orientation / proportions / dense pink fibres / gold support -> soft irregular foam +
+  connecting light / reflections. No tiny polish while the background differs; continue from it99 or a newer verified checkpoint; proof =
+  Unity screenshot beside his approved screen + aligned overlay + real gameplay view + second 3D angle; never call the match complete early.
+- OWNER 2026-12-01 ~21:50 (every account; verbatim prompt Captures/agents/_shared/OWNER_BRIEF_2150_strict_visual_match_it86.md,
   ZIP Captures/owner_uploads_1201/strict_it86_2150/): STRICT VISUAL MATCH of the opening (first 3 s). Each significant pass: locked
   1536x864 compare camera, Unity SCENERY-ONLY render (mascot hidden for comparison only) beside his scenery-only frame + aligned 50 %
   overlay, the 3 largest structural gaps fixed in real 3D; show original | scenery-only Unity | side-by-side | overlay | Unity with mascot
