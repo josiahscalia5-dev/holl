@@ -70,19 +70,18 @@ Shader "BWK/VRWaterJewel"
                 o.uv = i.uv; o.uv1 = i.uv1; o.fog = ComputeFogFactor(p.positionCS.z);
                 return o;
             }
-            // iterated sine field (tileable): near 1 on a light ribbon, brighter where ribbons cross
-            float Field(float2 uv, float t)
+            // animated cell network (worley F1 / F2 / F3): thin curved light lines on the cell borders, bright nodes where three cells meet
+            float3 Cells(float2 x, float t)
             {
-                float2 p = frac(uv) * 6.28318 - 250.0;
-                float2 q = p; float c = 1.0;
-                [unroll] for (int k = 0; k < 4; k++)
+                float2 n = floor(x), f = frac(x); float3 m = float3(9, 9, 9);
+                [unroll] for (int a = -1; a <= 1; a++) [unroll] for (int b = -1; b <= 1; b++)
                 {
-                    float tt = t * (1.0 - (3.5 / (float)(k + 1)));
-                    q = p + float2(cos(tt - q.x) + sin(tt + q.y), sin(tt - q.y) + cos(tt + q.x));
-                    c += 1.0 / length(float2(p.x / (sin(q.x + tt) / 0.005), p.y / (cos(q.y + tt) / 0.005)));
+                    float2 g = float2(a, b); float h = BWK_Hash21(n + g + 0.5); float h2 = frac(h * 57.31 + 0.17);
+                    float2 r = g + 0.5 + 0.4 * float2(sin(t + 6.2832 * h), cos(t * 0.83 + 6.2832 * h2)) - f;
+                    float dd = length(r);
+                    if (dd < m.x) m = float3(dd, m.x, m.y); else if (dd < m.y) m = float3(m.x, dd, m.y); else if (dd < m.z) m.z = dd;
                 }
-                c /= 4.0;
-                return abs(1.17 - pow(abs(c), 1.4));
+                return m;
             }
             half4 frag(Varyings i) : SV_Target
             {
@@ -95,15 +94,20 @@ Shader "BWK/VRWaterJewel"
                 float w1 = BWK_ValueNoise(m * float2(1.3, 0.9)) - 0.5;
                 float w2 = BWK_ValueNoise(m * float2(1.1, 1.0) + 17.0) - 0.5;
                 float2 q = m + float2(w1, w2) * _Warp;
-                float f1 = Field(float2(q.x, q.y * _CausticAlong) * _CausticScale, t * _Morph + 3.0);
-                float f2 = Field(float2(q.x + 0.37, q.y * _CausticAlong + 0.21) * _CausticScale * 0.62, t * _Morph * 0.8 + 11.0);
-                float ribbon = pow(saturate(f1), _CausticPower) * 0.75 + pow(saturate(f2), _CausticPower) * 0.65;
-                float halo = pow(saturate(max(f1, f2 * 0.9)), max(_CausticPower * 0.35, 1.0));
+                q += float2(sin(q.y * 4.3 + w2 * 5.0 + t * 0.5), sin(q.x * 5.1 + w1 * 5.0 - t * 0.4)) * 0.045;
+                float3 c1 = Cells(float2(q.x, q.y * _CausticAlong) * _CausticScale, t * _Morph);
+                float3 c2 = Cells(float2(q.x + 0.37, q.y * _CausticAlong * 0.8 + 0.21) * _CausticScale * 1.75, t * _Morph * 1.2 + 11.0);
+                float vary = BWK_ValueNoise(q * float2(2.1, 1.6) + 31.0); vary = 0.25 + 1.5 * vary * vary;
+                float e1 = saturate(1.0 - (c1.y - c1.x) * 1.5), e2 = saturate(1.0 - (c2.y - c2.x) * 1.7);
+                float node = exp(-(c1.z - c1.x) * 7.0);
+                float f1 = e1, f2 = e2;
+                float ribbon = pow(e1, _CausticPower * (1.2 - 0.35 * saturate(vary))) * (0.45 + 0.8 * vary) + pow(e2, _CausticPower * 1.2) * 0.22 * vary + node * node * 1.6;
+                float halo = pow(e1, 3.0) * (0.5 + 0.5 * vary) + node * 0.5;
                 float vis = lerp(1.0, 0.25, far);
                 // body: deep cells between the light ribbons, larger soft patches of lighter water
                 float patchy = BWK_ValueNoise(q * float2(0.9, 0.55) + 5.0);
                 half3 body = lerp(_DeepColor.rgb, _BodyColor.rgb, saturate(0.35 + 0.65 * patchy));
-                body = lerp(body, body * (0.55 + 0.9 * halo), _Contrast * vis);
+                body = lerp(body, body * (0.62 + 0.75 * e1 * e1), _Contrast * vis);
                 body = lerp(body, _FarColor.rgb, far * 0.6);
                 half3 col = body + _LightColor.rgb * (halo * halo * _HaloAmount * vis);
                 // banks: violet / periwinkle reflection of the rails, stretched into streaks
@@ -116,7 +120,7 @@ Shader "BWK/VRWaterJewel"
                 col = lerp(col, bank, e * _EdgeAmount * (0.65 + 0.35 * st));
                 float sharp = pow(saturate(st * 1.25), 9.0);
                 col += _LineColor.rgb * (sharp * _StreakAmount * lerp(_StreakAll, 1.0, saturate(e * 2.0)) * (1.0 - far * 0.5));
-                col += _LineColor.rgb * (ribbon * _CausticAmount * vis * (1.0 - e * 0.45));
+                col += _LineColor.rgb * (ribbon * _CausticAmount * lerp(1.0, 0.45, far) * (1.0 - e * 0.45));
                 // sparse glints sitting on the light ribbons
                 float2 gq = q * 5.5; float2 gc = floor(gq); float2 gf = frac(gq) - 0.5;
                 float gh = BWK_Hash21(gc + 3.7);

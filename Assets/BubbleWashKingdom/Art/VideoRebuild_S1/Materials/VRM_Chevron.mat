@@ -25,14 +25,14 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _ArrowEdge: 0.4
+    - _ArrowEdge: 0.55
     - _ArrowFillAlpha: 1
     - _BumpScale: 6
     - _BumpStrength: 0.5
     - _DstBlend: 0
     - _FormShade: 0
     - _GlintAmount: 0.5
-    - _Glow: 0.42
+    - _Glow: 0.5
     - _HotBoost: 0.5
     - _HotFar: 12
     - _HotNear: 8
