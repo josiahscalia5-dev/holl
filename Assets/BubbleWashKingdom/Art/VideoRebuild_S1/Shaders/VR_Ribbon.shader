@@ -18,6 +18,7 @@ Shader "BWK/VRRibbon"
         _PosA ("Stop positions 0-3", Vector) = (0, 0.1, 0.2, 0.32)
         _PosB ("Stop positions 4-7", Vector) = (0.44, 0.56, 0.72, 1)
         _Gain ("Colour gain", Range(0, 3)) = 1
+        _Sat ("Saturation", Range(0, 2)) = 1
         _Warp ("Streak bend of the gradient", Range(0, 0.4)) = 0.06
         _StreakU ("Streaks across", Float) = 22
         _StreakV ("Streaks per metre along", Float) = 0.35
@@ -44,7 +45,7 @@ Shader "BWK/VRRibbon"
         CBUFFER_START(UnityPerMaterial)
             half4 _C0, _C1, _C2, _C3, _C4, _C5, _C6, _C7, _HiColor, _WarmColor, _RimColor;
             float4 _PosA, _PosB;
-            half _Gain, _Warp, _StreakAmount, _HiAmount, _HiSharp, _WarmAmount, _WarmPos, _WarmWidth, _Shade, _Reflect, _RimStrength;
+            half _Gain, _Sat, _Warp, _StreakAmount, _HiAmount, _HiSharp, _WarmAmount, _WarmPos, _WarmWidth, _Shade, _Reflect, _RimStrength;
             float _StreakU, _StreakV, _FlowSpeed;
         CBUFFER_END
         ENDHLSL
@@ -105,7 +106,8 @@ Shader "BWK/VRRibbon"
                 half up = saturate(n.y * 0.5 + 0.5);
                 half form = lerp(1.0h - _Shade, 1.0h, up * up);
                 col *= lerp(half3(form, form * form, form), half3(1, 1, 1), 0.35);
-                col *= _Gain;
+                half lumR = dot(col, half3(0.2126, 0.7152, 0.0722));
+                col = max(lerp(half3(lumR, lumR, lumR), col, _Sat), 0.0) * _Gain;
                 half3 r = reflect(-v, n);
                 half fr = BWK_Fresnel(n, v, 4.0);
                 col += GlossyEnvironmentReflection(r, 0.25, 1.0) * (_Reflect * (0.25 + fr));

@@ -25,7 +25,7 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _ArrowEdge: 0.5
+    - _ArrowEdge: 0.35
     - _ArrowFillAlpha: 1
     - _BumpScale: 6
     - _BumpStrength: 0.5

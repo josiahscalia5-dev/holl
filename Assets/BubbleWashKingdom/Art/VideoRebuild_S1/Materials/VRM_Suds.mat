@@ -28,11 +28,11 @@ Material:
     - _ArrowEdge: 0
     - _ArrowFillAlpha: 1
     - _BumpScale: 6
-    - _BumpStrength: 0.4
+    - _BumpStrength: 0.2
     - _DstBlend: 0
-    - _FormShade: 1
+    - _FormShade: 1.25
     - _GlintAmount: 0.3
-    - _Glow: 0.12
+    - _Glow: 0.18
     - _HotBoost: 0.6
     - _HotFar: 3.5
     - _HotNear: 3
@@ -60,10 +60,10 @@ Material:
     - _Wrap: 0.15
     - _ZWrite: 1
     m_Colors:
-    - _ColorA: {r: 0.86, g: 0.82, b: 0.98, a: 1}
+    - _ColorA: {r: 0.96, g: 0.93, b: 1.03, a: 1}
     - _ColorB: {r: 0.97, g: 0.92, b: 1.05, a: 1}
     - _ColorC: {r: 0.85, g: 0.78, b: 1, a: 1}
     - _MilkThin: {r: 0.49, g: 0.75, b: 0.91, a: 1}
-    - _ShadowColor: {r: 0.42, g: 0.36, b: 0.78, a: 1}
+    - _ShadowColor: {r: 0.48, g: 0.4, b: 0.85, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

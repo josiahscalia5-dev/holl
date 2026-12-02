@@ -106,11 +106,11 @@ def shear(h):
     for (a, va), (b, vb) in zip(SH, SH[1:]):
         if h <= b: return va + (vb - va) * smooth((h - a) / (b - a))
     return SH[-1][1]
-NF, NBK = 72, 12
-PHI = [math.radians(-115 + 230 * k / NF) for k in range(NF + 1)] + [math.radians(115 + 130 * k / NBK) for k in range(1, NBK)]   # 0 = to the camera
+NF, NBK = 64, 12
+PHI = [math.radians(-98 + 158 * k / NF) for k in range(NF + 1)] + [math.radians(60 + 202 * k / NBK) for k in range(1, NBK)]   # 0 = to the camera
 def cpt(r, h, phi, rs=1.0):
     c = math.cos(phi)
-    return Vector((AX.x, 0, AX.z)) + (-w * c + lat * math.sin(phi)) * r + UP * (h + shear(h) * max(0, c) ** 1.2 * rs)
+    return Vector((AX.x, 0, AX.z)) + (-w * c + lat * math.sin(phi)) * r + UP * (h + shear(h) * max(0, c) ** 2 * rs)
 def radial(phi): return -w * math.cos(phi) + lat * math.sin(phi)
 def subdiv(prof, step):
     out = [prof[0]]
@@ -133,7 +133,7 @@ r0, h0 = ring(1417.5, 83)
 for (f, dh) in ((.02, .20), (.2, .195), (.4, .175), (.6, .135), (.78, .08), (.9, .035), (.97, .01)): prof.append((r0 * f, h0 + dh, 1.0))
 prof += [(*ring(x, y), s) for x, y, s in px]
 prof.append((prof[-1][0], 0.05, 1.0))
-prof = subdiv(prof, .05)
+prof = subdiv(prof, .058)
 lathe(body, prof, "VRM_RM2_Enamel")
 # lavender cove pillar in the shadow gap between door rim and lower body (real half round against the casing)
 zcove = min([z[0] for z in (ctx_hit(1441, y) for y in (350, 390, 430, 465)) if z] + [6.95])
@@ -146,7 +146,7 @@ NBODY = len(body.v)
 obody = body.finish(); MB.add_weld(body, obody)
 
 gold = MB("VRRM2_Gold")
-def band(pts): lathe(gold, subdiv([(*ring(x, y),) for x, y in pts], .05), "VRM_Gold")
+def band(pts): lathe(gold, subdiv([(*ring(x, y),) for x, y in pts], .07), "VRM_Gold")
 band([(1438, 287.5), (1430, 288), (1426.3, 288.6), (1424.6, 290), (1424.3, 292), (1425.2, 294), (1425.6, 297), (1424.6, 303), (1424.1, 310), (1424.3, 318), (1425, 325), (1426.2, 328.8), (1428.5, 331), (1433, 332), (1442, 332)])
 band([(1460, 399), (1453, 399.3), (1450.6, 400.5), (1449.8, 403), (1449.4, 412), (1449.8, 421), (1451, 424.5), (1454, 426), (1460, 426)])
 def tube(mb, pts, rad, m, sides=24, cap=False):
@@ -168,11 +168,11 @@ def crom(P, n):
 fl = ctx_hit(1384, 122); zf = (fl[0] if fl else 6.95)
 print("CHECK flange lands on", fl)
 zf = max(zf, 6.9)
-pp = crom([(1640, 6, 5.95), (1580, 13, 5.95), (1536, 20, 6.0), (1500, 26, 6.12), (1466, 35, 6.3), (1437, 49, 6.5), (1414, 67, 6.67), (1399, 88, 6.8), (1388, 108, zf - .06), (1381, 124, zf), (1375, 140, zf + .06)], 5)
-P3 = [at(*p) for p in pp]; tube(gold, P3, lambda i: 22.0 * pp[i][2] / FP, "VRM_Gold", 28)
+pp = crom([(1640, 6, 5.95), (1580, 13, 5.95), (1536, 20, 6.0), (1500, 26, 6.12), (1466, 35, 6.3), (1437, 47.5, 6.5), (1413, 64, 6.67), (1397.5, 85, 6.8), (1389, 105, zf - .05), (1385, 121, zf), (1383, 132, zf + .04)], 4)
+P3 = [at(*p) for p in pp]; tube(gold, P3, lambda i: 22.0 * pp[i][2] / FP, "VRM_Gold", 22)
 # flange collar: lathe around the local pipe axis
 i0 = min(range(len(pp)), key=lambda i: abs(pp[i][1] - 117)); ax = (P3[i0 + 2] - P3[i0 - 2]).normalized(); c0 = P3[i0]; rs = pp[i0][2] / FP
-cp = [(20.5, -8), (22.5, -8.6), (25, -8.2), (26.2, -6.6), (26.5, -4), (26.5, 5), (26, 8), (24.5, 9.5), (21, 10)]
+cp = [(20.5, -13), (22.5, -13.6), (24, -12.8), (24.6, -11), (24.8, -8), (24.8, 2), (24.8, 11), (24.2, 13.6), (22.5, 15), (12, 15.4)]
 e = (R - ax * R.dot(ax)).normalized(); f = ax.cross(e)
 rows = [[c0 + ax * (z * rs) + (e * math.cos(a) + f * math.sin(a)) * (r * rs) for a in [2 * math.pi * k / 36 for k in range(36)]] for r, z in cp]
 gold.grid(rows, "VRM_Gold", True, out=lambda i, j: (rows[i][j] + rows[i + 1][j]) / 2 - c0)
@@ -216,7 +216,7 @@ mp = z2([(380, 474), (405, 480), (424, 505), (437, 530), (441, 555), (434, 573),
 mp2 = crom(mp + [mp[0]], 3)[:-1]; solid(mp2, TOP, "paw")
 # leaf clasp, standing on the lower band
 LC = col_hit(1500, 386); ln = Vector((LC.x - AX.x, 0, LC.z - AX.z)).normalized()
-leaf = [(math.sin(t) * 12.6 * (1 - .28 * math.cos(t)), -math.cos(t) * 18) for t in [2 * math.pi * k / 28 for k in range(28)]]
+leaf = [(math.sin(t) * 12.6 * (1 + .34 * math.cos(t)), -math.cos(t) * 18) for t in [2 * math.pi * k / 28 for k in range(28)]]
 ca, sa = math.cos(.30), math.sin(.30); leaf = [(1508 + x * ca - y * sa, 373 + x * sa + y * ca) for x, y in leaf]
 solid(leaf, [(.92, -.06), (1, -.02), (1, .03), (.96, .042), (.85, .05), (.68, .056), (.5, .06), (.3, .062), (.12, .062)], "leaf", LC, ln,
       lambda x, y: -.016 * math.exp(-((x * ca + y * sa) / 2.2) ** 2) if abs(y * ca - x * sa) < 15 else 0)
@@ -257,10 +257,11 @@ print("CHECK bakes %.0f s" % (time.time() - T0), "body mean", bF.mean(0), "medal
 # body colours: approved medians (stations in the frame) x baked contact shadow / spill (full bake / body-only bake)
 ROWS = [(60, 1417, [(1418, 140, 70, 120), (1432, 165, 92, 155), (1450, 205, 140, 195), (1464, 228, 178, 222), (1480, 232, 168, 232), (1530, 214, 152, 226)]),
         (85, 1415, [(1418, 148, 71, 120), (1424, 155, 77, 135), (1432, 171, 95, 157), (1440, 193, 115, 180), (1450, 217, 149, 201), (1460, 234, 186, 223), (1470, 245, 186, 245), (1480, 243, 178, 243), (1500, 231, 168, 237), (1530, 225, 163, 236)]),
-        (100, 1419, [(1421, 176, 95, 158), (1432, 196, 125, 188), (1440, 238, 171, 234), (1450, 252, 203, 249), (1460, 255, 246, 255), (1470, 254, 202, 253), (1480, 246, 184, 246), (1500, 236, 171, 237), (1530, 225, 162, 234)]),
-        (125, 1419, [(1421, 205, 130, 180), (1425, 252, 184, 240), (1432, 244, 180, 238), (1440, 244, 180, 242), (1450, 253, 199, 248), (1460, 254, 240, 254), (1470, 252, 205, 250), (1480, 244, 184, 242), (1500, 234, 168, 234), (1530, 224, 161, 232)]),
+        (100, 1419, [(1421, 176, 95, 158), (1432, 196, 125, 188), (1440, 238, 171, 234), (1450, 252, 205, 250), (1456, 255, 240, 255), (1465, 255, 246, 255), (1473, 252, 198, 252), (1480, 246, 184, 246), (1500, 236, 171, 237), (1530, 225, 162, 234)]),
+        (125, 1419, [(1421, 205, 130, 180), (1425, 252, 184, 240), (1432, 244, 180, 238), (1440, 244, 180, 242), (1450, 253, 203, 249), (1456, 254, 236, 254), (1466, 254, 240, 254), (1474, 250, 200, 250), (1480, 244, 184, 242), (1500, 234, 168, 234), (1530, 224, 161, 232)]),
         (200, 1425, [(1427, 178, 108, 165), (1432, 250, 192, 234), (1440, 239, 171, 230), (1450, 238, 174, 231), (1470, 250, 208, 246), (1482, 244, 188, 242), (1500, 228, 163, 226), (1530, 216, 158, 226)]),
         (255, 1429, [(1432, 156, 91, 149), (1436, 200, 128, 188), (1440, 227, 153, 212), (1450, 215, 150, 213), (1460, 223, 155, 219), (1470, 242, 178, 226), (1480, 246, 189, 236), (1490, 227, 159, 213), (1500, 216, 152, 211), (1515, 209, 152, 211), (1530, 206, 153, 214)]),
+        (284, 1432, [(1434, 156, 91, 149), (1442, 226, 152, 211), (1450, 217, 152, 214), (1462, 224, 157, 219), (1472, 243, 180, 228), (1483, 246, 189, 236), (1494, 228, 162, 215), (1504, 219, 155, 213), (1515, 212, 155, 213), (1530, 208, 155, 214)]),
         (318, 1432, [(1434, 120, 60, 105), (1450, 160, 95, 150), (1500, 165, 92, 150), (1530, 160, 95, 155)]),
         (343, 1452, [(1454, 160, 92, 150), (1460, 188, 113, 179), (1470, 200, 127, 196), (1480, 223, 145, 210), (1490, 249, 202, 239), (1500, 217, 143, 210), (1515, 200, 132, 203), (1530, 184, 127, 198)]),
         (360, 1453, [(1455, 178, 108, 172), (1460, 202, 133, 204), (1470, 208, 139, 210), (1480, 226, 153, 218), (1490, 252, 208, 241), (1500, 224, 155, 214), (1515, 205, 138, 205), (1530, 192, 130, 202)]),
@@ -274,9 +275,9 @@ def target(P, N, i):
     x, y, z = proj(P); d = P - Vector((AX.x, 0, AX.z)); d.y = 0; ph = math.atan2(d.dot(lat), -d.dot(w)); r = d.length
     # height row: undo the shear so a ring keeps one row (left-silhouette height)
     h = P.y
-    for _ in range(6): h = P.y - shear(h) * max(0, math.cos(ph)) ** 1.2
-    yr = CY - (h - C.y) * FP / (ZC + r * .5)
-    th0 = math.asin(min(.99, r / D)); u = (math.atan2(r * math.sin(ph), D - r * math.cos(ph)) + th0) / th0      # 0 silhouette .. 1 axis
+    for _ in range(6): h = P.y - shear(h) * max(0, math.cos(ph)) ** 2
+    th0 = math.asin(min(.99, max(r, .05) / D)); yr = CY - (h - C.y) * FP / (D * math.cos(th0) * (w * math.cos(th0) - lat * math.sin(th0)).dot(F))
+    u = (math.atan2(r * math.sin(ph), D - r * math.cos(ph)) + th0) / th0      # 0 silhouette .. 1 axis
     if abs(ph) > math.pi / 2 + .1 and ph < 0: u = 0
     u2 = max(0.0, min(1.0, u)); c = None
     ys = [q[0] for q in ROWS]; k = max(0, min(len(ROWS) - 2, int(np.searchsorted(ys, yr) - 1))); t = smooth((yr - ys[k]) / (ys[k + 1] - ys[k]))
@@ -286,7 +287,7 @@ def target(P, N, i):
     sh = min(BPROF_SH, key=lambda q: abs(q[0] - h) + 0)[1] if h < h0 + .01 else 1.0
     return c, sh
 vs = [Uv(v.co) for v in obody.data.vertices]
-ratio = np.clip((bF @ LUM + 1e-3) / (bB @ LUM + 1e-3), .3, 1.05); ratio = vsm(obody, ratio, 2)
+ratio = np.clip((bF @ LUM + 1e-3) / (bB @ LUM + 1e-3), .3, 1.05); ratio = np.clip(vsm(obody, ratio, 2) / np.percentile(ratio, 60), .3, 1.0)
 warm = np.clip((bF + 1e-3) / (bB + 1e-3), .6, 1.15); warm /= (warm @ LUM)[:, None]; warm = vsm(obody, warm, 3)
 fin = np.zeros((len(vs), 4), np.float32); fin[:, 3] = 1; cove = set()
 for i, P in enumerate(vs):
@@ -294,7 +295,7 @@ for i, P in enumerate(vs):
     if x < 1452 and y > 330 and z > ZC + .25 and d.length > prof[-1][0] + .03 and P.y < C.y:
         cove.add(i); t = smooth((y - 335) / 110); cc = np.array([183, 94, 130]) * (1 - t) + np.array([125, 72, 115]) * t
         fin[i, :3] = s2l(np.clip(cc / 255, 0, 1)); continue
-    c, sh = target(P, None, i); fin[i, :3] = np.clip(s2l(np.clip(c, 0, 1)) * (sh ** 1.6) * (ratio[i] ** .8) * warm[i] ** .5, 0, 1)
+    c, sh = target(P, None, i); fin[i, :3] = np.clip(s2l(np.clip(c, 0, 1)) * (sh ** .7) * (ratio[i] ** .28) * warm[i] ** .3, 0, 1)
 print("CHECK cove verts", len(cove), "ratio min %.2f median %.2f" % (ratio.min(), np.median(ratio)))
 def put(o, a):
     ca = o.data.color_attributes.new("Col", "BYTE_COLOR", "POINT"); ca.data.foreach_set("color", a.astype(np.float32).ravel()); o.data.color_attributes.active_color = ca
@@ -308,12 +309,13 @@ for (a, b, part, lv, n) in PART:
         if part == "disc":
             if h < T - .04 and s > .9: cc = (196, 118, 60)
             elif s > .97: cc = (222, 150, 62)
-            elif s > .82: cc = np.array((254, 212, 128)) * (1 - g) + np.array((250, 194, 98)) * g
+            elif s > .82: cc = np.array((254, 216, 146)) * (1 - g) + np.array((251, 200, 118)) * g
             elif s > .785: cc = (214, 138, 32)
-            else: cc = np.array((246, 176, 42)) * (1 - g) + np.array((250, 184, 50)) * g
-        elif part == "paw": cc = (228, 152, 38) if li < 2 else ((246, 208, 92) if li == 2 else (253, 243, 142))
+            else: cc = np.array((246, 176, 42)) * (1 - g) + np.array((250, 184, 56)) * g; dx, dy = x - MX, y - MY; q_ = .95 * smooth((s - .6) / .2) * max(0, -(.75 * dx + 1.1 * dy) / (1.33 * max(1, math.hypot(dx, dy)))) ** 1.5; cc = cc * (1 - q_) + np.array((216, 136, 28)) * q_
+        elif part == "paw": cc = (228, 152, 38) if li < 2 else ((246, 208, 92) if li == 2 else (254, 247, 160))
         else: cc = (235, 165, 70) if li < 2 else (253, 238, 152)
-        k = min(1.04, max(.55, lum[q] / L0)) ** (.55 if part == "disc" else .3)
+        if part == "leaf" and li >= 3 and abs((x - 1508) * ca + (y - 373) * sa) < 1.6: cc = (243, 190, 96)
+        k = min(1.04, max(.55, lum[q] / L0)) ** (.28 if part == "disc" else .25)
         fm[q, :3] = np.clip(s2l(np.clip(np.array(cc) / 255, 0, 1)) * k, 0, 1)
 put(omed, fm); MB.add_weld(med, omed); put(ogold, np.ones((len(ogold.data.vertices), 4)))
 for o in (obody, omed, ogold):
@@ -329,7 +331,7 @@ print("CHECK min lateral from door centre %.3f" % latm, "casing occludes band-le
 for mm in ("VRM_RM2_Enamel", "VRM_RM2_Medal"):
     nt = MAT[mm].node_tree; out = next(n for n in nt.nodes if n.type == "OUTPUT_MATERIAL"); em = nt.nodes.new("ShaderNodeEmission"); at_ = nt.nodes.new("ShaderNodeVertexColor"); at_.layer_name = "Col"
     nt.links.new(at_.outputs[0], em.inputs[0]); nt.links.new(em.outputs[0], out.inputs[0])
-sc.cycles.samples = 24; sc.cycles.use_denoising = False
+sc.cycles.samples = 64; sc.cycles.use_denoising = False
 cd = bpy.data.cameras.new("c"); cd.sensor_fit = "HORIZONTAL"; cd.sensor_width = 36; cd.lens = 25; cd.shift_y = -.13 * 20.25 / 36; cam = bpy.data.objects.new("c", cd); sc.collection.objects.link(cam)
 cam.location = B(C); cam.rotation_euler = (B(L) - B(C)).to_track_quat("-Z", "Y").to_euler(); sc.camera = cam
 r = sc.render; r.resolution_x, r.resolution_y, r.resolution_percentage = 1536, 864, 100; r.use_border = r.use_crop_to_border = True
