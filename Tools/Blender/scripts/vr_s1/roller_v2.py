@@ -2,7 +2,15 @@
 # (asset helper for lead 09a3e935, owner P0-C of OWNER_BRIEF_2150; 2026-12-01).
 # Run:  RV2_TAG=it1 bash Tools/blender_run.sh Tools/Blender/scripts/vr_s1/roller_v2.py roller_v2
 #       env: RV2_TAG (preview tag), RV2_EXPORT=1 (write the FBX), RV2_K (depth scale about the compare camera, default 1.07),
-#            RV2_FIBRES=0 (solid envelope only, fast blocking), RV2_LABEL=0 (skip the flat class render), RV2_3Q=0 (skip 3/4 view)
+#            RV2_FIBRES=0 (solid envelope only, fast blocking), RV2_LABEL=0 (skip the flat class render), RV2_3Q=0 (skip 3/4 view),
+#            RV2_BANDS (5 band fractions), RV2_BSCALE (5 per-band radius scales, fitted: fit_band_radii.py -> band_radii.json),
+#            RV2_UNDER (undercoat radius / band radius), RV2_ROOT (side-fibre root radius / band radius), RV2_PER_RING,
+#            RV2_RING_DT, RV2_FACE, RV2_FAR (fibre counts)
+# it3 (resume 2026-12-01): it2's fibres smeared the stripes (view rays slipped between sparse strands into the neighbouring
+# bands). Now: a band-coloured UNDERCOAT shell under the fibre tips (crisp stripe edges, dark gaps between the strands),
+# side fibres rooted per band and clamped so no tip crosses into the next band, each fibre coloured by its root band with the
+# measured approved colours (near pink / white / cyan / white / far pink), per-band radius scales fitted to the approved
+# silhouette. Export merges the three label materials into ONE fibre material (vertex colour) = one draw call per chunk.
 #
 # Placement is MEASURED, not eyeballed: Captures/vr_s1/roller_v2/fit_roller.py ray-casts a bowl-ended cylinder brush + hub +
 # connector through the LOCKED compare camera and fits it to the colour classes of the owner's scenery-only approved frame
@@ -97,6 +105,11 @@ BAND_EDGES = [-DL]
 for f in BAND_FR:
     BAND_EDGES.append(BAND_EDGES[-1] + f * _tot)
 BAND_EDGES[-1] = L
+# it3 measured that a fibre coat shows every stripe ~0.065 m (u -0.008..-0.013) nearer the hub than the solid envelope the
+# band fractions were fitted on (view rays stop inside the coat, deeper along the axis) -> shift the four inner edges back
+BAND_SHIFT = float(os.environ.get("RV2_BAND_SHIFT", "0.065"))
+for _i in range(1, 5):
+    BAND_EDGES[_i] += BAND_SHIFT
 
 
 def band_of(t):
@@ -104,6 +117,20 @@ def band_of(t):
         if t < BAND_EDGES[i + 1]:
             return i
     return 4
+
+
+# per-band radius scales (fit_band_radii.py on the cleaned approved silhouette: the cylinder is already the best fit, the
+# near white band reads 2 % slimmer and the far pink puff 2 % fatter); short linear blend across each band edge
+BSCALE = json.loads(os.environ.get("RV2_BSCALE", "[1.0, 0.98, 1.0, 1.0, 1.02]"))
+
+
+def scale_at(t, blend=0.012):
+    out = BSCALE[0]
+    for i in range(1, 5):
+        e = BAND_EDGES[i]
+        w = min(1.0, max(0.0, (t - (e - blend)) / (2 * blend)))
+        out += (BSCALE[i] - BSCALE[i - 1]) * w
+    return out
 
 
 # hub / connector / core (fit units x F); measured: hub cap centre ~(0.349, 0.152), hub height 0.105-0.215, lavender disc
@@ -115,12 +142,16 @@ T_BEAR0, T_BEAR1, R_BEAR = -0.118 * F, -0.086 * F, 0.162 * F
 T_CON0, T_CON1, R_CON = -0.086 * F, -0.012 * F, 0.222 * F
 H = E + A * T_CAP                                      # HUB POINT (root empty) = centre of the gold cap face
 
-# colours (sRGB, measured on the approved frame: dark / mid / bright of each class) -> linear vertex colours
-COLS = {
-    "P": {"root": (0.58, 0.19, 0.43), "mid": (0.93, 0.52, 0.76), "tip": (0.98, 0.72, 0.89), "core": (0.36, 0.10, 0.25)},
-    "W": {"root": (0.72, 0.64, 0.82), "mid": (0.95, 0.89, 0.97), "tip": (0.99, 0.97, 0.995), "core": (0.42, 0.36, 0.52)},
-    "C": {"root": (0.13, 0.43, 0.63), "mid": (0.47, 0.78, 0.92), "tip": (0.74, 0.95, 0.99), "core": (0.06, 0.24, 0.40)},
-}
+# colours per BAND (sRGB; m3_colours.json = p10 / mid / p90 of each band on the approved frame (with mascot, final authority)
+# and on the scenery-only frame; cyan nudged toward the brief's clear cyan) -> linear vertex colours.
+# root = shadowed strand base, mid = strand body, tip = lit tip, under = undercoat seen between the strands
+BCOL = [
+    {"root": (0.60, 0.12, 0.42), "mid": (0.93, 0.45, 0.73), "tip": (0.95, 0.58, 0.81), "under": (0.50, 0.12, 0.37)},    # near pink
+    {"root": (0.74, 0.66, 0.78), "mid": (0.97, 0.89, 0.98), "tip": (0.985, 0.94, 0.99), "under": (0.70, 0.62, 0.75)},    # near white
+    {"root": (0.14, 0.43, 0.60), "mid": (0.36, 0.75, 0.90), "tip": (0.50, 0.84, 0.95), "under": (0.12, 0.40, 0.57)},     # cyan
+    {"root": (0.72, 0.65, 0.77), "mid": (0.95, 0.89, 0.97), "tip": (0.98, 0.95, 0.985), "under": (0.68, 0.61, 0.73)},    # far white
+    {"root": (0.62, 0.25, 0.50), "mid": (0.93, 0.53, 0.79), "tip": (0.96, 0.66, 0.87), "under": (0.55, 0.22, 0.45)},     # far pink
+]
 BAND_MAT = {"P": "VRM_RollerV2Pink", "W": "VRM_RollerV2White", "C": "VRM_RollerV2Cyan"}
 GOLD, LAV = "VRM_Gold", "VRM_RollerV2Lavender"
 
@@ -318,41 +349,64 @@ for rr, t0, t1 in [(0.16 * F, 0.0, 0.035 * F), (0.24 * F, 0.035 * F, 0.065 * F)]
 sweep(arm, [p_collar - UP * 0.012 * F, p_collar + UP * 0.012 * F], [r_arm * 1.28, r_arm * 1.28], GOLD, segs=28)
 mfr.bm.free()
 
-# ------------------------------------------------------------------ 4. BRUSH: core (per-band dark colours) - spins
-core = MB("VR_RollerV2_Brush_Core")
-core_prof = [(0.0, -0.012 * F), (R_CORE * 0.92, -0.012 * F), (R_CORE, 0.01 * F)]
-for i in range(1, 40):
-    core_prof.append((R_CORE, L * i / 40))
-core_prof += [(R_CORE, L - 0.03 * F), (R_CORE * 0.8, L + 0.02 * F), (0.0, L + 0.03 * F)]
-bm = core.bm
-segs = 40
+# ------------------------------------------------------------------ 4. BRUSH: undercoat (spins) - a closed band-coloured shell
+# just under the fibre tips: the bowl behind the near-face fibres, the body cylinder (per-band radius) and the rounded far cap.
+# View rays now stop here instead of slipping between the strands into the neighbouring band (it2 smear), and the dark band
+# colour reads as the shadow between the strands. Faces never straddle a band edge (a profile vertex sits on every edge).
+UND = float(os.environ.get("RV2_UNDER", "0.82"))
+ROOT_FR = float(os.environ.get("RV2_ROOT", "0.72"))
+
+
+def face_tip_t(rho):
+    """axial position of the near-face fibre tips at radius rho (the open bowl around the connector)."""
+    return -DL * min(1.0, max(0.0, (rho - R_CON) / (R - R_CON))) ** 1.4
+
+
+und = MB("VR_RollerV2_Brush_Undercoat")
 for nm in ("P", "W", "C"):
-    core.mi(BAND_MAT[nm])
+    und.mi(BAND_MAT[nm])
+r_rim = UND * R * BSCALE[0]
+und_prof = [(0.0, 0.03 * F), (0.80 * R_CON, 0.03 * F)]
+for k in range(9):                                     # bowl, 3.5 cm behind the near-face fibre tips
+    rr = R_CON + (r_rim - R_CON) * k / 8
+    und_prof.append((rr, face_tip_t(rr) + 0.035 * F))
+t_rim = und_prof[-1][1]
+ts = set(float(x) for x in np.arange(t_rim, L, 0.02 * F)) | {float(e) for e in BAND_EDGES[1:5]} | {float(L)}
+for e in BAND_EDGES[1:5]:                              # follow the radius blend across each edge
+    ts |= {float(e - 0.012), float(e + 0.012)}
+for t in sorted(x for x in ts if x > t_rim + 1e-4):
+    und_prof.append((UND * R * scale_at(t), t))
+r_far = UND * R * BSCALE[4]
+for k in range(1, 7):                                  # rounded far cap
+    f_ = k / 6
+    und_prof.append((r_far * math.sqrt(max(0.0, 1 - f_ ** 2)), L + 0.06 * F * f_))
+segs = 64
+bm = und.bm
 rings = []
 for i in range(segs):
     ang = 2 * math.pi * i / segs
-    rings.append([bm.verts.new(B(ring_pt(t, r, ang))) for r, t in core_prof])
-n = len(core_prof)
+    rings.append([bm.verts.new(B(ring_pt(t, r, ang))) for r, t in und_prof])
+n = len(und_prof)
 for i in range(segs):
     a, b = rings[i], rings[(i + 1) % segs]
     for j in range(n - 1):
         k = j + 1
+        if und_prof[j][0] < 1e-9 and und_prof[k][0] < 1e-9:
+            continue
         f = bm.faces.new((a[j], a[k], b[k], b[j]))
-        tm = 0.5 * (core_prof[j][1] + core_prof[k][1])
-        f.material_index = core.mats.index(BAND_MAT[BAND_CLS[band_of(tm)]])
+        tm = 0.5 * (und_prof[j][1] + und_prof[k][1])
+        f.material_index = und.mats.index(BAND_MAT[BAND_CLS[band_of(tm)]])
 
 
-def core_cols(me):
-    out = np.empty((len(me.loops), 4), np.float32)
-    lv = np.empty(len(me.loops), np.int64); me.loops.foreach_get("vertex_index", lv)
-    co = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get("co", co); co = co.reshape(-1, 3)
+def under_cols(me):
+    out = np.ones((len(me.loops), 4), np.float32)
     o = np.array(B(H))
-    for li, vi in enumerate(lv):
-        b = co[vi] + o
-        uw = np.array([-b[0], b[2], -b[1]])
-        t = float((uw - E) @ A)
-        cl = COLS[BAND_CLS[band_of(t)]]["core"]
-        out[li, :3] = srgb2lin(cl); out[li, 3] = 1.0
+    for p in me.polygons:
+        c = np.array(p.center) + o
+        uw = np.array([-c[0], c[2], -c[1]])
+        col = srgb2lin(BCOL[band_of(float((uw - E) @ A))]["under"])
+        for li in p.loop_indices:
+            out[li, :3] = col
     return out.ravel()
 
 
@@ -363,8 +417,10 @@ class Strands:
         self.nv = 0
         self.count = 0
 
-    def add(self, p0, d, length, w0, curl, cls, jit):
-        """p0 root, d unit dir, length, root half-width, curl (tip offset vector), class P/W/C, brightness jitter."""
+    def add(self, p0, d, length, w0, curl, band, jit):
+        """p0 root, d unit dir, length, root half-width, curl (tip offset vector), band index 0-4 (colour + class of the
+        band at the ROOT), brightness jitter."""
+        cls = BAND_CLS[band]
         p0 = np.asarray(p0, float)
         p1 = p0 + d * length * 0.55 + curl * 0.28
         p2 = p0 + d * length + curl
@@ -381,7 +437,7 @@ class Strands:
             a = ph + 2 * math.pi * k / 3
             self.V.append(p1 + 0.55 * w0 * (math.cos(a) * m1 + math.sin(a) * m2))
         self.V.append(p2)
-        cl = COLS[cls]
+        cl = BCOL[band]
         cr = [c * jit for c in cl["root"]]; cm = [min(1.0, c * jit) for c in cl["mid"]]; ct = [min(1.0, c * (0.5 + 0.5 * jit)) for c in cl["tip"]]
         self.VC += [cr, cr, cr, cm, cm, cm, ct]
         self.UV += [(0.0, 0.0), (0.33, 0.0), (0.67, 0.0), (0.0, 0.55), (0.33, 0.55), (0.67, 0.55), (0.5, 1.0)]
@@ -433,30 +489,37 @@ fib_objs = []
 fib_count = 0
 if FIBRES:
     W0 = 0.0085 * F
-    # (a) side fibres: rings along the body; far end splays backward to round it off
+    # (a) side fibres, band by band: roots on rings inside the band (margin = strand half-width), tips clamped so that no
+    # strand crosses into the next band; the far pink band splays backward at the far end to round it off
     S_side = Strands()
-    ring_dt = 0.0125 * F
-    nring = int(L / ring_dt)
-    per_ring = int(os.environ.get("RV2_PER_RING", "112"))
-    for i in range(nring + 1):
-        t = min(L - 0.004 * F, 0.004 * F + i * ring_dt + nrng.uniform(-0.3, 0.3) * ring_dt)
-        cls = BAND_CLS[band_of(t)]
-        for j in range(per_ring):
-            ang = 2 * math.pi * (j + nrng.uniform(0, 1)) / per_ring
-            radial = math.cos(ang) * E1 + math.sin(ang) * E2
-            tang = -math.sin(ang) * E1 + math.cos(ang) * E2
-            r0 = R_CORE * 0.97
-            p0 = E + A * t + radial * r0
-            tip_r = R * nrng.uniform(0.90, 1.04)
-            length = tip_r - r0
-            fe = max(0.0, (t - (L - 0.14 * F)) / (0.14 * F))           # far-end splay
-            ax_t = nrng.normal(0, 0.06) + 0.55 * fe * fe
-            d = nrm(radial + A * ax_t + tang * nrng.normal(0, 0.05))
-            curl = (tang * nrng.normal(0.05, 0.035) + A * nrng.normal(0, 0.02)) * length
-            S_side.add(p0, d, length * (1.0 - 0.12 * fe), W0 * nrng.uniform(0.75, 1.25), curl, cls, nrng.uniform(0.86, 1.08))
+    ring_dt = float(os.environ.get("RV2_RING_DT", "0.0105")) * F
+    per_ring = int(os.environ.get("RV2_PER_RING", "144"))
+    for bi in range(5):
+        # near pink band: the side coat starts at the bowl rim (it3 showed a dark groove between the rim and t = 0)
+        lo = (-0.80 * DL) if bi == 0 else BAND_EDGES[bi] + 0.6 * W0
+        hi = (L - 0.004 * F) if bi == 4 else BAND_EDGES[bi + 1] - 0.6 * W0
+        nr = max(1, int(round((hi - lo) / ring_dt)))
+        for i in range(nr + 1):
+            t = min(hi, max(lo, lo + (hi - lo) * (i + nrng.uniform(-0.35, 0.35)) / nr))
+            Rb = R * scale_at(t)
+            for j in range(per_ring):
+                ang = 2 * math.pi * (j + nrng.uniform(0, 1)) / per_ring
+                radial = math.cos(ang) * E1 + math.sin(ang) * E2
+                tang = -math.sin(ang) * E1 + math.cos(ang) * E2
+                r0 = (ROOT_FR if t >= 0 else 0.80) * Rb      # in front of t = 0 the roots sit on the bowl rim
+                p0 = E + A * t + radial * r0
+                length = Rb * nrng.uniform(0.95, 1.08) - r0
+                fe = max(0.0, (t - (L - 0.14 * F)) / (0.14 * F)) if bi == 4 else 0.0     # far-end splay
+                ax_t = nrng.normal(0, 0.025) + 0.55 * fe * fe
+                lo_ax = -1e9 if bi == 0 else (lo - t) / length
+                hi_ax = 1e9 if bi == 4 else (hi - t) / length
+                ax_t = min(hi_ax, max(lo_ax, ax_t))
+                d = nrm(radial + A * ax_t + tang * nrng.normal(0, 0.05))
+                curl = (tang * nrng.normal(0.05, 0.035)) * length
+                S_side.add(p0, d, length * (1.0 - 0.12 * fe), W0 * nrng.uniform(0.75, 1.25), curl, bi, nrng.uniform(0.88, 1.06))
     # (b) near face: fibres rooted on the end annulus behind the connector, splaying out and forward to the bowl rim at -DL
     S_face = Strands()
-    n_face = int(os.environ.get("RV2_FACE", "4800"))
+    n_face = int(os.environ.get("RV2_FACE", "4400"))
     for j in range(n_face):
         ang = nrng.uniform(0, 2 * math.pi)
         radial = math.cos(ang) * E1 + math.sin(ang) * E2
@@ -470,7 +533,7 @@ if FIBRES:
         vec = tip - p0
         length = float(np.linalg.norm(vec)); d = vec / length
         curl = (tang * nrng.normal(0.05, 0.04) + radial * nrng.normal(0, 0.01)) * length
-        S_face.add(p0, d, length, W0 * nrng.uniform(0.75, 1.2), curl, "P", nrng.uniform(0.88, 1.08))
+        S_face.add(p0, d, length, W0 * nrng.uniform(0.75, 1.2), curl, 0, nrng.uniform(0.88, 1.06))
     # (c) far face: rounded far end (pink)
     S_far = Strands()
     n_far = int(os.environ.get("RV2_FAR", "1400"))
@@ -480,13 +543,14 @@ if FIBRES:
         tang = -math.sin(ang) * E1 + math.cos(ang) * E2
         r0 = nrng.uniform(0.0, R_CORE * 0.95)
         p0 = E + A * (L - 0.01 * F) + radial * r0
-        rho = R * min(0.98, 0.15 + 0.85 * nrng.uniform(0, 1) ** 0.6)
-        t_tip = L + 0.085 * F * (1.0 - (rho / R) ** 2.2) + nrng.normal(0, 0.01 * F)
+        Rf = R * BSCALE[4]
+        rho = Rf * min(0.98, 0.15 + 0.85 * nrng.uniform(0, 1) ** 0.6)
+        t_tip = L + 0.085 * F * (1.0 - (rho / Rf) ** 2.2) + nrng.normal(0, 0.01 * F)
         tip = E + A * t_tip + radial * rho
         vec = tip - p0
         length = float(np.linalg.norm(vec)); d = vec / length
         curl = tang * nrng.normal(0.04, 0.03) * length
-        S_far.add(p0, d, length, W0 * nrng.uniform(0.75, 1.2), curl, "P", nrng.uniform(0.86, 1.05))
+        S_far.add(p0, d, length, W0 * nrng.uniform(0.75, 1.2), curl, 4, nrng.uniform(0.88, 1.05))
     for nm, S in (("VR_RollerV2_Brush_FibresBody", S_side), ("VR_RollerV2_Brush_FibresFace", S_face), ("VR_RollerV2_Brush_FibresFar", S_far)):
         # keep every mesh below 65k vertices (16-bit indices on mobile): split into chunks of 9000 strands
         per = 9000
@@ -522,12 +586,12 @@ else:
 o_hub = hub.finish(H)
 o_con = con.finish(H)
 o_arm = arm.finish(H)
-o_core = core.finish(H, core_cols)
+o_und = und.finish(H, under_cols)
 root = bpy.data.objects.new("VR_RollerV2", None)
 root.empty_display_type = 'ARROWS'; root.empty_display_size = 0.3
 scene.collection.objects.link(root)
 root.location = B(H)
-parts = [o_core] + fib_objs + [o_hub, o_con, o_arm]
+parts = [o_und] + fib_objs + [o_hub, o_con, o_arm]
 bpy.context.view_layer.update()
 for ob in parts:
     ob.parent = root
@@ -557,6 +621,9 @@ info = {
     "brush_centre": [round(float(x), 4) for x in centre], "brush_length_tips": round(float(L + DL + 0.085 * F), 4),
     "brush_body_length_t0_to_far": round(float(L), 4), "near_splay_DL": round(float(DL), 4),
     "tip_radius": round(float(R), 4), "core_radius": round(float(R_CORE), 4),
+    "band_radius_scales": BSCALE, "undercoat_radius_fraction": UND, "side_fibre_root_fraction": ROOT_FR,
+    "band_shift_vs_envelope_fit": BAND_SHIFT,
+    "max_tip_radius": round(float(R * max(BSCALE) * 1.05), 4),
     "hub_radius": round(float(R_HUB), 4), "connector_radius": round(float(R_CON), 4),
     "band_edges_t_from_E": [round(float(x), 4) for x in BAND_EDGES], "band_classes": BAND_CLS,
     "arm_attach": [round(float(x), 4) for x in P_attach], "arm_top_mount": [round(float(x), 4) for x in p_end],
@@ -573,7 +640,7 @@ def hdist(q):
     return best
 low = []
 for t in np.linspace(-DL, L + 0.08 * F, 30):
-    rr = R * 1.04 if t >= 0 else R
+    rr = R * 1.05 * scale_at(min(t, L)) if t >= 0 else R * 1.04
     for ang in np.linspace(0, 2 * math.pi, 48, endpoint=False):
         q = ring_pt(t, rr, ang)
         low.append((q[1], hdist(q)))
@@ -582,7 +649,12 @@ near = low[low[:, 1] < 1.2]
 info["lowest_tip_y"] = round(float(low[:, 0].min()), 3)
 info["lowest_tip_y_within_1p2m_of_centreline"] = round(float(near[:, 0].min()), 3) if len(near) else None
 info["min_horizontal_distance_to_centreline"] = round(float(low[:, 1].min()), 3)
-print("CHECK clearance", info["lowest_tip_y"], info["lowest_tip_y_within_1p2m_of_centreline"], info["min_horizontal_distance_to_centreline"])
+LIFT = 0.85                                            # vr2_config spin.lift (y) reached 0.35 s after the run starts
+info["water_y"] = 0.034
+info["lowest_tip_above_water_rest"] = round(info["lowest_tip_y"] - 0.034, 3)
+info["lowest_tip_above_water_lifted_0p85"] = round(info["lowest_tip_y"] + LIFT - 0.034, 3)
+print("CHECK clearance", info["lowest_tip_y"], info["lowest_tip_y_within_1p2m_of_centreline"], info["min_horizontal_distance_to_centreline"],
+      "above water rest / lifted", info["lowest_tip_above_water_rest"], info["lowest_tip_above_water_lifted_0p85"])
 
 # projected anchors (normalized u, v from the top-left)
 anch = {"hub_cap": H, "end_face_centre": E, "near_rim_centre": E - A * DL, "far_end_centre": far_c,
@@ -641,20 +713,20 @@ def nodes_clear(m):
     return nt
 
 
-def pv_fibre(m, rim=0.30):
+def pv_fibre(m, rim=0.16):
     nt = nodes_clear(m)
     out = nt.nodes.new("ShaderNodeOutputMaterial")
     at = nt.nodes.new("ShaderNodeAttribute"); at.attribute_name = "Col"
     bs = nt.nodes.new("ShaderNodeBsdfPrincipled")
     nt.links.new(at.outputs["Color"], bs.inputs["Base Color"])
     bs.inputs["Roughness"].default_value = 0.62
-    for k, v in (("Sheen Weight", 0.25), ("Sheen Roughness", 0.4), ("Specular IOR Level", 0.25)):
+    for k, v in (("Sheen Weight", 0.12), ("Sheen Roughness", 0.4), ("Specular IOR Level", 0.25)):
         if k in bs.inputs:
             bs.inputs[k].default_value = v
     lw = nt.nodes.new("ShaderNodeLayerWeight"); lw.inputs["Blend"].default_value = 0.5
     pw = nt.nodes.new("ShaderNodeMath"); pw.operation = 'POWER'; pw.inputs[1].default_value = 2.5
     nt.links.new(lw.outputs["Facing"], pw.inputs[0])
-    ms = nt.nodes.new("ShaderNodeMath"); ms.operation = 'MULTIPLY_ADD'; ms.inputs[1].default_value = rim; ms.inputs[2].default_value = 0.10
+    ms = nt.nodes.new("ShaderNodeMath"); ms.operation = 'MULTIPLY_ADD'; ms.inputs[1].default_value = rim; ms.inputs[2].default_value = 0.06
     nt.links.new(pw.outputs[0], ms.inputs[0])
     if "Emission Color" in bs.inputs:
         nt.links.new(at.outputs["Color"], bs.inputs["Emission Color"])
@@ -716,9 +788,9 @@ def light(name, kind, loc_u, aim_u, energy, size, color=(1, 1, 1)):
 
 
 ctr = E + A * 0.3 * L
-lights = [light("PV_Key", 'AREA', ctr + np.array([-1.6, 2.4, -2.2]) * F, ctr, 900 * F * F, 2.5 * F, (1.0, 0.93, 0.95)),
-          light("PV_Fill", 'AREA', C + np.array([0.3, 0.6, 0.0]), ctr, 380 * F * F, 3.0, (0.85, 0.85, 1.0)),
-          light("PV_Rim", 'AREA', ctr + np.array([1.8, 1.2, 2.6]) * F, ctr, 600 * F * F, 2.0 * F, (0.8, 0.7, 1.0))]
+lights = [light("PV_Key", 'AREA', ctr + np.array([-1.6, 2.4, -2.2]) * F, ctr, 600 * F * F, 2.5 * F, (1.0, 0.93, 0.95)),
+          light("PV_Fill", 'AREA', C + np.array([0.3, 0.6, 0.0]), ctr, 300 * F * F, 3.0, (0.85, 0.85, 1.0)),
+          light("PV_Rim", 'AREA', ctr + np.array([1.8, 1.2, 2.6]) * F, ctr, 500 * F * F, 2.0 * F, (0.8, 0.7, 1.0))]
 
 
 def render(path, w, h, cam_obj, samples=48):
@@ -771,6 +843,16 @@ print("CHECK info", json.dumps({k: info[k] for k in ("hub_point", "axis", "brush
 # ------------------------------------------------------------------ FBX (only the roller group)
 if DO_EXPORT:
     preview_look()
+    # the three band materials only drive the label render; the colour lives in the vertex colours, so every spinning brush
+    # mesh gets ONE fibre material (one draw call per mesh chunk in Unity)
+    fib_mat = mat("VRM_RollerV2Fibre")
+    pv_fibre(fib_mat)
+    for ob in fib_objs + [o_und]:
+        me = ob.data
+        me.polygons.foreach_set("material_index", np.zeros(len(me.polygons), np.int32))
+        me.materials.clear()
+        me.materials.append(fib_mat)
+        me.update()
     os.makedirs(OUT_DIR, exist_ok=True)
     bpy.ops.object.select_all(action='DESELECT')
     for ob in [root, marker] + parts:
