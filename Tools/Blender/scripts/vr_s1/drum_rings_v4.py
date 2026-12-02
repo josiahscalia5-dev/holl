@@ -390,10 +390,10 @@ BAND = [(2.13, -2.04), (2.10, -2.02), (2.085, -1.985), (2.06, -1.965), (2.035, -
 # r2: the front (chamfer + step + bulbs) sits at z -2.02..-1.85, in FRONT of drum v3's louvre mouths at ring -1.87 / -1.70 (r1: they hid
 # the outer lip and most of each bulb)
 BAND_M = [GOLD, NEON, NEON, NEON] + [GOLD] * (len(BAND) - 5)
-LIP_OUT = (2.068, -1.995, 0.028)       # magenta neon tube on the outer chamfer (rho, z, tube radius)
+LIP_OUT = (2.074, -1.998, 0.025)       # magenta neon tube on the outer chamfer (rho, z, tube radius)
 LIP_IN = (1.962, 1.04, 0.030)        # magenta neon tube at the band's rear (inner) edge, surface 1.932 m
-BULB_C = (1.997, -1.985)             # bulb centre (rho, z) just in front of the step
-BULB_AX = (0.11, 0.065, 0.045)       # semi-axes: around the ring, radial, toward the camera
+BULB_C = (2.011, -1.985)             # bulb centre (rho, z) just in front of the step
+BULB_AX = (0.12, 0.078, 0.045)       # semi-axes: around the ring, radial, toward the camera
 BULBS_PER_360 = [18, 24, 28, 30, 32]
 BULB_MIN = 1.93
 RIB = [(2.13, -0.09), (2.10, -0.08), (2.06, -0.068), (2.02, -0.055), (1.998, -0.035), (1.99, 0.0), (1.995, 0.04), (2.02, 0.1),
