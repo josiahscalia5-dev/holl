@@ -34,6 +34,21 @@ Shader "BWK/VRWaterJewel"
         _Wave ("Wave height (m)", Float) = 0.01
         _FadeStart ("Caustic fade start (m)", Float) = 7
         _FadeEnd ("Caustic fade end (m)", Float) = 18
+        _LineCell ("it122 line width (cell fraction)", Range(0.002, 0.2)) = 0.035
+        _LineMinPx ("it122 min line width (px)", Range(0.3, 4)) = 1.1
+        _LineBase ("it122 line brightness away from nodes", Range(0, 1)) = 0.4
+        _NodeAmount ("it122 node brightness", Range(0, 4)) = 1.2
+        _NodeSharp ("it122 node sharpness", Float) = 9
+        _BreakFreq ("it122 break noise per cell", Float) = 0.9
+        _BreakLo ("it122 break low", Range(0, 1)) = 0.42
+        _BreakHi ("it122 break high", Range(0, 1)) = 0.6
+        _Layer2 ("it122 fine second network", Range(0, 2)) = 0.35
+        _SparkleFreq ("it122 sparkle cells per metre", Float) = 9
+        _SparkleDensity ("it122 sparkle density", Range(0, 1)) = 0.18
+        _SparkleAmount ("it122 sparkle brightness", Range(0, 8)) = 2.5
+        _SparkleSize ("it122 sparkle size (px)", Range(0.3, 6)) = 1.4
+        _SparkleFar ("it122 sparkle density falloff (m)", Float) = 14
+        _Mottle ("it122 soft mottle", Range(0, 1)) = 0.25
     }
     SubShader
     {
@@ -44,6 +59,8 @@ Shader "BWK/VRWaterJewel"
             half4 _DeepColor, _BodyColor, _LightColor, _LineColor, _EdgeColor, _EdgeColor2, _FarColor;
             half _Gain, _CausticPower, _CausticAmount, _HaloAmount, _Contrast, _EdgeWidth, _EdgeAmount, _StreakAmount, _StreakAll, _GlintAmount, _Reflect, _Ripple;
             float _CausticScale, _CausticAlong, _FlowSpeed, _Morph, _Warp, _Wave, _FadeStart, _FadeEnd;
+            half _LineCell, _LineMinPx, _LineBase, _NodeAmount, _Layer2, _SparkleDensity, _SparkleAmount, _SparkleSize, _Mottle, _BreakLo, _BreakHi;
+            float _NodeSharp, _BreakFreq, _SparkleFreq, _SparkleFar;
         CBUFFER_END
         ENDHLSL
         Pass
@@ -95,21 +112,36 @@ Shader "BWK/VRWaterJewel"
                 float w2 = BWK_ValueNoise(m * float2(1.1, 1.0) + 17.0) - 0.5;
                 float2 q = m + float2(w1, w2) * _Warp;
                 q += float2(sin(q.y * 4.3 + w2 * 5.0 + t * 0.5), sin(q.x * 5.1 + w1 * 5.0 - t * 0.4)) * 0.045;
-                float3 c1 = Cells(float2(q.x, q.y * _CausticAlong) * _CausticScale, t * _Morph);
-                float3 c2 = Cells(float2(q.x + 0.37, q.y * _CausticAlong * 0.8 + 0.21) * _CausticScale * 1.75, t * _Morph * 1.2 + 11.0);
-                float vary = BWK_ValueNoise(q * float2(2.1, 1.6) + 31.0); vary = 0.06 + 2.6 * vary * vary * vary;
-                float e1 = saturate(1.0 - (c1.y - c1.x) * 1.5), e2 = saturate(1.0 - (c2.y - c2.x) * 1.7);
-                float node = exp(-(c1.z - c1.x) * 7.0);
-                float f1 = e1, f2 = e2;
-                float ribbon = pow(e1, _CausticPower * (1.2 - 0.35 * saturate(vary))) * (0.12 + 1.1 * vary) + pow(e2, _CausticPower * 1.2) * 0.3 * vary + node * node * 1.6;
-                float halo = pow(e1, 3.0) * (0.5 + 0.5 * vary) + node * 0.5;
+                // it122 (lead 7794, owner P2 "fine varied caustics, not white web lines"): ~3x finer warped cells, thin anti-aliased border
+                // lines (cell fraction, never below _LineMinPx px), broken by a low-frequency mask so about half of the segments fade,
+                // bright mainly at the triple nodes; a weaker finer second network; soft mottle instead of dark cell interiors
+                float2 cq1 = float2(q.x, q.y * _CausticAlong) * _CausticScale;
+                float2 cq2 = float2(q.x + 0.37, q.y * _CausticAlong * 0.8 + 0.21) * _CausticScale * 1.6;
+                float3 c1 = Cells(cq1, t * _Morph);
+                float3 c2 = Cells(cq2, t * _Morph * 1.2 + 11.0);
+                float g1 = c1.y - c1.x, g2 = c2.y - c2.x;
+                float px1 = max(fwidth(g1), 1e-4), px2 = max(fwidth(g2), 1e-4);
+                float lw1 = max(_LineCell, _LineMinPx * px1), lw2 = max(_LineCell * 0.8, _LineMinPx * px2);
+                float l1 = 1.0 - smoothstep(lw1 * 0.25, lw1, g1);
+                float l2 = 1.0 - smoothstep(lw2 * 0.25, lw2, g2);
+                float aa1 = 1.0 - smoothstep(0.05, 0.22, px1), aa2 = 1.0 - smoothstep(0.05, 0.22, px2);   // cells too small on screen -> fade
+                float brk1 = smoothstep(_BreakLo, _BreakHi, BWK_ValueNoise(cq1 * _BreakFreq + float2(3.1, t * 0.35)));
+                float brk2 = smoothstep(_BreakLo, _BreakHi, BWK_ValueNoise(cq2 * _BreakFreq + float2(7.7, -t * 0.3)));
+                float node = exp(-(c1.z - c1.x) * _NodeSharp);
+                float vary = BWK_ValueNoise(q * float2(2.1, 1.6) + 31.0);
+                float ribbon = l1 * aa1 * (0.1 + 0.9 * brk1) * (_LineBase + (1.0 - _LineBase) * node) * (0.7 + 0.6 * vary)
+                             + l1 * aa1 * node * node * _NodeAmount
+                             + l2 * aa2 * brk2 * _Layer2 * (0.5 + 0.5 * vary);
+                float halo = (1.0 - smoothstep(0.0, lw1 * 4.0, g1)) * aa1 * (0.3 + 0.7 * brk1) * 0.6 + node * 0.3;
+                float e1 = saturate(1.0 - g1 * 1.5), e2 = saturate(1.0 - g2 * 1.7);
                 float vis = lerp(1.0, 0.25, far);
-                // body: deep cells between the light ribbons, larger soft patches of lighter water
                 float patchy = BWK_ValueNoise(q * float2(0.9, 0.55) + 5.0);
+                float mott = BWK_ValueNoise(q * float2(3.3, 2.4) + 13.0) * 0.6 + BWK_ValueNoise(q * float2(7.1, 5.3) + 2.0) * 0.4;
                 half3 body = lerp(_DeepColor.rgb, _BodyColor.rgb, saturate(0.35 + 0.65 * patchy));
-                body = lerp(body, body * (0.62 + 0.75 * e1 * e1), _Contrast * vis);
+                body = lerp(body, body * (0.85 + 0.3 * mott), _Mottle);
+                body = lerp(body, body * (0.88 + 0.24 * e1), _Contrast * vis);
                 body = lerp(body, _FarColor.rgb, far * 0.6);
-                half3 col = body + _LightColor.rgb * (halo * halo * _HaloAmount * vis);
+                half3 col = body + _LightColor.rgb * (halo * _HaloAmount * vis);
                 // banks: violet / periwinkle reflection of the rails, stretched into streaks
                 float u = i.uv.x;
                 float wob = (BWK_ValueNoise(float2(lat * 3.0, d * 0.5)) - 0.5) * 0.06;
@@ -120,12 +152,21 @@ Shader "BWK/VRWaterJewel"
                 col = lerp(col, bank, e * _EdgeAmount * (0.65 + 0.35 * st));
                 float sharp = pow(saturate(st * 1.25), 9.0);
                 col += _LineColor.rgb * (sharp * _StreakAmount * lerp(_StreakAll, 1.0, saturate(e * 2.0)) * (1.0 - far * 0.5));
-                col += _LineColor.rgb * (ribbon * _CausticAmount * lerp(1.0, 0.45, far) * (1.0 - e * 0.45));
-                // sparse glints sitting on the light ribbons
-                float2 gq = q * 5.5; float2 gc = floor(gq); float2 gf = frac(gq) - 0.5;
-                float gh = BWK_Hash21(gc + 3.7);
-                float gl = smoothstep(0.16, 0.0, length(gf * float2(1.0, 0.55))) * step(0.86, gh) * (0.4 + 0.6 * sin(t * (2.0 + gh * 5.0) + gh * 40.0));
-                col += _LineColor.rgb * (saturate(gl) * _GlintAmount * saturate(halo * 1.5) * vis);
+                half3 lineCol = lerp(lerp(_LightColor.rgb, _LineColor.rgb, 0.7), _LineColor.rgb, saturate(node * 2.0));
+                col += lineCol * (ribbon * _CausticAmount * lerp(1.0, 0.45, far) * (1.0 - e * 0.45));
+                // it122 sun-glitter: tiny round / short-dash glints that twinkle, fixed pixel size, density falling with distance
+                float2 gq = float2(q.x, q.y * 0.8) * _SparkleFreq; float2 gc = floor(gq); float2 gf = frac(gq);
+                float gh = BWK_Hash21(gc + 3.7), gh2 = BWK_Hash21(gc + 9.1), gh3 = BWK_Hash21(gc + 17.3);
+                float2 gpx = max(fwidth(gq), 1e-4);
+                float2 gd = (gf - (0.2 + 0.6 * float2(gh2, gh3))) / gpx;
+                float dash = lerp(1.0, 0.45, step(0.6, gh2));
+                float gr = length(gd * float2(dash, 1.0));
+                float band = saturate(0.35 + 0.9 * vary + 0.5 * patchy);
+                float dens = _SparkleDensity * lerp(1.0, 0.2, saturate(dist / _SparkleFar)) * band;
+                float tw = saturate(0.35 + 0.65 * sin(t * (2.5 + gh2 * 6.0) + gh3 * 40.0));
+                float spk = (1.0 - smoothstep(_SparkleSize * 0.4, _SparkleSize, gr)) * step(gh, dens) * tw * (1.0 - e * 0.6);
+                col += _LineColor.rgb * (spk * _SparkleAmount);
+                float f1 = e1, f2 = e2;
                 // rippled reflection of the hall
                 half3 n = normalize(i.normalWS + float3(w1, 0, w2) * (_Ripple * 0.35) + float3(f1 - 0.5, 0, f2 - 0.5) * (_Ripple * 0.08));
                 half fr = BWK_Fresnel(n, v, 4.0);
