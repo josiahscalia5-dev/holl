@@ -10,8 +10,9 @@
 #     bulbs (r 0.095), 40 per 360 deg over the arc above the rails, thin magenta neon lips on the outer and inner edge. Ring s / radii
 #     as v2 (100 / 61 px).
 #  C. SEAM FLANGES: slimmer (20 cm wide, 4 cm proud) with a thin magenta neon crest; none between ring 1 and ring 2 (approved has none).
-#  D. COLOUR ZONES nearer the door: violet < 19.73 (seam), blue-violet < 24.79 (seam), indigo < 32, cobalt beyond + lit ceiling fields
-#     (magenta field in section B, blue fields in sections C / D) as new materials VRM_DV3_FieldPink / VRM_DV3_FieldBlue.
+#  D. COLOUR ZONES nearer the door: violet < 19.73 (seam), blue-violet < 24.79 (seam), indigo < 32, blue-violet (new, measured approved
+#     hue 252) to ring 2, cobalt beyond + lit wall fields (magenta: section A upper-left + section B ceiling; blue: C / D ceiling) as new
+#     materials VRM_DV3_FieldPink / VRM_DV3_FieldBlue / VRM_DV3_WallBlueViolet; field edges split along cell diagonals (smoother).
 #  E. FAR GLOW: same wall patch / centroid as v2, white core ~50 % of v2's area, the tail behind the end cap trimmed.
 # KEPT: the door (VR_DrumV2_Door.fbx) and the right machine (VR_DrumV2_RightMachine.fbx) are rebuilt here with v2's code ONLY for the
 # matched preview (not exported); the stars are rebuilt with v2's code against a plain wall (positions / sizes identical within mm) and go
@@ -201,11 +202,12 @@ PV = {  # name: (base rgb sRGB, metallic, roughness, emission rgb sRGB, emission
     "VRM_DV2_WallPurple": ((0.06, 0.06, 0.15), 0.2, 0.45, (0.317, 0.298, 0.762), 0.95),
     "VRM_DV2_WallIndigo": ((0.05, 0.06, 0.16), 0.2, 0.45, (0.231, 0.317, 0.781), 0.95),
     "VRM_DV2_WallCobalt": ((0.03, 0.07, 0.16), 0.2, 0.45, (0.169, 0.351, 0.805), 0.95),
+    "VRM_DV3_WallBlueViolet": ((0.08, 0.06, 0.16), 0.2, 0.45, (0.408, 0.314, 0.784), 0.95),
     "VRM_DV3_FieldPink": ((0.17, 0.05, 0.18), 0.2, 0.45, (0.85, 0.24, 0.88), 1.0),
     "VRM_DV3_FieldBlue": ((0.07, 0.09, 0.19), 0.2, 0.45, (0.35, 0.46, 0.94), 1.0),
     "VRM_DV2_Flange": ((0.25, 0.06, 0.45), 0.2, 0.35, (0.762, 0.317, 0.696), 0.8),
     "VRM_DV2_SeamNeon": ((1.0, 0.25, 0.75), 0.0, 0.3, (1.0, 0.25, 0.75), 2.5),
-    "VRM_DV2_Slot": ((0.05, 0.02, 0.12), 0.0, 0.6, (0.17, 0.09, 0.28), 0.6),
+    "VRM_DV2_Slot": ((0.05, 0.02, 0.14), 0.0, 0.6, (0.18, 0.06, 0.47), 1.0),     # approved slot interiors (49,2,101)-(49,31,137)
     "VRM_DV2_SlotGlowPink": ((1.0, 0.35, 0.85), 0.0, 0.4, (1.0, 0.35, 0.85), 2.2),
     "VRM_DV2_SlotGlowBlue": ((0.3, 0.55, 1.0), 0.0, 0.4, (0.3, 0.55, 1.0), 2.2),
     "VRM_NeonStarY": ((1.0, 0.8, 0.15), 0.0, 0.3, (1.0, 0.76, 0.08), 12.0),
@@ -593,27 +595,41 @@ ring_s = [x for x in seams_v2 if abs(((x - S_RING1) / RING_STEP) - round((x - S_
 SEAMS = [x for x in seams_v2 if all(abs(x - y) > 1e-3 for y in ring_s) and not (ring_s[0] < x < ring_s[1])]
 print("CHECK layout: s0 %.2f rings %s seams %s (v2 seams %s)" % (s0, ring_s, SEAMS, seams_v2))
 FEATS = sorted([(s0, "start")] + [(x, "seam") for x in SEAMS] + [(x, "ring") for x in ring_s] + [(S_END, "end")])
-ZONES = [(SEAMS[0], "VRM_DV2_WallViolet"), (SEAMS[1], "VRM_DV2_WallPurple"), (32.0, "VRM_DV2_WallIndigo"), (1e9, "VRM_DV2_WallCobalt")]
+# colour zones (lead brief: violet < 19, blue-violet < 24, indigo < 32, cobalt beyond; boundaries snapped to the seams where a seam
+# flange hides the colour step). r3 measurement: the approved section between ring 1 and ring 2 is blue-violet (median (104, 80, 200),
+# hue 252; deeper 266-274) and the lead's far-box target needs violet .39-.43 / blue .24-.27 -> s 32 .. ring 2 = new blue-violet wall.
+ZONES = [(SEAMS[0], "VRM_DV2_WallViolet"), (SEAMS[1], "VRM_DV2_WallPurple"), (32.0, "VRM_DV2_WallIndigo"),
+         (ring_s[1], "VRM_DV3_WallBlueViolet"), (1e9, "VRM_DV2_WallCobalt")]
 FIELDS = [  # lit wall fields (material, s centre, s half-length, theta centre, theta half-width deg) - ellipses in (s, theta)
     # section A upper-left wall behind the rim (approved median (231, 99, 151), hue 336 = magenta class) around the yellow star
-    ("VRM_DV3_FieldPink", 17.45, 1.75, 140.0, 34.0),
-    # section B ceiling: the magenta-glowing slot field near the mouth (approved median (247, 66, 252), hue 298)
-    ("VRM_DV3_FieldPink", 0.5 * (SEAMS[0] + SEAMS[1]), 0.5 * (SEAMS[1] - SEAMS[0]) - 0.6, 93.0, 31.0),
+    ("VRM_DV3_FieldPink", 17.2, 1.25, 140.0, 20.0),
+    # section B ceiling: the magenta-glowing slot field near the mouth (approved median (247, 66, 252), hue 298); its approved cluster
+    # sits at u .745-.775, v .15-.175 = s ~19.9-21.9 just past the first seam, slightly left of the top (theta ~100)
+    ("VRM_DV3_FieldPink", 20.9, 1.0, 100.0, 18.0),
     # sections C / D ceiling: blue / cyan-lit slot rows (approved C ceiling (83, 80, 214) hue 241, p75 (93, 117, 240))
-    ("VRM_DV3_FieldBlue", 0.5 * (SEAMS[1] + ring_s[0]) - 0.45, 0.5 * (ring_s[0] - SEAMS[1]) - 0.95, 93.0, 27.0),
-    ("VRM_DV3_FieldBlue", 37.4, 3.6, 93.0, 22.0),
+    ("VRM_DV3_FieldBlue", 0.5 * (SEAMS[1] + ring_s[0]) - 0.45, 1.3, 93.0, 22.0),
+    ("VRM_DV3_FieldBlue", 37.4, 2.6, 93.0, 18.0),
 ]
 
 
-def wall_mat(sm, thd):
-    for (m, sc, sh, tc, th) in FIELDS:
+def field_of(s_, thd):
+    for fi, (m, sc, sh, tc, th) in enumerate(FIELDS):
         dt = (thd - tc + 180.0) % 360.0 - 180.0
-        if ((sm - sc) / sh) ** 2 + (dt / th) ** 2 <= 1.0:
-            return m
+        if ((s_ - sc) / sh) ** 2 + (dt / th) ** 2 <= 1.0:
+            return fi
+    return None
+
+
+def zone_mat(sm):
     for (lim, m) in ZONES:
         if sm < lim:
             return m
     return ZONES[-1][1]
+
+
+def wall_mat(sm, thd):
+    f = field_of(sm, thd)
+    return FIELDS[f][0] if f is not None else zone_mat(sm)
 
 
 # ================================================================== 3. STARS first (v2 code, cast against a PLAIN wall -> same as v2)
@@ -845,8 +861,10 @@ LV_ZONES = {"top": (45.0, 135.0, 0.28, 0.09), "left": (150.0, 205.0, 0.20, 0.07)
 
 def slot_mat(z, thc, sm):
     if z == "top" and 66.0 <= thc <= 120.0:
-        if SEAMS[0] < sm < SEAMS[1]:
-            return "VRM_DV2_SlotGlowPink"            # section B: the magenta-glowing ceiling field near the mouth
+        if SEAMS[0] < sm < SEAMS[0] + 2.7:
+            return "VRM_DV2_SlotGlowPink" if thc >= 78.0 else "VRM_DV2_Slot"   # section B magenta field near the mouth only
+        if sm < SEAMS[1]:
+            return "VRM_DV2_Slot"
         if SEAMS[1] < sm < 60.0:
             return "VRM_DV2_SlotGlowBlue"            # deeper ceiling fields: blue / cyan-lit slot rows
     return "VRM_DV2_Slot"
@@ -945,13 +963,27 @@ for ci in range(len(CH_IDX) - 1):
         return VV[key]
 
     for i in range(i0, i1):
-        A = (axis(S_LIST[i])[0] + axis(S_LIST[i + 1])[0]) * 0.5
-        sm = 0.5 * (S_LIST[i] + S_LIST[i + 1])
+        sa, sb = S_LIST[i], S_LIST[i + 1]
+        A = (axis(sa)[0] + axis(sb)[0]) * 0.5
+        sm = 0.5 * (sa + sb)
+        zm = zone_mat(sm)
         for j in range(NT):
-            wm = wall_mat(sm, (j + 0.5) * 360.0 / NT)
+            ta, tb = j * 360.0 / NT, (j + 1) * 360.0 / NT
+            fc = [field_of(sa, ta), field_of(sa, tb), field_of(sb, tb), field_of(sb, ta)]      # corners v00 v01 v11 v10
+            fm = field_of(sm, 0.5 * (ta + tb))
+            vq = (VX(i, j), VX(i, j + 1), VX(i + 1, j + 1), VX(i + 1, j))
+            st = [(sa, TH(j)), (sa, TH(j + 1)), (sb, TH(j + 1)), (sb, TH(j))]
             c = (RINGPTS[i][j] + RINGPTS[i + 1][(j + 1) % NT]) * 0.5
-            uvs = [uv_of(S_LIST[i], TH(j)), uv_of(S_LIST[i], TH(j + 1)), uv_of(S_LIST[i + 1], TH(j + 1)), uv_of(S_LIST[i + 1], TH(j))]
-            mb.face((VX(i, j), VX(i, j + 1), VX(i + 1, j + 1), VX(i + 1, j)), wm, uvs, A - c, True)
+            if fc[0] == fc[1] == fc[2] == fc[3] == fm:
+                mb.face(vq, FIELDS[fm][0] if fm is not None else zm, [uv_of(*x) for x in st], A - c, True)
+                continue
+            # field boundary cell: split along the diagonal that isolates the odd corner (3-1 split), else v00-v11, and give each
+            # triangle the material at its centroid -> diagonal (smoother) field edges instead of cell stair-steps
+            odd = [k for k in range(4) if sum(1 for q in range(4) if fc[q] == fc[k]) == 1]
+            tri_idx = ((0, 1, 3), (1, 2, 3)) if (len(odd) == 1 and odd[0] in (0, 2)) else ((0, 1, 2), (0, 2, 3))
+            for tri in tri_idx:
+                f = field_of(sum(st[k][0] for k in tri) / 3.0, math.degrees(sum(st[k][1] for k in tri) / 3.0))
+                mb.face(tuple(vq[k] for k in tri), FIELDS[f][0] if f is not None else zm, [uv_of(*st[k]) for k in tri], A - c, True)
     for lv in louvres:
         if S_LIST[i0] <= lv["s"] < S_LIST[i1]:
             louvre(mb, lv)
@@ -1004,6 +1036,8 @@ mb_f = MB("VRD3_Seams")
 mb_r = MB("VRD3_BulbRings")
 mb_l = MB("VRD3_RingLips")
 mb_rb = MB("VRD3_RingBulbs")
+BULB_MIN = 1.93                    # bulb surface >= 1.93 m from the exact curved axis (requirement 1.915)
+bulb_pushed = []
 ring_report = []
 for sk in SEAMS:
     A, t, r = axis(sk)
@@ -1022,14 +1056,24 @@ for sk in ring_s:
         if not (thd <= ARC[1] - 4 or thd >= 360 + ARC[0] + 4):
             continue
         er = r * math.cos(th) + UPV * math.sin(th)
-        sphere(mb_rb, A + er * BULB_RZ[0] + t * BULB_RZ[1], BULB_R, "VRM_DV2_BulbAmber", basis=(r, UPV, t), nu=12, nv=7)
+        cpos = A + er * BULB_RZ[0] + t * BULB_RZ[1]
+        # final-run check: 0.885 m in front of the ring plane the curved track axis can be ~3 cm nearer than the ring frame says
+        # (min 1.904 m at the inner side of a bend) -> push each bulb outward along the ring radial until it clears BULB_MIN exactly
+        for _ in range(3):
+            short = (BULB_MIN + BULB_R) - axis_coords(cpos)[1]
+            if short <= 0.0:
+                break
+            cpos = cpos + er * (short + 0.002)
+            bulb_pushed.append(round(short, 4))
+        sphere(mb_rb, cpos, BULB_R, "VRM_DV2_BulbAmber", basis=(r, UPV, t), nu=12, nv=7)
         nb += 1
     pr = proj(A)
     zc_ = pr[2]
     ring_report.append({"s": round(sk, 2), "centre_uv": [round(pr[0], 4), round(pr[1], 4)], "radius_px_ref2.0": round(R_REF * FPX / zc_, 1),
                         "band_px_top": [round(1.946 * FPX / (zc_ + 0.06), 1), round(2.10 * FPX / (zc_ - 1.0), 1)], "bulbs": nb})
 shell_objs += [mb_f.finish(), mb_r.finish(), mb_l.finish(), mb_rb.finish()]
-print("CHECK rings", ring_report)
+print("CHECK rings", ring_report, "bulbs pushed outward for the exact-axis clearance: %d (max %.3f m)"
+      % (len(bulb_pushed), max(bulb_pushed) if bulb_pushed else 0.0))
 
 
 # --- far end: closed cap + glow disc + halo (v2, hidden from the compare camera behind the right bend)
@@ -1170,7 +1214,8 @@ report = {"tag": TAG, "s0": s0, "s_end": S_END, "rings": ring_report, "ring_s": 
                             "lip_outer_r_z_tube": LIP_OUT, "lip_inner_r_z_tube": LIP_IN, "arc_deg": ARC},
           "flange_profile_r_z": FL_PROF, "stars": star_report, "clearances": clear,
           "far_glow_wall": {"points": len(gpts), "s_range": [round(glow_s[0], 2), round(glow_s[-1], 2)], "core_rho": CORE_RHO, "halo_rho": HALO_RHO},
-          "far_end_visible": far_visible}
+          "far_end_visible": far_visible, "bulbs_pushed_outward": {"count": len(bulb_pushed), "max_m": max(bulb_pushed) if bulb_pushed else 0.0,
+                                                                   "bulb_min_target_m": BULB_MIN}}
 report["tris"] = {ob.name: tris(ob) for ob in shell_objs}
 report["tris_shell_total"] = sum(report["tris"].values())
 print("CHECK tris shell total", report["tris_shell_total"], report["tris"])
@@ -1310,18 +1355,30 @@ if EXPORT:
                                   "floats": dict(lit), "keywords": list(kw)},
             "VRM_DV3_FieldBlue": {"shader": "Universal Render Pipeline/Lit",
                                   "colors": {"_BaseColor": [0.05, 0.09, 0.435, 1], "_EmissionColor": [0.10, 0.18, 0.87, 1]},
-                                  "floats": dict(lit), "keywords": list(kw)}},
+                                  "floats": dict(lit), "keywords": list(kw)},
+            "VRM_DV3_WallBlueViolet": {"shader": "Universal Render Pipeline/Lit",
+                                       "colors": {"_BaseColor": [0.069, 0.04, 0.289, 1], "_EmissionColor": [0.138, 0.08, 0.578, 1]},
+                                       "floats": dict(lit), "keywords": list(kw)}},
         "materials_kept_from_unity": [m for m in used if not m.startswith("VRM_DV3_")],
+        "suggested_values_not_merged": {
+            "VRM_DV2_Slot": {"why": "louvre mouths: the approved slot interiors are deep saturated violet / indigo, not black "
+                                    "(left wall (49, 2, 101) V 0.40, ceiling dashes (49, 31, 137) V 0.54; darkest 1 % of the opening V 0.46). "
+                                    "Unity now: base [0.05, 0.02, 0.12], emission [0.02, 0.005, 0.06] (near black).",
+                             "colors": {"_BaseColor": [0.015, 0.0025, 0.095, 1], "_EmissionColor": [0.03, 0.005, 0.19, 1]}},
+            "VRM_DV2_WallCobalt": {"why": "approved walls beyond ring 2 measure hue 266-274 (lavender-violet, glow-lit), not cobalt 232; "
+                                          "only if the far-box numbers in Unity stay too blue",
+                                   "colors": {"_BaseColor": [0.19, 0.08, 0.45, 1], "_EmissionColor": [0.38, 0.16, 0.9, 1]}}},
         "hide_prefixes": v2p.get("hide_prefixes", []),
         "hide_exact": v2p.get("hide_exact", []),
         "drop_assets": ["VR_DrumV2_Shell"] + [a for a in v2p.get("drop_assets", []) if a != "VR_DrumV2_Shell"],
         "keep_assets": ["VR_DrumV2_Door", "VR_DrumV2_RightMachine"],
         "notes": ("Drum v3 shell (replaces VR_DrumV2_Shell; door + right machine FBX unchanged). Vertices in Unity world metres -> pos 0 / "
-                  "rot 0 / scale 1, objects VRD3_* (%d objects, %d tris). Only the two NEW materials are defined here: every VRM_DV2_* / "
+                  "rot 0 / scale 1, objects VRD3_* (%d objects, %d tris). Only the three NEW materials are defined here: every VRM_DV2_* / "
                   "VRM_Gold / VRM_NeonStar* material keeps the values Unity already holds (lead it94 tuning) - merge() would otherwise "
-                  "overwrite them. VRM_DV3_FieldPink / FieldBlue = lit ceiling panels (URP Lit like the walls: base 0.5 x emission, "
-                  "emission = approved field median in linear, a little below it). hide / drop lists = v2's (same drum volume) + "
-                  "VR_DrumV2_Shell dropped. Numbers: Captures/vr_s1/drum_v3/NOTES.md." % (len(shell_objs), report["tris_shell_total"]))}
+                  "overwrite them (two optional value suggestions are listed separately, not merged). VRM_DV3_FieldPink / FieldBlue = lit "
+                  "wall fields, VRM_DV3_WallBlueViolet = wall from s 32 to ring 2 (URP Lit like the walls: base 0.5 x emission, emission = "
+                  "approved median in linear). hide / drop lists = v2's (same drum volume) + VR_DrumV2_Shell dropped. "
+                  "Numbers: Captures/vr_s1/drum_v3/NOTES.md." % (len(shell_objs), report["tris_shell_total"]))}
     with open(CAP + "/unity_patch.json", "w", encoding="utf-8") as f:
         json.dump(patch, f, indent=1)
     print("EXPORTED", CAP + "/unity_patch.json")
