@@ -26,7 +26,7 @@ Material:
     m_Ints: []
     m_Floats:
     - _Absorb: 1
-    - _CausticAmount: 2
+    - _CausticAmount: 2.4
     - _CenterGlow: 0.3
     - _ChevronEndX: 0
     - _ChevronGlow: 1
@@ -51,7 +51,7 @@ Material:
     - _FresnelBoost: 0
     - _GlossLines: 0
     - _Glow: 0.08
-    - _HueLock: 0.7
+    - _HueLock: 0.4
     - _HueLockLow: 0
     - _HueLowStart: 172
     - _HueTarget: 198
@@ -83,7 +83,7 @@ Material:
     - _WeaveZero: 0
     - _Width: 9
     m_Colors:
-    - _CausticColor: {r: 0.9, g: 1, b: 1, a: 1}
+    - _CausticColor: {r: 1, g: 1, b: 1, a: 1}
     - _ChevronColor: {r: 0.29999998, g: 0.95, b: 1, a: 1}
     - _CrestColor: {r: 0.03, g: 0.6, b: 1, a: 1}
     - _DeepColor: {r: 0, g: 0.17, b: 0.74, a: 1}
