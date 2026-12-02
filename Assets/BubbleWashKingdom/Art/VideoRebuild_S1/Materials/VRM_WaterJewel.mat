@@ -34,7 +34,7 @@ Material:
     - _BreakHi: 0.52
     - _BreakLo: 0.3
     - _CausticAlong: 1
-    - _CausticAmount: 2.6
+    - _CausticAmount: 2.45
     - _CausticPower: 20
     - _CausticScale: 7
     - _Contrast: 0.5
@@ -59,7 +59,7 @@ Material:
     - _Reflect: 0
     - _Ripple: 0.6
     - _SparkleAmount: 2.5
-    - _SparkleDensity: 0.03
+    - _SparkleDensity: 0.022
     - _SparkleFar: 14
     - _SparkleFreq: 9
     - _SparkleSize: 2.6

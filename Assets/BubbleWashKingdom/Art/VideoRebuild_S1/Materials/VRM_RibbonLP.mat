@@ -31,12 +31,12 @@ Material:
     - _HiSharp: 18
     - _Reflect: 0.03
     - _RimStrength: 0
-    - _Sat: 1.2
+    - _Sat: 1.35
     - _Shade: 0.1
     - _StreakAmount: 0.4
     - _StreakU: 24
     - _StreakV: 0.6
-    - _StripeAmount: 1.4
+    - _StripeAmount: 0.8
     - _StripePos: 0.47
     - _StripeRep: 3
     - _StripeWidth: 0.018
