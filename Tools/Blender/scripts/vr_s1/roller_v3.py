@@ -8,6 +8,8 @@
 #        to the neighbour assets, read-only FBX imports), RV3_UND (undercoat radius / band radius), RV3_RC (side tuft root radius
 #        / band radius), RV3_TIP (side tip radius scale), RV3_BSCALE (5 per-band radius scales on top of the fit)
 #        b5: RV3_SW (strand ring radius), RV3_FM (widest ring position), RV3_CONV (tip/root offset range), RV3_SPLAY (stray strands)
+#        b6: soft locks RV3_LW / RV3_LWW / RV3_LWF (lock radii side / white / face), RV3_FFLAT, RV3_LS / RV3_LR (ring positions / radii),
+#            RV3_CURL, RV3_PNB (proxy-normal weight), RV3_VJ (per-lock value spread), RV3_ESPL (lean toward white rings), RV3_WMUL
 #
 # Placement is MEASURED: Captures/vr_s1/roller_v3/tools/fit_v3.py ray-marches a coaxial hub + disc + 5 rounded band discs + flat
 # near fan through the LOCKED compare camera and fits axis / hub / disc / band lengths / band radii to the colour classes of the
@@ -36,15 +38,18 @@ FIT_PATH = os.environ.get("RV3_FIT", CAP + "/tools/fit_p0.json")
 # b5 (Unity it108 read cotton-candy fuzz): fewer, THICKER strands per tuft (6 instead of 8) that keep their width to ~70 % of the
 # length (blade, then a short defined taper) instead of a spindle that is thin over its outer half; near-parallel strands (no
 # converging cones), no stray splay hairs, every tip inside the band envelope; opaque undercoat a little larger (0.90).
-N_FACE = int(os.environ.get("RV3_FACE", "1100"))
-N_SIDE = int(os.environ.get("RV3_SIDE", "3300"))
-N_FAR = int(os.environ.get("RV3_FAR", "300"))
-SPT = int(os.environ.get("RV3_SPT", "6"))
+# b6 (owner 12-02 11:31 P3: "soft bristles", coherent locks, not shredded hair; Unity it111 too magenta + patchy): every tuft is ONE
+# soft rounded lock (section 5), fewer + fuller (face 800 / side 2500 / far 240 locks, 48 tris each), clean band colours.
+# SW / FM / CONV / SPLAY / SPT below are b5 leftovers (unused by the b6 locks; b5 = work_roller_v3_b5_backup.py).
+N_FACE = int(os.environ.get("RV3_FACE", "800"))
+N_SIDE = int(os.environ.get("RV3_SIDE", "2500"))
+N_FAR = int(os.environ.get("RV3_FAR", "240"))
+SPT = 1
 SW = float(os.environ.get("RV3_SW", "0.0135"))            # strand ring radius (b4 0.0108-0.0112)
 FM = float(os.environ.get("RV3_FM", "0.70"))              # widest ring at FM of the length (b4 0.40-0.42)
 CONV = tuple(json.loads(os.environ.get("RV3_CONV", "[0.82, 1.0]")))   # tip offset / root offset (b4 0.60-0.90 = cones)
 SPLAY = float(os.environ.get("RV3_SPLAY", "0.0"))          # stray splay strands (b4 0.06)
-UND = float(os.environ.get("RV3_UND", "0.90"))
+UND = float(os.environ.get("RV3_UND", "0.88"))
 RC = float(os.environ.get("RV3_RC", "0.62"))
 TIPS = float(os.environ.get("RV3_TIP", "1.0"))
 nrng = np.random.default_rng(1202)
@@ -154,12 +159,16 @@ def face_t(rho):
 # b5 (it108 still washed: tips (1, .66, .85) whitened the outer half of every pink / cyan strand): tips only a little lighter than
 # the band colour (pink tip S~.55, cyan tip S~.64), hot pink mid H~335 S.75 (Unity pulls ~-10 deg toward violet), sky-cyan mid
 # H200 S.83, BRIGHT white rings with only a light lavender tint (S .14 mid / .08 tip), undercoat = band colour x ~.85 (soft root).
+# b6 (Unity it111 vs approved WITH mascot: near pink H319 S.73 vs H325 S.52, lit top tips S.70 vs .34, far pink S.49 vs .35,
+# cyan H193 S.61 (approved .47 / scenery-only .71 = fine), whites S.11 vs .15): Unity keeps the albedo saturation (~x1.0 near,
+# ~x0.7 far) and pulls pink hue ~-15 deg -> pink albedo H~340 S.56 near / S.50 far, roots darker + more saturated (value ~x.78),
+# tips only a little lighter (S ~.40, never white); whites a touch more lavender (S .17); cyan unchanged from b5.
 BCOL = [
-    {"root": (0.80, 0.17, 0.47), "mid": (0.99, 0.25, 0.56), "tip": (1.00, 0.45, 0.70), "under": (0.82, 0.20, 0.47)},   # near pink
-    {"root": (0.84, 0.76, 0.94), "mid": (0.95, 0.86, 1.00), "tip": (0.98, 0.92, 1.00), "under": (0.84, 0.76, 0.94)},   # near white
-    {"root": (0.07, 0.58, 0.85), "mid": (0.12, 0.76, 0.96), "tip": (0.34, 0.84, 1.00), "under": (0.10, 0.62, 0.83)},   # cyan (b5b H194)
-    {"root": (0.84, 0.76, 0.94), "mid": (0.95, 0.86, 1.00), "tip": (0.98, 0.92, 1.00), "under": (0.84, 0.76, 0.94)},   # far white
-    {"root": (0.82, 0.20, 0.50), "mid": (0.98, 0.29, 0.58), "tip": (1.00, 0.48, 0.72), "under": (0.83, 0.23, 0.50)},   # far pink
+    {"root": (0.78, 0.30, 0.47), "mid": (0.99, 0.44, 0.62), "tip": (1.00, 0.60, 0.76), "under": (0.86, 0.37, 0.55)},   # near pink
+    {"root": (0.84, 0.71, 0.92), "mid": (0.98, 0.83, 1.00), "tip": (0.99, 0.89, 1.00), "under": (0.88, 0.76, 0.95)},   # near white
+    {"root": (0.07, 0.56, 0.80), "mid": (0.12, 0.76, 0.96), "tip": (0.32, 0.84, 1.00), "under": (0.10, 0.64, 0.86)},   # cyan
+    {"root": (0.84, 0.71, 0.92), "mid": (0.98, 0.83, 1.00), "tip": (0.99, 0.89, 1.00), "under": (0.88, 0.76, 0.95)},   # far white
+    {"root": (0.80, 0.36, 0.52), "mid": (0.98, 0.49, 0.66), "tip": (1.00, 0.62, 0.78), "under": (0.86, 0.42, 0.60)},   # far pink
 ]
 
 # ------------------------------------------------------------------ scene
@@ -424,89 +433,113 @@ def under_cols(me):
     return out.ravel()
 
 
-# ------------------------------------------------------------------ 5. BRUSH: clumped tufts (numpy). Each tuft = SPT tapered
-# 3-sided spindle strands from a shared root disc, converging toward a pointed clump tip (1-2 strands splay out = soft edge).
-# Strand = root point, mid triangle (widest), tip point: 5 verts, 6 tris. Colour root (deep) -> mid (band colour) -> tip (light).
-# Normals: blended toward the brush envelope normal (proxy) so the brush shades as one soft fluffy volume (no wiry sheen).
-def tuft_strands(Pr, Dd, Lt, rr_root, conv, splay_frac=SPLAY):
-    N = len(Pr); S = SPT
-    ref = np.where((np.abs(Dd @ E2) < 0.9)[:, None], E2[None], E1[None])
-    n1 = nrm_rows(np.cross(Dd, ref)); n2 = np.cross(Dd, n1)
-    ang = nrng.uniform(0, 2 * math.pi, (N, S))
-    rad = rr_root[:, None] * np.sqrt(nrng.uniform(0.05, 1.0, (N, S)))
-    off = rad[..., None] * (np.cos(ang)[..., None] * n1[:, None] + np.sin(ang)[..., None] * n2[:, None])
-    c = nrng.uniform(conv[0], conv[1], (N, S))
-    spl = nrng.uniform(0, 1, (N, S)) < splay_frac
-    c[spl] = nrng.uniform(1.05, 1.35, spl.sum())
-    lenf = nrng.uniform(0.93, 1.0, (N, S))                     # b5: never longer than the tuft (tips stay inside the envelope)
-    lenf[spl] *= 0.93
-    tj = nrng.normal(0, 0.0015, (N, S, 3))
-    root = Pr[:, None] + off
-    tip = Pr[:, None] + Dd[:, None] * (Lt[:, None] * lenf)[..., None] + off * c[..., None] + tj
-    return root.reshape(-1, 3), tip.reshape(-1, 3)
+# ------------------------------------------------------------------ 5. BRUSH (b6, owner 12-02 11:31 P3 "SOFT BRISTLES ... coherent
+# length, curled volume and rounded silhouette, not shredded pink/white hair"): each tuft = ONE COHERENT SOFT LOCK instead of b5's
+# 6 thin blade strands - a rounded tapered 6-sided tube (root point, 4 rings, rounded tip point = 26 verts / 48 tris) with a slight
+# curl + twist. ONE colour family per band: darker saturated root -> clean band colour -> slightly lighter tip (no white tips on
+# pink / cyan), per-lock value spread <= +-VJ, no lighter per-tuft variants (b5 speckle). UVs are COHERENT over the brush (angle /
+# axial position) so the Unity BWK/Soft fabric value noise varies smoothly (b5: random per strand = speckle). Normals: envelope proxy
+# normal blended with the lock's own ring normal (soft volume, each lock still reads round).
+LK = 6
+LS = np.array(json.loads(os.environ.get("RV3_LS", "[0.40, 0.72, 0.88, 0.96]")), float)     # ring positions along the lock
+LR = np.array(json.loads(os.environ.get("RV3_LR", "[0.70, 1.00, 0.78, 0.42]")), float)     # ring radius factors (rounded tip)
+LW = float(os.environ.get("RV3_LW", "0.034"))            # side lock radius at the widest ring (m)
+LWW = float(os.environ.get("RV3_LWW", "0.019"))          # white-band lock radius (narrow rings stay clean)
+LWF = float(os.environ.get("RV3_LWF", "0.030"))          # near-face lock radius (flattened across the face, RV3_FFLAT)
+FFLAT = float(os.environ.get("RV3_FFLAT", "0.55"))
+CURL = tuple(json.loads(os.environ.get("RV3_CURL", "[0.03, 0.09]")))   # tip curl offset / lock length
+PNB = float(os.environ.get("RV3_PNB", "0.68"))           # proxy-normal weight (rest = the lock's own ring normal)
+VJ = float(os.environ.get("RV3_VJ", "0.05"))             # per-lock value spread (+-)
+EDGE_SPL = float(os.environ.get("RV3_ESPL", "0.04"))     # tilt of pink / cyan locks toward a white ring (b5 0.16)
+UVS = 0.25                                               # coherent UV scale (BWK/Soft noise x40 -> ~10 cm cells)
+NV_LOCK = 2 + len(LS) * LK
 
 
-class StrandSet:
+class LockSet:
+    KEYS = ("root", "tip", "w", "flat", "fax", "band", "cr", "cm", "ct", "pn", "q", "curl")
+
     def __init__(self):
-        self.root, self.tip, self.w, self.fm, self.band, self.cr, self.cm, self.ct, self.pn = [], [], [], [], [], [], [], [], []
+        self.d = {k: [] for k in self.KEYS}
 
-    def add(self, root, tip, w, fm, band, cr, cm, ct, pn):
-        self.root.append(root); self.tip.append(tip); self.w.append(w); self.fm.append(fm); self.band.append(band)
-        self.cr.append(cr); self.cm.append(cm); self.ct.append(ct); self.pn.append(pn)
+    def add(self, **kw):
+        n = len(kw["root"])
+        for k in self.KEYS:
+            v = np.asarray(kw[k], float)
+            if v.ndim == 0:
+                v = np.full(n, float(v))
+            self.d[k].append(v)
 
     def cat(self):
-        return {k: np.concatenate(getattr(self, k)) for k in ("root", "tip", "w", "fm", "band", "cr", "cm", "ct", "pn")}
+        return {k: np.concatenate(self.d[k]) for k in self.KEYS}
 
 
-def tuft_colours(band_t, n_t):
-    """per-strand sRGB colours (root, mid, tip) from the tuft band with per-tuft jitter"""
-    cr = np.array([BCOL[b]["root"] for b in band_t]); cm = np.array([BCOL[b]["mid"] for b in band_t]); ct = np.array([BCOL[b]["tip"] for b in band_t])
-    jit = nrng.uniform(0.88, 1.05, len(band_t))[:, None]
-    light = (nrng.uniform(0, 1, len(band_t)) < 0.12)[:, None] * nrng.uniform(0.15, 0.4, len(band_t))[:, None]
-    cm = np.clip(cm * jit * (1 - light) + ct * light, 0, 1)
-    cr = np.clip(cr * jit, 0, 1); ct = np.clip(ct * (0.5 + 0.5 * jit), 0, 1)
-    rep = lambda a: np.repeat(a, n_t, axis=0)
-    cr, cm, ct = rep(cr), rep(cm), rep(ct)
-    sj = nrng.uniform(0.86, 1.04, (len(cr), 1))                # b5: wider per-strand value spread = individually readable strands
-    return np.clip(cr * sj, 0, 1), np.clip(cm * sj, 0, 1), ct
+def lock_params(Pr, Dd, Lt, w, q=None):
+    n = len(Pr)
+    lenf = nrng.uniform(0.95, 1.0, n)                        # tips stay inside the band envelope
+    tip = Pr + Dd * (Lt * lenf)[:, None]
+    if q is None:
+        rnd = nrng.normal(0, 1, (n, 3))
+        q = rnd
+    q = q - Dd * (q * Dd).sum(1)[:, None]
+    q = nrm_rows(q)
+    cu = nrng.uniform(CURL[0], CURL[1], n) * Lt * lenf
+    wv = w * nrng.uniform(0.88, 1.08, n)
+    return tip, q, cu, wv
 
 
-SS = {"Face": StrandSet(), "Body": StrandSet(), "Far": StrandSet()}
-# (a) NEAR FACE = flat radial fan around the disc: long tufts rooted over the end annulus, lying in the face plane, tips on the
-# fan rim (slightly forward = the measured DL)
+def lock_colours(band_t, root_mix=0.0):
+    cr = np.array([BCOL[b]["root"] for b in band_t], float); cm = np.array([BCOL[b]["mid"] for b in band_t], float)
+    ct = np.array([BCOL[b]["tip"] for b in band_t], float)
+    cr = cr + (cm - cr) * root_mix
+    j = nrng.uniform(1 - VJ, 1 + VJ, (len(band_t), 1))
+    return np.clip(cr * j, 0, 1), np.clip(cm * j, 0, 1), np.clip(ct * j, 0, 1)
+
+
+SS = {"Face": LockSet(), "Body": LockSet(), "Far": LockSet()}
+# (a) NEAR FACE = flat radial fan around the disc: long soft locks rooted over the end annulus, lying in the face plane (flattened
+# across it), tips on the fan rim (slightly forward = the measured DL), curl within the face plane
 nf = N_FACE
 u_ = nrng.uniform(0, 1, nf)
-rho0 = 0.92 * RD + (0.78 * RK[0] - 0.92 * RD) * u_ ** 0.8
+rho0 = 0.92 * RD + (0.74 * RK[0] - 0.92 * RD) * u_ ** 0.8
 ang = (np.arange(nf) * 2.39996323 + nrng.uniform(0, 0.4, nf)) % (2 * math.pi)       # golden-angle spread
 radial = np.cos(ang)[:, None] * E1[None] + np.sin(ang)[:, None] * E2[None]
 tang = -np.sin(ang)[:, None] * E1[None] + np.cos(ang)[:, None] * E2[None]
-rho_tip = RK[0] * nrng.uniform(0.93, 1.0, nf)
+rho_tip = RK[0] * nrng.uniform(0.94, 1.0, nf)
 t_tip = face_t(rho_tip) - nrng.uniform(0.0, 0.02, nf)
 t0 = TB + 0.018 + nrng.uniform(-0.006, 0.006, nf)
 Pr = H[None] + A[None] * t0[:, None] + radial * rho0[:, None]
-Tp = H[None] + A[None] * t_tip[:, None] + radial * rho_tip[:, None] + tang * (nrng.normal(0, 0.035, nf) * (rho_tip - rho0))[:, None]
+Tp = H[None] + A[None] * t_tip[:, None] + radial * rho_tip[:, None] + tang * (nrng.normal(0, 0.03, nf) * (rho_tip - rho0))[:, None]
 vec = Tp - Pr
 Lt = np.linalg.norm(vec, axis=1); Dd = vec / Lt[:, None]
-root, tip = tuft_strands(Pr, Dd, Lt, np.full(nf, 0.031), CONV)
+tip, q, cu, wv = lock_params(Pr, Dd, Lt, LWF, q=tang * nrng.choice([-1.0, 1.0], nf)[:, None])
 band_t = np.zeros(nf, int)
-cr, cm, ct = tuft_colours(band_t, SPT)
-cr = 0.30 * cr + 0.70 * cm
-pn = np.repeat(nrm_rows(-A[None] * 0.92 + radial * 0.22 + UP[None] * 0.12), SPT, axis=0)  # face proxy normal (b5: flatter + slightly up = no dark lower half)
-SS["Face"].add(root, tip, np.full(len(root), SW * 1.04), np.full(len(root), FM), np.repeat(band_t, SPT), cr, cm, ct, pn)
+cr, cm, ct = lock_colours(band_t, root_mix=0.45)
+pn = nrm_rows(-A[None] * 0.92 + radial * 0.22 + UP[None] * 0.12)    # face proxy normal (flatter + slightly up)
+SS["Face"].add(root=Pr, tip=tip, w=wv, flat=FFLAT, fax=np.repeat(A[None], nf, 0), band=band_t, cr=cr, cm=cm, ct=ct, pn=pn, q=q, curl=cu)
 
-# (b) BAND SIDES: tufts rooted on a core inside each band disc, radial with an axial splay that rounds each disc (thin white
-# bands splay less -> crisp stripes); tip radius = the fitted band profile x U(0.94, 1.05)
+# (b) BAND SIDES: locks rooted on a core inside each band disc, radial with an axial splay that rounds each disc; pink / cyan
+# locks keep ~0.75 lock radius away from a white ring and barely lean over it (clean band edges); white rings = narrower locks
 wband = np.diff(EDG)
 t_lo = EDG[:5].copy(); t_lo[0] = float(face_t(RK[0]))          # the near band's side coat starts at the fan rim
 area = (EDG[1:] - t_lo) * RK
-WMUL = float(os.environ.get("RV3_WMUL", "2.4"))
+WMUL = float(os.environ.get("RV3_WMUL", "2.0"))
 wt_ = area * np.array([WMUL if c == "W" else 1.0 for c in BAND_CLS])
 nb_ = np.maximum(40, np.round(N_SIDE * wt_ / wt_.sum()).astype(int))
 for bi in range(5):
     n = int(nb_[bi])
+    isW = BAND_CLS[bi] == "W"
+    wb = LWW if isW else LW
     lo, hi = t_lo[bi] + 0.006, EDG[bi + 1] - 0.006
-    # stratified along the band
-    tr = lo + (hi - lo) * (np.arange(n) + nrng.uniform(0, 1, n)) / n
+    if isW:
+        lo, hi = EDG[bi] + 0.45 * wb, EDG[bi + 1] - 0.45 * wb
+        if hi <= lo:
+            lo = hi = 0.5 * (EDG[bi] + EDG[bi + 1])
+    else:
+        if bi + 1 < 5 and BAND_CLS[bi + 1] == "W":
+            hi = EDG[bi + 1] - 0.75 * wb
+        if bi - 1 >= 0 and BAND_CLS[bi - 1] == "W":
+            lo = EDG[bi] + 0.75 * wb
+    tr = lo + (hi - lo) * (np.arange(n) + nrng.uniform(0, 1, n)) / n           # stratified along the band
     nrng.shuffle(tr)
     ang = nrng.uniform(0, 2 * math.pi, n)
     radial = np.cos(ang)[:, None] * E1[None] + np.sin(ang)[:, None] * E2[None]
@@ -515,32 +548,32 @@ for bi in range(5):
     rho_r = RC * rb_prof
     cen = 0.5 * (EDG[bi] + EDG[bi + 1]); half = 0.5 * (EDG[bi + 1] - EDG[bi])
     xc = np.clip((tr - cen) / half, -1, 1)
-    spl = 0.10 if BAND_CLS[bi] == "W" else 0.42
+    spl = 0.0 if isW else 0.42
     toward_w = np.zeros(n, bool)
     if bi + 1 < 5 and BAND_CLS[bi + 1] == "W":
         toward_w |= xc > 0
     if bi - 1 >= 0 and BAND_CLS[bi - 1] == "W":
         toward_w |= xc < 0
-    spl_v = np.where(toward_w, 0.16, spl)                                    # b4: neighbours no longer cover the white rings
-    tilt = spl_v * xc ** 3 + nrng.normal(0, 0.012 if BAND_CLS[bi] == "W" else 0.022, n)
+    spl_v = np.where(toward_w, EDGE_SPL, spl)
+    tilt = spl_v * xc ** 3 + nrng.normal(0, 0.008 if isW else 0.018, n)
     if bi == 0:
-        tilt = np.where(xc < 0, -0.10 + 0.25 * xc + nrng.normal(0, 0.04, n), tilt)     # front of the near band leans toward the fan
+        tilt = np.where(xc < 0, -0.10 + 0.25 * xc + nrng.normal(0, 0.03, n), tilt)     # front of the near band leans toward the fan
     if bi == 4:
-        tilt = np.where(xc > 0, 0.55 * xc ** 2 + nrng.normal(0, 0.04, n), tilt)        # far end rounds off
-    Dd = nrm_rows(radial + A[None] * tilt[:, None] + tang * nrng.normal(0, 0.035, n)[:, None])
+        tilt = np.where(xc > 0, 0.55 * xc ** 2 + nrng.normal(0, 0.03, n), tilt)        # far end rounds off
+    Dd = nrm_rows(radial + A[None] * tilt[:, None] + tang * nrng.normal(0, 0.03, n)[:, None])
     r_tip = profile(np.clip(tr + tilt * 0.10, EDG[0], EDG[5] - 1e-4))[0] * nrng.uniform(0.95, 1.0, n) * TIPS
     Lt = (r_tip - rho_r) / np.maximum(np.sqrt(np.maximum(1 - (Dd @ A) ** 2, 0.3)), 0.55)
     Pr = H[None] + A[None] * tr[:, None] + radial * rho_r[:, None]
-    root, tip = tuft_strands(Pr, Dd, Lt, np.full(n, 0.033), CONV)
+    qd = tang * nrng.choice([-1.0, 1.0], n)[:, None] + A[None] * nrng.normal(0, 0.25 if not isW else 0.0, n)[:, None]
+    tip, q, cu, wv = lock_params(Pr, Dd, Lt, wb, q=qd)
     band_t = np.full(n, bi)
-    cr, cm, ct = tuft_colours(band_t, SPT)
-    # proxy normal = outward normal of the rounded band disc at the tuft
-    dt = 0.004
+    cr, cm, ct = lock_colours(band_t)
+    dt = 0.004                                                   # proxy normal = outward normal of the rounded band disc
     slope = (profile(np.clip(tr + dt, EDG[0], EDG[5] - 1e-5))[0] - profile(np.clip(tr - dt, EDG[0], EDG[5] - 1e-5))[0]) / (2 * dt)
     pnt = nrm_rows(radial - A[None] * np.clip(slope, -2.5, 2.5)[:, None] * 0.8)
-    SS["Body"].add(root, tip, np.full(len(root), SW), np.full(len(root), FM), np.repeat(band_t, SPT), cr, cm, ct, np.repeat(pnt, SPT, axis=0))
+    SS["Body"].add(root=Pr, tip=tip, w=wv, flat=1.0, fax=np.repeat(A[None], n, 0), band=band_t, cr=cr, cm=cm, ct=ct, pn=pnt, q=q, curl=cu)
 
-# (c) FAR END: rounded pink cap of tufts
+# (c) FAR END: rounded pink cap of locks
 n = N_FAR
 r_end = float(profile(EDG[5] - 1e-4)[0])
 ang = nrng.uniform(0, 2 * math.pi, n)
@@ -552,37 +585,70 @@ Pr = H[None] + A[None] * (EDG[5] - 0.03) + radial * rho0[:, None]
 Tp = H[None] + A[None] * t_t[:, None] + radial * rho_t[:, None]
 vec = Tp - Pr
 Lt = np.linalg.norm(vec, axis=1); Dd = vec / Lt[:, None]
-root, tip = tuft_strands(Pr, Dd, Lt, np.full(n, 0.026), (0.65, 0.90))
+tip, q, cu, wv = lock_params(Pr, Dd, Lt, LW * 0.88)
 band_t = np.full(n, 4)
-cr, cm, ct = tuft_colours(band_t, SPT)
-pn = np.repeat(nrm_rows(A[None] * 0.75 + radial * 0.55), SPT, axis=0)
-SS["Far"].add(root, tip, np.full(len(root), SW * 0.96), np.full(len(root), FM), np.repeat(band_t, SPT), cr, cm, ct, pn)
+cr, cm, ct = lock_colours(band_t)
+pn = nrm_rows(A[None] * 0.75 + radial * 0.55)
+SS["Far"].add(root=Pr, tip=tip, w=wv, flat=1.0, fax=np.repeat(E1[None], n, 0), band=band_t, cr=cr, cm=cm, ct=ct, pn=pn, q=q, curl=cu)
+
+LOCK_PTS = []
+# ring colour = mix root -> mid -> tip per ring (root point = root, tip point = tip)
+RING_MIX = [(0, 0.30), (0, 0.75), (1, 0.0), (1, 0.65)]           # (0: root->mid, 1: mid->tip), fraction
 
 
-def build_strands(name, d):
-    """vectorized spindle strands -> one mesh (Unity-space CCW-outward faces reversed for the reflecting B())"""
-    root, tip, w, fm = d["root"], d["tip"], d["w"], d["fm"]
-    n = len(root)
-    dirv = nrm_rows(tip - root)
-    ref = np.where((np.abs(dirv @ E2) < 0.9)[:, None], E2[None], E1[None])
-    a1 = nrm_rows(np.cross(dirv, ref)); a2 = np.cross(dirv, a1)
+def build_locks(name, d):
+    """vectorized soft locks -> one mesh (Unity-space CCW-outward faces reversed for the reflecting B())"""
+    root, tip, w, q, cu, flat = d["root"], d["tip"], d["w"], d["q"], d["curl"], d["flat"]
+    n = len(root); NR = len(LS)
+    L = tip - root
+    dirv = nrm_rows(L)
+    fax = d["fax"]
+    a1 = fax - dirv * (fax * dirv).sum(1)[:, None]
+    bad = np.linalg.norm(a1, axis=1) < 0.2
+    if bad.any():
+        ref = np.where((np.abs(dirv[bad] @ E2) < 0.9)[:, None], E2[None], E1[None])
+        a1[bad] = np.cross(dirv[bad], ref)
+    a1 = nrm_rows(a1); a2 = np.cross(dirv, a1)
     ph = nrng.uniform(0, 2 * math.pi, n)
-    mid = root + (tip - root) * fm[:, None]
-    V = np.empty((n, 5, 3))
-    V[:, 0] = root; V[:, 4] = tip
-    ringn = np.empty((n, 3, 3))
-    for k in range(3):
-        a_ = ph + 2 * math.pi * k / 3
-        rv = np.cos(a_)[:, None] * a1 + np.sin(a_)[:, None] * a2
-        V[:, 1 + k] = mid + w[:, None] * rv
-        ringn[:, k] = rv
-    base = (np.arange(n) * 5)[:, None]
-    F = []
-    for k in range(3):
-        k1 = (k + 1) % 3
-        F.append(np.stack([base[:, 0] + 0, base[:, 0] + 1 + k1, base[:, 0] + 1 + k], 1))        # lower cone
-        F.append(np.stack([base[:, 0] + 1 + k, base[:, 0] + 1 + k1, base[:, 0] + 4], 1))        # upper cone
-    Fa = np.stack(F, 1).reshape(-1, 3)[:, ::-1]                                                 # reversed for Blender
+    twist = nrng.uniform(-0.9, 0.9, n)                     # soft spiral over the lock = curled volume
+    pn = d["pn"]
+    NVL = 2 + NR * LK
+    V = np.empty((n, NVL, 3)); NV = np.empty((n, NVL, 3)); VC = np.empty((n, NVL, 3))
+    cr, cm, ct = srgb2lin(d["cr"]), srgb2lin(d["cm"]), srgb2lin(d["ct"])
+    V[:, 0] = root; NV[:, 0] = pn; VC[:, 0] = cr
+    for j, s in enumerate(LS):
+        cen = root + L * s + q * (cu * s * s)[:, None]
+        seg_, f_ = RING_MIX[j]
+        rc = (cr + (cm - cr) * f_) if seg_ == 0 else (cm + (ct - cm) * f_)
+        for k in range(LK):
+            a_ = ph + 2 * math.pi * k / LK + twist * s
+            ca, sa = np.cos(a_)[:, None], np.sin(a_)[:, None]
+            rv = ca * flat[:, None] * a1 + sa * a2
+            rn = nrm_rows(ca / flat[:, None] * a1 + sa * a2)
+            V[:, 1 + j * LK + k] = cen + (w * LR[j])[:, None] * rv
+            NV[:, 1 + j * LK + k] = nrm_rows(PNB * pn + (1 - PNB) * rn)
+            VC[:, 1 + j * LK + k] = rc
+    V[:, -1] = tip + q * cu[:, None]
+    NV[:, -1] = nrm_rows(0.6 * pn + 0.4 * dirv)
+    VC[:, -1] = ct
+    LOCK_PTS.append(V.reshape(-1, 3).copy())
+    # faces (local): root cone, ring quads, tip cone
+    loc = []
+    for k in range(LK):
+        k1 = (k + 1) % LK
+        loc.append((0, 1 + k1, 1 + k))
+    for j in range(NR - 1):
+        for k in range(LK):
+            k1 = (k + 1) % LK
+            lo_k, lo_k1 = 1 + j * LK + k, 1 + j * LK + k1
+            up_k, up_k1 = 1 + (j + 1) * LK + k, 1 + (j + 1) * LK + k1
+            loc.append((lo_k, lo_k1, up_k1)); loc.append((lo_k, up_k1, up_k))
+    for k in range(LK):
+        k1 = (k + 1) % LK
+        loc.append((1 + (NR - 1) * LK + k, 1 + (NR - 1) * LK + k1, NVL - 1))
+    loc = np.array(loc)
+    TPL = len(loc)
+    Fa = ((np.arange(n) * NVL)[:, None, None] + loc[None]).reshape(-1, 3)[:, ::-1]      # reversed for Blender
     o = np.array(B(H))
     Vb = Bn(V.reshape(-1, 3)) - o
     me = bpy.data.meshes.new(name)
@@ -591,33 +657,30 @@ def build_strands(name, d):
     assert nl == len(Fa) * 3, (nl, len(Fa))
     for nm in ("P", "W", "C"):
         me.materials.append(mat(BAND_MAT[nm]))
-    cls_idx = np.array([("P", "W", "C").index(BAND_CLS[b]) for b in range(5)])[d["band"]]
-    me.polygons.foreach_set("material_index", np.repeat(cls_idx, 6).astype(np.int32))
-    # vertex colours (linear float) root / mid x3 / tip
-    VC = np.empty((n, 5, 3))
-    VC[:, 0] = srgb2lin(d["cr"]); VC[:, 4] = srgb2lin(d["ct"])
-    for k in range(3):
-        VC[:, 1 + k] = srgb2lin(d["cm"])
+    band = d["band"].astype(int)
+    cls_idx = np.array([("P", "W", "C").index(BAND_CLS[b]) for b in range(5)])[band]
+    me.polygons.foreach_set("material_index", np.repeat(cls_idx, TPL).astype(np.int32))
     lv = Fa.ravel()
     col = np.ones((nl, 4), np.float32); col[:, :3] = VC.reshape(-1, 3)[lv]
     set_col(me, col.ravel())
-    # UVs: per-strand random offset (BWK/Soft mode 4 value noise varies per strand) + local root -> tip
-    UVv = np.empty((n, 5, 2))
-    off = nrng.uniform(0, 1, (n, 2))
-    loc = np.array([[0.0, 0.0], [0.0, 0.5], [0.33, 0.5], [0.67, 0.5], [0.5, 1.0]])
-    UVv[:] = off[:, None] * 4.0 + loc[None] * 0.05
+    # COHERENT UVs: per lock (angle around the axis x 0.55 m, axial + 0.3 radial) x UVS, tiny local offset along / around the lock
+    rel = root - H[None]
+    ax_ = rel @ A
+    th = np.arctan2(rel @ E2, rel @ E1)
+    rr = np.linalg.norm(rel - A[None] * ax_[:, None], axis=1)
+    base = np.stack([th * 0.55 * UVS, (ax_ + 0.3 * rr) * UVS], 1)
+    locuv = np.zeros((NVL, 2))
+    for j, s in enumerate(LS):
+        for k in range(LK):
+            locuv[1 + j * LK + k] = (0.002 * k / LK, 0.004 * s)
+    locuv[-1] = (0.001, 0.004)
+    UVv = base[:, None] + locuv[None]
     uvl = me.uv_layers.new(name="UVMap")
     uvl.data.foreach_set("uv", UVv.reshape(-1, 2)[lv].astype(np.float32).ravel())
     try:
         me.shade_smooth()
     except Exception:
         me.polygons.foreach_set("use_smooth", np.ones(len(Fa), bool))
-    # custom normals: proxy envelope normal blended with the strand's own ring normal
-    pnv = d["pn"]
-    NV = np.empty((n, 5, 3))
-    NV[:, 0] = pnv; NV[:, 4] = pnv
-    for k in range(3):
-        NV[:, 1 + k] = nrm_rows(0.82 * pnv + 0.18 * ringn[:, k])
     NB = Bn(NV.reshape(-1, 3))
     try:
         me.normals_split_custom_set_from_vertices(NB.tolist())
@@ -634,12 +697,26 @@ fib_objs = []
 fib_count = 0
 for key, nm in (("Body", "VR_RollerV3_Brush_FibresBody"), ("Face", "VR_RollerV3_Brush_FibresFace"), ("Far", "VR_RollerV3_Brush_FibresFar")):
     d = SS[key].cat()
-    nstr = len(d["root"])
-    per = 12000                                 # 60,000 verts per mesh (< 65k: 16-bit indices on mobile)
-    for c0 in range(0, nstr, per):
-        sub = {k: v[c0:c0 + per] for k, v in d.items()}
-        fib_objs.append(build_strands(nm + ("" if c0 == 0 else "_%d" % (c0 // per + 1)), sub))
-    fib_count += nstr
+    nlk = len(d["root"])
+    nsp = max(2 if key == "Body" else 1, int(math.ceil(nlk * NV_LOCK / 60000)))   # 60,000 verts per mesh (16-bit indices)
+    assert key == "Body" or nsp == 1, (key, nsp)
+    assert nsp <= 2, (key, nsp)                                                       # same object names as b5
+    per = int(math.ceil(nlk / nsp))
+    for i in range(nsp):
+        sub = {k: v[i * per:(i + 1) * per] for k, v in d.items()}
+        fib_objs.append(build_locks(nm + ("" if i == 0 else "_%d" % (i + 1)), sub))
+    fib_count += nlk
+
+# envelope check (side locks): every lock vertex radius / band profile radius at its axial position
+_lp = np.concatenate(LOCK_PTS)
+_rel = _lp - H[None]; _ax = _rel @ A
+_rr = np.linalg.norm(_rel - A[None] * _ax[:, None], axis=1)
+_m = (_ax > t_lo[0] + 0.01) & (_ax < EDG[5] - 0.01)
+_ratio = _rr[_m] / profile(_ax[_m])[0]
+ENV_CHECK = {"max": round(float(_ratio.max()), 4), "p999": round(float(np.quantile(_ratio, 0.999)), 4),
+             "p99": round(float(np.quantile(_ratio, 0.99)), 4)}
+print("CHECK envelope ratio (lock verts / band profile)", ENV_CHECK)
+
 
 # ------------------------------------------------------------------ finish solids, hierarchy
 o_hub = hub.finish(H)
@@ -687,6 +764,9 @@ info = {
     "band_edges_t_from_hub_face": [round(float(x), 4) for x in EDG], "band_classes": BAND_CLS,
     "band_radii": [round(float(x), 4) for x in RK], "band_edge_fraction_m": round(MM, 3), "far_end_fraction_mf": round(MF, 3),
     "undercoat_fraction": UND, "side_root_fraction": RC, "strands_per_tuft": SPT,
+    "locks": {"ring_s": LS.tolist(), "ring_r": LR.tolist(), "side_r": LW, "white_r": LWW, "face_r": LWF, "face_flat": FFLAT,
+              "curl": list(CURL), "proxy_normal_w": PNB, "value_jitter": VJ, "edge_splay": EDGE_SPL, "tris_per_lock": 48,
+              "envelope_ratio": ENV_CHECK},
     "tufts": {"face": N_FACE, "side": int(nb_.sum()), "far": N_FAR, "side_per_band": [int(x) for x in nb_]},
     "arm": {"attach": [round(float(x), 4) for x in P_attach], "collar": [round(float(x), 4) for x in p_collar],
             "top_mount": [round(float(x), 4) for x in p_end], "lean_lambda": round(float(LAM), 3),
@@ -701,7 +781,7 @@ info["projected"] = {k: [round(proj(v)[0], 4), round(proj(v)[1], 4)] for k, v in
 cl_pts = [(p["x"], p["y"], p["z"]) for p in json.load(open(ROOT + "/Captures/step1_1130/layout/v5/layout.json"))["track"]["centerline"]]
 cl = np.array(cl_pts)
 seg = np.linalg.norm(np.diff(cl, axis=0), axis=1); Sacc = np.concatenate([[0], np.cumsum(seg)])
-tips_all = np.concatenate([SS[k].cat()["tip"] for k in SS])
+tips_all = np.concatenate(LOCK_PTS)                                # b6: every lock vertex (actual geometry)
 low_idx = np.argsort(tips_all[:, 1])[:4000]
 cand = tips_all[low_idx]
 a2 = cl[:-1][:, [0, 2]]; ab = cl[1:][:, [0, 2]] - a2                     # segments (horizontal)
