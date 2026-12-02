@@ -27,7 +27,7 @@ Material:
     m_Floats:
     - _Absorb: 1
     - _Caustic2Amount: 0.42
-    - _CausticAmount: 2.4
+    - _CausticAmount: 1.1
     - _CausticBanks: 0.8
     - _CausticFlow: 0.55
     - _CausticGlow: 0.6
@@ -58,7 +58,7 @@ Material:
     - _EdgeTintAmount: 0
     - _FlowLineDensity: 2.4
     - _FlowLines: 0
-    - _FlowSpeed: 1.9
+    - _FlowSpeed: 5.8
     - _FoamStreakDensity: 0.9
     - _FoamStreaks: 0
     - _FresnelBoost: 0
@@ -90,16 +90,16 @@ Material:
     - _S2ZoneFade: 3
     - _S2ZoneStart: 0
     - _Smoothness: 0.95
-    - _SparkleAmount: 7
+    - _SparkleAmount: 9
     - _StreakAmount: 0.4
     - _StreakDensity: 0.45
     - _Translucency: 0
-    - _VTile: 4.5
+    - _VTile: 14
     - _WaveHeight: 0.025
     - _WeaveAmp: 0
     - _WeaveLen: 22
     - _WeaveZero: 0
-    - _Width: 8
+    - _Width: 7
     m_Colors:
     - _CausticColor: {r: 1, g: 1, b: 1, a: 1}
     - _ChevronColor: {r: 0.29999998, g: 0.95, b: 1, a: 1}
