@@ -5,7 +5,16 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
-- OWNER 2026-12-02 ~17:25 (NEWEST, every account; MATCH THE ORIGINAL MASCOT; verbatim Captures/agents/_shared/OWNER_BRIEF_1725_match_original_mascot.txt):
+- OWNER 2026-12-02 ~17:59 (NEWEST, every account; ROLLER BACK ON THE LIST + WHOLE-SCREEN PRIORITY ORDER; verbatim
+  Captures/agents/_shared/OWNER_BRIEF_1800_roller_back_priority_order.txt): let the running mascot / splash merge finish (never interrupt it), then
+  batches in this order: 1 golden doorway + deep violet-blue tunnel with glowing gold rings -> 2 turquoise water, glowing arrows, the most obvious
+  rail differences -> 3 white foam + iridescent bubbles -> 4 roller colours + softness -> 5 coins, gems, remaining machinery. ROLLER (lifts the
+  15:15 "no more roller work" for appearance only, NO rebuild): strong red-pink fibres -> the original's soft pastel pink, bright blue -> pale
+  turquoise / cyan, soft white stripes, fuller / fluffier / less pointed fibres on the EXISTING model, keep its geometry, gold mount and gameplay
+  clearance; colours / texture measured on his approved screenshot only (no other reference). It may be PREPARED in Blender alongside, but only
+  ONE helper integrates into the live Unity scene. Few specialists, no wasted credits. Every batch: verified saved checkpoint + Play Mode + his
+  original beside the new Unity result. Goal = the WHOLE opening screen, not one small item while big scenery still differs.
+- OWNER 2026-12-02 ~17:25 (every account; MATCH THE ORIGINAL MASCOT; verbatim Captures/agents/_shared/OWNER_BRIEF_1725_match_original_mascot.txt):
   let running work finish, then match his ORIGINAL approved mascot - not just better than it132: 1 pom-pom = full round fluffy plush ball sitting
   naturally ABOVE the hat (not squashed); 2 hat = no bell flare: rounded crown, ribbing, folded brim, diagonal pale-lavender stripe (overall shape first);
   3 body = round, soft, furry, naturally tilted in the water (proportions, swimming angle, arm, tail, little feet, waterline; keep animation + controls);
