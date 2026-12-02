@@ -1,5 +1,6 @@
 # VR_S1 Pass 1, owner P0-A (2026-12-01 21:50): GOLD DOORWAY + WASHING-MACHINE DRUM + INNER LIGHT RINGS + WALL STAR OUTLINES
-# + RIGHT MACHINE HOUSING for the guarded scene BWK_VideoRebuild_S1. Helper build (lead session 09a3e935 integrates in Unity).
+# + RIGHT MACHINE HOUSING for the guarded scene BWK_VideoRebuild_S1. Helper build (lead session 73b9a8ae integrates in Unity;
+# written by the builder of lead 09a3e935, first run + 3 corrections 2026-12-01 22:45-23:06, review numbers in NOTES.md).
 # New geometry from scratch (nothing copied from bezi01 / old installers); real editable meshes, no image planes.
 # Coordinates are authored in UNITY WORLD metres (x right, y up, z forward) and converted with B(); the FBX export uses the
 # settings of vr_entrance_v1.export(), so the lead places every FBX at pos 0 / rot 0 / scale 1.
@@ -20,6 +21,9 @@ EXPORT = os.environ.get("DRUMV2_EXPORT", "1") == "1"
 TAG = os.environ.get("DRUMV2_TAG", "v1")
 VIEW2 = os.environ.get("DRUMV2_VIEW2", "1") == "1"
 CHECKS = os.environ.get("DRUMV2_CHECKS", "1") == "1"     # occluder check against the kept study FBX (read-only import)
+# The delivered FBX (run "final", 2026-12-01 23:06) was built with GLOW_CLIP off: VRD2_FarGlowWall then runs s 42-101 and its
+# s > 95 tail sits behind the end cap (invisible from inside the drum). DRUMV2_GLOW_CLIP=1 trims that tail on the next build.
+GLOW_CLIP = os.environ.get("DRUMV2_GLOW_CLIP", "0") == "1"
 os.makedirs(CAP, exist_ok=True)
 
 
@@ -901,6 +905,8 @@ for rho in RHOS:
         if P is not None:
             _, idx, _ = KD.find(P)
             if P.y - TR.point(TR.S[idx]).y < 0.1:          # below / at the waterline -> no glow geometry
+                P = None
+            elif GLOW_CLIP and TR.S[idx] > S_END - 0.3:     # part behind the end cap (hidden from inside the drum)
                 P = None
         row.append(P)
     GRID.append(row)
