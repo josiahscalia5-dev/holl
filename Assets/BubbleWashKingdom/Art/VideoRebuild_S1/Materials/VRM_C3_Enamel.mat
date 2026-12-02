@@ -26,11 +26,11 @@ Material:
     m_Ints: []
     m_Floats:
     - _Cull: 2
-    - _Gain: 1
+    - _Gain: 1.2
     - _Reflect: 0.1
     - _RimPower: 3
     - _RimStrength: 0.08
-    - _Saturation: 1
+    - _Saturation: 1.35
     - _SpecPower: 40
     - _SpecStrength: 0.35
     - _VCSRGB: 1

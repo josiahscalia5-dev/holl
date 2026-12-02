@@ -27,7 +27,7 @@ Material:
     m_Floats:
     - _FlowSpeed: 1.5
     - _Gain: 1.15
-    - _HiAmount: 2.2
+    - _HiAmount: 1.6
     - _HiSharp: 8
     - _Reflect: 0.03
     - _RimStrength: 0

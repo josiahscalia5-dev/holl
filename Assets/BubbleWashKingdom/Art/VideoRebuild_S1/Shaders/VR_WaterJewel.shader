@@ -97,11 +97,11 @@ Shader "BWK/VRWaterJewel"
                 q += float2(sin(q.y * 4.3 + w2 * 5.0 + t * 0.5), sin(q.x * 5.1 + w1 * 5.0 - t * 0.4)) * 0.045;
                 float3 c1 = Cells(float2(q.x, q.y * _CausticAlong) * _CausticScale, t * _Morph);
                 float3 c2 = Cells(float2(q.x + 0.37, q.y * _CausticAlong * 0.8 + 0.21) * _CausticScale * 1.75, t * _Morph * 1.2 + 11.0);
-                float vary = BWK_ValueNoise(q * float2(2.1, 1.6) + 31.0); vary = 0.25 + 1.5 * vary * vary;
+                float vary = BWK_ValueNoise(q * float2(2.1, 1.6) + 31.0); vary = 0.06 + 2.6 * vary * vary * vary;
                 float e1 = saturate(1.0 - (c1.y - c1.x) * 1.5), e2 = saturate(1.0 - (c2.y - c2.x) * 1.7);
                 float node = exp(-(c1.z - c1.x) * 7.0);
                 float f1 = e1, f2 = e2;
-                float ribbon = pow(e1, _CausticPower * (1.2 - 0.35 * saturate(vary))) * (0.45 + 0.8 * vary) + pow(e2, _CausticPower * 1.2) * 0.22 * vary + node * node * 1.6;
+                float ribbon = pow(e1, _CausticPower * (1.2 - 0.35 * saturate(vary))) * (0.12 + 1.1 * vary) + pow(e2, _CausticPower * 1.2) * 0.3 * vary + node * node * 1.6;
                 float halo = pow(e1, 3.0) * (0.5 + 0.5 * vary) + node * 0.5;
                 float vis = lerp(1.0, 0.25, far);
                 // body: deep cells between the light ribbons, larger soft patches of lighter water
