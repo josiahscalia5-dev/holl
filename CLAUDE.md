@@ -5,6 +5,13 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-12-01 ~21:50 (NEWEST, every account; verbatim prompt Captures/agents/_shared/OWNER_BRIEF_2150_strict_visual_match_it86.md,
+  ZIP Captures/owner_uploads_1201/strict_it86_2150/): STRICT VISUAL MATCH of the opening (first 3 s). Each significant pass: locked
+  1536x864 compare camera, Unity SCENERY-ONLY render (mascot hidden for comparison only) beside his scenery-only frame + aligned 50 %
+  overlay, the 3 largest structural gaps fixed in real 3D; show original | scenery-only Unity | side-by-side | overlay | Unity with mascot
+  | Play Mode clip | second 3D angle + what changed / still differs. Pass 1 = door + violet/cobalt slotted drum proportions, ONE continuous
+  waterway + both pink rails + flush chevrons on one path, roller as a long pink/white/cyan cylinder with a connected gold arm + hub;
+  Pass 2 = materials / moving water / light; Pass 3 = foam, fibres, bubbles, coins, gems. Original WITH mascot = final authority.
 - OWNER 2026-11-30 ~23:35 (NEWEST, every account): NEVER ask the owner for a score or whether it is 8/10. Compare his approved frame with the Unity render yourself, list the biggest gaps, fix them and keep going until it honestly reaches at least 8/10; then show the evidence (original | Unity | 50 % overlay, Play Mode recording, second 3D view) without a score question. Never interrupt running agents / tasks. Ready-to-paste continuation: Captures/handoff/BWK_CONTINUE_PROMPT_OPENING_it41.md (copy in Downloads; it32 and older superseded 12-01 09:10).
 - OWNER 2026-11-30 ~18:50 - CONTROLLING NOV 30 VISUAL DECISION = OLD-SCENE LOCKOUT (NEWEST; verbatim private CLAUDIA_SEND_THIS_FIRST.txt in
   Captures/owner_reset_1130/pack/; backup of this file before the change: Captures/handoff/backups/CLAUDE_md_before_lockout_1130.md). For
