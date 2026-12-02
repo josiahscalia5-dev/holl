@@ -5,6 +5,16 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-12-02 ~07:30 (NEWEST, every account; STANDING ACCEPTANCE CHECKLIST, verbatim Captures/agents/_shared/OWNER_BRIEF_0730_strict_visual_3d_asset_checklist.md,
+  tracker OWNER_0730_REAL_3D_ASSET_TRACKER.csv, boards + sources Captures/owner_uploads_1202/strict_it101_0730/zip/): the approved original WITH mascot is the
+  final art authority; same recognizable entrance as real editable 3D, not an alternative world. Order: verify state (DONE / RUNNING / QUEUED /
+  UNVERIFIED) -> finish it102 + evidence -> inspect + integrate DOOR v3 (double gold rim, 3-4 violet/cobalt layers, magenta lips, slots; grow rims
+  OUTWARD, verify jump clearance incl. the orange star ~9.5 cm inside the keep-out) -> ROLLER v3 (horizontal cylinder, tuft bands, lavender collar,
+  gold hub + arm) -> waterway + both pink rails as ONE continuous path through the door, aqua arrows integrated (not floating) -> thick cyan arch,
+  rounded pink console + towels, right housing -> foam / bubbles / coins / gems / light. Each pass: the THREE largest locked-camera gaps; revert
+  a fix that does not improve the comparison. Proof per checkpoint: id + changed paths + prior save intact, original unchanged, Unity scenery-only
+  + with mascot, side-by-side + registered 50 % overlay (camera / FOV / aspect stated), second angle, real Play Mode video (honest pass / fail,
+  error count, jump clearance), short diff; histograms / overlays are tools, never an 8.5/10 claim.
 - OWNER 2026-12-02 ~07:20 (every account): after EVERY finished task / pass, automatically post a copy-paste summary for ChatGPT
   (a ```text block: goal, done + measured numbers, running now, still different, next) and send the key images (evidence sheet
   approved vs Unity + overlay, the relevant crops / builder sheets) with SendUserFile - without being asked, and never stop running
