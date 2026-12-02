@@ -5,7 +5,13 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
-- OWNER 2026-12-02 ~11:31 (NEWEST, every account; STRICT it111 SOURCE-LOCKED RECONSTRUCTION ORDER; verbatim plan
+- OWNER 2026-12-02 13:14 (NEWEST, every account; STRICT VISUAL MATCH ORDER; verbatim Captures/agents/_shared/OWNER_BRIEF_1314_strict_visual_match_order.txt,
+  package Captures/owner_uploads_1202/strict_redo_1330/): he does NOT want credits wasted (no duplicate work, no tiny polish while big areas differ). Target = his
+  ORIGINAL approved screen only (image 1); image 2 = Unity it116 = to be corrected. Order: P0 door / jump safety verified, P1 gold doorway + violet / cobalt
+  drum (real geometry, shells, rings, materials, lighting - not just saturation / bloom), P2 water + arrows + both pink rails as ONE continuous waterway, P3
+  fluffy roller, P4 cabinet + cyan arch + gold railing + right paw machine, P5 mascot / foam / bubbles / coins / gems / light. Audit existing assets first
+  (correct / geometry / material / new), never rebuild good ones. After each meaningful pass: his 10 proofs; never claim 8.5/10 without his approval.
+- OWNER 2026-12-02 ~11:31 (every account; STRICT it111 SOURCE-LOCKED RECONSTRUCTION ORDER; verbatim plan
   Captures/agents/_shared/OWNER_BRIEF_1131_strict_it111_reference_locked.txt, full package (6-page PPTX, ZIP, boards)
   Captures/owner_uploads_1202/strict_it111_1131/): his ORIGINAL approved screen is the ONLY artistic authority - match its shapes,
   proportions, colours, materials, fibre density, machinery, waterway, light and composition; no own interpretation, no invented "after"
