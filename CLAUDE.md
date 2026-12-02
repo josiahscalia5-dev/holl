@@ -5,7 +5,21 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
-- OWNER 2026-12-02 ~17:59 (NEWEST, every account; ROLLER BACK ON THE LIST + WHOLE-SCREEN PRIORITY ORDER; verbatim
+- OWNER 2026-12-02 ~18:09 (NEWEST, every account; STRICT SOURCE-LOCKED RECOVERY ORDER, supersedes the 17:59 batch order; verbatim
+  Captures/agents/_shared/OWNER_BRIEF_1810_strict_source_locked_recovery.txt + package Captures/owner_uploads_1202/strict_recovery_it142/
+  (READ_FIRST + 10 images; their Unity crops were cut from the lead's 1200-px composite ~100 px too high and stretched to 2.11:1 = colours valid,
+  shapes / positions must be judged on the native 1536x864 matched-camera frames)): reconstruct HIS ORIGINAL screen, not a nicer Unity screen.
+  ROLLER = MANDATORY (soft pastel pink / creamy white / pale cyan, dense soft rounded fibres, band pattern / thickness / length / outline as
+  approved; existing model first, rebuild only parts that cannot reach it; gold mechanism, animation, clearance kept). After the running
+  mascot / splash work: BATCH A door + tunnel depth + gold rings + lighting (real geometry / material layering, never bloom-only; hat clearance
+  in jumps) -> BATCH B roller + turquoise water + glowing arrows + glossy pink rails (no continuous yellow strip) -> BATCH C foam + bubbles +
+  reflections + machinery (no unnecessary rebuilds) -> BATCH D coins, gems, towels, details. One Unity editor of the live scene + at most one
+  isolated Blender / material specialist; before changing an object record GameObject + mesh, Blender source, material + shader, mismatch, fix
+  type, mobile safety, owner, verification. Each batch: unchanged original | latest saved Unity | side-by-side | 50 % overlay | close-up | second
+  3D angle | change list | still-not-matching list | gameplay verification | checkpoint only after tests pass; a REAL 10-15 s Play Mode video
+  (opening with roller + door, water path, tunnel) + stills from it; status per item MATCHED / IMPROVED BUT STILL DIFFERENT / NOT VERIFIED /
+  BLOCKED; never a similarity % or an 8.5 claim; no future Google Flow concepts; mobile frame time = BLOCKED until Android build + device exist.
+- OWNER 2026-12-02 ~17:59 (every account; ROLLER BACK ON THE LIST + WHOLE-SCREEN PRIORITY ORDER; verbatim
   Captures/agents/_shared/OWNER_BRIEF_1800_roller_back_priority_order.txt): let the running mascot / splash merge finish (never interrupt it), then
   batches in this order: 1 golden doorway + deep violet-blue tunnel with glowing gold rings -> 2 turquoise water, glowing arrows, the most obvious
   rail differences -> 3 white foam + iridescent bubbles -> 4 roller colours + softness -> 5 coins, gems, remaining machinery. ROLLER (lifts the

@@ -25,11 +25,11 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _BodyAlpha: 0.55
+    - _BodyAlpha: 0.32
     - _EdgeAlpha: 0.95
     - _FresnelPower: 2.4
-    - _FresnelStrength: 0.6
-    - _Glow: 0.3
+    - _FresnelStrength: 0.3
+    - _Glow: 0.15
     - _KeyWeight: 0.35
     - _SceneLight: 0.25
     - _SpecPow: 40
@@ -38,7 +38,7 @@ Material:
     - _StreakSpeed: 1.2
     - _StreakStrength: 0.2
     - _StreakStretch: 2.5
-    - _VertexWhite: 1
+    - _VertexWhite: 0.8
     - _Wobble: 0.003
     - _WobbleFreq: 7
     m_Colors:
