@@ -58,6 +58,17 @@ Shader "BWK/VRWaterJewel"
         _CrestPow ("it126 crest sharpening power", Float) = 3
         _CrestMix ("it126 crest sharpening mix", Range(0, 1)) = 0
         _Trough ("it126 dark troughs between streaks", Range(0, 1)) = 0
+        _SwAmount ("it130 sideways light streaks (0 = off)", Range(0, 2)) = 0
+        _SwFreq ("it130 streaks per metre along the flow", Float) = 1.8
+        _SwStretch ("it130 streak stretch sideways", Float) = 6
+        _SwThresh ("it130 crest threshold", Range(0, 1)) = 0.8
+        _SwSoft ("it130 crest softness", Range(0.01, 0.5)) = 0.12
+        _SwGain ("it130 crest brightness", Range(0, 2)) = 0.9
+        _SwHalo ("it130 cyan halo around crests", Range(0, 2)) = 0.25
+        _SwTrough ("it130 deep blue troughs", Range(0, 1)) = 0
+        _SwTroughColor ("it130 trough colour", Color) = (0.05, 0.3, 0.68, 1)
+        _SwFar ("it130 streak strength far away", Range(0, 1)) = 0.4
+        _SwWeb ("it130 caustic web kept in streak mode", Range(0, 1)) = 1
     }
     SubShader
     {
@@ -70,6 +81,8 @@ Shader "BWK/VRWaterJewel"
             float _CausticScale, _CausticAlong, _FlowSpeed, _Morph, _Warp, _Wave, _FadeStart, _FadeEnd;
             half _LineCell, _LineMinPx, _LineBase, _NodeAmount, _Layer2, _SparkleDensity, _SparkleAmount, _SparkleSize, _Mottle, _BreakLo, _BreakHi;
             float _NodeSharp, _BreakFreq, _SparkleFreq, _SparkleFar, _Squiggle, _Across, _BigFreq, _BigLo, _BigHi, _BigAmount, _CrestPow, _CrestMix, _Trough;
+            half4 _SwTroughColor;
+            float _SwAmount, _SwFreq, _SwStretch, _SwThresh, _SwSoft, _SwGain, _SwHalo, _SwTrough, _SwFar, _SwWeb;
         CBUFFER_END
         ENDHLSL
         Pass
@@ -170,7 +183,28 @@ Shader "BWK/VRWaterJewel"
                 float sharp = pow(saturate(st * 1.25), 9.0);
                 col += _LineColor.rgb * (sharp * _StreakAmount * lerp(_StreakAll, 1.0, saturate(e * 2.0)) * (1.0 - far * 0.5));
                 half3 lineCol = lerp(lerp(_LightColor.rgb, _LineColor.rgb, 0.7), _LineColor.rgb, saturate(node * 2.0));
+                ribbon *= lerp(1.0, _SwWeb, step(0.001, _SwAmount));
                 col += lineCol * (ribbon * _CausticAmount * lerp(1.0, 0.45, far) * (1.0 - e * 0.45));
+                // it130 (owner fix 1): wavy light streaks stretched SIDEWAYS across the slide (bands along the flow coordinate, warped
+                // by low-frequency noise, broken into long sideways segments), white only at the crests, deep blue troughs between
+                if (_SwAmount > 0.001)
+                {
+                    float wA = BWK_ValueNoise(float2(lat * 0.55, d * 0.35) + 41.0) * 2.0 - 1.0;
+                    float wB = BWK_ValueNoise(float2(lat * 1.6, d * 0.9) + float2(73.0, t * 0.15)) * 2.0 - 1.0;
+                    float k = 6.2832 * _SwFreq;
+                    float s1 = 0.5 + 0.5 * sin(d * k + wA * 2.4 + wB * 0.9 + sin(lat * 1.1 + t * 0.6) * 0.8);
+                    float s2 = 0.5 + 0.5 * sin(d * k * 1.73 + wB * 2.0 - wA * 1.1 + sin(lat * 1.9 - t * 0.5) * 0.7 + 1.7);
+                    float brA = smoothstep(0.3, 0.7, BWK_ValueNoise(float2(lat * k / _SwStretch, d * _SwFreq * 1.2) + 5.3));
+                    float brB = smoothstep(0.35, 0.75, BWK_ValueNoise(float2(lat * k * 1.6 / _SwStretch, d * _SwFreq * 2.0) + 19.1));
+                    float sv = max(s1 * brA, s2 * brB * 0.92);
+                    float aaS = max(fwidth(sv), 1e-4);
+                    float crest = smoothstep(_SwThresh - _SwSoft - aaS, _SwThresh + aaS, sv);
+                    float trough = 1.0 - smoothstep(0.15, 0.6, max(s1 * (0.4 + 0.6 * brA), s2 * (0.4 + 0.6 * brB)));
+                    float swn = lerp(1.0, _SwFar, far) * (1.0 - e);
+                    col = lerp(col, _SwTroughColor.rgb, saturate(trough * _SwTrough * swn));
+                    col += _LightColor.rgb * (smoothstep(_SwThresh - 0.35, _SwThresh, sv) * _SwHalo * swn);
+                    col = lerp(col, _LineColor.rgb * _SwGain, saturate(crest * _SwAmount * swn));
+                }
                 // it122 sun-glitter: tiny round / short-dash glints that twinkle, fixed pixel size, density falling with distance
                 float2 gq = float2(q.x, q.y * 0.8) * _SparkleFreq; float2 gc = floor(gq); float2 gf = frac(gq);
                 float gh = BWK_Hash21(gc + 3.7), gh2 = BWK_Hash21(gc + 9.1), gh3 = BWK_Hash21(gc + 17.3);

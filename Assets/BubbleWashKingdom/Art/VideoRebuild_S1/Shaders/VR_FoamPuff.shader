@@ -24,6 +24,9 @@ Shader "BWK/VRFoamPuff"
         _SceneLight ("Scene light tint amount", Range(0, 1)) = 0.15
         _Glow ("Self glow", Range(0, 1)) = 0
         _AOStrength ("Vertex AO strength (vertex colour R, lead it75)", Range(0, 1)) = 0
+        _SpecPow ("it130 sheen tightness", Float) = 24
+        _HotAmount ("it130 crisp round hot spot", Range(0, 3)) = 0
+        _HotPow ("it130 hot spot tightness", Float) = 300
     }
     SubShader
     {
@@ -33,7 +36,8 @@ Shader "BWK/VRFoamPuff"
         CBUFFER_START(UnityPerMaterial)
             half4 _ColorA, _ShadowColor, _RimColor, _KeyDir;
             half _KeyWeight, _SkyWeight, _FormBias, _FormGamma, _RimStrength, _RimPower, _SpecStrength, _GlintAmount;
-            half _BumpScale, _BumpStrength, _SceneLight, _Glow, _AOStrength;
+            half _BumpScale, _BumpStrength, _SceneLight, _Glow, _AOStrength, _HotAmount;
+            float _SpecPow, _HotPow;
         CBUFFER_END
         ENDHLSL
         Pass
@@ -103,8 +107,11 @@ Shader "BWK/VRFoamPuff"
                 half fr = BWK_Fresnel(n, v, _RimPower);
                 col += _RimColor.rgb * fr * _RimStrength * (0.5 + 0.5 * sky);
                 half3 kv = normalize(normalize(_KeyDir.xyz) + half3(0, 0, 1));
-                half sheen = pow(saturate(dot(nv, kv)), 24.0);
+                half3 nv0 = normalize(mul((float3x3)UNITY_MATRIX_V, normalize(i.normalWS)));   // it130: unbumped normal = round spot
+                half sheen = pow(saturate(dot(nv, kv)), _SpecPow);
                 col += sheen * _SpecStrength;
+                half hot = pow(saturate(dot(nv0, kv)), _HotPow);
+                col += smoothstep(0.35h, 0.6h, hot) * _HotAmount;
                 float3 gq = i.positionOS * 28.0;
                 float3 gc = floor(gq);
                 float3 gf = frac(gq) - 0.5 - (float3(BWK_Hash31(gc + 1.7), BWK_Hash31(gc + 3.1), BWK_Hash31(gc + 5.3)) - 0.5) * 0.5;
