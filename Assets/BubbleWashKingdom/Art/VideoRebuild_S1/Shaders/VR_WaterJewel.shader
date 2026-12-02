@@ -1,3 +1,4 @@
+// water3 patch (lead b938 water pattern designer, 2026-12-02): new _W3* block, every new float defaults to a no-op.
 // VR_S1 only (lead d131be32, 2026-12-02, owner order 13:14 priority 2: deep jewel turquoise, fine natural shimmering highlights, no harsh white
 // line pattern): waterway of BWK_VideoRebuild_S1 (BWK/Water stays untouched for the main game). UV0.x = 0..1 from the left to the right water
 // edge, UV1 = (lateral metres, track distance). Layers: deep / body blue cells, violet-periwinkle banks (rail reflection) in flow streaks, a
@@ -70,6 +71,23 @@ Shader "BWK/VRWaterJewel"
         _SwFar ("it130 streak strength far away", Range(0, 1)) = 0.4
         _SwWeb ("it130 caustic web kept in streak mode", Range(0, 1)) = 1
         _SwWobble ("it132 small crinkle of the streaks", Range(0, 3)) = 0
+        _W3Amount ("water3 crinkly sideways light net (0 = off)", Range(0, 2)) = 0
+        _W3Web ("water3 old caustic ribbons kept", Range(0, 1)) = 0
+        _W3Crinkle ("water3 crinkle warp (m)", Float) = 0
+        _W3CrinkleFreq ("water3 crinkle frequency (per m)", Float) = 22
+        _W3ClFreq ("water3 brightness cluster frequency", Float) = 1.1
+        _W3ClAniso ("water3 cluster sideways stretch (<1 wider)", Float) = 0.6
+        _W3ClLo ("water3 cluster low", Range(0, 1)) = 0.5
+        _W3ClHi ("water3 cluster high", Range(0, 1)) = 0.72
+        _W3Faint ("water3 line brightness outside clusters", Range(0, 1)) = 0.15
+        _W3LineW ("water3 line width (cell fraction)", Range(0.002, 0.2)) = 0.032
+        _W3LineGain ("water3 line brightness", Range(0, 4)) = 1
+        _W3Node ("water3 node glints", Range(0, 4)) = 2
+        _W3Halo ("water3 cyan glow on bright lines", Range(0, 2)) = 0.35
+        _W3InLo ("water3 trough start (border distance)", Range(0, 1)) = 0.08
+        _W3InHi ("water3 trough full", Range(0, 1)) = 0.45
+        _W3Trough ("water3 deep blue mottled troughs", Range(0, 1)) = 0
+        _W3TroughColor ("water3 trough colour", Color) = (0.0, 0.42, 0.86, 1)
     }
     SubShader
     {
@@ -84,6 +102,8 @@ Shader "BWK/VRWaterJewel"
             float _NodeSharp, _BreakFreq, _SparkleFreq, _SparkleFar, _Squiggle, _Across, _BigFreq, _BigLo, _BigHi, _BigAmount, _CrestPow, _CrestMix, _Trough;
             half4 _SwTroughColor;
             float _SwAmount, _SwFreq, _SwStretch, _SwThresh, _SwSoft, _SwGain, _SwHalo, _SwTrough, _SwFar, _SwWeb, _SwWobble;
+            half4 _W3TroughColor;
+            float _W3Amount, _W3Web, _W3Crinkle, _W3CrinkleFreq, _W3ClFreq, _W3ClAniso, _W3ClLo, _W3ClHi, _W3Faint, _W3LineW, _W3LineGain, _W3Node, _W3Halo, _W3InLo, _W3InHi, _W3Trough;
         CBUFFER_END
         ENDHLSL
         Pass
@@ -139,6 +159,8 @@ Shader "BWK/VRWaterJewel"
                 // lines (cell fraction, never below _LineMinPx px), broken by a low-frequency mask so about half of the segments fade,
                 // bright mainly at the triple nodes; a weaker finer second network; soft mottle instead of dark cell interiors
                 q += float2(sin(q.y * 31.0 + q.x * 7.0 + t * 0.9), sin(q.x * 27.0 - q.y * 9.0 - t * 0.8)) * _Squiggle;   // it125: curl the cell borders
+                // water3 (lead b938, owner fix 1): value-noise crinkle of the cell borders (0 m = off, it132 unchanged)
+                q += (float2(BWK_ValueNoise(q * _W3CrinkleFreq + 101.0), BWK_ValueNoise(q * _W3CrinkleFreq + 211.0)) - 0.5) * _W3Crinkle;
                 float2 cq1 = float2(q.x * _Across, q.y * _CausticAlong) * _CausticScale;
                 float2 cq2 = float2((q.x + 0.37) * _Across, q.y * _CausticAlong * 0.8 + 0.21) * _CausticScale * 1.6;
                 float3 c1 = Cells(cq1, t * _Morph);
@@ -185,7 +207,30 @@ Shader "BWK/VRWaterJewel"
                 col += _LineColor.rgb * (sharp * _StreakAmount * lerp(_StreakAll, 1.0, saturate(e * 2.0)) * (1.0 - far * 0.5));
                 half3 lineCol = lerp(lerp(_LightColor.rgb, _LineColor.rgb, 0.7), _LineColor.rgb, saturate(node * 2.0));
                 ribbon *= lerp(1.0, _SwWeb, step(0.001, _SwAmount));
+                ribbon *= lerp(1.0, _W3Web, step(0.001, _W3Amount));
                 col += lineCol * (ribbon * _CausticAmount * lerp(1.0, 0.45, far) * (1.0 - e * 0.45));
+                // water3 (owner fix 1): fine crinkly light net stretched sideways on the same cell borders; line brightness in
+                // sideways clusters (few bright, many faint), white glints at the bright nodes, deep blue mottled troughs inside the cells
+                float w3band = -1.0;
+                if (_W3Amount > 0.001)
+                {
+                    float clN = BWK_ValueNoise(float2(q.x * _W3ClFreq * _W3ClAniso + 51.0, q.y * _W3ClFreq + 7.0 - t * 0.12));
+                    float clN2 = BWK_ValueNoise(float2(q.x * _W3ClFreq * _W3ClAniso * 2.3 + 13.0, q.y * _W3ClFreq * 2.3 + 91.0 + t * 0.1));
+                    float cl = smoothstep(_W3ClLo, _W3ClHi, clN * 0.7 + clN2 * 0.3);
+                    float lw = max(_W3LineW, _LineMinPx * px1);
+                    float ln = (1.0 - smoothstep(lw * 0.3, lw, g1)) * aa1;
+                    float segV = BWK_ValueNoise(float2(cq1.x * 1.7 + 3.3, cq1.y * 1.7 + t * 0.4));
+                    float lb = ln * (_W3Faint + (1.0 - _W3Faint) * cl) * (0.55 + 0.9 * segV);
+                    float nd = node * node * ln * cl * _W3Node;
+                    float inner = smoothstep(_W3InLo, _W3InHi, g1);
+                    float mt = BWK_ValueNoise(float2(q.x * 1.2 + 63.0, q.y * 2.2 + 63.0)) * 0.6 + BWK_ValueNoise(float2(q.x * 3.1 + 27.0, q.y * 5.0 + 27.0)) * 0.4;
+                    float tr = saturate(inner * (0.35 + 0.9 * mt) * _W3Trough) * (1.0 - e) * vis;
+                    col = lerp(col, _W3TroughColor.rgb, tr);
+                    float hl = (1.0 - smoothstep(0.0, lw * 5.0, g1)) * aa1 * cl;
+                    col += _LightColor.rgb * (hl * _W3Halo * vis);
+                    col += _LineColor.rgb * ((lb + nd) * _W3LineGain * _W3Amount * vis * (1.0 - e * 0.5));
+                    w3band = saturate(cl * (0.25 + 1.5 * hl));
+                }
                 // it130 (owner fix 1): wavy light streaks stretched SIDEWAYS across the slide (bands along the flow coordinate, warped
                 // by low-frequency noise, broken into long sideways segments), white only at the crests, deep blue troughs between
                 if (_SwAmount > 0.001)
@@ -215,6 +260,7 @@ Shader "BWK/VRWaterJewel"
                 float dash = lerp(1.0, 0.45, step(0.6, gh2));
                 float gr = length(gd * float2(dash, 1.0));
                 float band = saturate(0.15 + 0.5 * vary + 0.3 * patchy + 1.6 * halo);   // glitter clusters on the light lines
+                band = w3band >= 0.0 ? w3band : band;   // water3: glints cluster on the bright lines
                 float dens = _SparkleDensity * lerp(1.0, 0.2, saturate(dist / _SparkleFar)) * band;
                 float tw = saturate(0.35 + 0.65 * sin(t * (2.5 + gh2 * 6.0) + gh3 * 40.0));
                 float spk = (1.0 - smoothstep(_SparkleSize * 0.4, _SparkleSize, gr)) * step(gh, dens) * tw * (1.0 - e * 0.6);

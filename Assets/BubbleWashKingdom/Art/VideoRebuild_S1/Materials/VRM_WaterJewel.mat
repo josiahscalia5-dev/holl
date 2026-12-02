@@ -25,7 +25,7 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _Across: 0.38
+    - _Across: 0.45
     - _BigAmount: 0.6
     - _BigFreq: 0.9
     - _BigHi: 0.55
@@ -36,7 +36,7 @@ Material:
     - _CausticAlong: 1
     - _CausticAmount: 2.45
     - _CausticPower: 20
-    - _CausticScale: 7
+    - _CausticScale: 4.8
     - _Contrast: 0.5
     - _CrestMix: 0.35
     - _CrestPow: 3
@@ -59,14 +59,14 @@ Material:
     - _Reflect: 0
     - _Ripple: 0.6
     - _SparkleAmount: 2.5
-    - _SparkleDensity: 0.018
+    - _SparkleDensity: 0.1
     - _SparkleFar: 14
     - _SparkleFreq: 9
     - _SparkleSize: 3.2
     - _Squiggle: 0.012
     - _StreakAll: 0.04
     - _StreakAmount: 0.2
-    - _SwAmount: 1
+    - _SwAmount: 0
     - _SwFar: 0.4
     - _SwFreq: 3.4
     - _SwGain: 0.9
@@ -78,6 +78,22 @@ Material:
     - _SwWeb: 0.8
     - _SwWobble: 1.2
     - _Trough: 0.15
+    - _W3Amount: 1
+    - _W3ClAniso: 0.6
+    - _W3ClFreq: 1.1
+    - _W3ClHi: 0.72
+    - _W3ClLo: 0.5
+    - _W3Crinkle: 0.025
+    - _W3CrinkleFreq: 22
+    - _W3Faint: 0.15
+    - _W3Halo: 0.35
+    - _W3InHi: 0.45
+    - _W3InLo: 0.08
+    - _W3LineGain: 1.05
+    - _W3LineW: 0.032
+    - _W3Node: 2
+    - _W3Trough: 0.38
+    - _W3Web: 0
     - _Warp: 0.5
     - _Wave: 0.008
     m_Colors:
@@ -89,5 +105,6 @@ Material:
     - _LightColor: {r: 0, g: 0.8235294, b: 1, a: 1}
     - _LineColor: {r: 0.9, g: 1, b: 1, a: 1}
     - _SwTroughColor: {r: 0.05, g: 0.3, b: 0.68, a: 1}
+    - _W3TroughColor: {r: 0, g: 0.42, b: 0.86, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
