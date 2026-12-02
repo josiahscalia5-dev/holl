@@ -100,6 +100,7 @@ def axis_coords(Pu):
 
 # ================================================================== r3: gameplay clearance box (track frame) + helpers
 ENV = {"s0": 13.5, "s1": 16.5, "W": 0.75, "H": 2.80, "HMIN": 0.05, "M": 0.03}
+PUSH_HMIN = 1.2                     # r3 changes only the TOP part: pushes only for points >= 1.2 m above the water
 
 
 def track_coords(Pu):
@@ -109,9 +110,9 @@ def track_coords(Pu):
     return s, (Pu - A).dot(r), Pu.y - (A.y - HAX), dax
 
 
-def env_inside(Pu, m=ENV["M"]):
+def env_inside(Pu, m=ENV["M"], hmin=PUSH_HMIN):
     s, l, h, _ = track_coords(Pu)
-    return ENV["s0"] <= s <= ENV["s1"] and abs(l) <= ENV["W"] + m and ENV["HMIN"] <= h <= ENV["H"] + m
+    return ENV["s0"] <= s <= ENV["s1"] and abs(l) <= ENV["W"] + m and hmin <= h <= ENV["H"] + m
 
 
 def env_need(Pu, o, dmax=1.2):
@@ -420,36 +421,37 @@ bulb_pts = []
 for k in range(N_BULB):
     ph = math.radians(BULB_PHASE + 360.0 * k / N_BULB)
     er = E1 * math.cos(ph) + E2 * math.sin(ph)
-    Q = PD + er * R_B + ND * Z_FACE
+    kq = (P["R_O"] - rin_at(ph)) / (P["R_O"] - P["R_II"])
+    sb = max(0.5, min(1.0, 1.5 * kq))          # r3: bulbs + cups shrink where the band is compressed (1.0 = r2)
+    Q = PD + er * rmap_rim(ph, R_B) + ND * Z_FACE
     if Q.y < 0.15:
         continue
     # socket cup: flared gold collar standing 4 cm proud of the face, open toward the camera (profile from axis to axis)
-    lathe(mb, Q, -ND, [(0.0, -0.005), (0.098, -0.005), (0.104, 0.012), (0.1, 0.036), (0.082, 0.046), (0.07, 0.03), (0.0, 0.03)],
+    lathe(mb, Q, -ND, [(a * sb, b * sb) for (a, b) in
+                       [(0.0, -0.005), (0.098, -0.005), (0.104, 0.012), (0.1, 0.036), (0.082, 0.046), (0.07, 0.03), (0.0, 0.03)]],
           "VRM_Gold", 24)
-    bulb_pts.append(Q - ND * 0.072)
+    bulb_pts.append((Q - ND * 0.072 * sb, sb))
 new_objs.append(mb.finish())
 mb = MB("VRDR3_Bulbs")
-for c in bulb_pts:
-    sphere(mb, c, 0.078, "VRM_Bulb", scale=(1, 1, 0.82), basis=(E1, E2, ND), nu=16, nv=10)
+for c, sb in bulb_pts:
+    sphere(mb, c, 0.078 * sb, "VRM_Bulb", scale=(1, 1, 0.82), basis=(E1, E2, ND), nu=16, nv=10)
+print("CHECK r3 bulb scales", [round(sb, 2) for c, sb in bulb_pts])
 new_objs.append(mb.finish())
 mb = MB("VRDR3_RimInner")
-revolve_convex(mb, PD, E1, E2, ND, INNER, "VRM_DR3_GoldDeep", nseg=192)
+revolve_convex(mb, PD, E1, E2, ND, INNER, "VRM_DR3_GoldDeep", nseg=192, rmap=rmap_rim)
 # groove floor (seals the gap between the tiers): deep-orange annulus, 1.5 cm thick
 GRV = [(P["R_IO"] - 0.006, -0.005), (P["R_FI"] + 0.006, -0.005), (P["R_FI"] + 0.006, 0.01), (P["R_IO"] - 0.006, 0.01)]
-revolve_convex(mb, PD, E1, E2, ND, GRV, "VRM_DR3_GoldDeep", nseg=192, smooth=False)
+revolve_convex(mb, PD, E1, E2, ND, GRV, "VRM_DR3_GoldDeep", nseg=192, smooth=False, rmap=rmap_rim)
 new_objs.append(mb.finish())
 print("CHECK rim: bulb phase %.1f deg, bulbs %d, R_B %.3f, tris front %d inner %d" % (BULB_PHASE, len(bulb_pts), R_B,
       tris(new_objs[0]), tris(new_objs[2])))
 
 
 # ================================================================== B. layered violet throat (envelope = current free opening)
-def er_(th):
-    return E1 * math.cos(th) + E2 * math.sin(th)
-
-
 def env_pts(th):
-    A = PD + ND * P["Z_IB"] + er_(th) * P["R_II"]
-    Mm = PD + ND * BORE_Z1 + er_(th) * P["R_II"]
+    ri = rin_at(th)                     # r3: the throat starts at the (compressed) inner tier back; r2 = R_II
+    A = PD + ND * P["Z_IB"] + er_(th) * ri
+    Mm = PD + ND * BORE_Z1 + er_(th) * ri
     Bb = A0 + (R0_ * math.cos(th) + UPV * math.sin(th)) * R_D          # = drum v3 shell start ring point (same index rule)
     return A, Mm, Bb
 
@@ -467,10 +469,27 @@ ROLE_MAT = {"W": "VRM_DR3_ThroatWall", "R1": "VRM_DR3_RibViolet", "R2": "VRM_DR3
 NSUB = {"W": 3, "R1": 4, "R2": 4, "R3": 4, "R4": 4}
 
 
-def env_at(th, sa, g):
-    """point on the throat at angle th, arclength sa along the envelope polyline, offset g OUTWARD from the envelope."""
+SA_R = 0.125                        # r3: outward shift ramps in over the cavity behind the tiers (z 0.045 -> 0.17)
+
+
+def shift_ramp(sa, L1, T):
+    if sa <= SA_R:
+        return smooth(max(0.0, sa / SA_R))
+    if sa <= L1 + 0.6 * T:
+        return 1.0
+    return max(0.0, (L1 + T - sa) / T)       # straight taper from the shifted bore end to the drum v3 shell start ring (joint unchanged)
+
+
+DSH = [0.0] * 180
+
+
+def env_at(th, sa, g, shifted=True):
+    """point on the throat at angle th, arclength sa along the envelope polyline, offset g OUTWARD from the envelope
+    (+ the r3 per-angle outward shift)."""
     A, Mm, Bb = env_pts(th)
     L1 = (Mm - A).length
+    if shifted and R3:
+        g = g + interp_circ(DSH, th) * shift_ramp(sa, L1, (Bb - Mm).length)
     if sa <= L1:
         f = sa / L1
         base = A.lerp(Mm, f)
@@ -489,6 +508,29 @@ def env_at(th, sa, g):
 
 def smooth(t):
     return t * t * (3 - 2 * t)
+
+
+# r3: per-angle outward shift of the throat so every envelope point behind the tiers (sa >= SA_R) clears the box
+if R3:
+    _draw = []
+    for j in range(len(DSH)):
+        th = 2 * math.pi * j / len(DSH)
+        A, Mm, Bb = env_pts(th)
+        L1, T = (Mm - A).length, (Bb - Mm).length
+        best = 0.0
+        for q in range(0, 25):
+            sa = SA_R + (L1 + T - SA_R) * q / 24.0
+            rp = shift_ramp(sa, L1, T)
+            if rp < 0.05:
+                continue
+            p, o, tng = env_at(th, sa, 0.0, shifted=False)
+            nd = env_need(p, o)
+            if nd > 0:
+                best = max(best, min(0.5, nd / rp))
+        _draw.append(best)
+    DSH = dilate_smooth(_draw, 0.8, 3)
+    print("CHECK r3 throat shift: max %.3f m at %d deg, nonzero %d / %d angles" % (
+        max(DSH), 2 * DSH.index(max(DSH)), sum(1 for x in DSH if x > 0.005), len(DSH)))
 
 
 # rows: same breakpoint index for every angle -> a clean quad grid; each segment keeps its role / material
@@ -635,6 +677,46 @@ clear = {"new": {o.name: free_stats(o) for o in new_objs},
          "current": {n: free_stats(imp[n]) for n in ("VRD2_DoorRim", "VRD2_DoorLip", "VRD3_Throat") if n in imp}}
 print("CHECK clearances", json.dumps(clear))
 
+
+def box_stats(ob):
+    """every vertex: signed distance to the r3 box (track frame, no margin), keep-out axis distance, free height near the centre."""
+    dmin, keep, hc4, hc75, worst, dbeh = 1e9, 1e9, 1e9, 1e9, None, 1e9
+    for v in ob.data.vertices:
+        Pu = U_v(ob.matrix_world @ v.co)
+        if Pu.z < 12.0 or Pu.z > 20.0:
+            continue
+        s, l, h, dax = track_coords(Pu)
+        if h >= ENV["HMIN"]:
+            keep = min(keep, dax)
+        d = env_dist(s, l, h)
+        if d is not None and d < dmin:
+            dmin, worst = d, (round(s, 2), round(l, 3), round(h, 3))
+        if d is not None and (Pu - PD).dot(ND) > 0.17:
+            dbeh = min(dbeh, d)
+        if ENV["s0"] <= s <= ENV["s1"] and h >= 1.0:
+            if abs(l) <= 0.40:
+                hc4 = min(hc4, h)
+            if abs(l) <= 0.75:
+                hc75 = min(hc75, h)
+    f = lambda x: None if x > 1e8 else round(x, 4)
+    return {"min_signed_dist_box": f(dmin), "worst_s_lat_h": worst, "min_signed_dist_box_behind_rim_z>0.17": f(dbeh), "min_r_keepout_axis": f(keep),
+            "free_h_lat_0.40": f(hc4), "free_h_lat_0.75": f(hc75)}
+
+
+BOX = {o.name: box_stats(o) for o in new_objs}
+print("CHECK r3 box (|lat|<=%.2f, h %.2f..%.2f, s %.1f-%.1f; negative = inside)" % (ENV["W"], ENV["HMIN"], ENV["H"], ENV["s0"], ENV["s1"]),
+      json.dumps(BOX))
+# inner top edge in the compare image (inner tier front edge r R_II -> rin, z 0)
+PXCH = []
+for thd in range(30, 151):
+    th = math.radians(thd)
+    a, b = proj(PD + er_(th) * P["R_II"]), proj(PD + er_(th) * rin_at(th))
+    PXCH.append((round(math.hypot((a[0] - b[0]) * 1536, (a[1] - b[1]) * 864), 1), thd))
+_a, _b = proj(PD + er_(math.pi / 2) * P["R_II"]), proj(PD + er_(math.pi / 2) * rin_at(math.pi / 2))
+PXREP = {"top_90deg_px": round(math.hypot((_a[0] - _b[0]) * 1536, (_a[1] - _b[1]) * 864), 1), "max_px_at_deg": max(PXCH),
+         "inner_edge_r_at_90deg": round(rin_at(math.pi / 2), 4)}
+print("CHECK r3 inner top edge px change", json.dumps(PXREP))
+
 # ================================================================== E. orange star clearance + transform options
 star_rep = {}
 stars = imp.get("VRD3_Stars")
@@ -709,7 +791,7 @@ if stars:
                                                        "max_r_after": best[4], "min_r_after_exact": best[5], "pivot_unity": [round(x, 3) for x in pw]}
     print("CHECK orange star", json.dumps(star_rep))
     # optional fixed copy (radial push) for the lead: VR_DoorV3_StarFix.fbx (yellow + cyan unchanged, orange pushed)
-    if EXPORT:
+    if EXPORT and STARFIX:
         fix_objs = []
         for nm, keep_orange in (("VRDR3_StarsYC", False), ("VRDR3_StarOrangeFix", True)):
             ob = stars.copy()
@@ -857,6 +939,8 @@ def export(objs, path):
 
 report = {"tag": TAG, "design": P, "valley_G": G, "bulb_phase_deg": BULB_PHASE, "bulbs": len(bulb_pts), "bulb_r": R_B,
           "slots": nslot, "throat_rows": nrow, "clearances": clear, "orange_star": star_rep,
+          "r3": {"on": R3, "env": ENV, "R_CAP": R_CAP, "box": BOX, "inner_top_px": PXREP, "throat_shift_max": max(DSH),
+                 "rin_deg": [round(RIN[j], 4) for j in range(0, NG, 5)], "rin_raw_deg": [round(RIN_RAW[j], 4) for j in range(0, NG, 5)]},
           "tris": {o.name: tris(o) for o in new_objs}}
 report["tris_total"] = sum(report["tris"].values())
 
@@ -900,4 +984,33 @@ if EXPORT:
         json.dump(patch, f, indent=1)
 with open(CAP + "/fit_%s.json" % TAG, "w", encoding="utf-8") as f:
     json.dump(report, f, indent=1)
+
+# r3 sheet: approved scenery-only | r2 preview (preview_final.png) | this preview, door crop u .55-1.0 v 0-.56
+if R3:
+    import numpy as np
+
+    def load_px(path):
+        im = bpy.data.images.load(path)
+        w, h = im.size
+        a = np.empty(w * h * 4, dtype=np.float32)
+        im.pixels.foreach_get(a)
+        a = a.reshape(h, w, 4)[::-1]            # top-down
+        if (w, h) != (1536, 864):
+            yi = (np.arange(864) * h / 864).astype(int)
+            xi = (np.arange(1536) * w / 1536).astype(int)
+            a = a[yi][:, xi]
+        return a[: int(0.56 * 864), int(0.55 * 1536):]
+
+    tiles = [load_px(ROOT + "/Captures/vr_s1/scenery_ref/scenery_aligned_1536.png"), load_px(CAP + "/preview_final.png"),
+             load_px(CAP + "/preview_%s.png" % TAG)]
+    gap = np.ones((tiles[0].shape[0], 6, 4), dtype=np.float32)
+    sheet = np.concatenate([tiles[0], gap, tiles[1], gap, tiles[2]], axis=1)
+    sheet[..., 3] = 1.0
+    hh, ww = sheet.shape[:2]
+    out = bpy.data.images.new("SHEET_r3", ww, hh)
+    out.pixels.foreach_set(sheet[::-1].ravel())
+    out.filepath_raw = CAP + "/SHEET_%s.png" % TAG
+    out.file_format = "PNG"
+    out.save()
+    print("PREVIEW sheet", out.filepath_raw, ww, hh)
 print("DONE door_v3 %s in %.0f s" % (TAG, time.time() - T0))
