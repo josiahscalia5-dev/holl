@@ -26,7 +26,20 @@ Material:
     m_Ints: []
     m_Floats:
     - _Absorb: 1
-    - _CausticAmount: 2.4
+    - _Caustic2Amount: 0.42
+    - _CausticAmount: 3.6
+    - _CausticBanks: 0.8
+    - _CausticFlow: 0.55
+    - _CausticGlow: 0.6
+    - _CausticPatch: 0.18
+    - _CausticScale: 0.5
+    - _CausticScale2: 1.75
+    - _CausticSoftness: 0.2
+    - _CausticSpeed: 1
+    - _CausticStretch: 0.5
+    - _CausticVary: 0.5
+    - _CausticWarp: 0.7
+    - _CausticWidth: 0.045
     - _CenterGlow: 0.3
     - _ChevronEndX: 0
     - _ChevronGlow: 1
@@ -49,6 +62,11 @@ Material:
     - _FoamStreakDensity: 0.9
     - _FoamStreaks: 0
     - _FresnelBoost: 0
+    - _GlintDensity: 6
+    - _GlintIntensity: 4
+    - _GlintOnCaustic: 0.7
+    - _GlintSize: 0.15
+    - _GlintThreshold: 0.9
     - _GlossLines: 0
     - _Glow: 0.08
     - _HueLock: 0.4
@@ -72,7 +90,7 @@ Material:
     - _S2ZoneFade: 3
     - _S2ZoneStart: 0
     - _Smoothness: 0.95
-    - _SparkleAmount: 7
+    - _SparkleAmount: 2
     - _StreakAmount: 0.4
     - _StreakDensity: 0.45
     - _Translucency: 0
@@ -86,7 +104,7 @@ Material:
     - _CausticColor: {r: 1, g: 1, b: 1, a: 1}
     - _ChevronColor: {r: 0.29999998, g: 0.95, b: 1, a: 1}
     - _CrestColor: {r: 0.03, g: 0.6, b: 1, a: 1}
-    - _DeepColor: {r: 0, g: 0.17, b: 0.74, a: 1}
+    - _DeepColor: {r: 0, g: 0.21, b: 0.64, a: 1}
     - _EdgeTint: {r: 1, g: 0.5, b: 0.86, a: 1}
     - _FoamStreakColor: {r: 0.9, g: 0.96, b: 1, a: 1}
     - _OutCausticColor: {r: 0.5, g: 0.9, b: 1, a: 1}
@@ -94,7 +112,7 @@ Material:
     - _OutDeepColor: {r: 0.04, g: 0.39999998, b: 0.78, a: 1}
     - _OutReflectTint: {r: 0.5, g: 0.95, b: 1, a: 1}
     - _ReflectTint: {r: 0.65, g: 0.8, b: 1, a: 1}
-    - _ShallowColor: {r: 0, g: 0.36, b: 0.88, a: 1}
+    - _ShallowColor: {r: 0, g: 0.47, b: 0.88, a: 1}
     - _StreakColor: {r: 0.92, g: 0.99, b: 1, a: 1}
     - _TurquoiseColor: {r: 0.04, g: 0.5, b: 1, a: 1}
   m_BuildTextureStacks: []

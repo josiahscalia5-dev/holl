@@ -125,7 +125,7 @@ Shader "BWK/VRWaterPool"
     {
         Tags { "RenderType"="Opaque" "RenderPipeline"="UniversalPipeline" "Queue"="Geometry" }
         HLSLINCLUDE
-        #include "BWKCommon.hlsl"
+        #include "../../Shaders/BWKCommon.hlsl"
         CBUFFER_START(UnityPerMaterial)
             half4 _DeepColor, _ShallowColor, _StreakColor, _EdgeTint, _CausticColor, _ChevronColor;
             float _VTile, _Width, _FlowSpeed, _StreakDensity;
