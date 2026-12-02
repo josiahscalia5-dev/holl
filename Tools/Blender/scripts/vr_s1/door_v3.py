@@ -32,9 +32,15 @@ EXPORT = os.environ.get("DOORV3_EXPORT", "1") == "1"
 # OUTWARD so nothing comes within the box |lateral| <= 0.75 m, 0.05 .. 2.80 m above the water, track s 13.5-16.5 (+3 cm margin).
 # Outer gold silhouette (R_O) kept exactly; the two tiers are compressed toward R_O at the top (inner edge capped at R_CAP, the
 # box is NOT reachable there without removing the gold); throat / ribs / lips / slots shifted outward per angle. DOORV3_R3=0 = r2.
-R3 = os.environ.get("DOORV3_R3", "1") == "1"
-TAG = os.environ.get("DOORV3_TAG", "r3" if R3 else "v1")
-STARFIX = os.environ.get("DOORV3_STARFIX", "0" if R3 else "1") == "1"   # r3 leaves VR_DoorV3_StarFix.fbx untouched
+# r4 (2026-12-02, owner A01 "grow rims OUTWARD"): DOORV3_R4=1 replaces the r3 logic: the TOP of the gold rim moves up AND outward
+# (inner edge as the box needs, outer edge as much as a <= 16 px rise of the outer silhouette allows, front tier kept as wide as
+# possible = full-size bulbs), blended back to r2 within ~50 deg of the need; box |lat| <= 0.25 m: free height 2.70, |lat| <= 0.45: 2.55
+# (s 13.5-16.5); the throat follows the new inner edge but stays INSIDE the lavender VRD2_DoorCasing bore (no casing in the opening);
+# GOAL B: the right bore (-70..+70 deg) flares outward so it hides less of drum v3 ring 1. Exports to _LeadTests/VR_DoorV3_r4test.fbx.
+R4 = os.environ.get("DOORV3_R4", "0") == "1"
+R3 = (not R4) and os.environ.get("DOORV3_R3", "1") == "1"
+TAG = os.environ.get("DOORV3_TAG", "r4" if R4 else ("r3" if R3 else "v1"))
+STARFIX = os.environ.get("DOORV3_STARFIX", "0" if (R3 or R4) else "1") == "1"   # r3 / r4 leave VR_DoorV3_StarFix.fbx untouched
 VIEW2 = os.environ.get("DOORV3_VIEW2", "1") == "1"
 sys.path.insert(0, CAP + "/work")
 import model as MD          # pure-python mirror of the compare camera, door frame and track (work tool)
@@ -110,9 +116,59 @@ def track_coords(Pu):
     return s, (Pu - A).dot(r), Pu.y - (A.y - HAX), dax
 
 
+R4BOX = {"s0": 13.5, "s1": 16.5, "W1": 0.25, "H1": 2.70, "W2": 0.45, "H2": 2.55, "M": 0.01}
+
+
 def env_inside(Pu, m=ENV["M"], hmin=PUSH_HMIN):
     s, l, h, _ = track_coords(Pu)
+    if R4:
+        m = R4BOX["M"]
+        if not (R4BOX["s0"] <= s <= R4BOX["s1"]) or h < hmin:
+            return False
+        return (abs(l) <= R4BOX["W1"] + m and h < R4BOX["H1"] + m) or (abs(l) <= R4BOX["W2"] + m and h < R4BOX["H2"] + m)
     return ENV["s0"] <= s <= ENV["s1"] and abs(l) <= ENV["W"] + m and hmin <= h <= ENV["H"] + m
+
+
+def r4_req_margin(s, l, h):
+    """r4 rule: free height above the water minus the required one (negative = too low); None outside the bands."""
+    if not (R4BOX["s0"] <= s <= R4BOX["s1"]) or h < 1.0:
+        return None
+    if abs(l) <= R4BOX["W1"]:
+        return h - R4BOX["H1"]
+    if abs(l) <= R4BOX["W2"]:
+        return h - R4BOX["H2"]
+    return None
+
+
+# r4: the lavender casing of drum_v2 (VRD2_DoorCasing: rrect r 1.6857..2.05, z 0.02..0.95, arc -70..145 deg, rounded inner corners
+# r 0.06) - throat points inside its z range must stay inside its bore, else the casing reads inside the opening (r3 look issue 1).
+CAS_R0 = 1.5794 + 0.1663 - 0.06
+CAS_GAP = float(os.environ.get("DOORV3_R4_CASGAP", "0.012"))
+CAS_R_OVR = float(os.environ.get("DOORV3_R4_CASR", "0"))      # > 0: assume an enlarged casing bore (lead option), r4 rerun only
+
+
+def cas_lim(Pu):
+    d = Pu - PD
+    z = d.dot(ND)
+    if z < 0.02 or z > 0.95:
+        return None
+    ang = math.degrees(math.atan2(d.dot(E2), d.dot(E1)))
+    if not (-72.0 <= ang <= 147.0):
+        return None
+    if CAS_R_OVR > 0:
+        return CAS_R_OVR - CAS_GAP
+    if z < 0.08:
+        rc = CAS_R0 + 0.06 - math.sqrt(max(0.0, 0.06 ** 2 - (0.08 - z) ** 2))
+    elif z > 0.89:
+        rc = CAS_R0 + 0.06 - math.sqrt(max(0.0, 0.06 ** 2 - (z - 0.89) ** 2))
+    else:
+        rc = CAS_R0
+    return rc - CAS_GAP
+
+
+def door_rad(Pu):
+    d = Pu - PD
+    return (d - ND * d.dot(ND)).length
 
 
 def env_need(Pu, o, dmax=1.2):
@@ -369,6 +425,27 @@ if R3:
         _req.append(min(R_CAP, P["R_II"] + nd))
     RIN = [min(R_CAP, x) for x in dilate_smooth(_req, 0.45, 6)]
     RIN_RAW = _req
+elif R4:
+    CAPIN4 = float(os.environ.get("DOORV3_R4_CAPIN", "1.685"))     # = casing bore at the inner tier back (z 0.045) - 1.2 cm
+    HW4 = math.radians(float(os.environ.get("DOORV3_R4_BLEND", "50")))
+    _need = []
+    for j in range(NG):
+        th = 2 * math.pi * j / NG
+        e = er_(th)
+        _need.append(max(env_need(PD + ND * z + e * P["R_II"], e) for z in (-0.21, -0.13, -0.065, 0.045, 0.16)))
+    _st = 2 * math.pi / NG
+    _envl = []
+    for j in range(NG):          # smooth bump envelope: max of cos^2 kernels (half width HW4) scaled by each angle's need
+        b = 0.0
+        for k in range(NG):
+            if _need[k] > 0:
+                d = min(abs(j - k), NG - abs(j - k)) * _st
+                if d < HW4:
+                    b = max(b, _need[k] * math.cos(0.5 * math.pi * d / HW4) ** 2)
+        _envl.append(b)
+    _sm = [sum(_envl[(j + i) % NG] for i in range(-3, 4)) / 7.0 for j in range(NG)]
+    RIN = [P["R_II"] + min(CAPIN4 - P["R_II"], max(a, b)) for a, b in zip(_sm, _need)]
+    RIN_RAW = [P["R_II"] + x for x in _need]
 else:
     RIN = [P["R_II"]] * NG
     RIN_RAW = RIN
@@ -381,6 +458,55 @@ def rin_at(th):
 def rmap_rim(ph, r):
     ri = rin_at(ph)
     return ri + (r - P["R_II"]) * (P["R_O"] - ri) / (P["R_O"] - P["R_II"])
+
+
+# r4: outer edge rises by K_OUT x the inner rise (K_OUT from a <= TOPPX px rise of the outer silhouette top); the band is split so
+# the FRONT tier (bulbs) keeps its r2 width while possible, the inner tier + groove give way first (min WI_MIN).
+WF0, WI0, WI_MIN = P["R_O"] - P["R_FI"], P["R_FI"] - P["R_II"], 0.05
+K_OUT = 0.0
+
+
+def band4(ph, k=None):
+    k = K_OUT if k is None else k
+    ri = rin_at(ph)
+    ro = P["R_O"] + k * (ri - P["R_II"])
+    wi = max(WI_MIN, (ro - ri) - WF0)
+    return ri, ro, wi, (ro - ri) - wi
+
+
+def rmap4(ph, r, k=None):
+    ri, ro, wi, wf = band4(ph, k)
+    if r <= P["R_FI"]:
+        return ri + (r - P["R_II"]) * wi / WI0
+    return ri + wi + (r - P["R_FI"]) * wf / WF0
+
+
+FRONT_P, INNER_P = DS.front_tier(P), DS.inner_tier(P)
+
+
+def outer_top_v(k):
+    return min(proj(PD + er_(math.radians(thd)) * rmap4(math.radians(thd), r, k) + ND * z)[1]
+               for thd in range(30, 151) for (r, z) in FRONT_P if r > P["R_FI"] + 0.05)
+
+
+if R4:
+    TOPPX = float(os.environ.get("DOORV3_R4_TOPPX", "15.5"))
+    _v0 = outer_top_v(0.0)
+    if (_v0 - outer_top_v(1.0)) * 864 <= TOPPX:
+        K_OUT = 1.0
+    else:
+        lo, hi = 0.0, 1.0
+        for _ in range(14):
+            mid = 0.5 * (lo + hi)
+            if (_v0 - outer_top_v(mid)) * 864 <= TOPPX:
+                lo = mid
+            else:
+                hi = mid
+        K_OUT = lo
+    rmap_rim = rmap4
+    print("CHECK r4 rim: K_OUT %.3f, outer top rise %.1f px, inner max %.3f at %d deg, band at 75 / 90 deg %s" % (
+        K_OUT, (_v0 - outer_top_v(K_OUT)) * 864, max(RIN), RIN.index(max(RIN)),
+        [tuple(round(x, 3) for x in band4(math.radians(a))) for a in (75, 90)]))
 
 
 print("CHECK r3 rim: R_CAP %.3f, inner edge max %.3f at %.0f deg, angles with r > R_II+1cm: %s" % (
@@ -962,55 +1088,4 @@ if EXPORT:
     patch = {
         "assets": [{"name": "VR_DoorV3", "fbx": "Assets/BubbleWashKingdom/Art/VideoRebuild_S1/DoorV3/VR_DoorV3.fbx",
                     "pos": [0, 0, 0], "rot": [0, 0, 0], "scale": 1, "materials": {m: m for m in used}}],
-        "materials": {
-            "VRM_DR3_GoldDeep": {"shader": "BWK/Gold",
-                                 "colors": {"_HighColor": [1.0, 0.66, 0.3, 1], "_MidColor": [0.82, 0.3, 0.03, 1], "_LowColor": [0.3, 0.07, 0.01, 1]},
-                                 "floats": {"_Brightness": 0.56, "_Emission": 0.05, "_SpecStrength": 1.8, "_Contrast": 1.8,
-                                            "_GlintStrength": 1.4, "_Sparkle": 0.4}},
-            "VRM_DR3_RibViolet": lit_mat(PV["VRM_DR3_RibViolet"][3]),
-            "VRM_DR3_RibBlueViolet": lit_mat(PV["VRM_DR3_RibBlueViolet"][3]),
-            "VRM_DR3_RibCobalt": lit_mat(PV["VRM_DR3_RibCobalt"][3]),
-            "VRM_DR3_ThroatWall": lit_mat(PV["VRM_DR3_ThroatWall"][3]),
-            "VRM_DR3_RibGlow": {"shader": "BWK/Emissive", "colors": {"_Color": [1.0, 0.3, 0.82, 1]},
-                                "floats": {"_Intensity": 2.6, "_CoreWhite": 0.0, "_PulseAmount": 0.0, "_HaloBoost": 1.0}}},
-        "materials_kept_from_unity": [m for m in used if not m.startswith("VRM_DR3_")],
-        "hide_prefixes": list(HIDE),
-        "hide_exact": list(HIDE),
-        "drop_assets": [],
-        "keep_assets": ["VR_DrumV2_Door", "VR_DrumV2_RightMachine", "VR_DrumV3_Shell"],
-        "notes": "",
-    }
-    with open(CAP + "/unity_patch_%s.json" % TAG, "w", encoding="utf-8") as f:
-        json.dump(patch, f, indent=1)
-with open(CAP + "/fit_%s.json" % TAG, "w", encoding="utf-8") as f:
-    json.dump(report, f, indent=1)
-
-# r3 sheet: approved scenery-only | r2 preview (preview_final.png) | this preview, door crop u .55-1.0 v 0-.56
-if R3:
-    import numpy as np
-
-    def load_px(path):
-        im = bpy.data.images.load(path)
-        w, h = im.size
-        a = np.empty(w * h * 4, dtype=np.float32)
-        im.pixels.foreach_get(a)
-        a = a.reshape(h, w, 4)[::-1]            # top-down
-        if (w, h) != (1536, 864):
-            yi = (np.arange(864) * h / 864).astype(int)
-            xi = (np.arange(1536) * w / 1536).astype(int)
-            a = a[yi][:, xi]
-        return a[: int(0.56 * 864), int(0.55 * 1536):]
-
-    tiles = [load_px(ROOT + "/Captures/vr_s1/scenery_ref/scenery_aligned_1536.png"), load_px(CAP + "/preview_final.png"),
-             load_px(CAP + "/preview_%s.png" % TAG)]
-    gap = np.ones((tiles[0].shape[0], 6, 4), dtype=np.float32)
-    sheet = np.concatenate([tiles[0], gap, tiles[1], gap, tiles[2]], axis=1)
-    sheet[..., 3] = 1.0
-    hh, ww = sheet.shape[:2]
-    out = bpy.data.images.new("SHEET_r3", ww, hh)
-    out.pixels.foreach_set(sheet[::-1].ravel())
-    out.filepath_raw = CAP + "/SHEET_%s.png" % TAG
-    out.file_format = "PNG"
-    out.save()
-    print("PREVIEW sheet", out.filepath_raw, ww, hh)
-print("DONE door_v3 %s in %.0f s" % (TAG, time.time() - T0))
+        "
