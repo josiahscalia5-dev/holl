@@ -39,17 +39,17 @@ FIT_PATH = os.environ.get("RV3_FIT", CAP + "/tools/fit_p0.json")
 # length (blade, then a short defined taper) instead of a spindle that is thin over its outer half; near-parallel strands (no
 # converging cones), no stray splay hairs, every tip inside the band envelope; opaque undercoat a little larger (0.90).
 # b6 (owner 12-02 11:31 P3: "soft bristles", coherent locks, not shredded hair; Unity it111 too magenta + patchy): every tuft is ONE
-# soft rounded lock (section 5), fewer + fuller (face 800 / side 2500 / far 240 locks, 48 tris each), clean band colours.
+# soft rounded lock (section 5), fewer + fuller (final: face 1100 / side 3900 / far 300 locks, 30 tris each), clean band colours.
 # SW / FM / CONV / SPLAY / SPT below are b5 leftovers (unused by the b6 locks; b5 = work_roller_v3_b5_backup.py).
-N_FACE = int(os.environ.get("RV3_FACE", "800"))
-N_SIDE = int(os.environ.get("RV3_SIDE", "2500"))
-N_FAR = int(os.environ.get("RV3_FAR", "240"))
+N_FACE = int(os.environ.get("RV3_FACE", "1100"))
+N_SIDE = int(os.environ.get("RV3_SIDE", "3900"))
+N_FAR = int(os.environ.get("RV3_FAR", "300"))
 SPT = 1
 SW = float(os.environ.get("RV3_SW", "0.0135"))            # strand ring radius (b4 0.0108-0.0112)
 FM = float(os.environ.get("RV3_FM", "0.70"))              # widest ring at FM of the length (b4 0.40-0.42)
 CONV = tuple(json.loads(os.environ.get("RV3_CONV", "[0.82, 1.0]")))   # tip offset / root offset (b4 0.60-0.90 = cones)
 SPLAY = float(os.environ.get("RV3_SPLAY", "0.0"))          # stray splay strands (b4 0.06)
-UND = float(os.environ.get("RV3_UND", "0.88"))
+UND = float(os.environ.get("RV3_UND", "0.82"))
 RC = float(os.environ.get("RV3_RC", "0.62"))
 TIPS = float(os.environ.get("RV3_TIP", "1.0"))
 nrng = np.random.default_rng(1202)
@@ -440,15 +440,17 @@ def under_cols(me):
 # pink / cyan), per-lock value spread <= +-VJ, no lighter per-tuft variants (b5 speckle). UVs are COHERENT over the brush (angle /
 # axial position) so the Unity BWK/Soft fabric value noise varies smoothly (b5: random per strand = speckle). Normals: envelope proxy
 # normal blended with the lock's own ring normal (soft volume, each lock still reads round).
-LK = 6
-LS = np.array(json.loads(os.environ.get("RV3_LS", "[0.40, 0.72, 0.88, 0.96]")), float)     # ring positions along the lock
-LR = np.array(json.loads(os.environ.get("RV3_LR", "[0.70, 1.00, 0.78, 0.42]")), float)     # ring radius factors (rounded tip)
-LW = float(os.environ.get("RV3_LW", "0.034"))            # side lock radius at the widest ring (m)
-LWW = float(os.environ.get("RV3_LWW", "0.019"))          # white-band lock radius (narrow rings stay clean)
-LWF = float(os.environ.get("RV3_LWF", "0.030"))          # near-face lock radius (flattened across the face, RV3_FFLAT)
+# b6 final (b6a = LK 6, rings [.40 .72 .88 .96] x [.70 1 .78 .42], r .034 / .019 / .030, 800 / 2500 / 240 locks, UND .88, PNB .68 read as
+# lumpy popcorn domes): thinner, longer-exposed 5-sided locks with 3 rings (17 verts / 30 tris) -> more of them for the same budget
+LK = int(os.environ.get("RV3_LK", "5"))
+LS = np.array(json.loads(os.environ.get("RV3_LS", "[0.55, 0.82, 0.95]")), float)     # ring positions along the lock
+LR = np.array(json.loads(os.environ.get("RV3_LR", "[1.00, 0.72, 0.36]")), float)     # ring radius factors (rounded tip)
+LW = float(os.environ.get("RV3_LW", "0.024"))            # side lock radius at the widest ring (m)
+LWW = float(os.environ.get("RV3_LWW", "0.016"))          # white-band lock radius (narrow rings stay clean)
+LWF = float(os.environ.get("RV3_LWF", "0.022"))          # near-face lock radius (flattened across the face, RV3_FFLAT)
 FFLAT = float(os.environ.get("RV3_FFLAT", "0.55"))
 CURL = tuple(json.loads(os.environ.get("RV3_CURL", "[0.03, 0.09]")))   # tip curl offset / lock length
-PNB = float(os.environ.get("RV3_PNB", "0.68"))           # proxy-normal weight (rest = the lock's own ring normal)
+PNB = float(os.environ.get("RV3_PNB", "0.78"))           # proxy-normal weight (rest = the lock's own ring normal)
 VJ = float(os.environ.get("RV3_VJ", "0.05"))             # per-lock value spread (+-)
 EDGE_SPL = float(os.environ.get("RV3_ESPL", "0.04"))     # tilt of pink / cyan locks toward a white ring (b5 0.16)
 UVS = 0.25                                               # coherent UV scale (BWK/Soft noise x40 -> ~10 cm cells)
@@ -475,7 +477,7 @@ class LockSet:
 
 def lock_params(Pr, Dd, Lt, w, q=None):
     n = len(Pr)
-    lenf = nrng.uniform(0.95, 1.0, n)                        # tips stay inside the band envelope
+    lenf = nrng.uniform(0.965, 1.0, n)                       # tips stay inside the band envelope
     tip = Pr + Dd * (Lt * lenf)[:, None]
     if q is None:
         rnd = nrng.normal(0, 1, (n, 3))
@@ -561,7 +563,7 @@ for bi in range(5):
     if bi == 4:
         tilt = np.where(xc > 0, 0.55 * xc ** 2 + nrng.normal(0, 0.03, n), tilt)        # far end rounds off
     Dd = nrm_rows(radial + A[None] * tilt[:, None] + tang * nrng.normal(0, 0.03, n)[:, None])
-    r_tip = profile(np.clip(tr + tilt * 0.10, EDG[0], EDG[5] - 1e-4))[0] * nrng.uniform(0.95, 1.0, n) * TIPS
+    r_tip = profile(np.clip(tr + tilt * 0.10, EDG[0], EDG[5] - 1e-4))[0] * nrng.uniform(0.965, 1.0, n) * TIPS
     Lt = (r_tip - rho_r) / np.maximum(np.sqrt(np.maximum(1 - (Dd @ A) ** 2, 0.3)), 0.55)
     Pr = H[None] + A[None] * tr[:, None] + radial * rho_r[:, None]
     qd = tang * nrng.choice([-1.0, 1.0], n)[:, None] + A[None] * nrng.normal(0, 0.25 if not isW else 0.0, n)[:, None]
@@ -593,7 +595,11 @@ SS["Far"].add(root=Pr, tip=tip, w=wv, flat=1.0, fax=np.repeat(E1[None], n, 0), b
 
 LOCK_PTS = []
 # ring colour = mix root -> mid -> tip per ring (root point = root, tip point = tip)
-RING_MIX = [(0, 0.30), (0, 0.75), (1, 0.0), (1, 0.65)]           # (0: root->mid, 1: mid->tip), fraction
+SMID = 0.80                                                      # root -> mid below SMID, mid -> tip above
+
+
+def ring_mix(s):
+    return (0, (s / SMID) ** 0.7) if s <= SMID else (1, (s - SMID) / (1 - SMID))
 
 
 def build_locks(name, d):
@@ -618,7 +624,7 @@ def build_locks(name, d):
     V[:, 0] = root; NV[:, 0] = pn; VC[:, 0] = cr
     for j, s in enumerate(LS):
         cen = root + L * s + q * (cu * s * s)[:, None]
-        seg_, f_ = RING_MIX[j]
+        seg_, f_ = ring_mix(s)
         rc = (cr + (cm - cr) * f_) if seg_ == 0 else (cm + (ct - cm) * f_)
         for k in range(LK):
             a_ = ph + 2 * math.pi * k / LK + twist * s
@@ -765,7 +771,7 @@ info = {
     "band_radii": [round(float(x), 4) for x in RK], "band_edge_fraction_m": round(MM, 3), "far_end_fraction_mf": round(MF, 3),
     "undercoat_fraction": UND, "side_root_fraction": RC, "strands_per_tuft": SPT,
     "locks": {"ring_s": LS.tolist(), "ring_r": LR.tolist(), "side_r": LW, "white_r": LWW, "face_r": LWF, "face_flat": FFLAT,
-              "curl": list(CURL), "proxy_normal_w": PNB, "value_jitter": VJ, "edge_splay": EDGE_SPL, "tris_per_lock": 48,
+              "curl": list(CURL), "proxy_normal_w": PNB, "value_jitter": VJ, "edge_splay": EDGE_SPL, "tris_per_lock": 2 * LK * len(LS), "sides_per_lock": LK,
               "envelope_ratio": ENV_CHECK},
     "tufts": {"face": N_FACE, "side": int(nb_.sum()), "far": N_FAR, "side_per_band": [int(x) for x in nb_]},
     "arm": {"attach": [round(float(x), 4) for x in P_attach], "collar": [round(float(x), 4) for x in p_collar],
