@@ -268,6 +268,31 @@ namespace BubbleWash.Tests
         /// The intro plays normally, then the runner is placed at START and the autopilot plays to END under the frozen
         /// rear gameplay camera. Output: Captures/playmode/<name>_9x16.mp4, stills every 0.5 s, <name>_summary.txt.
         /// </summary>
+        static bool TryReadPositions(Mesh mesh, System.Collections.Generic.List<Vector3> outLocal)
+        {
+            try
+            {
+                if (mesh.isReadable) { outLocal.AddRange(mesh.vertices); return true; }
+                var pa = UnityEngine.Rendering.VertexAttribute.Position;
+                if (!mesh.HasVertexAttribute(pa) || mesh.GetVertexAttributeFormat(pa) != UnityEngine.Rendering.VertexAttributeFormat.Float32) return false;
+                int stream = mesh.GetVertexAttributeStream(pa), offset = mesh.GetVertexAttributeOffset(pa), stride = mesh.GetVertexBufferStride(stream);
+                using (var gb = mesh.GetVertexBuffer(stream))
+                {
+                    if (gb == null) return false;
+                    var raw = new byte[gb.count * gb.stride];
+                    gb.GetData(raw);
+                    int n = Mathf.Min(mesh.vertexCount, raw.Length / Mathf.Max(1, stride));
+                    for (int i = 0; i < n; i++)
+                    {
+                        int o = i * stride + offset;
+                        outLocal.Add(new Vector3(System.BitConverter.ToSingle(raw, o), System.BitConverter.ToSingle(raw, o + 4), System.BitConverter.ToSingle(raw, o + 8)));
+                    }
+                }
+                return true;
+            }
+            catch (System.Exception) { return false; }
+        }
+
         [UnityTest, Timeout(900000)]
         public IEnumerator C_RecordSegmentFromEnv()
         {
@@ -350,23 +375,28 @@ namespace BubbleWash.Tests
                 var mr = mf.GetComponent<MeshRenderer>(); if (mr == null || !mr.enabled) continue;
                 bool hit = false; foreach (var p in clrPrefixes) if (p.Length > 0 && mf.gameObject.name.StartsWith(p)) { hit = true; break; }
                 if (!hit) continue;
-                try
-                {
-                    var vs = mf.sharedMesh.vertices; if (vs == null || vs.Length == 0) { clrSkipped++; continue; }
-                    var m4 = mf.transform.localToWorldMatrix;
-                    foreach (var v in vs) { clrVerts.Add(m4.MultiplyPoint3x4(v)); clrOwner.Add(mf.gameObject.name); }
-                    clrObjects++;
-                }
-                catch (System.Exception) { clrSkipped++; }
+                // FBX meshes are not CPU-readable in Play Mode (Mesh.vertices logs an error that fails the test) -> GPU readback
+                var vsL = new System.Collections.Generic.List<Vector3>();
+                if (!TryReadPositions(mf.sharedMesh, vsL) || vsL.Count == 0) { clrSkipped++; continue; }
+                var m4 = mf.transform.localToWorldMatrix;
+                foreach (var v in vsL) { clrVerts.Add(m4.MultiplyPoint3x4(v)); clrOwner.Add(mf.gameObject.name); }
+                clrObjects++;
             }
             var mascotSkins = runner.GetComponentsInChildren<SkinnedMeshRenderer>(false);
             float clearMin = float.MaxValue, clearMinAir = float.MaxValue; string clearObj = "-", clearObjAir = "-";
+            var track = new System.Text.StringBuilder("s,grounded,height,minx,miny,minz,maxx,maxy,maxz\n");
             float realStart = Time.realtimeSinceStartup;
             while (runner.Distance < end && !gm.Celebrating && frames < 30 * 30)
             {
                 if (jumpIdx < jumpAt.Count && runner.Distance >= jumpAt[jumpIdx]) { if (runner.Grounded) runner.Jump(); jumpIdx++; }
                 yield return null;
                 if (!runner.Grounded) maxJumpH = Mathf.Max(maxJumpH, runner.Height);
+                if (mascotSkins.Length > 0 && runner.Distance >= clrFrom && runner.Distance <= clrTo)
+                {
+                    var bb = mascotSkins[0].bounds; for (int q = 1; q < mascotSkins.Length; q++) bb.Encapsulate(mascotSkins[q].bounds);
+                    track.AppendLine(string.Format(inv, "{0:F3},{1},{2:F3},{3:F3},{4:F3},{5:F3},{6:F3},{7:F3},{8:F3}", runner.Distance, runner.Grounded ? 1 : 0,
+                        runner.Height, bb.min.x, bb.min.y, bb.min.z, bb.max.x, bb.max.y, bb.max.z));
+                }
                 if (clrVerts.Count > 0 && mascotSkins.Length > 0 && runner.Distance >= clrFrom && runner.Distance <= clrTo)
                 {
                     var bb = mascotSkins[0].bounds; for (int q = 1; q < mascotSkins.Length; q++) bb.Encapsulate(mascotSkins[q].bounds);
@@ -404,6 +434,7 @@ namespace BubbleWash.Tests
                 $"clearMin={(clearMin < float.MaxValue ? clearMin.ToString("F3", inv) : "n/a")} nearest={clearObj}\n" +
                 $"clearMinAir={(clearMinAir < float.MaxValue ? clearMinAir.ToString("F3", inv) : "n/a")} nearestAir={clearObjAir}\n");
             runner.Jumped -= onJumpC; runner.Landed -= onLandC;
+            File.WriteAllText(Path.Combine(OutDir, name + "_mascot_track.csv"), track.ToString());
             Assert.Greater(runner.Distance, start + (end - start) * 0.8f, "mascot did not travel the segment");
             Assert.AreEqual(0, rearViolations, "camera was not behind the mascot during gameplay");
             if (jumpAt.Count > 0) Assert.GreaterOrEqual(jumps, 1, "requested jumps (BWK_PLAY_JUMPS) never happened");
