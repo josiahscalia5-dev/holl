@@ -5,7 +5,15 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
-- OWNER 2026-12-02 ~15:15 (NEWEST, every account; ONLY THE 10 FIXES, BIGGEST FIRST; verbatim + targets Captures/agents/_shared/OWNER_BRIEF_1515_ten_fixes_only.txt): work ONLY on these, in this
+- OWNER 2026-12-02 ~17:25 (NEWEST, every account; MATCH THE ORIGINAL MASCOT; verbatim Captures/agents/_shared/OWNER_BRIEF_1725_match_original_mascot.txt):
+  let running work finish, then match his ORIGINAL approved mascot - not just better than it132: 1 pom-pom = full round fluffy plush ball sitting
+  naturally ABOVE the hat (not squashed); 2 hat = no bell flare: rounded crown, ribbing, folded brim, diagonal pale-lavender stripe (overall shape first);
+  3 body = round, soft, furry, naturally tilted in the water (proportions, swimming angle, arm, tail, little feet, waterline; keep animation + controls);
+  4 splashes = natural flowing water sprays wrapping around him (real meshes / particles / materials, mobile-safe); THEN 5 golden tunnel interior
+  (deeper violet / cobalt, layered lit rings) + turquoise water. Proof each time: unchanged original mascot | Unity mascot at the matching camera |
+  side-by-side hat / pom / fur / splash | full portrait gameplay screenshot | Play Mode video (swim, jump, collisions, collectibles, camera) | exact
+  remaining differences. Never call the mascot finished because it beats it132; preserve all saved work.
+- OWNER 2026-12-02 ~15:15 (every account; ONLY THE 10 FIXES, BIGGEST FIRST; verbatim + targets Captures/agents/_shared/OWNER_BRIEF_1515_ten_fixes_only.txt): work ONLY on these, in this
   order: 1 water (wavy sideways light streaks + deep blue troughs, keep the 5 arrows) -> 2 foam piles (glossy white puffs, left bank behind the rail, bottom-left pile, bottom-right piles) -> 3 mascot (lighter soft fur, round body, round dome hat without flare, bigger higher pom-pom, big white splash) -> 4 tunnel (gloss + sparkles, bright white far light, wider warm gold rings) -> 5 gold door (broad warm peach-gold band + big warm bulbs, keep clearance) -> 6 bubbles (pearly pink-violet, white rims, no doubles, add the small ones) -> 7 back wall + cyan arch (soft glowing haze, thicker brighter arch) -> 8 rails (thin white shine streaks, hue 327, warm band near the door) -> 9 cabinet + towels (gloss, ribbed terry) -> 10 coin + gem (flat raised paw coin, faceted gem, NEW files).
   Nothing else until they are done (the running roller b7 integration finishes, then no more roller work). One Unity driver / one agent at a time;
   after each pass original | Unity + overlay + second 3D angle + Play Mode + PASS / NEEDS WORK per item; never claim a score.
