@@ -32,7 +32,7 @@ Material:
     - _DstBlend: 0
     - _FormShade: 0
     - _GlintAmount: 0.5
-    - _Glow: 0.1
+    - _Glow: 0.16
     - _HotBoost: 0.6
     - _HotFar: 3.5
     - _HotNear: 3
@@ -43,7 +43,7 @@ Material:
     - _MilkSoft: 0
     - _MilkWet: 0
     - _Mode: 1
-    - _ReflectBoost: 0.45
+    - _ReflectBoost: 0.12
     - _RimPower: 3
     - _RimStrength: 0.35
     - _Smoothness: 0.93

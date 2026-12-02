@@ -293,6 +293,52 @@ namespace BubbleWash.Tests
             catch (System.Exception) { return false; }
         }
 
+        // lead 48b09e54 2026-12-02: EXACT-MESH jump clearance helper (see C_RecordSegmentFromEnv). One object's vertices in its LOCAL space,
+        // bucketed in a uniform grid built once, so moving objects (the lifted, spinning roller) are measured in their current pose.
+        const float ExactCell = 0.4f;
+        sealed class ExactObj
+        {
+            public readonly Transform tr; public readonly Renderer rend; public readonly string name;
+            readonly Vector3[] lv; readonly float cellL;
+            readonly System.Collections.Generic.Dictionary<long, System.Collections.Generic.List<int>> grid =
+                new System.Collections.Generic.Dictionary<long, System.Collections.Generic.List<int>>();
+            public ExactObj(Transform t, Renderer r, string n, Vector3[] localVerts, float cellLocal)
+            {
+                tr = t; rend = r; name = n; lv = localVerts; cellL = Mathf.Max(1e-4f, cellLocal);
+                for (int i = 0; i < lv.Length; i++)
+                {
+                    long k = Key(Mathf.FloorToInt(lv[i].x / cellL), Mathf.FloorToInt(lv[i].y / cellL), Mathf.FloorToInt(lv[i].z / cellL));
+                    if (!grid.TryGetValue(k, out var list)) { list = new System.Collections.Generic.List<int>(); grid[k] = list; }
+                    list.Add(i);
+                }
+            }
+            static long Key(int x, int y, int z) => ((long)(x & 0x1FFFFF) << 42) | ((long)(y & 0x1FFFFF) << 21) | (long)(z & 0x1FFFFF);
+            // nearest distance in world metres from any mascot point to a vertex of this object lying at least minAbove above the
+            // water / slide surface plane at the mascot (gPt, gUp); exact up to ExactCell (27-cell search), float.MaxValue if none
+            public float Nearest(System.Collections.Generic.List<Vector3> mascotWorld, Vector3 gPt, Vector3 gUp, float minAbove)
+            {
+                var w2l = tr.worldToLocalMatrix; float sc = Mathf.Max(1e-4f, tr.lossyScale.x);
+                Vector3 gL = w2l.MultiplyPoint3x4(gPt), upL = w2l.MultiplyVector(gUp).normalized; float minAboveL = minAbove / sc;
+                float best = float.MaxValue;
+                foreach (var pw in mascotWorld)
+                {
+                    var p = w2l.MultiplyPoint3x4(pw);
+                    int cx = Mathf.FloorToInt(p.x / cellL), cy = Mathf.FloorToInt(p.y / cellL), cz = Mathf.FloorToInt(p.z / cellL);
+                    for (int dx = -1; dx <= 1; dx++) for (int dy = -1; dy <= 1; dy++) for (int dz = -1; dz <= 1; dz++)
+                    {
+                        if (!grid.TryGetValue(Key(cx + dx, cy + dy, cz + dz), out var list)) continue;
+                        foreach (int i in list)
+                        {
+                            var v = lv[i];
+                            if (Vector3.Dot(v - gL, upL) < minAboveL) continue;   // under the water / slide surface (hidden)
+                            float d = (v - p).sqrMagnitude; if (d < best) best = d;
+                        }
+                    }
+                }
+                return best < float.MaxValue ? Mathf.Sqrt(best) * sc : float.MaxValue;
+            }
+        }
+
         [UnityTest, Timeout(900000)]
         public IEnumerator C_RecordSegmentFromEnv()
         {
@@ -388,6 +434,27 @@ namespace BubbleWash.Tests
             // so also measure against the mesh's own bounds box in the renderer's local space (oriented, bind pose)
             float clearMinT = float.MaxValue, clearMinAirT = float.MaxValue; string clearObjT = "-", clearObjAirT = "-"; Vector3 tightSize = Vector3.zero;
             foreach (var sk0 in mascotSkins) if (sk0.sharedMesh != null) tightSize = Vector3.Max(tightSize, Vector3.Scale(sk0.sharedMesh.bounds.size, sk0.transform.lossyScale));
+            // lead 48b09e54 2026-12-02 (owner 07:30 checklist: honest jump clearance): the boxes above overlap the scenery (0 m) although
+            // nothing clips -> EXACT-MESH check: the mascot's baked skinned vertices (every 4th, world space) vs the vertices of the
+            // BWK_PLAY_EXACT_PREFIXES objects (default door / drum / drum slots / roller, moving ones in their current pose), ignoring
+            // scenery vertices less than 5 cm above the water / slide surface at the mascot (hidden under it). Exact up to 0.40 m.
+            var exPrefixes = Env("BWK_PLAY_EXACT_PREFIXES", "VRD3_,VRDR3_,VRD2_Door,VRDA_,VR_RollerV3_").Split(',');
+            var exObjs = new System.Collections.Generic.List<ExactObj>(); int exSkipped = 0, exVerts = 0;
+            foreach (var mf in Object.FindObjectsByType<MeshFilter>(FindObjectsSortMode.None))
+            {
+                if (mf.sharedMesh == null || !mf.gameObject.activeInHierarchy) continue;
+                var mr = mf.GetComponent<MeshRenderer>(); if (mr == null || !mr.enabled) continue;
+                bool hit = false; foreach (var p in exPrefixes) if (p.Length > 0 && mf.gameObject.name.StartsWith(p)) { hit = true; break; }
+                if (!hit) continue;
+                var vsL = new System.Collections.Generic.List<Vector3>();
+                if (!TryReadPositions(mf.sharedMesh, vsL) || vsL.Count == 0) { exSkipped++; continue; }
+                exObjs.Add(new ExactObj(mf.transform, mr, mf.gameObject.name, vsL.ToArray(), ExactCell / Mathf.Max(1e-4f, mf.transform.lossyScale.x)));
+                exVerts += vsL.Count;
+            }
+            bool exReadable = mascotSkins.Length > 0; foreach (var sk0 in mascotSkins) if (sk0.sharedMesh != null && !sk0.sharedMesh.isReadable) exReadable = false;
+            var exBake = new Mesh(); var exBakeV = new System.Collections.Generic.List<Vector3>(); var exMascot = new System.Collections.Generic.List<Vector3>();
+            float exMin = float.MaxValue, exMinAir = float.MaxValue, exMinS = 0f, exMinAirS = 0f; string exObj = "-", exObjAir = "-"; int exFrames = 0;
+            var exPerObj = new System.Collections.Generic.Dictionary<string, float>();
             var track = new System.Text.StringBuilder("s,grounded,height,minx,miny,minz,maxx,maxy,maxz\n");
             float realStart = Time.realtimeSinceStartup;
             while (runner.Distance < end && !gm.Celebrating && frames < 30 * 30)
@@ -427,6 +494,34 @@ namespace BubbleWash.Tests
                         if (!runner.Grounded && bestT < clearMinAirT) { clearMinAirT = bestT; clearObjAirT = clrOwner[biT]; }
                     }
                 }
+                if (exReadable && exObjs.Count > 0 && runner.Distance >= clrFrom && runner.Distance <= clrTo)
+                {
+                    exMascot.Clear();
+                    foreach (var sk in mascotSkins)
+                    {
+                        if (sk.sharedMesh == null) continue;
+                        sk.BakeMesh(exBake, true); exBake.GetVertices(exBakeV);
+                        var m4b = Matrix4x4.TRS(sk.transform.position, sk.transform.rotation, Vector3.one);
+                        for (int q = 0; q < exBakeV.Count; q += 4) exMascot.Add(m4b.MultiplyPoint3x4(exBakeV[q]));
+                    }
+                    if (exMascot.Count > 0)
+                    {
+                        var fr = runner.Frame; Vector3 gUp = fr.up, gPt = runner.transform.position - fr.up * runner.Height;
+                        var mb = new Bounds(exMascot[0], Vector3.zero); foreach (var mp in exMascot) mb.Encapsulate(mp); mb.Expand(2f * ExactCell);
+                        float fMin = float.MaxValue; string fObj = "-";
+                        foreach (var eo in exObjs)
+                        {
+                            if (!eo.rend.bounds.Intersects(mb)) continue;
+                            float dd = eo.Nearest(exMascot, gPt, gUp, 0.05f);
+                            if (dd == float.MaxValue) continue;
+                            if (dd < fMin) { fMin = dd; fObj = eo.name; }
+                            if (!exPerObj.TryGetValue(eo.name, out var prevD) || dd < prevD) exPerObj[eo.name] = dd;
+                        }
+                        exFrames++;
+                        if (fMin < exMin) { exMin = fMin; exObj = fObj; exMinS = runner.Distance; }
+                        if (!runner.Grounded && fMin < exMinAir) { exMinAir = fMin; exObjAir = fObj; exMinAirS = runner.Distance; }
+                    }
+                }
                 CaptureUtil.RenderHdr(cam, rt);
                 CaptureUtil.ReadBack(rt, tex);
 #if UNITY_EDITOR
@@ -457,6 +552,17 @@ namespace BubbleWash.Tests
                 $"tightBox={tightSize.x:F2}x{tightSize.y:F2}x{tightSize.z:F2} (mesh bounds, renderer space)\n" +
                 $"clearMinTight={(clearMinT < float.MaxValue ? clearMinT.ToString("F3", inv) : "n/a")} nearest={clearObjT}\n" +
                 $"clearMinAirTight={(clearMinAirT < float.MaxValue ? clearMinAirT.ToString("F3", inv) : "n/a")} nearestAir={clearObjAirT}\n");
+            string ExF(float v, float s0) => v <= ExactCell ? v.ToString("F3", inv) + " at s=" + s0.ToString("F1", inv) : "> " + ExactCell.ToString("F2", inv) + " (nothing within " + ExactCell.ToString("F2", inv) + " m)";
+            var perObj = new System.Collections.Generic.List<System.Collections.Generic.KeyValuePair<string, float>>(exPerObj);
+            perObj.Sort((a, b2) => a.Value.CompareTo(b2.Value));
+            var perTxt = new System.Text.StringBuilder();
+            for (int q = 0; q < Mathf.Min(6, perObj.Count); q++) perTxt.Append((q > 0 ? ", " : "") + perObj[q].Key + ":" + (perObj[q].Value <= ExactCell ? perObj[q].Value.ToString("F3", inv) : ">" + ExactCell.ToString("F2", inv)));
+            File.AppendAllText(Path.Combine(OutDir, name + "_summary.txt"),
+                "boxNote=clearMin / clearMinTight above use bounding BOXES (conservative; 0 = the boxes overlap) - the honest measure is clearExact\n" +
+                $"exactCheck s {clrFrom:F1}-{clrTo:F1}: prefixes={string.Join("|", exPrefixes)} objects={exObjs.Count} vertices={exVerts} skipped={exSkipped} mascotReadable={exReadable} framesChecked={exFrames} (mascot = every 4th baked skinned vertex; scenery < 5 cm above the water at the mascot ignored)\n" +
+                $"clearExact={(exMin < float.MaxValue ? ExF(exMin, exMinS) : "n/a")} nearest={exObj}\n" +
+                $"clearExactAir={(exMinAir < float.MaxValue ? ExF(exMinAir, exMinAirS) : "n/a (no airborne frame near the objects)")} nearestAir={exObjAir}\n" +
+                $"clearExactPerObject={perTxt}\n");
             runner.Jumped -= onJumpC; runner.Landed -= onLandC;
             File.WriteAllText(Path.Combine(OutDir, name + "_mascot_track.csv"), track.ToString());
             Assert.Greater(runner.Distance, start + (end - start) * 0.8f, "mascot did not travel the segment");

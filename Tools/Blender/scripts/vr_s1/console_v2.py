@@ -360,18 +360,31 @@ def main():
         fr = sum((q - p_top).dot(BD) for q in bot_pts['R']) / len(bot_pts['R']) / DEPTH
         TW = dict(sL=cs['L'], sR=cs['R'], raise_=max(0.0, (best[2]['R'][0] - 0.005) / max(fr, 0.2)), fracR=fr)
     print("CHECK back twist:", {k: round(v, 3) for k, v in TW.items()})
+    POST = {}
+    if best is not None:
+        bd0 = best[3]
+        Nn = Etop.cross(bd0).normalized()
+        Nn = Nn if Nn.z > 0 else -Nn
+        for k, pts in bot_pts.items():
+            if pts:
+                def _dz(q):
+                    x = min(1.0, max(0.0, ((q - A).dot(E1) - TW['sL']) / (TW['sR'] - TW['sL'] + 1e-9)))
+                    return TW['raise_'] * x * x * (3 - 2 * x) * max(0.0, (q - p_top).dot(bd0)) / DEPTH
+                ds = sorted(((q - p_top).dot(Nn) / Nn.z - _dz(q) for q in pts))
+                POST[k] = [round(ds[0], 3), round(ds[len(ds) // 2], 3)]
+    print('CHECK towel gaps after twist (min, median; study units):', POST)
 
     def dz(s):
         x = min(1.0, max(0.0, (s - TW['sL']) / (TW['sR'] - TW['sL'] + 1e-9)))
         return TW['raise_'] * x * x * (3 - 2 * x)
 
     # ---- materials
-    m_cab = mat("VRM_C2_Cabinet", "#FF65C3", rough=0.42, emit="#FF4FB8", es=0.05)
-    m_lip = mat("VRM_C2_Lip", "#FF9CEB", rough=0.40, emit="#FF9CEB", es=0.04)
+    m_cab = mat("VRM_C2_Cabinet", "#FF30D8", rough=0.42, emit="#FF2FC8", es=0.12)
+    m_lip = mat("VRM_C2_Lip", "#FF9CFF", rough=0.40, emit="#FF9CFF", es=0.06)
     m_gl = mat("VRM_C2_Glass", "#0E2238", rough=0.55, emit="#1D4C7A", es=0.9)
-    m_neon = mat("VRM_C2_ShirtNeon", "#00D0FF", rough=0.3, emit="#00C8FF", es=3.0)
-    m_y = mat("VRM_C2_ButtonYellow", "#FFD400", rough=0.28, emit="#FFC000", es=0.3)
-    m_b = mat("VRM_C2_ButtonBlue", "#00A8FF", rough=0.28, emit="#0090FF", es=0.3)
+    m_neon = mat("VRM_C2_ShirtNeon", "#00B0FF", rough=0.3, emit="#00A8FF", es=2.2)
+    m_y = mat("VRM_C2_ButtonYellow", "#FFD000", rough=0.3, emit="#FFC800", es=0.8)
+    m_b = mat("VRM_C2_ButtonBlue", "#0098FF", rough=0.3, emit="#0090FF", es=0.8)
     m_g = bpy.data.materials.get("VRM_Gold") or mat("VRM_Gold", "#F0A030", rough=0.3, metal=1.0)
     objs = []
 
@@ -467,6 +480,12 @@ def main():
     for mi, k in ((0, "yel"), (1, "blu")):
         cs, ct = S[k]
         r = R_PX[k] / px_per_unit(cs, ct)
+        hd = 0.15 + 0.11 * r / 0.25
+        for _ in range(3):                  # dome top (not the base) must land on the approved button centre
+            q = px(P3(cs, ct, hd * 0.8))
+            ppu = px_per_unit(cs, ct)
+            cs -= (q[0] - L[k][0]) / ppu
+            ct += (q[1] - L[k][1]) / ppu
         prof = [(1.10 * r, -0.02), (1.10 * r, 0.03), (1.06 * r, 0.06), (1.0 * r, 0.075), (0.99 * r, 0.12), (0.96 * r, 0.145)]
         for j in range(1, 8):
             ph = math.radians(90.0 * j / 8)
@@ -508,7 +527,7 @@ def main():
                              unity_min=[round(min(q[i] for q in uw), 3) for i in range(3)],
                              unity_max=[round(max(q[i] for q in uw), 3) for i in range(3)])
     for k in ("yel", "blu"):
-        stats["btn_" + k + "_px"] = dict(centre=[round(x, 1) for x in px(P3(*S[k], 0.15))], approved=list(L[k]), r_px_approved=R_PX[k])
+        stats["btn_" + k + "_px"] = dict(centre=[round(x, 1) for x in px(P3(binfo[k]["s"], binfo[k]["t"], 0.15 + 0.11 * binfo[k]["r"] / 0.25 * 0.8))], r_px_built=round(binfo[k]["r"] * px_per_unit(binfo[k]["s"], binfo[k]["t"]), 1), approved=list(L[k]), r_px_approved=R_PX[k])
     print("CHECK stats:", json.dumps(stats))
     print("CHECK tris total:", sum(v["tris"] for k, v in stats.items() if "tris" in v))
 
@@ -605,7 +624,7 @@ def main():
                                   "keywords": ["_EMISSION"]}},
         hide_exact=sorted(HIDE.keys()),
         hide_exact_reasons=HIDE,
-        towel_fit=dict(top_tilt_deg=TH, back_twist=TW, gaps_study_units={k: [round(a, 3), round(b, 3)] for k, (a, b) in (best[2].items() if best else [])},
+        towel_fit=dict(top_tilt_deg=TH, back_twist=TW, gaps_after_twist_study_units=POST, gaps_study_units={k: [round(a, 3), round(b, 3)] for k, (a, b) in (best[2].items() if best else [])},
                        note="gap = vertical distance of the lowest bottom-towel vertices above the new lip top (study units; x0.37 = Unity m)"),
         stats=stats)
     json.dump(patch, open(CAP + "/unity_patch.json", "w"), indent=1)
