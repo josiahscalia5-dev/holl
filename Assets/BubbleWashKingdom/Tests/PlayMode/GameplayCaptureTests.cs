@@ -300,6 +300,7 @@ namespace BubbleWash.Tests
         {
             public readonly Transform tr; public readonly Renderer rend; public readonly string name;
             readonly Vector3[] lv; readonly float cellL;
+            public Vector3 lastA, lastB;   // closest mascot point / scenery vertex of the last Nearest() call (world)
             readonly System.Collections.Generic.Dictionary<long, System.Collections.Generic.List<int>> grid =
                 new System.Collections.Generic.Dictionary<long, System.Collections.Generic.List<int>>();
             public ExactObj(Transform t, Renderer r, string n, Vector3[] localVerts, float cellLocal)
@@ -331,7 +332,7 @@ namespace BubbleWash.Tests
                         {
                             var v = lv[i];
                             if (Vector3.Dot(v - gL, upL) < minAboveL) continue;   // under the water / slide surface (hidden)
-                            float d = (v - p).sqrMagnitude; if (d < best) best = d;
+                            float d = (v - p).sqrMagnitude; if (d < best) { best = d; lastA = pw; lastB = tr.localToWorldMatrix.MultiplyPoint3x4(v); }
                         }
                     }
                 }
@@ -454,7 +455,7 @@ namespace BubbleWash.Tests
             bool exReadable = mascotSkins.Length > 0; foreach (var sk0 in mascotSkins) if (sk0.sharedMesh != null && !sk0.sharedMesh.isReadable) exReadable = false;
             var exBake = new Mesh(); var exBakeV = new System.Collections.Generic.List<Vector3>(); var exMascot = new System.Collections.Generic.List<Vector3>();
             float exMin = float.MaxValue, exMinAir = float.MaxValue, exMinS = 0f, exMinAirS = 0f; string exObj = "-", exObjAir = "-"; int exFrames = 0;
-            var exPerObj = new System.Collections.Generic.Dictionary<string, float>();
+            var exPerObj = new System.Collections.Generic.Dictionary<string, float>(); string exWhere = "-";
             var track = new System.Text.StringBuilder("s,grounded,height,minx,miny,minz,maxx,maxy,maxz\n");
             float realStart = Time.realtimeSinceStartup;
             while (runner.Distance < end && !gm.Celebrating && frames < 30 * 30)
@@ -508,17 +509,17 @@ namespace BubbleWash.Tests
                     {
                         var fr = runner.Frame; Vector3 gUp = fr.up, gPt = runner.transform.position - fr.up * runner.Height;
                         var mb = new Bounds(exMascot[0], Vector3.zero); foreach (var mp in exMascot) mb.Encapsulate(mp); mb.Expand(2f * ExactCell);
-                        float fMin = float.MaxValue; string fObj = "-";
+                        float fMin = float.MaxValue; string fObj = "-"; Vector3 fA = Vector3.zero, fB = Vector3.zero;
                         foreach (var eo in exObjs)
                         {
                             if (!eo.rend.bounds.Intersects(mb)) continue;
                             float dd = eo.Nearest(exMascot, gPt, gUp, 0.05f);
                             if (dd == float.MaxValue) continue;
-                            if (dd < fMin) { fMin = dd; fObj = eo.name; }
+                            if (dd < fMin) { fMin = dd; fObj = eo.name; fA = eo.lastA; fB = eo.lastB; }
                             if (!exPerObj.TryGetValue(eo.name, out var prevD) || dd < prevD) exPerObj[eo.name] = dd;
                         }
                         exFrames++;
-                        if (fMin < exMin) { exMin = fMin; exObj = fObj; exMinS = runner.Distance; }
+                        if (fMin < exMin) { exMin = fMin; exObj = fObj; exMinS = runner.Distance; var rl = runner.transform.InverseTransformPoint(fA); var sl = runner.transform.InverseTransformPoint(fB); exWhere = string.Format(inv, "mascot pt runner-local ({0:F2},{1:F2},{2:F2}) scenery pt runner-local ({3:F2},{4:F2},{5:F2}) jumpH {6:F2} lat {7:F2}", rl.x, rl.y, rl.z, sl.x, sl.y, sl.z, runner.Height, runner.Lateral); }
                         if (!runner.Grounded && fMin < exMinAir) { exMinAir = fMin; exObjAir = fObj; exMinAirS = runner.Distance; }
                     }
                 }
@@ -562,7 +563,7 @@ namespace BubbleWash.Tests
                 $"exactCheck s {clrFrom:F1}-{clrTo:F1}: prefixes={string.Join("|", exPrefixes)} objects={exObjs.Count} vertices={exVerts} skipped={exSkipped} mascotReadable={exReadable} framesChecked={exFrames} (mascot = every 4th baked skinned vertex; scenery < 5 cm above the water at the mascot ignored)\n" +
                 $"clearExact={(exMin < float.MaxValue ? ExF(exMin, exMinS) : "n/a")} nearest={exObj}\n" +
                 $"clearExactAir={(exMinAir < float.MaxValue ? ExF(exMinAir, exMinAirS) : "n/a (no airborne frame near the objects)")} nearestAir={exObjAir}\n" +
-                $"clearExactPerObject={perTxt}\n");
+                $"clearExactPerObject={perTxt}\n" + $"clearExactWhere={exWhere}\n");
             runner.Jumped -= onJumpC; runner.Landed -= onLandC;
             File.WriteAllText(Path.Combine(OutDir, name + "_mascot_track.csv"), track.ToString());
             Assert.Greater(runner.Distance, start + (end - start) * 0.8f, "mascot did not travel the segment");
