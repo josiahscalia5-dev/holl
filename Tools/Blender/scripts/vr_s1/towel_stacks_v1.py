@@ -73,8 +73,8 @@ def lin(hexs):
 # approved (Captures/vr_s1/towel_stacks/measure2.py): teal lit #A2EAF8..#C3FAFF, mid #95D7ED..#A7EBF7, shade #65A6CA..#80BCD7;
 # pink lit #FBC0E5, mid #FAA9D4, shade #FA8BBF; white #FBE8F3..#FFFAFC; lilac mid #C1A3EF, shade #9591DA; rose top #D179C1
 COL = {
-    "teal": "#8AD8EE", "teal2": "#7ECDE8", "pink": "#F8A2D0", "pink2": "#F6AED7", "white": "#FCF4F9",
-    "lilac": "#C4A7F2", "rose": "#EC93CB",
+    "teal": "#6ED0EC", "teal2": "#63C8E6", "pink": "#F68FC9", "pink2": "#F6A0D2", "white": "#FDF7FB",
+    "lilac": "#B697F0", "rose": "#E77FC1",
 }
 
 # ------------------------------------------------------------------ stack designs (towels listed bottom -> top)
@@ -82,15 +82,16 @@ COL = {
 # beta = counter-roll (deg) of each layer boundary bottom -> top relative to the console top (console tilt ~13 deg),
 # band = white woven band (fractions of the length from the left end), creases = fold creases (fractions).
 STACKS = [
-    dict(name="L", u0=0.045, u1=0.148, front_off=0.035, k_tv=0.86, depth_ratio=3.3, beta=[0.0, 6.0, 8.5, 9.5, 10.0],
-         towels=[dict(col="teal2", tv=0.033, band=None, creases=[0.39, 0.68]),
-                 dict(col="teal", tv=0.033, band=None, creases=[0.37, 0.69]),
-                 dict(col="pink", tv=0.023, band=(0.29, 0.71), creases=[0.29, 0.71]),
-                 dict(col="pink2", tv=0.023, band=(0.27, 0.70), creases=[0.30, 0.68])]),
+    # the study console top sits ~0.03 frame heights higher than the approved's, so the left stack has room for ONE thick teal
+    # towel under the two pink-and-white ones (the approved's lower teal towel falls where the study console front is)
+    dict(name="L", u0=0.045, u1=0.148, front_off=0.035, k_tv=0.92, depth_ratio=3.3, beta=[0.0, 6.0, 8.5, 9.5],
+         towels=[dict(col="teal", tv=0.033, band=None, creases=[0.39, 0.68]),
+                 dict(col="pink", tv=0.024, band=(0.29, 0.71), creases=[0.29, 0.71]),
+                 dict(col="pink2", tv=0.022, band=(0.27, 0.70), creases=[0.30, 0.68])]),
     dict(name="R", u0=0.142, u1=0.215, front_off=0.10, k_tv=0.86, depth_ratio=3.0, beta=[0.0, 5.0, 8.0, 9.0, 9.5],
          towels=[dict(col="teal2", tv=0.033, band=None, creases=[0.36, 0.66]),
                  dict(col="teal", tv=0.035, band=None, creases=[0.35, 0.66]),
-                 dict(col="lilac", tv=0.028, band=(0.66, 0.80), creases=[0.36, 0.67]),
+                 dict(col="lilac", tv=0.031, band=(0.66, 0.80), creases=[0.36, 0.67]),
                  dict(col="rose", tv=0.020, band=(0.62, 0.76), creases=[0.34, 0.66])]),
 ]
 TR = dict(name="TR", u0=0.668, u1=0.728, v_bottom=0.088, tv=0.028, depth_ratio=3.4, slope=-0.25,
@@ -495,7 +496,7 @@ def bake_colours(objs, datas, specs, planes, Tlen, rng, extra_occ=()):
             zr = d["zc"] / c if c > 0 else 0.0
             tuck = 1.0 - 0.22 * smoothstep(-0.25, -1.0, zr) * (0.5 + 0.5 * d["front"])    # underside of the roll
             sh = (0.52 + 0.48 * ao ** 1.2) * tuck
-            crease = 1.0 - 0.16 * d["wc"] * (0.4 + 0.6 * d["front"])
+            crease = 1.0 - 0.24 * d["wc"] * (0.4 + 0.6 * d["front"])
             cool = (1.0 - 0.06 * (1 - sh), 1.0 - 0.02 * (1 - sh), 1.0 + 0.08 * (1 - sh))
             cols.append([max(0.0, min(1.0, colr[k] * sh * crease * cool[k])) for k in range(3)])
         attr = me.color_attributes.new("Col", 'FLOAT_COLOR', 'CORNER')
@@ -522,10 +523,10 @@ def bake_colours(objs, datas, specs, planes, Tlen, rng, extra_occ=()):
 # ------------------------------------------------------------------ stacks
 def towel_params(L, D, T, rng, creases):
     a, b, c = L / 2, D / 2, T / 2
-    return dict(a=a, b=b, c=c, cw=0.045 * L,
+    return dict(a=a, b=b, c=c, cw=0.040 * L,
                 creases=[(-a + 2 * a * f + rng.uniform(-0.015, 0.015) * L, rng.uniform(0.85, 1.0)) for f in creases],
-                pillow=rng.uniform(0.10, 0.16), roll=rng.uniform(0.06, 0.10), bulge=rng.uniform(0.10, 0.16),
-                cr_y=rng.uniform(0.34, 0.46), cr_z=rng.uniform(0.08, 0.12),
+                pillow=rng.uniform(0.10, 0.16), roll=rng.uniform(0.07, 0.11), bulge=rng.uniform(0.14, 0.20),
+                cr_y=rng.uniform(0.46, 0.58), cr_z=rng.uniform(0.10, 0.14),
                 lmp=rng.uniform(0.025, 0.04), sag=rng.uniform(0.015, 0.035), sag_f=rng.uniform(0.8, 1.6), ph1=rng.uniform(0, 6.28),
                 wav=rng.uniform(0.03, 0.06), ph2=rng.uniform(0, 6.28), thk=rng.uniform(0.03, 0.05), ph3=rng.uniform(0, 6.28),
                 twist=math.radians(rng.uniform(-1.5, 1.5)))
@@ -738,7 +739,7 @@ def preview_terry(m, rim=0.30):
     bs = nt.nodes.new("ShaderNodeBsdfPrincipled")
     nt.links.new(mul.outputs[2], bs.inputs["Base Color"])
     bs.inputs["Roughness"].default_value = 0.85
-    for k, v in (("Sheen Weight", 0.25), ("Sheen Roughness", 0.5), ("Specular IOR Level", 0.25)):
+    for k, v in (("Sheen Weight", 0.10), ("Sheen Roughness", 0.5), ("Specular IOR Level", 0.15)):
         if k in bs.inputs:
             bs.inputs[k].default_value = v
     # Unity mode-4 rim: emission += albedo * fresnel^_RimPower * _RimStrength (+ albedo * _Glow)
@@ -828,7 +829,7 @@ def main():
                 break
             except TypeError:
                 continue
-        for k, v in (("taa_render_samples", 24), ("shadow_resolution_scale", 0.5)):
+        for k, v in (("taa_render_samples", 32), ("shadow_resolution_scale", 1.0)):
             try:
                 setattr(sc.eevee, k, v)
             except Exception:

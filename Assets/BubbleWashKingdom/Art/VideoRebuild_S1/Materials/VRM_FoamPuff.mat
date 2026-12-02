@@ -31,7 +31,7 @@ Material:
     - _BumpStrength: 0.45
     - _DstBlend: 0
     - _FormBias: -0.2
-    - _FormGamma: 1.9
+    - _FormGamma: 2
     - _FormShade: 1
     - _GlintAmount: 0.35
     - _Glow: 0
@@ -65,12 +65,12 @@ Material:
     - _Wrap: 0.45
     - _ZWrite: 1
     m_Colors:
-    - _ColorA: {r: 1.16, g: 1.13, b: 1.22, a: 1}
+    - _ColorA: {r: 1.32, g: 1.29, b: 1.38, a: 1}
     - _ColorB: {r: 1.08, g: 1.06, b: 1.14, a: 1}
     - _ColorC: {r: 0.95, g: 0.93, b: 1.05, a: 1}
     - _KeyDir: {r: -0.5, g: 0.62, b: 0.6, a: 0}
     - _MilkThin: {r: 0.49, g: 0.75, b: 0.91, a: 1}
     - _RimColor: {r: 0.92, g: 0.9, b: 1.05, a: 1}
-    - _ShadowColor: {r: 0.42, g: 0.34, b: 0.76, a: 1}
+    - _ShadowColor: {r: 0.36, g: 0.29, b: 0.7, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
