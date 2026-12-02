@@ -28,7 +28,13 @@ ART = ROOT + "/Assets/BubbleWashKingdom/Art/VideoRebuild_S1"
 FBX_DIR = ART + "/DoorV3"
 CAP = ROOT + "/Captures/vr_s1/door_v3"
 EXPORT = os.environ.get("DOORV3_EXPORT", "1") == "1"
-TAG = os.environ.get("DOORV3_TAG", "v1")
+# r3 (2026-12-02, Play Mode it111w: jumping mascot's hat touched the TOP of the throat at s 14.3): grow the top of the opening
+# OUTWARD so nothing comes within the box |lateral| <= 0.75 m, 0.05 .. 2.80 m above the water, track s 13.5-16.5 (+3 cm margin).
+# Outer gold silhouette (R_O) kept exactly; the two tiers are compressed toward R_O at the top (inner edge capped at R_CAP, the
+# box is NOT reachable there without removing the gold); throat / ribs / lips / slots shifted outward per angle. DOORV3_R3=0 = r2.
+R3 = os.environ.get("DOORV3_R3", "1") == "1"
+TAG = os.environ.get("DOORV3_TAG", "r3" if R3 else "v1")
+STARFIX = os.environ.get("DOORV3_STARFIX", "0" if R3 else "1") == "1"   # r3 leaves VR_DoorV3_StarFix.fbx untouched
 VIEW2 = os.environ.get("DOORV3_VIEW2", "1") == "1"
 sys.path.insert(0, CAP + "/work")
 import model as MD          # pure-python mirror of the compare camera, door frame and track (work tool)
@@ -90,6 +96,66 @@ def axis_coords(Pu):
     d = Pu - A
     d = d - t * d.dot(t)
     return s, d.length, math.degrees(math.atan2(d.dot(UPV), d.dot(r))) % 360.0
+
+
+# ================================================================== r3: gameplay clearance box (track frame) + helpers
+ENV = {"s0": 13.5, "s1": 16.5, "W": 0.75, "H": 2.80, "HMIN": 0.05, "M": 0.03}
+
+
+def track_coords(Pu):
+    """(s, lateral (+ = right), height above the water surface) in the track frame; also the keep-out axis distance."""
+    s, dax, _ = axis_coords(Pu)
+    A, t, r = axis(s)
+    return s, (Pu - A).dot(r), Pu.y - (A.y - HAX), dax
+
+
+def env_inside(Pu, m=ENV["M"]):
+    s, l, h, _ = track_coords(Pu)
+    return ENV["s0"] <= s <= ENV["s1"] and abs(l) <= ENV["W"] + m and ENV["HMIN"] <= h <= ENV["H"] + m
+
+
+def env_need(Pu, o, dmax=1.2):
+    """distance to move Pu along o until it is outside the box + margin."""
+    if not env_inside(Pu):
+        return 0.0
+    if env_inside(Pu + o * dmax):
+        return dmax
+    lo, hi = 0.0, dmax
+    for _ in range(16):
+        mid = 0.5 * (lo + hi)
+        if env_inside(Pu + o * mid):
+            lo = mid
+        else:
+            hi = mid
+    return hi
+
+
+def env_dist(s, l, h):
+    """signed distance to the box (negative = inside, depth); None below the water band."""
+    if h < ENV["HMIN"]:
+        return None
+    ds = max(0.0, ENV["s0"] - s, s - ENV["s1"])
+    dl, dh = abs(l) - ENV["W"], h - ENV["H"]
+    if ds == 0.0 and dl <= 0.0 and dh <= 0.0:
+        return max(dl, dh)
+    return math.sqrt(ds * ds + max(0.0, dl) ** 2 + max(0.0, dh) ** 2)
+
+
+def dilate_smooth(vals, slope, win):
+    """circular slope-limited dilation (m per rad) + moving average; never below the input."""
+    n = len(vals)
+    st = 2 * math.pi / n
+    out = [max(vals[k] - slope * st * min(abs(j - k), n - abs(j - k)) for k in range(n)) for j in range(n)]
+    sm = [sum(out[(j + i) % n] for i in range(-win, win + 1)) / (2 * win + 1) for j in range(n)]
+    return [max(a, b) for a, b in zip(sm, vals)]
+
+
+def interp_circ(arr, th):
+    n = len(arr)
+    x = (th % (2 * math.pi)) / (2 * math.pi) * n
+    i = int(math.floor(x)) % n
+    f = x - math.floor(x)
+    return arr[i] * (1 - f) + arr[(i + 1) % n] * f
 
 
 # ================================================================== materials (Blender preview look; Unity names)
@@ -198,12 +264,13 @@ class MB:
         return ob
 
 
-def revolve_convex(mb, c, e1, e2, n, prof, m, nseg=96, smooth=True):
-    """revolve a CONVEX closed profile [(r, z)] (full circle) with exact outward edge normals."""
+def revolve_convex(mb, c, e1, e2, n, prof, m, nseg=96, smooth=True, rmap=None):
+    """revolve a CONVEX closed profile [(r, z)] (full circle) with exact outward edge normals; rmap(phi, r) -> r (r3 top compression)."""
     area = sum(prof[i][0] * prof[(i + 1) % len(prof)][1] - prof[(i + 1) % len(prof)][0] * prof[i][1] for i in range(len(prof)))
     sgn = 1.0 if area > 0 else -1.0
     phis = [2 * math.pi * k / nseg for k in range(nseg)]
-    V = [[mb.v(c + (e1 * math.cos(ph) + e2 * math.sin(ph)) * r + n * z) for ph in phis] for (r, z) in prof]
+    rm = rmap or (lambda ph, r: r)
+    V = [[mb.v(c + (e1 * math.cos(ph) + e2 * math.sin(ph)) * rm(ph, r) + n * z) for ph in phis] for (r, z) in prof]
     npf = len(prof)
     for j in range(npf):
         j2 = (j + 1) % npf
@@ -285,12 +352,46 @@ def tris(ob):
     return sum(len(p.vertices) - 2 for p in ob.data.polygons)
 
 
+def er_(th):
+    return E1 * math.cos(th) + E2 * math.sin(th)
+
+
+# ================================================================== r3: inner-edge radius per angle (rim tiers compressed toward R_O)
+R_CAP = P["R_O"] - 0.085             # keep >= 8.5 cm of gold (front tier + outer bevel) at the top; the 2.80 m box needs r 1.75-2.03 there
+NG = 360
+if R3:
+    _req = []
+    for j in range(NG):
+        th = 2 * math.pi * j / NG
+        e = er_(th)
+        nd = max(env_need(PD + ND * z + e * P["R_II"], e) for z in (-0.21, -0.13, -0.065, 0.045, 0.16))
+        _req.append(min(R_CAP, P["R_II"] + nd))
+    RIN = [min(R_CAP, x) for x in dilate_smooth(_req, 0.45, 6)]
+    RIN_RAW = _req
+else:
+    RIN = [P["R_II"]] * NG
+    RIN_RAW = RIN
+
+
+def rin_at(th):
+    return interp_circ(RIN, th)
+
+
+def rmap_rim(ph, r):
+    ri = rin_at(ph)
+    return ri + (r - P["R_II"]) * (P["R_O"] - ri) / (P["R_O"] - P["R_II"])
+
+
+print("CHECK r3 rim: R_CAP %.3f, inner edge max %.3f at %.0f deg, angles with r > R_II+1cm: %s" % (
+    R_CAP, max(RIN), RIN.index(max(RIN)), [j for j in range(0, NG, 5) if RIN[j] > P["R_II"] + 0.01][:1] +
+    [j for j in range(0, NG, 5) if RIN[j] > P["R_II"] + 0.01][-1:]))
+
 # ================================================================== A. two-tier gold rim
 new_objs = []
 FRONT = DS.front_tier(P)
 INNER = DS.inner_tier(P)
 mb = MB("VRDR3_RimFront")
-revolve_convex(mb, PD, E1, E2, ND, FRONT, "VRM_Gold", nseg=192)
+revolve_convex(mb, PD, E1, E2, ND, FRONT, "VRM_Gold", nseg=192, rmap=rmap_rim)
 # bulbs: 12 on the crowned front face at the drum_v2 fitted phase (approved bulb blobs), in deep gold socket cups
 N_BULB = 12
 APP_BULBS = [0.6, 31.9, 63.5, 98.3, 132.0, 160.6, 184.3, 200.9]
