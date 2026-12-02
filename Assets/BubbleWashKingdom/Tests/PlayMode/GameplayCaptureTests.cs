@@ -384,6 +384,10 @@ namespace BubbleWash.Tests
             }
             var mascotSkins = runner.GetComponentsInChildren<SkinnedMeshRenderer>(false);
             float clearMin = float.MaxValue, clearMinAir = float.MaxValue; string clearObj = "-", clearObjAir = "-";
+            // tight mascot volume (lead 5400f9d8): the skinned renderer's world AABB is ~3x the mascot (2.46 x 1.79 x 1.89 m in it106),
+            // so also measure against the mesh's own bounds box in the renderer's local space (oriented, bind pose)
+            float clearMinT = float.MaxValue, clearMinAirT = float.MaxValue; string clearObjT = "-", clearObjAirT = "-"; Vector3 tightSize = Vector3.zero;
+            foreach (var sk0 in mascotSkins) if (sk0.sharedMesh != null) tightSize = Vector3.Max(tightSize, Vector3.Scale(sk0.sharedMesh.bounds.size, sk0.transform.lossyScale));
             var track = new System.Text.StringBuilder("s,grounded,height,minx,miny,minz,maxx,maxy,maxz\n");
             float realStart = Time.realtimeSinceStartup;
             while (runner.Distance < end && !gm.Celebrating && frames < 30 * 30)
@@ -405,6 +409,23 @@ namespace BubbleWash.Tests
                     best = Mathf.Sqrt(best);
                     if (best < clearMin) { clearMin = best; clearObj = clrOwner[bi]; }
                     if (!runner.Grounded && best < clearMinAir) { clearMinAir = best; clearObjAir = clrOwner[bi]; }
+                    float bestT = float.MaxValue; int biT = 0;
+                    foreach (var sk in mascotSkins)
+                    {
+                        if (sk.sharedMesh == null) continue;
+                        var lb = sk.sharedMesh.bounds; var w2l = sk.transform.worldToLocalMatrix; float sc = sk.transform.lossyScale.x;
+                        for (int q = 0; q < clrVerts.Count; q++)
+                        {
+                            var lp = w2l.MultiplyPoint3x4(clrVerts[q]); float dq = (lb.ClosestPoint(lp) - lp).sqrMagnitude * sc * sc;
+                            if (dq < bestT) { bestT = dq; biT = q; }
+                        }
+                    }
+                    if (bestT < float.MaxValue)
+                    {
+                        bestT = Mathf.Sqrt(bestT);
+                        if (bestT < clearMinT) { clearMinT = bestT; clearObjT = clrOwner[biT]; }
+                        if (!runner.Grounded && bestT < clearMinAirT) { clearMinAirT = bestT; clearObjAirT = clrOwner[biT]; }
+                    }
                 }
                 CaptureUtil.RenderHdr(cam, rt);
                 CaptureUtil.ReadBack(rt, tex);
@@ -432,7 +453,10 @@ namespace BubbleWash.Tests
                 $"jumpsRequested={jumpAt.Count}\njumps={jumps}\nlandings={landings}\nmaxJumpHeight={maxJumpH:F2}\n" +
                 $"clearCheck s {clrFrom:F1}-{clrTo:F1}: prefixes={string.Join("|", clrPrefixes)} objects={clrObjects} vertices={clrVerts.Count} skipped={clrSkipped} mascotSkins={mascotSkins.Length}\n" +
                 $"clearMin={(clearMin < float.MaxValue ? clearMin.ToString("F3", inv) : "n/a")} nearest={clearObj}\n" +
-                $"clearMinAir={(clearMinAir < float.MaxValue ? clearMinAir.ToString("F3", inv) : "n/a")} nearestAir={clearObjAir}\n");
+                $"clearMinAir={(clearMinAir < float.MaxValue ? clearMinAir.ToString("F3", inv) : "n/a")} nearestAir={clearObjAir}\n" +
+                $"tightBox={tightSize.x:F2}x{tightSize.y:F2}x{tightSize.z:F2} (mesh bounds, renderer space)\n" +
+                $"clearMinTight={(clearMinT < float.MaxValue ? clearMinT.ToString("F3", inv) : "n/a")} nearest={clearObjT}\n" +
+                $"clearMinAirTight={(clearMinAirT < float.MaxValue ? clearMinAirT.ToString("F3", inv) : "n/a")} nearestAir={clearObjAirT}\n");
             runner.Jumped -= onJumpC; runner.Landed -= onLandC;
             File.WriteAllText(Path.Combine(OutDir, name + "_mascot_track.csv"), track.ToString());
             Assert.Greater(runner.Distance, start + (end - start) * 0.8f, "mascot did not travel the segment");
