@@ -319,10 +319,10 @@ C_DEEP = rgb(112, 78, 165)       # deep blue-violet (approved left of the arch (
 C_LILAC = rgb(198, 142, 216)     # lavender edge highlights (approved top right (196,139,214), above the rail (177,120,193))
 C_DARK = rgb(64, 42, 110)        # recess / slot interiors (approved darkest wall band (85,75,143) in shadow)
 PV = {  # name: (base sRGB, metallic, roughness, emission sRGB, strength) - Blender preview look, Unity names
-    "VRM_BW1_PanelViolet": (tuple(c * 0.35 for c in C_PANEL), 0.25, 0.45, C_PANEL, 0.82),
-    "VRM_BW1_PanelDeep": (tuple(c * 0.35 for c in C_DEEP), 0.25, 0.45, C_DEEP, 0.82),
-    "VRM_BW1_Lilac": (tuple(c * 0.45 for c in C_LILAC), 0.2, 0.35, C_LILAC, 0.78),
-    "VRM_BW1_Dark": (tuple(c * 0.3 for c in C_DARK), 0.2, 0.55, C_DARK, 0.8),
+    "VRM_BW1_PanelViolet": (tuple(c * 0.25 for c in C_PANEL), 0.25, 0.45, C_PANEL, 0.72),
+    "VRM_BW1_PanelDeep": (tuple(c * 0.25 for c in C_DEEP), 0.25, 0.45, C_DEEP, 0.72),
+    "VRM_BW1_Lilac": (tuple(c * 0.3 for c in C_LILAC), 0.2, 0.35, C_LILAC, 0.7),
+    "VRM_BW1_Dark": (tuple(c * 0.25 for c in C_DARK), 0.2, 0.55, C_DARK, 0.72),
     "VRM_BW1_GlowBase": ((1.0, 0.5, 0.9), 0.0, 0.4, (1.0, 0.45, 0.88), 3.0),
     "VRM_BW1_LampPink": ((1.0, 0.35, 0.75), 0.0, 0.3, (1.0, 0.32, 0.72), 7.0),
     "VRM_NeonCyan": ((0.1, 0.75, 1.0), 0.0, 0.3, (0.05, 0.75, 1.0), 7.0),
@@ -363,16 +363,17 @@ def make_materials():
     out = nt.nodes.new("ShaderNodeOutputMaterial")
     em = nt.nodes.new("ShaderNodeEmission")
     lw = nt.nodes.new("ShaderNodeLayerWeight")
-    lw.inputs["Blend"].default_value = 0.35
+    lw.inputs["Blend"].default_value = 0.5
     ramp = nt.nodes.new("ShaderNodeValToRGB")
     el = ramp.color_ramp.elements
-    el[0].position, el[0].color = 0.0, (*s2l((0.86, 1.0, 1.0)), 1.0)
-    el[1].position, el[1].color = 1.0, (*s2l((0.02, 0.36, 0.95)), 1.0)
-    mid = el.new(0.42)
-    mid.color = (*s2l((0.1, 0.86, 1.0)), 1.0)
+    el[0].position, el[0].color = 0.0, (*s2l((0.78, 1.0, 1.0)), 1.0)
+    el[1].position, el[1].color = 1.0, (*s2l((0.04, 0.30, 0.92)), 1.0)
+    for pos_, col_ in ((0.09, (0.14, 0.88, 1.0)), (0.55, (0.03, 0.62, 1.0))):
+        e_ = el.new(pos_)
+        e_.color = (*s2l(col_), 1.0)
     nt.links.new(lw.outputs["Facing"], ramp.inputs["Fac"])
     nt.links.new(ramp.outputs["Color"], em.inputs["Color"])
-    em.inputs["Strength"].default_value = 2.6
+    em.inputs["Strength"].default_value = 1.05
     nt.links.new(em.outputs[0], out.inputs[0])
     m.diffuse_color = (0.2, 0.85, 1.0, 1.0)
 
@@ -584,8 +585,11 @@ RAIL_V = [(-0.12, 0.322), (0.0, 0.336), (0.025, 0.344), (0.075, 0.350), (0.105, 
 R_RAIL = 0.066
 # posts: (name, u, zc, radius); widths from the approved gold runs (A 61 px, B 46, C 29, D ~31) at depths that keep >= 0.4 m
 # outside slide.edges L2; L = end post just outside the left frame edge
-POSTS = [("L", -0.05, 4.30, 0.115), ("A", 0.045, 4.55, 0.13), ("B", 0.247, 5.70, 0.12), ("C", 0.436, 7.50, 0.10)]
-POST_D = PD + E1D * (-1.95) + ND * (-0.30)          # end post at the door casing (u ~.559)
+# r2: widths re-measured on the post bodies at v .44 (A 46 px, B 34, C 29, D 20; r1 used the collar widths) and A / B moved deeper
+# (r1 rail / post A came within 0.32-0.40 m of L2 at s ~9)
+POSTS = [("L", -0.05, 4.45, 0.10), ("A", 0.045, 4.75, 0.10), ("B", 0.249, 5.90, 0.094), ("C", 0.438, 7.50, 0.10)]
+POST_D = PD + E1D * (-1.885) + ND * (-0.30)         # end post at the door casing (approved u .5586-.5716)
+R_POST_D = 0.075
 
 
 def interp(tab, x):
@@ -869,10 +873,10 @@ def build():
             if x1 - x0 < 0.25:
                 continue
             bays += 1
-            fbox(mw, F, x0, x1, 0.34, 1.06, 0.0, 0.03, PVI, bevel=0.015, bevel_mat=LII)               # lower vent bay
-            for i in range(7):
-                ys = 0.40 + 0.095 * i
-                fbox(mw, F, x0 + 0.06, x1 - 0.06, ys, ys + 0.035, 0.03, 0.072, LII, side=PVI, top=LII, bottom=DKI)
+            fbox(mw, F, x0, x1, 0.34, 1.06, 0.0, 0.03, PVI, bevel=0.015, bevel_mat=LII)               # lower vent bay (approved (171,108,181))
+            for i in range(5):
+                ys = 0.42 + 0.13 * i
+                fbox(mw, F, x0 + 0.06, x1 - 0.06, ys, ys + 0.045, 0.03, 0.07, PVI, side=PVI, top=LII, bottom=DKI)
             fbox(mw, F, x0, x1, 1.32, 2.56, 0.0, 0.045, PVI, bevel=0.022, bevel_mat=LII)              # main framed panel
             fbox(mw, F, x0 + 0.13, x1 - 0.13, 1.46, 2.42, 0.045, 0.052, DPI)                           # its dark inset
             fbox(mw, F, x0, x1, 2.76, 3.86, 0.0, 0.04, DPI, bevel=0.02, bevel_mat=LII)               # upper framed panel
@@ -910,13 +914,20 @@ def build():
     fbox(mbk, FB, 0.0, WB, BLOCK_Y[0], BLOCK_Y[1], -BLOCK_DEPTH, 0.0, DPI, side=PVI, top=PVI, bottom=DKI)
     for (w0, w1, y0, y1) in ((0.0, 0.10, BLOCK_Y[0], BLOCK_Y[1]), (WB - 0.10, WB, BLOCK_Y[0], BLOCK_Y[1]),
                              (0.10, WB - 0.10, BLOCK_Y[0], BLOCK_Y[0] + 0.10), (0.10, WB - 0.10, BLOCK_Y[1] - 0.10, BLOCK_Y[1])):
-        fbox(mbk, FB, w0, w1, y0, y1, 0.0, 0.05, PVI, bevel=0.022, bevel_mat=LII)
-    fbox(mbk, FB, 0.10, WB - 0.10, 1.98, 2.10, 0.0, 0.07, LII, side=PVI, bevel=0.02, bevel_mat=LII)      # flange shelf band
-    fbox(mbk, FB, 0.13, WB - 0.13, 1.13, 1.95, 0.0, 0.03, PVI, bevel=0.018, bevel_mat=LII)            # lower panel
+        fbox(mbk, FB, w0, w1, y0, y1, 0.0, 0.05, DPI, bevel=0.022, bevel_mat=LII)       # frame (approved left of the arch (123,81,164))
+    fbox(mbk, FB, 0.10, WB - 0.10, 1.98, 2.10, 0.0, 0.07, DPI, side=PVI, bevel=0.02, bevel_mat=LII)      # flange shelf band
+    fbox(mbk, FB, 0.13, WB - 0.13, 1.13, 1.95, 0.0, 0.03, DPI, bevel=0.018, bevel_mat=LII)            # lower panel (approved (126,89,174))
     fbox(mbk, FB, 0.13, WB - 0.13, 2.13, BLOCK_Y[1] - 0.13, 0.0, 0.022, DPI, bevel=0.016, bevel_mat=LII)  # upper panel
     for i in range(3):                                                                                # side vents (gameplay views)
         yv = 1.35 + 0.22 * i
         fbox(mbk, Frame(FB.p(WB, 0, 0), t=FWD), 0.35, BLOCK_DEPTH - 0.45, yv, yv + 0.08, 0.0, 0.03, LII, side=PVI)
+    FS = Frame(FB.p(WB, 0, 0), t=FWD)                                                                 # side panel + round gauge
+    fbox(mbk, FS, 0.25, BLOCK_DEPTH - 0.35, 2.20, 3.15, 0.0, 0.03, PVI, bevel=0.018, bevel_mat=LII)
+    fbox(mbk, FS, 0.40, BLOCK_DEPTH - 0.50, 2.34, 3.01, 0.03, 0.037, DPI)
+    cyl(mbk, FS.p(0.62, 2.68, 0.05), FS.n, 0.12, 0.04, GOLD, 28, bevel=0.01)
+    cyl(mbk, FS.p(0.62, 2.68, 0.075), FS.n, 0.085, 0.02, "VRM_BW1_LampPink", 28, bevel=0.005)
+    for i in range(3):
+        lamp(mbk, FS, 1.0 + 0.16 * i, 2.68, 0.037, ("VRM_NeonCyan", "VRM_BW1_LampPink", "VRM_NeonCyan")[i])
     kit.append(mbk.finish())
     rep["block"] = {"front_zc": ZB, "img_u": list(BLOCK_U), "y": list(BLOCK_Y), "width_m": round(WB, 3), "depth_m": BLOCK_DEPTH,
                     "front_left_bottom": [round(c, 3) for c in FB.p(0, BLOCK_Y[0], 0)],
@@ -929,10 +940,10 @@ def build():
     for key, (xl, xr, yt, rc) in arch_px.items():
         pts = [px(x, y, Z_CYAN) for (x, y) in rounded_u(xl, xr, yt, rc, 142.5, 182.0, 14)]
         tube_path(mneon, pts, r_cy, NEON, sides=18)
-    for (fx, fy) in ((423.5, 142.5), (586.7, 182.0)):                                               # gold flanges at the feet
-        c = px(fx, fy, Z_CYAN)
-        cyl(mag, c, UPV, 0.24, 0.065, GOLD, 36, bevel=0.014)
-        cyl(mag, c - UPV * 0.055, UPV, 0.16, 0.05, GOLD, 30, bevel=0.01)
+    for (fx, fy, rf, back_) in ((423.5, 142.5, 0.24, 0.0), (586.7, 182.0, 0.17, 0.08)):             # gold flanges at the feet
+        c = px(fx, fy, Z_CYAN) + FWD * back_                     # right one (hidden by the hub) smaller + set back: L2 margin
+        cyl(mag, c, UPV, rf, 0.065, GOLD, 36, bevel=0.014)
+        cyl(mag, c - UPV * 0.055, UPV, rf * 0.68, 0.05, GOLD, 30, bevel=0.01)
         cyl(mag, c + UPV * 0.04, UPV, r_cy * 1.25, 0.03, GOLD, 24, bevel=0.006)
     r_dp = 10.0 * Z_CYAN / FPX
     dp = [px(x, y, Z_CYAN) for (x, y) in ((452, 150), (478, 160), (505, 172), (530, 184), (548, 192), (560, 201), (566, 214),
@@ -989,7 +1000,7 @@ def build():
     # ------------------------------------------------------------------------------------------------ E. thick gold railing + posts
     post_pts = {nm: plan_pt(u, zc) for (nm, u, zc, r) in POSTS}
     radii = {nm: r for (nm, u, zc, r) in POSTS}
-    post_pts["D"], radii["D"] = Vector((POST_D.x, 0.0, POST_D.z)), 0.10
+    post_pts["D"], radii["D"] = Vector((POST_D.x, 0.0, POST_D.z)), R_POST_D
     order = ["L", "A", "B", "C", "D"]
     ctrl = []
     for nm in order:
@@ -1228,12 +1239,30 @@ def export_and_patch(kit, rep):
         bake_space_transform=False, use_mesh_modifiers=True, mesh_smooth_type="FACE", use_tspace=False,
         add_leaf_bones=False, bake_anim=False, path_mode="AUTO", embed_textures=False, colors_type="SRGB")
     print("EXPORTED", path, "objects", len(kit), "tris", sum(tris(o) for o in kit))
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.fbx(filepath=path)
+    new = [o for o in bpy.data.objects if o not in before and o.type == "MESH"]
+    bad = []
+    for o in new:
+        src = bpy.data.objects.get(re.sub(r"\.\d{3}$", "", o.name))
+        if src is None:
+            bad.append(o.name)
+            continue
+        a_ = [o.matrix_world @ v.co for v in o.data.vertices[:: max(1, len(o.data.vertices) // 50)]]
+        b_ = [src.matrix_world @ v.co for v in src.data.vertices[:: max(1, len(src.data.vertices) // 50)]]
+        if max((x - y).length for x, y in zip(a_, b_)) > 1e-3:
+            bad.append(o.name)
+    rep["fbx_reimport_check"] = {"objects": len(new), "names": sorted(re.sub(r"\.\d{3}$", "", o.name) for o in new), "mismatch": bad}
+    print("CHECK FBX re-import: %d mesh objects, mismatches %s" % (len(new), bad))
+    for o in new:
+        bpy.data.objects.remove(o, do_unlink=True)
     used = sorted({m.name for ob in kit for m in ob.data.materials})
     lit = {"_Smoothness": 0.35, "_Metallic": 0.3, "_EnvironmentReflections": 0.0, "_SpecularHighlights": 0.0}
     kw = ["_EMISSION", "_ENVIRONMENTREFLECTIONS_OFF", "_SPECULARHIGHLIGHTS_OFF"]
 
-    def wall_mat(c, base_k=0.3):
-        e = [round(x, 4) for x in s2l(c)]
+    def wall_mat(c, base_k=0.25, em_k=0.85):
+        e = [round(x * em_k, 4) for x in s2l(c)]
+        base_k = base_k / em_k
         return {"shader": "Universal Render Pipeline/Lit", "colors": {"_BaseColor": [round(x * base_k, 4) for x in e] + [1],
                                                                       "_EmissionColor": e + [1]},
                 "floats": dict(lit), "keywords": list(kw)}
@@ -1244,7 +1273,7 @@ def export_and_patch(kit, rep):
             "VRM_BW1_LampPink": {"shader": "BWK/Emissive", "colors": {"_Color": [1.0, 0.3, 0.72, 1], "_CoreColor": [1.0, 0.9, 0.97, 1]},
                                  "floats": {"_Intensity": 4.0, "_CoreWhite": 0.35, "_PulseAmount": 0.1, "_HaloBoost": 1.0}},
             NEON: {"shader": "BWK/Emissive", "colors": {"_Color": [0.06, 0.72, 1.0, 1], "_CoreColor": [0.85, 1.0, 1.0, 1]},
-                   "floats": {"_Intensity": 4.5, "_CoreWhite": 0.55, "_CorePower": 3.0, "_HaloBoost": 1.2, "_EdgeSaturate": 0.5,
+                   "floats": {"_Intensity": 4.5, "_CoreWhite": 0.4, "_CorePower": 4.0, "_HaloBoost": 1.2, "_EdgeSaturate": 0.5,
                               "_PulseAmount": 0.0}}}
     patch = {
         "assets": [{"name": "VR_BackWallV1", "fbx": "Assets/BubbleWashKingdom/Art/VideoRebuild_S1/BackWallV1/VR_BackWallV1.fbx",
