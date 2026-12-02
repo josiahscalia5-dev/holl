@@ -7,6 +7,7 @@
 #        RV3_FACE / RV3_SIDE / RV3_FAR (tuft counts), RV3_SPT (strands per tuft), RV3_LABEL=0, RV3_3Q=0, RV3_PROBE=1 (clearance
 #        to the neighbour assets, read-only FBX imports), RV3_UND (undercoat radius / band radius), RV3_RC (side tuft root radius
 #        / band radius), RV3_TIP (side tip radius scale), RV3_BSCALE (5 per-band radius scales on top of the fit)
+#        b5: RV3_SW (strand ring radius), RV3_FM (widest ring position), RV3_CONV (tip/root offset range), RV3_SPLAY (stray strands)
 #
 # Placement is MEASURED: Captures/vr_s1/roller_v3/tools/fit_v3.py ray-marches a coaxial hub + disc + 5 rounded band discs + flat
 # near fan through the LOCKED compare camera and fits axis / hub / disc / band lengths / band radii to the colour classes of the
@@ -32,11 +33,18 @@ DO_LABEL = os.environ.get("RV3_LABEL", "1") == "1"
 DO_3Q = os.environ.get("RV3_3Q", "1") == "1"
 DO_PROBE = os.environ.get("RV3_PROBE", "0") == "1"
 FIT_PATH = os.environ.get("RV3_FIT", CAP + "/tools/fit_p0.json")
-N_FACE = int(os.environ.get("RV3_FACE", "950"))
-N_SIDE = int(os.environ.get("RV3_SIDE", "2500"))
-N_FAR = int(os.environ.get("RV3_FAR", "280"))
-SPT = int(os.environ.get("RV3_SPT", "8"))
-UND = float(os.environ.get("RV3_UND", "0.86"))
+# b5 (Unity it108 read cotton-candy fuzz): fewer, THICKER strands per tuft (6 instead of 8) that keep their width to ~70 % of the
+# length (blade, then a short defined taper) instead of a spindle that is thin over its outer half; near-parallel strands (no
+# converging cones), no stray splay hairs, every tip inside the band envelope; opaque undercoat a little larger (0.90).
+N_FACE = int(os.environ.get("RV3_FACE", "1100"))
+N_SIDE = int(os.environ.get("RV3_SIDE", "3300"))
+N_FAR = int(os.environ.get("RV3_FAR", "300"))
+SPT = int(os.environ.get("RV3_SPT", "6"))
+SW = float(os.environ.get("RV3_SW", "0.0135"))            # strand ring radius (b4 0.0108-0.0112)
+FM = float(os.environ.get("RV3_FM", "0.70"))              # widest ring at FM of the length (b4 0.40-0.42)
+CONV = tuple(json.loads(os.environ.get("RV3_CONV", "[0.82, 1.0]")))   # tip offset / root offset (b4 0.60-0.90 = cones)
+SPLAY = float(os.environ.get("RV3_SPLAY", "0.0"))          # stray splay strands (b4 0.06)
+UND = float(os.environ.get("RV3_UND", "0.90"))
 RC = float(os.environ.get("RV3_RC", "0.62"))
 TIPS = float(os.environ.get("RV3_TIP", "1.0"))
 nrng = np.random.default_rng(1202)
@@ -140,12 +148,15 @@ def face_t(rho):
 # saturation under the hall light -> the albedo sits a little warmer / more saturated than the target.
 # b4 (Unity it106 read muddy bands): NO dark roots / undercoat any more (mid-tone band colours show between the tufts), saturated
 # sky-cyan (mid H197 S.87, tips S.58 instead of near-white), lavender-tinted whites (S ~.23, were ~.18 and rendered pure white).
+# b5 (it108 still washed: tips (1, .66, .85) whitened the outer half of every pink / cyan strand): tips only a little lighter than
+# the band colour (pink tip S~.55, cyan tip S~.64), hot pink mid H~335 S.75 (Unity pulls ~-10 deg toward violet), sky-cyan mid
+# H200 S.83, BRIGHT white rings with only a light lavender tint (S .14 mid / .08 tip), undercoat = band colour x ~.85 (soft root).
 BCOL = [
-    {"root": (0.86, 0.18, 0.50), "mid": (0.99, 0.26, 0.58), "tip": (1.00, 0.66, 0.85), "under": (0.88, 0.23, 0.54)},   # near pink
-    {"root": (0.78, 0.62, 0.92), "mid": (0.86, 0.69, 0.97), "tip": (0.92, 0.80, 1.00), "under": (0.78, 0.62, 0.92)},   # near white
-    {"root": (0.05, 0.58, 0.85), "mid": (0.12, 0.76, 0.95), "tip": (0.45, 0.88, 1.00), "under": (0.08, 0.62, 0.88)},   # cyan
-    {"root": (0.78, 0.62, 0.92), "mid": (0.86, 0.69, 0.97), "tip": (0.92, 0.80, 1.00), "under": (0.78, 0.62, 0.92)},   # far white
-    {"root": (0.86, 0.26, 0.52), "mid": (0.98, 0.36, 0.58), "tip": (1.00, 0.72, 0.86), "under": (0.88, 0.30, 0.56)},   # far pink
+    {"root": (0.80, 0.17, 0.47), "mid": (0.99, 0.25, 0.56), "tip": (1.00, 0.45, 0.70), "under": (0.82, 0.20, 0.47)},   # near pink
+    {"root": (0.84, 0.76, 0.94), "mid": (0.95, 0.86, 1.00), "tip": (0.98, 0.92, 1.00), "under": (0.84, 0.76, 0.94)},   # near white
+    {"root": (0.08, 0.55, 0.86), "mid": (0.16, 0.70, 0.97), "tip": (0.36, 0.80, 1.00), "under": (0.12, 0.58, 0.84)},   # cyan
+    {"root": (0.84, 0.76, 0.94), "mid": (0.95, 0.86, 1.00), "tip": (0.98, 0.92, 1.00), "under": (0.84, 0.76, 0.94)},   # far white
+    {"root": (0.82, 0.20, 0.50), "mid": (0.98, 0.29, 0.58), "tip": (1.00, 0.48, 0.72), "under": (0.83, 0.23, 0.50)},   # far pink
 ]
 
 # ------------------------------------------------------------------ scene
@@ -414,7 +425,7 @@ def under_cols(me):
 # 3-sided spindle strands from a shared root disc, converging toward a pointed clump tip (1-2 strands splay out = soft edge).
 # Strand = root point, mid triangle (widest), tip point: 5 verts, 6 tris. Colour root (deep) -> mid (band colour) -> tip (light).
 # Normals: blended toward the brush envelope normal (proxy) so the brush shades as one soft fluffy volume (no wiry sheen).
-def tuft_strands(Pr, Dd, Lt, rr_root, conv, splay_frac=0.06):
+def tuft_strands(Pr, Dd, Lt, rr_root, conv, splay_frac=SPLAY):
     N = len(Pr); S = SPT
     ref = np.where((np.abs(Dd @ E2) < 0.9)[:, None], E2[None], E1[None])
     n1 = nrm_rows(np.cross(Dd, ref)); n2 = np.cross(Dd, n1)
@@ -424,7 +435,7 @@ def tuft_strands(Pr, Dd, Lt, rr_root, conv, splay_frac=0.06):
     c = nrng.uniform(conv[0], conv[1], (N, S))
     spl = nrng.uniform(0, 1, (N, S)) < splay_frac
     c[spl] = nrng.uniform(1.05, 1.35, spl.sum())
-    lenf = nrng.uniform(0.93, 1.02, (N, S))
+    lenf = nrng.uniform(0.93, 1.0, (N, S))                     # b5: never longer than the tuft (tips stay inside the envelope)
     lenf[spl] *= 0.93
     tj = nrng.normal(0, 0.0015, (N, S, 3))
     root = Pr[:, None] + off
@@ -453,7 +464,7 @@ def tuft_colours(band_t, n_t):
     cr = np.clip(cr * jit, 0, 1); ct = np.clip(ct * (0.5 + 0.5 * jit), 0, 1)
     rep = lambda a: np.repeat(a, n_t, axis=0)
     cr, cm, ct = rep(cr), rep(cm), rep(ct)
-    sj = nrng.uniform(0.94, 1.03, (len(cr), 1))
+    sj = nrng.uniform(0.86, 1.04, (len(cr), 1))                # b5: wider per-strand value spread = individually readable strands
     return np.clip(cr * sj, 0, 1), np.clip(cm * sj, 0, 1), ct
 
 
@@ -466,19 +477,19 @@ rho0 = 0.92 * RD + (0.78 * RK[0] - 0.92 * RD) * u_ ** 0.8
 ang = (np.arange(nf) * 2.39996323 + nrng.uniform(0, 0.4, nf)) % (2 * math.pi)       # golden-angle spread
 radial = np.cos(ang)[:, None] * E1[None] + np.sin(ang)[:, None] * E2[None]
 tang = -np.sin(ang)[:, None] * E1[None] + np.cos(ang)[:, None] * E2[None]
-rho_tip = RK[0] * nrng.uniform(0.93, 1.05, nf)
+rho_tip = RK[0] * nrng.uniform(0.93, 1.0, nf)
 t_tip = face_t(rho_tip) - nrng.uniform(0.0, 0.02, nf)
 t0 = TB + 0.018 + nrng.uniform(-0.006, 0.006, nf)
 Pr = H[None] + A[None] * t0[:, None] + radial * rho0[:, None]
 Tp = H[None] + A[None] * t_tip[:, None] + radial * rho_tip[:, None] + tang * (nrng.normal(0, 0.035, nf) * (rho_tip - rho0))[:, None]
 vec = Tp - Pr
 Lt = np.linalg.norm(vec, axis=1); Dd = vec / Lt[:, None]
-root, tip = tuft_strands(Pr, Dd, Lt, np.full(nf, 0.031), (0.60, 0.90))
+root, tip = tuft_strands(Pr, Dd, Lt, np.full(nf, 0.031), CONV)
 band_t = np.zeros(nf, int)
 cr, cm, ct = tuft_colours(band_t, SPT)
 cr = 0.30 * cr + 0.70 * cm
 pn = np.repeat(nrm_rows(-A[None] * 0.85 + radial * 0.45), SPT, axis=0)                  # face proxy normal (toward camera)
-SS["Face"].add(root, tip, np.full(len(root), 0.0112), np.full(len(root), 0.40), np.repeat(band_t, SPT), cr, cm, ct, pn)
+SS["Face"].add(root, tip, np.full(len(root), SW * 1.04), np.full(len(root), FM), np.repeat(band_t, SPT), cr, cm, ct, pn)
 
 # (b) BAND SIDES: tufts rooted on a core inside each band disc, radial with an axial splay that rounds each disc (thin white
 # bands splay less -> crisp stripes); tip radius = the fitted band profile x U(0.94, 1.05)
@@ -514,17 +525,17 @@ for bi in range(5):
     if bi == 4:
         tilt = np.where(xc > 0, 0.55 * xc ** 2 + nrng.normal(0, 0.04, n), tilt)        # far end rounds off
     Dd = nrm_rows(radial + A[None] * tilt[:, None] + tang * nrng.normal(0, 0.035, n)[:, None])
-    r_tip = profile(np.clip(tr + tilt * 0.10, EDG[0], EDG[5] - 1e-4))[0] * nrng.uniform(0.96, 1.03, n) * TIPS
+    r_tip = profile(np.clip(tr + tilt * 0.10, EDG[0], EDG[5] - 1e-4))[0] * nrng.uniform(0.95, 1.0, n) * TIPS
     Lt = (r_tip - rho_r) / np.maximum(np.sqrt(np.maximum(1 - (Dd @ A) ** 2, 0.3)), 0.55)
     Pr = H[None] + A[None] * tr[:, None] + radial * rho_r[:, None]
-    root, tip = tuft_strands(Pr, Dd, Lt, np.full(n, 0.033), (0.60, 0.90))
+    root, tip = tuft_strands(Pr, Dd, Lt, np.full(n, 0.033), CONV)
     band_t = np.full(n, bi)
     cr, cm, ct = tuft_colours(band_t, SPT)
     # proxy normal = outward normal of the rounded band disc at the tuft
     dt = 0.004
     slope = (profile(np.clip(tr + dt, EDG[0], EDG[5] - 1e-5))[0] - profile(np.clip(tr - dt, EDG[0], EDG[5] - 1e-5))[0]) / (2 * dt)
     pnt = nrm_rows(radial - A[None] * np.clip(slope, -2.5, 2.5)[:, None] * 0.8)
-    SS["Body"].add(root, tip, np.full(len(root), 0.0110), np.full(len(root), 0.42), np.repeat(band_t, SPT), cr, cm, ct, np.repeat(pnt, SPT, axis=0))
+    SS["Body"].add(root, tip, np.full(len(root), SW), np.full(len(root), FM), np.repeat(band_t, SPT), cr, cm, ct, np.repeat(pnt, SPT, axis=0))
 
 # (c) FAR END: rounded pink cap of tufts
 n = N_FAR
@@ -538,11 +549,11 @@ Pr = H[None] + A[None] * (EDG[5] - 0.03) + radial * rho0[:, None]
 Tp = H[None] + A[None] * t_t[:, None] + radial * rho_t[:, None]
 vec = Tp - Pr
 Lt = np.linalg.norm(vec, axis=1); Dd = vec / Lt[:, None]
-root, tip = tuft_strands(Pr, Dd, Lt, np.full(n, 0.026), (0.45, 0.75))
+root, tip = tuft_strands(Pr, Dd, Lt, np.full(n, 0.026), (0.65, 0.90))
 band_t = np.full(n, 4)
 cr, cm, ct = tuft_colours(band_t, SPT)
 pn = np.repeat(nrm_rows(A[None] * 0.75 + radial * 0.55), SPT, axis=0)
-SS["Far"].add(root, tip, np.full(len(root), 0.0108), np.full(len(root), 0.42), np.repeat(band_t, SPT), cr, cm, ct, pn)
+SS["Far"].add(root, tip, np.full(len(root), SW * 0.96), np.full(len(root), FM), np.repeat(band_t, SPT), cr, cm, ct, pn)
 
 
 def build_strands(name, d):
