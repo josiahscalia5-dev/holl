@@ -27,19 +27,19 @@ Material:
     m_Floats:
     - _Absorb: 1
     - _Caustic2Amount: 0.42
-    - _CausticAmount: 0.8
+    - _CausticAmount: 0.9
     - _CausticBanks: 0.8
     - _CausticFlow: 0.55
     - _CausticGlow: 0.6
     - _CausticPatch: 0.18
-    - _CausticScale: 0.5
+    - _CausticScale: 2.1
     - _CausticScale2: 1.75
     - _CausticSoftness: 0.2
     - _CausticSpeed: 1
     - _CausticStretch: 0.5
     - _CausticVary: 0.5
     - _CausticWarp: 0.7
-    - _CausticWidth: 0.045
+    - _CausticWidth: 0.6
     - _CenterGlow: 0.3
     - _ChevronEndX: 0
     - _ChevronGlow: 1

@@ -26,6 +26,8 @@ CFG = json.load(open(ROOT + "/Captures/step1_1130/build/vr2_config.json", encodi
 TAG = os.environ.get("ARCH2_TAG", "final")
 EXPORT = os.environ.get("ARCH2_EXPORT", "1") == "1"
 VIEW2 = os.environ.get("ARCH2_VIEW2", "1") == "1"
+R4 = os.environ.get("ARCH2_R4", "0") == "1"   # UNTESTED fix for the dashed glint strips at the top right (see NOTES "Open issues");
+                                              # default 0 reproduces the delivered r3 FBX
 os.makedirs(CAP, exist_ok=True)
 
 
@@ -594,8 +596,9 @@ def build():
                 moved = True
         if not moved:
             break
+    hw = 8 if R4 else 3
     d2 = [max(dset[max(0, i - 3):i + 4]) for i in range(n)]
-    dset = [sum(d2[max(0, i - 3):i + 4]) / len(d2[max(0, i - 3):i + 4]) for i in range(n)]
+    dset = [sum(d2[max(0, i - hw):i + hw + 1]) / len(d2[max(0, i - hw):i + hw + 1]) for i in range(n)]
     dset = [max(a_, b_) for a_, b_ in zip(dset, d2)]
     sp = [px(x, y, Z_SH + dset[i]) for i, (x, y) in enumerate(pix)]
     rep["shell_setback_along_rays_m"] = {"max": round(max(dset), 3), "first_moved_index": next((i for i, d in enumerate(dset) if d > 0), None),
@@ -610,7 +613,13 @@ def build():
         rs = rpx * Z_SH / FPX
         cf = math.sqrt(max(0.0, 1.0 - share * share))
         sink = 0.55 * rs
-        pts = [p + (inw[i] * share + (-FWD) * cf).normalized() * (R - sink) for i, p in enumerate(sp)]
+        pts = []
+        for i, p in enumerate(sp):
+            o = inw[i] * share + (-FWD) * cf
+            if R4:   # keep the offset in the local ring plane so the strip cannot sink into a tilted ring
+                tt = (sp[min(n - 1, i + 1)] - sp[max(0, i - 1)]).normalized()
+                o = o - tt * o.dot(tt)
+            pts.append(p + o.normalized() * (R - sink))
         pts[0] = pts[0] + UPV * 0.03                       # start just above the flange
         tube_path(mco, pts[:-3], rs, mat, sides=10, caps=True)  # ends where the right leg disappears behind the hub
         strip_rep.append({"strip": nm, "radius_m": round(rs, 4), "share": share, "sink_m": round(sink, 4)})
@@ -810,4 +819,31 @@ def export_and_patch(kit, rep):
                                    "_CorePower": p["_CorePower"], "_HaloBoost": p["_HaloBoost"], "_EdgeSaturate": p["_EdgeSaturate"],
                                    "_PulseAmount": 0.0}}
     patch = {
-        "assets": [{"name": "VR_CyanArchV2", "fbx": "Assets/BubbleWashKingdom/Art/VideoRebuild_S1/CyanArchV2/VR_CyanArchV2.fb
+        "assets": [{"name": "VR_CyanArchV2", "fbx": "Assets/BubbleWashKingdom/Art/VideoRebuild_S1/CyanArchV2/VR_CyanArchV2.fbx",
+                    "pos": [0, 0, 0], "rot": [0, 0, 0], "scale": 1, "materials": {m: m for m in used}}],
+        "materials": mats,
+        "materials_kept_from_unity": [m for m in used if not m.startswith("VRM_A2_")],
+        "hide_prefixes": [],
+        "hide_exact": sorted(REPLACES),
+        "hide_exact_reasons": REPLACES,
+        "drop_assets": [],
+        "notes": ("Cyan arch v2: ONE thick round glass-neon tube (VRA2_Shell r %.3f m = 40 px at the compare camera, BWK/Emissive "
+                  "facing gradient deep-blue rim -> cyan body, _HaloBoost 0 so the rim stays dark) on the VRB1_ArchNeon centre-line, "
+                  "camera-facing white core + two cyan glint lines (VRA2_Core), nested blue-violet arch (VRA2_Inner) and polished gold "
+                  "flanges / socket lips / collars (VRA2_Fittings, VRM_Gold kept from Unity). Keep VRB1_ArchGold / VRB1_ArchCopper "
+                  "(outer gold arch, flanges, feed pipe, copper arch). _Intensity = preview x %.2f for the Neutral tonemap + exposure "
+                  "-0.15. Numbers: Captures/vr_s1/cyan_arch_v2/NOTES.md." % (rep["geometry"]["shell_radius_m"], UNITY_INTENSITY_K))}
+    with open(CAP + "/unity_patch.json", "w", encoding="utf-8") as f:
+        json.dump(patch, f, indent=1)
+    print("EXPORTED", CAP + "/unity_patch.json")
+
+
+KIT, CTX, OWNER, REP = build()
+print("CHECK context styled: %d preview materials, %d objects, %.0f s" % (ctx_style(CTX), len(CTX), time.time() - T0))
+checks(KIT, CTX, OWNER, REP)
+render(KIT, CTX, REP)
+if EXPORT:
+    export_and_patch(KIT, REP)
+with open(CAP + "/fit_%s.json" % TAG, "w", encoding="utf-8") as f:
+    json.dump(REP, f, indent=1)
+print("DONE cyan_arch_v2 %s in %.0f s" % (TAG, time.time() - T0))

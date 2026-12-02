@@ -31,6 +31,8 @@ Shader "BWK/Water"
         _SparkleAmount ("Sparkle Glints", Range(0,3)) = 1
         _RainbowAmount ("Rainbow Sheen near the banks", Range(0,1)) = 0.35
         _CausticAmount ("Subsurface Caustics", Range(0,2)) = 0.6
+        _CausticScale ("Caustic Pattern Scale (1 = original cells, >1 finer)", Range(0.5,4)) = 1
+        _CausticWidth ("Caustic Line Width (1 = original, <1 thinner)", Range(0.2,2)) = 1
         _Depth ("Parallax Depth (m)", Range(0,0.6)) = 0.2
         _NearBrighten ("Brighten Toward Camera", Range(0,1)) = 0.5
         _ReflectBoost ("Extra Probe Reflection", Range(0,3)) = 0.8
@@ -108,6 +110,7 @@ Shader "BWK/Water"
             half _StreakAmount, _EdgeFoam, _EdgeTintAmount, _Smoothness, _Glow, _RippleStrength, _SparkleAmount, _RainbowAmount;
             float _WaveHeight;
             half _CausticAmount, _Depth, _NearBrighten, _ReflectBoost, _CenterGlow;
+            float _CausticScale, _CausticWidth;
             float _ChevronStart, _ChevronSpacing, _ChevronScale, _ChevronWidth;
             half _ChevronGlow;
             half4 _TurquoiseColor, _ReflectTint;
@@ -260,8 +263,9 @@ Shader "BWK/Water"
                 half3 vTS = half3(dot(viewDir, i.tangentWS.xyz), dot(viewDir, bitangent), dot(viewDir, i.normalWS));
                 float2 md = m - vTS.xy / max(vTS.z, 0.22) * _Depth - grad * 0.35;   // parallax + ripple refraction
                 float flowD = md.y - t * _FlowSpeed * 0.55;
-                float web = VoronoiEdge(float2(md.x * 1.55, flowD * 0.62), t * 1.3);
-                half caustic = smoothstep(0.16, 0.015, web);
+                // lead d7d1db4d 12-02: _CausticScale / _CausticWidth (defaults 1 = unchanged) -> finer, thinner, more varied caustic web
+                float web = VoronoiEdge(float2(md.x * 1.55, flowD * 0.62) * _CausticScale, t * 1.3);
+                half caustic = smoothstep(0.16 * _CausticWidth, 0.015 * _CausticWidth, web);
                 half deepStreak = smoothstep(0.82, 0.97, Ridge(BWK_ValueNoise(float2(md.x * 2.6 * _StreakDensity, flowD * 0.09))));
 
                 // ---- body colour: deep blue at the walls -> turquoise centre, swell variation
