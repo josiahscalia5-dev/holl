@@ -25,8 +25,8 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _Absorb: 0.8
-    - _CausticAmount: 0.9
+    - _Absorb: 1
+    - _CausticAmount: 2
     - _CenterGlow: 0.3
     - _ChevronEndX: 0
     - _ChevronGlow: 1
@@ -42,7 +42,7 @@ Material:
     - _DepthContrast: 0.6
     - _DetailStrength: 0.6
     - _EdgeFoam: 0.3
-    - _EdgeTintAmount: 0.3
+    - _EdgeTintAmount: 0
     - _FlowLineDensity: 2.4
     - _FlowLines: 0
     - _FlowSpeed: 7.5
@@ -51,11 +51,11 @@ Material:
     - _FresnelBoost: 0
     - _GlossLines: 0
     - _Glow: 0.08
-    - _HueLock: 0
+    - _HueLock: 0.7
     - _HueLockLow: 0
     - _HueLowStart: 172
     - _HueTarget: 198
-    - _NearBrighten: 0.3
+    - _NearBrighten: 0.1
     - _OutFlowLines: 0
     - _OutFoamStreaks: 0
     - _OutGlossLines: 0
@@ -65,7 +65,7 @@ Material:
     - _OutNearBrighten: 0
     - _OutStreakAmount: 0
     - _PatchAmount: 0.15
-    - _RainbowAmount: 0.2
+    - _RainbowAmount: 0.05
     - _ReflectBoost: 0.08
     - _RippleStrength: 0.9
     - _S2ZoneEnd: 0
@@ -74,19 +74,19 @@ Material:
     - _Smoothness: 0.95
     - _SparkleAmount: 4.5
     - _StreakAmount: 0.4
-    - _StreakDensity: 1.8
+    - _StreakDensity: 0.72
     - _Translucency: 0
-    - _VTile: 4
+    - _VTile: 8
     - _WaveHeight: 0.025
     - _WeaveAmp: 0
     - _WeaveLen: 22
     - _WeaveZero: 0
-    - _Width: 2.8
+    - _Width: 7
     m_Colors:
-    - _CausticColor: {r: 0.75, g: 0.8, b: 1, a: 1}
+    - _CausticColor: {r: 0.9, g: 1, b: 1, a: 1}
     - _ChevronColor: {r: 0.29999998, g: 0.95, b: 1, a: 1}
-    - _CrestColor: {r: 0.25, g: 0.8, b: 1, a: 1}
-    - _DeepColor: {r: 0, g: 0.22, b: 0.92, a: 1}
+    - _CrestColor: {r: 0.03, g: 0.6, b: 1, a: 1}
+    - _DeepColor: {r: 0, g: 0.17, b: 0.74, a: 1}
     - _EdgeTint: {r: 1, g: 0.5, b: 0.86, a: 1}
     - _FoamStreakColor: {r: 0.9, g: 0.96, b: 1, a: 1}
     - _OutCausticColor: {r: 0.5, g: 0.9, b: 1, a: 1}
@@ -94,7 +94,7 @@ Material:
     - _OutDeepColor: {r: 0.04, g: 0.39999998, b: 0.78, a: 1}
     - _OutReflectTint: {r: 0.5, g: 0.95, b: 1, a: 1}
     - _ReflectTint: {r: 0.65, g: 0.8, b: 1, a: 1}
-    - _ShallowColor: {r: 0.03, g: 0.42, b: 1, a: 1}
+    - _ShallowColor: {r: 0, g: 0.36, b: 0.88, a: 1}
     - _StreakColor: {r: 0.92, g: 0.99, b: 1, a: 1}
     - _TurquoiseColor: {r: 0.04, g: 0.5, b: 1, a: 1}
   m_BuildTextureStacks: []
