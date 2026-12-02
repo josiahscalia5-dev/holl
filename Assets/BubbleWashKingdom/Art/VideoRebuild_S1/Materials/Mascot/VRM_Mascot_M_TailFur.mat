@@ -47,7 +47,7 @@ Material:
     - _PlushMode: 0
     - _RimPower: 2.6
     - _RimSelf: 0.25
-    - _RimStrength: 0.4
+    - _RimStrength: 0.15
     - _SeatLight: 0
     - _SilhouetteFade: 0.3
     - _SoftBreakup: 0

@@ -26,13 +26,14 @@ Material:
     m_Ints: []
     m_Floats:
     - _FlowSpeed: 1.5
-    - _Gain: 1
+    - _Gain: 1.15
     - _HiAmount: 0.3
-    - _HiSharp: 9
-    - _Reflect: 0.12
-    - _RimStrength: 0.06
-    - _Shade: 0.2
-    - _StreakAmount: 0.28
+    - _HiSharp: 12
+    - _Reflect: 0.03
+    - _RimStrength: 0
+    - _Sat: 1.4
+    - _Shade: 0.1
+    - _StreakAmount: 0.15
     - _StreakU: 16
     - _StreakV: 0.42
     - _WarmAmount: 0
@@ -52,6 +53,6 @@ Material:
     - _PosA: {r: 0, g: 0.1, b: 0.25, a: 0.4}
     - _PosB: {r: 0.55, g: 0.7, b: 0.85, a: 1}
     - _RimColor: {r: 1, g: 0.9, b: 1, a: 1}
-    - _WarmColor: {r: 1, g: 0.8392157, b: 0.54901963, a: 1}
+    - _WarmColor: {r: 1, g: 0.76862746, b: 0.74509805, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
