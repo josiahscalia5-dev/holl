@@ -251,7 +251,8 @@ def crown_sheet(prof, M, phi0, phi1, hmax, nu, nv, nf, seed, flare, sweep, twist
             P[i, j] = p
             UV[i, j] = (u[i], t)
             vrel = j / (nv - 1)
-            white = 0.85 * sstep(0.55, 1.0, vrel) * (0.45 + 0.55 * fing[i]) + 0.75 * (1 - sstep(0.0, 0.16, t))
+            white = (0.85 * sstep(0.55, 1.0, vrel) * (0.45 + 0.55 * fing[i]) + 0.75 * (1 - sstep(0.0, 0.16, t))
+                     + 0.5 * fing[i] ** 2 * sstep(0.2, 0.85, vrel))          # white streams running up into each finger
             alpha = sstep(0.0, 0.10, t) * sstep(0.0, 0.08, u[i]) * sstep(1.0, 0.92, u[i])
             alpha = max(alpha, 0.0)
             C[i, j] = (min(white, 1.0), 1.0, 1.0, alpha)
@@ -309,7 +310,7 @@ def build_ring(prof, M, nphi=64, nr=5):
             C[i, j] = (white, 1.0, 1.0, alpha)
     M.grid(P, UV, C, wrap=True)
     # a few foam beads on the wake crest
-    for k in range(14):
+    for k in range(8):
         p = math.radians(262) + r.normal(0, 0.55)
         rr = prof.r(0.02, p) + 0.06 + r.uniform(0.0, 0.2)
         M.bead(C0 + dirv(p) * rr + np.array([0, 0.02, 0]), r.uniform(0.012, 0.026), white=0.8, alpha=0.9, stretch=(1, 0.6, 1))
@@ -350,13 +351,16 @@ def build_all(prof):
     parts = {}
     L = Mesh()
     # LEFT: arc from his left side (phi 188) round to his left-rear (phi 262); tallest columns at the left-rear quarter
-    crown_sheet(prof, L, deg(196), deg(272), lambda u: 0.40 + 0.30 * np.exp(-0.5 * ((u - 0.40) / 0.24) ** 2) - 0.16 * u * u,
-                nu=40, nv=13, nf=9, seed=7, flare=0.30, sweep=0.10, twist=deg(-8), drops=30, drop_dir=(-0.6, 0.75, -0.2),
+    crown_sheet(prof, L, deg(190), deg(274), lambda u: 0.14 + 0.58 * np.exp(-0.5 * ((u - 0.4) / 0.26) ** 2),
+                nu=40, nv=13, nf=10, seed=7, flare=0.18, sweep=0.26, twist=deg(-6), drops=22, drop_dir=(-0.6, 0.75, -0.2),
                 drop_reach=0.30, bead_r=0.022)
+    # second, inner / lower layer of the left splash (nested crown: richer water mass, different finger rhythm)
+    crown_sheet(prof, L, deg(196), deg(250), lambda u: 0.14 + 0.30 * np.exp(-0.5 * ((u - 0.45) / 0.25) ** 2),
+                nu=24, nv=9, nf=5, seed=41, flare=0.65, sweep=0.04, twist=deg(5), base_gap=0.12, drops=0, bead_r=0.018)
     parts["L"] = L
     R = Mesh()
     # RIGHT: smaller crown on his right-rear (phi 292 -> 352), flaring up-right
-    crown_sheet(prof, R, deg(318), deg(364), lambda u: 0.24 + 0.14 * np.exp(-0.5 * ((u - 0.6) / 0.3) ** 2),
+    crown_sheet(prof, R, deg(318), deg(364), lambda u: 0.10 + 0.30 * np.exp(-0.5 * ((u - 0.65) / 0.25) ** 2),
                 nu=20, nv=9, nf=5, seed=19, flare=0.45, sweep=0.05, twist=deg(6), drops=16, drop_dir=(0.5, 0.85, -0.1),
                 drop_reach=0.20, bead_r=0.018)
     parts["R"] = R
@@ -526,7 +530,7 @@ def run():
         print("DONE splash v3 (no render)")
         return
     # ------------------------------------------------------------ preview (runner -> Blender preview space U(x,y,z) = (-x,-z,y))
-    pv_sheet = pv_material("PV_SplashV3", 0.16)
+    pv_sheet = pv_material("PV_SplashV3", 0.24)
     pv_foam = pv_material("PV_SplashV3Foam", 0.5)
     for k, M in parts.items():
         ob = make_object("PV_" + NAMES[k], M, M.origin, pv_foam if k == "G" else pv_sheet, export=False)
@@ -542,10 +546,13 @@ def run():
     for o in mmeshes:
         o.data.materials.clear()
         o.data.materials.append(pink)
+        o.data.materials.append(purple)
         bpy.context.view_layer.update()
-        zs = [(o.matrix_world @ v.co).z for v in list(o.data.vertices)[:: max(1, len(o.data.vertices) // 50)]]
-        if zs and min(zs) > 0.95:
-            o.data.materials[0] = purple
+        Mw = np.array(o.matrix_world)
+        cen = np.zeros(len(o.data.polygons) * 3)
+        o.data.polygons.foreach_get("center", cen)
+        cz = (cen.reshape(-1, 3) @ Mw[:3, :3].T + Mw[:3, 3])[:, 2]
+        o.data.polygons.foreach_set("material_index", (cz > 0.80).astype(np.int32))
     bpy.ops.mesh.primitive_plane_add(size=30.0, location=(0.0, 0.0, 0.0))
     water = bpy.context.active_object
     water.data.materials.append(flat("PV_Water", (0.02, 0.32, 0.85, 1.0), 0.25, emit=0.35))
