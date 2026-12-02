@@ -325,9 +325,11 @@ def shell(mesh, P, N, T, UV, COL, part, K=5, rim_col=WHITE):
 
 
 # ================================================================ stream tube: rounded root, tapering neck, round bead
-def stream_tube(mesh, ctrl, r_root, r_neck, r_bead, uv_u, part, K=6, rings=None, col=STREAM_TINT, bead_col=WHITE):
+def stream_tube(mesh, ctrl, r_root, r_neck, r_bead, uv_u, part, K=6, rings=None, col=STREAM_TINT, bead_col=WHITE, flat=0.55):
     """One closed surface of revolution along a smooth 3D path through ctrl (root ... bead centre): rounded root (buried in
-    the sheet / crest), stream that thins from r_root to r_neck, a round bead of radius r_bead centred on the last point."""
+    the sheet / crest), stream that thins from r_root to r_neck, a round bead of radius r_bead centred on the last point.
+    it2: the stream cross-section is a flat RIBBON (thickness = flat x width) whose broad side faces the comparison camera
+    -> clear centre + bright Fresnel edges like the approved water ribbons; it rounds up into the bead."""
     C = spline(ctrl, 160)
     tan_end = nrm(C[-1] - C[-4])
     ext = C[-1] + np.outer(np.linspace(0.0, 1.0, 25)[1:], tan_end * r_bead * 1.02)
@@ -359,19 +361,25 @@ def stream_tube(mesh, ctrl, r_root, r_neck, r_bead, uv_u, part, K=6, rings=None,
     rad = np.interp(s, a, r)
     tng = nrm(np.stack([np.interp(np.minimum(s + 1e-3, Ltot), acc, C[:, k]) - np.interp(np.maximum(s - 1e-3, 0), acc, C[:, k])
                         for k in range(3)], 1))
-    ref = np.array([0.0, 1.0, 0.0]) if abs(tng[0][1]) < 0.9 else np.array([1.0, 0.0, 0.0])
-    nn = nrm(np.cross(tng[0], ref))
     frames = []
-    for t in tng:
-        nn = nrm(nn - np.dot(nn, t) * t)
-        frames.append((nn, np.cross(t, nn)))
+    prev = None
+    for k, t in enumerate(tng):
+        vd = CAM_POS - cen[k]
+        a_ = vd - np.dot(vd, t) * t                       # toward the comparison camera, across the stream
+        if np.linalg.norm(a_) < 1e-6:
+            a_ = prev if prev is not None else nrm(np.cross(t, [0.0, 1.0, 0.0]))
+        a_ = nrm(a_)
+        prev = a_
+        frames.append((a_, np.cross(t, a_)))
+    fl = flat + (1.0 - flat) * smoothstep(Lc - 2.2 * r_bead, Lc - 0.6 * r_bead, s)   # ribbon -> round bead
+    fl = np.minimum(1.0, fl + (1.0 - flat) * (1.0 - smoothstep(0.0, 1.5 * r_root, s)))  # round root
     verts, uvs, cols = [], [], []
     phis = np.linspace(0.0, 2 * np.pi, K, endpoint=False)
     for k in range(len(s)):
         nn, bb = frames[k]
         in_bead = s[k] > Lc - 0.8 * r_bead
         for ph in phis:
-            verts.append(cen[k] + rad[k] * (math.cos(ph) * nn + math.sin(ph) * bb))
+            verts.append(cen[k] + rad[k] * (math.cos(ph) * nn * fl[k] + math.sin(ph) * bb))
             uvs.append((uv_u, 0.9 + 0.1 * s[k] / Ltot))
             cols.append(bead_col if in_bead else col)
     i0 = len(verts)
