@@ -5,6 +5,10 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-12-02 ~15:15 (NEWEST, every account; ONLY THE 10 FIXES, BIGGEST FIRST; verbatim + targets Captures/agents/_shared/OWNER_BRIEF_1515_ten_fixes_only.txt): work ONLY on these, in this
+  order: 1 water (wavy sideways light streaks + deep blue troughs, keep the 5 arrows) -> 2 foam piles (glossy white puffs, left bank behind the rail, bottom-left pile, bottom-right piles) -> 3 mascot (lighter soft fur, round body, round dome hat without flare, bigger higher pom-pom, big white splash) -> 4 tunnel (gloss + sparkles, bright white far light, wider warm gold rings) -> 5 gold door (broad warm peach-gold band + big warm bulbs, keep clearance) -> 6 bubbles (pearly pink-violet, white rims, no doubles, add the small ones) -> 7 back wall + cyan arch (soft glowing haze, thicker brighter arch) -> 8 rails (thin white shine streaks, hue 327, warm band near the door) -> 9 cabinet + towels (gloss, ribbed terry) -> 10 coin + gem (flat raised paw coin, faceted gem, NEW files).
+  Nothing else until they are done (the running roller b7 integration finishes, then no more roller work). One Unity driver / one agent at a time;
+  after each pass original | Unity + overlay + second 3D angle + Play Mode + PASS / NEEDS WORK per item; never claim a score.
 - OWNER 2026-12-02 13:33 (NEWEST, every account; COMPLETE APPROVED 3D ARTWORK REQUIREMENTS + 35-ITEM ASSET REGISTER; verbatim order Captures/agents/_shared/
   OWNER_BRIEF_1333_approved_3d_artwork_35_assets.txt, package Captures/owner_uploads_1202/approved_3d_artwork_1333/zip/): same target as 13:14 (approved original only);
   use the 35-item register as the modelling checklist; first deliverable = the 35-asset reality audit (ASSET_AUDIT_35.csv: status + real Unity objects / files); no new
