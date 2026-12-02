@@ -8,7 +8,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: VRM_Water
-  m_Shader: {fileID: 4800000, guid: 409053e4a80a6694fbd381366f77eaa6, type: 3}
+  m_Shader: {fileID: 4800000, guid: 87d751d6918046609c28ee01340c4a90, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
