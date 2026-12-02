@@ -30,10 +30,10 @@ Material:
     - _ChaseScale: 1.6
     - _ChaseSpeed: 1.5
     - _CorePower: 4
-    - _CoreWhite: 0.4
+    - _CoreWhite: 0.25
     - _EdgeSaturate: 0.5
     - _FogAmount: 0.35
-    - _HaloBoost: 1.2
+    - _HaloBoost: 0.8
     - _Intensity: 4.5
     - _ProbeBakeDim: 1
     - _PulseAmount: 0
