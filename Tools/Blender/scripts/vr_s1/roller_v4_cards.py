@@ -170,9 +170,9 @@ def _c(*v):
     return np.array(v, float) / 255.0
 
 
-STOPS = {"P": [_c(220, 88, 160), _c(246, 138, 200), _c(253, 205, 230)],   # r2 lighter (r1 meanV .787 vs approved .877)
-         "C": [_c(92, 172, 216), _c(122, 196, 230), _c(205, 240, 252)],
-         "W": [_c(232, 218, 240), _c(250, 232, 250), _c(255, 250, 255)]}
+STOPS = {"P": [_c(222, 70, 150), _c(242, 118, 192), _c(252, 196, 226)],   # r6 vivid (r5 pale mauve)   # r2 lighter (r1 meanV .787 vs approved .877)
+         "C": [_c(64, 166, 222), _c(100, 194, 238), _c(186, 236, 252)],
+         "W": [_c(242, 232, 247), _c(253, 245, 253), _c(255, 252, 255)]}
 STOP_Q = (0.0, 0.25, 1.0)
 KEYL = nrm(-0.50 * RIGHT + 0.80 * UP - 0.45 * FWD)
 BOUNCE = np.array([0.10, 0.02, 0.13])
@@ -285,12 +285,12 @@ def make_atlas(path):
     v = (yy + 0.5) / S; x = (xx + 0.5) / S                    # v = 0 at the ROOT (bottom row of the Blender image)
     for ci, (cx, cy) in enumerate([(0, 0), (1, 0), (0, 1), (1, 1)]):
         r = np.random.default_rng(100 + ci)
-        ns = [46, 58, 66, 40][ci]; ncl = [4, 5, 6, 3][ci]
+        ns = [46, 58, 66, 40][ci]; ncl = [2, 3, 3, 2][ci]   # r5: 2-3 locks per card
         ccen = np.sort(r.uniform(0.14, 0.86, ncl)); clean = r.uniform(-0.10, 0.10, ncl); ccurl = r.uniform(-0.06, 0.06, ncl)
         alpha = np.zeros((S, S)); lum = np.zeros((S, S))
         for s in range(ns):
             k = r.integers(ncl)
-            x0 = np.clip(ccen[k] + r.normal(0, 0.035), 0.04, 0.96)   # r4: tight clumps = visible locks with gaps
+            x0 = np.clip(ccen[k] + r.normal(0, 0.05), 0.04, 0.96)   # r4: tight clumps = visible locks with gaps
             Ls = r.uniform(0.72, 0.98) * (1.0 - 0.18 * abs(x0 - ccen[k]) / 0.2)       # clump centre longest = rounded tuft head
             Ls = float(np.clip(Ls, 0.55, 0.98))
             lean = clean[k] + r.normal(0, 0.025); curl = ccurl[k] + r.normal(0, 0.015)
@@ -303,12 +303,12 @@ def make_atlas(path):
             tipf = np.clip((Ls - v) / 0.07, 0, 1); tipf = tipf * tipf * (3 - 2 * tipf)   # soft rounded tip
             a_s = cov * tipf * (v <= Ls)
             core = 1.0 - 0.25 * np.clip(d / np.maximum(hw, 1e-4), 0, 1) ** 2
-            l_s = r.uniform(0.78, 1.0) * core
+            l_s = r.uniform(0.85, 1.0) * core
             upd = a_s > alpha
             lum = np.where(upd, l_s, lum); alpha = np.maximum(alpha, a_s)
         alpha = np.maximum(alpha, (v < 0.10).astype(float))                    # solid root strip merges into the undercoat
         alpha = alpha * (1.0 - 0.22 * v)                                       # gentle global fade root -> tip
-        lum = np.where(lum > 0, lum, 0.55) * (0.62 + 0.38 * np.clip(v / 0.7, 0, 1))   # r4: root .62 -> 1.0, dark between strands (depth inside each card)
+        lum = np.where(lum > 0, lum, 0.88) * (0.82 + 0.18 * np.clip(v / 0.7, 0, 1))   # r6: root .62 -> 1.0, dark between strands (depth inside each card)
         img[cy * S:(cy + 1) * S, cx * S:(cx + 1) * S, 0] = lum
         img[cy * S:(cy + 1) * S, cx * S:(cx + 1) * S, 1] = lum
         img[cy * S:(cy + 1) * S, cx * S:(cx + 1) * S, 2] = lum
@@ -420,9 +420,9 @@ def fit_clear(P0, D, L, Bv, Wv, Wd):
     return L * f, int((f < 0.999).sum())
 
 
-N_FACE = int(os.environ.get("RV4_FACE", "1800"))
-N_SIDE = int(os.environ.get("RV4_SIDE", "13000"))
-N_FAR = int(os.environ.get("RV4_FAR", "1400"))
+N_FACE = int(os.environ.get("RV4_FACE", "2400"))
+N_SIDE = int(os.environ.get("RV4_SIDE", "20000"))
+N_FAR = int(os.environ.get("RV4_FAR", "1800"))
 UND = 0.74
 LOG = {}
 
@@ -454,7 +454,7 @@ for b in range(4):
     L = (rtip - rr) / np.maximum((D * er).sum(1), 0.45)
     phi = rng.uniform(-math.radians(30), math.radians(30), nb)
     Wd = nrm_rows(rot_about(et - D * (D * et).sum(1, keepdims=True), D, phi))
-    Wv = rng.uniform(0.028, 0.042, nb)   # r4: wide clumped cards (r3 1.2-2 cm read as blurred fuzz: strands below 1 px)
+    Wv = rng.uniform(0.018, 0.026, nb)   # r5 (r4 2.8-4.2 cm read grey + blotchy): wide clumped cards (r3 1.2-2 cm read as blurred fuzz: strands below 1 px)
     Bv = 0.10 * np.sign(lean)[:, None] * A[None] * np.abs(lean)[:, None] / 0.55 + rng.normal(0, 0.025, nb)[:, None] * et - 0.04 * er
     P_l.append(P0); D_l.append(D); L_l.append(L); Wd_l.append(Wd); Wv_l.append(Wv); Bv_l.append(Bv)
     cls_l.append(np.array([BAND_CLS[b]] * nb, dtype=object)); ne_l.append(nrm_rows(er + 0.6 * lean[:, None] * A[None]))
@@ -479,7 +479,7 @@ Pt = H[None] + A[None] * tt[:, None] + er * rho_t[:, None] + et * (rng.normal(0,
 vec = Pt - P0; L = np.linalg.norm(vec, axis=1); D = vec / L[:, None]
 phi = rng.uniform(-math.radians(25), math.radians(25), nf)
 Wd = nrm_rows(rot_about(et - D * (D * et).sum(1, keepdims=True), D, phi))
-Wv = rng.uniform(0.030, 0.045, nf)
+Wv = rng.uniform(0.020, 0.030, nf)
 Bv = rng.normal(0, 0.03, nf)[:, None] * et - A[None] * rng.uniform(0.0, 0.10, nf)[:, None]
 FACE = dict(P0=P0, D=D, L=L, Wd=Wd, Wv=Wv, Bv=Bv, cls=np.array(["P"] * nf, dtype=object),
             ne=nrm_rows(-A[None] * 0.85 + er * 0.35), var=rng.integers(0, 4, nf), rho0=rho0)
@@ -495,7 +495,7 @@ D = nrm_rows(er * np.cos(al)[:, None] + A[None] * np.sin(al)[:, None] + rng.norm
 L = rng.uniform(0.10, 0.16, nfa)
 L = np.minimum(L, np.maximum((E5 + 0.05 - t) / np.maximum((D @ A), 0.2), 0.04))
 P0 = H[None] + A[None] * t[:, None] + er * rr[:, None]
-Wd = nrm_rows(np.cross(D, er)); Wv = rng.uniform(0.025, 0.040, nfa)
+Wd = nrm_rows(np.cross(D, er)); Wv = rng.uniform(0.018, 0.026, nfa)
 Bv = 0.06 * A[None] + rng.normal(0, 0.04, nfa)[:, None] * et
 FAR = dict(P0=P0, D=D, L=L, Wd=Wd, Wv=Wv, Bv=Bv, cls=np.array(["P"] * nfa, dtype=object), ne=nrm_rows(er + A[None]),
            var=rng.integers(0, 4, nfa))
@@ -594,8 +594,8 @@ Fu = np.array(quads, np.int64)
 nrm_u = np.where(side_m[..., None], er_g + 0.0 * A[None, None], -A[None, None] + 0 * er_g).reshape(-1, 3)
 cls_u = np.array([BAND_CLS[b] for b in bi_g.ravel()], dtype=object)
 nbu, wbu = band_blend(tt_g.ravel(), cls_u)
-cu_ = ramp(cls_u, np.full(len(cls_u), 0.15)); cu2 = ramp(nbu, np.full(len(cls_u), 0.15))
-col_u = (cu_ + (cu2 - cu_) * wbu[:, None]) * 0.97
+cu_ = ramp(cls_u, np.full(len(cls_u), 0.08)); cu2 = ramp(nbu, np.full(len(cls_u), 0.08))
+col_u = (cu_ + (cu2 - cu_) * wbu[:, None]) * 0.93
 o = np.array(B(H))
 meu = bpy.data.meshes.new("VR_RollerV3_Brush_Undercoat")
 meu.from_pydata([tuple(x) for x in (Bn(Vu) - o[None])], [], [tuple(int(a) for a in q) for q in Fu])

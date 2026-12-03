@@ -39,14 +39,14 @@ Material:
     - _FlowRadial: 0
     - _Fray: 0
     - _FurLength: 0.05
-    - _Glow: 0.14
+    - _Glow: 0.06
     - _Gravity: 0
     - _LenNoise: 0
     - _LenNoiseScale: 0.5
     - _PawGlow: 0
     - _PlushMode: 0
     - _RimPower: 2.6
-    - _RimSelf: 0.4
+    - _RimSelf: 0.25
     - _RimStrength: 0.15
     - _SeatLight: 0
     - _SilhouetteFade: 0.45
