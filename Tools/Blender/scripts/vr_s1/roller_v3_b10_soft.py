@@ -1,4 +1,4 @@
-# b10 soft (agent blender:roller-b10, owner 21:40 PART 4): rounded tufted disc bands (convex lock length per band, soft groove),
+# b10 r2 + b10 soft (agent blender:roller-b10, owner 21:40 PART 4): rounded tufted disc bands (convex lock length per band, soft groove),
 # thinner bent jittered locks with pale tips, creamy whites, groove shading; same 10 objects / pivot / axis / materials as b9.
 # VR_S1 opening screen - ROLLER V3: the giant fluffy striped washing roller as STACKED FLUFFY BRUSH DISCS made of clumped
 # tufts + the gold support assembly (flat-faced gold hub cylinder with boss + ring groove, larger bevelled lavender disc,
@@ -127,7 +127,7 @@ EDG = np.array(P_["edges"], float)        # band edges along the axis from the h
 EDG = np.array(json.loads(os.environ.get("RV3_EDGES", json.dumps([EDG[0], EDG[0] + 0.19, EDG[0] + 0.40, EDG[0] + 0.70, EDG[0] + 1.03, EDG[5]]))), float)   # b9: face pink .19 / pink .21 / cyan .30 / white .33 / far pink .36 m (approved centre line: cyan t ~.69-1.03, b9/band_probe.py)   # b8: near white .08 / cyan .50 / far white .125 m (b7 .046 / .596 / .063)
 RK = np.array(P_["R"], float) * np.array(json.loads(os.environ.get("RV3_BSCALE", "[1.0, 1.10, 0.98, 1.18, 0.94]")), float)
 MM, MF = P_["m"], P_["mf"]
-MM = float(os.environ.get("RV3_MM", "0.86"))   # b10: tip radius at band edges = 86 % -> locks ~28 % shorter at the edges (roots straight)   # b9: a little more notch = distinct rounded disc rings   # b8: shallower notches between the band discs (b7 fit .862) = fuller rounded cylinder
+MM = float(os.environ.get("RV3_MM", "0.80"))   # b10 r2: deeper soft groove (r1 .86 invisible from the camera)   # b10: tip radius at band edges = 86 % -> locks ~28 % shorter at the edges (roots straight)   # b9: a little more notch = distinct rounded disc rings   # b8: shallower notches between the band discs (b7 fit .862) = fuller rounded cylinder
 TB = LH + DD                               # brush end-face plane (fan roots, just behind the disc)
 E1 = nrm(np.cross(UP, A))
 E2 = nrm(np.cross(A, E1))
@@ -190,9 +190,9 @@ def _c(*v):
 # reproduces both). b8: the palette below = the wanted SCREEN colours (approved medians), baked light applied in screen space, then
 # enc() inverts the Unity chain (pow 2.2 x _Gain VC_GAIN -> URP post) per vertex and writes the sRGB-encoded number the FBX must
 # hold; attribute "PV" = predicted Unity screen colour (linear) for the Blender preview only (removed before the export).
-_PK = {"root": _c(208, 86, 152), "mid": _c(244, 124, 190), "tip": _c(250, 182, 222), "under": _c(220, 98, 166)}   # b10 deeper root, pale tip   # b9 (approved 243,129,195)   # b8 final (b8a tips read pale on the face)
+_PK = {"root": _c(208, 86, 152), "mid": _c(244, 124, 190), "tip": _c(250, 176, 218), "under": _c(220, 98, 166)}   # b10 deeper root, pale tip   # b9 (approved 243,129,195)   # b8 final (b8a tips read pale on the face)
 _WH = {"root": _c(232, 204, 236), "mid": _c(250, 224, 246), "tip": _c(252, 234, 250), "under": _c(238, 212, 240)}   # b10 creamy (approved 249,223,248)   # b9 creamy (approved 249,223,248)
-_CY = {"root": _c(58, 146, 200), "mid": _c(92, 182, 228), "tip": _c(170, 222, 244), "under": _c(72, 160, 212)}   # b10 pale tip   # b9 (approved 115,191,227 S .49)   # b8 final (b8a cyan median 137,190,225 = too pale)
+_CY = {"root": _c(58, 146, 200), "mid": _c(88, 180, 228), "tip": _c(142, 210, 242), "under": _c(72, 160, 212)}   # b10 r2 (r1 sat .39)   # b10 pale tip   # b9 (approved 115,191,227 S .49)   # b8 final (b8a cyan median 137,190,225 = too pale)
 BCOL = [_PK, _PK, _CY, _WH, _PK]
 VC_GAIN = float(os.environ.get("RV3_GAIN", "1.8"))   # b9: whites cap 243 at 1.8 (236 at 1.5, b9/gain_cap.py)      # Unity VRM_RollerV3Fibre _Gain for b8 (Neutral tonemap caps 1.0 at 217/255)
 POST = dict(exposure=-0.15, contrast=22.0, saturation=12.0)   # cfg['post'] it155
@@ -525,16 +525,16 @@ LWF = float(os.environ.get("RV3_LWF", "0.0115"))          # near-face lock radiu
 FFLAT = float(os.environ.get("RV3_FFLAT", "1.0"))
 CURL = tuple(json.loads(os.environ.get("RV3_CURL", "[0.035, 0.10]")))   # tip curl offset / lock length
 PNB = float(os.environ.get("RV3_PNB", "1.0"))           # proxy-normal weight (rest = the lock's own ring normal)
-VJ = float(os.environ.get("RV3_VJ", "0.07"))
+VJ = float(os.environ.get("RV3_VJ", "0.05"))
 CLUMP = (3, 5)                                           # b7 bristles per clump
 CL_R = float(os.environ.get("RV3_CLR", "0.016"))
 DOME = float(os.environ.get("RV3_DOME", "0.14"))   # b9: clump centre bristles longest -> rounded tuft heads         # clump root spread (m)
 CL_TILT = math.radians(float(os.environ.get("RV3_CLT", "11.0")))                              # +- tilt per bristle
 RING_MIX = float(os.environ.get("RV3_RMIX", "0.50"))     # widest-ring colour = root -> body mix
 TIP_MIX = float(os.environ.get("RV3_TMIX", "0.75"))      # tip vertex = body -> tip mix (b7b: the dense outer layer = tips read pastel)
-CLV = (0.92, 1.06)                                       # per-clump value (coherent clumps)             # per-lock value spread (+-)
+CLV = (0.95, 1.04)   # b10 r2: calmer per-clump value (softer)                                       # per-clump value (coherent clumps)             # per-lock value spread (+-)
 EDGE_SPL = float(os.environ.get("RV3_ESPL", "0.30"))     # tilt of pink / cyan locks toward a white ring (b5 0.16)
-STRK = float(os.environ.get("RV3_STRK", "0.03"))   # b9: +- value streak per ring vertex
+STRK = float(os.environ.get("RV3_STRK", "0.0"))   # b9: +- value streak per ring vertex
 UVS = 0.25                                               # coherent UV scale (BWK/Soft noise x40 -> ~10 cm cells)
 NV_LOCK = 2 + len(LS) * LK
 
@@ -677,7 +677,7 @@ for bi in range(5):
     tang = -np.sin(ang)[:, None] * E1[None] + np.cos(ang)[:, None] * E2[None]
     rb_prof, _ = profile(tr)
     _xr = np.clip((tr - 0.5 * (EDG[bi] + EDG[bi + 1])) / (0.5 * (EDG[bi + 1] - EDG[bi])), -1, 1)
-    rho_r = RC * RK[bi] * (1 - 0.04 * _xr ** 2)   # b10: roots on a near-straight core, tips follow the convex band arc
+    rho_r = RC * RK[bi] * (1 - 0.10 * _xr ** 2)   # b10 r2: roots dip a little too -> edge locks ~1/3 shorter   # b10: roots on a near-straight core, tips follow the convex band arc
     cen = 0.5 * (EDG[bi] + EDG[bi + 1]); half = 0.5 * (EDG[bi + 1] - EDG[bi])
     xc = np.clip((tr - cen) / half, -1, 1)
     spl = 0.22 if isW else 0.60   # b10: edge locks lean out = rounded disc rim
@@ -809,6 +809,9 @@ for _k in ("Body", "Face", "Far"):
 print("CHECK b8 clearance cut", json.dumps(CUT_LOG), "POM_PT", [round(float(x), 3) for x in POM_PT])
 
 LOCK_PTS = []
+CLAMP_LOG = {}
+# b10 r2: b9 FBX max fibre radius per 0.1 m of t from 0.2 (b9_info.json clearance_vs_integrated, same cl_stats)
+_B9_MAXR = [0.448, 0.448, 0.464, 0.527, 0.528, 0.552, 0.554, 0.565, 0.584, 0.566, 0.567, 0.626, 0.637, 0.637, 0.576, 0.445]
 # ring colour = mix root -> mid -> tip per ring (root point = root, tip point = tip)
 SMID = 0.80                                                      # root -> mid below SMID, mid -> tip above
 
@@ -850,6 +853,13 @@ def build_locks(name, d, noroot=False):
             NV[:, 1 + j * LK + k] = nrm_rows(PNB * pn + (1 - PNB) * rn)
             VC[:, 1 + j * LK + k] = np.clip(rc * (1 + STRK * np.cos(2 * math.pi * k / LK + ph_s))[:, None], 0, 1)   # b9: fibre streaks
     V[:, -1] = tip + q * cu[:, None]
+    # b10 r2: every lock vertex radius <= the b9 max radius per 0.1 m of t (min over t +- 3 cm) - 4 mm (spin-symmetric clamp)
+    _rel = V - H[None, None]; _t = _rel @ A; _rv = _rel - A[None, None] * _t[..., None]; _r = np.linalg.norm(_rv, axis=-1)
+    _cb = lambda x: np.array(_B9_MAXR)[np.clip(np.floor((x - 0.2) / 0.1).astype(int), 0, len(_B9_MAXR) - 1)]
+    _lim = np.minimum(np.minimum(_cb(_t - 0.03), _cb(_t)), _cb(_t + 0.03)) - 0.004
+    _f = np.minimum(1.0, _lim / np.maximum(_r, 1e-6))
+    CLAMP_LOG[name] = int((_f < 0.999).any(axis=1).sum())
+    V = H[None, None] + A[None, None] * _t[..., None] + _rv * _f[..., None]
     NV[:, -1] = pn if PNB >= 1.0 else nrm_rows(0.6 * pn + 0.4 * dirv)
     VC[:, -1] = cm + (ct - cm) * TIP_MIX
     _bk = bake_light(VC.reshape(-1, 3), NV.reshape(-1, 3))
@@ -943,7 +953,7 @@ _m = (_ax > t_lo[0] + 0.01) & (_ax < EDG[5] - 0.01)
 _ratio = _rr[_m] / profile(_ax[_m])[0]
 ENV_CHECK = {"max": round(float(_ratio.max()), 4), "p999": round(float(np.quantile(_ratio, 0.999)), 4),
              "p99": round(float(np.quantile(_ratio, 0.99)), 4)}
-print("CHECK envelope ratio (lock verts / band profile)", ENV_CHECK)
+print("CHECK envelope ratio (lock verts / band profile)", ENV_CHECK, "b9-radius clamp locks", CLAMP_LOG)
 
 
 # ------------------------------------------------------------------ finish solids, hierarchy

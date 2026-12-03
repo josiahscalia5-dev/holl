@@ -458,8 +458,20 @@ namespace BubbleWash.Tests
             var exPerObj = new System.Collections.Generic.Dictionary<string, float>(); string exWhere = "-";
             var track = new System.Text.StringBuilder("s,grounded,height,minx,miny,minz,maxx,maxy,maxz\n");
             float realStart = Time.realtimeSinceStartup;
-            while (runner.Distance < end && !gm.Celebrating && frames < 30 * 30)
+            // C2a (Unity helper of lead d5723901, 2026-12-02): OPTIONAL BWK_PLAY_AFTER_FINISH_FRAMES (default 0 = the old loop exactly) keeps
+            // recording that many frames after gm.Celebrating turns true (finish + end portal + celebration pose; stills continue too).
+            int afterFinish = Mathf.Max(0, (int)EnvF("BWK_PLAY_AFTER_FINISH_FRAMES", 0f));
+            int celebFrames = 0; bool celebPoseSeen = false; float celebStartS = -1f; int celebStartFrame = -1;
+            while (afterFinish > 0
+                ? ((gm.Celebrating ? celebFrames < afterFinish : runner.Distance < end) && frames < 30 * 30 + afterFinish)
+                : (runner.Distance < end && !gm.Celebrating && frames < 30 * 30))
             {
+                if (afterFinish > 0 && gm.Celebrating)
+                {
+                    if (celebFrames == 0) { celebStartS = runner.Distance; celebStartFrame = frames; }
+                    celebFrames++;
+                    if (runner.InCelebrationPose) celebPoseSeen = true;
+                }
                 if (jumpIdx < jumpAt.Count && runner.Distance >= jumpAt[jumpIdx]) { if (runner.Grounded) runner.Jump(); jumpIdx++; }
                 yield return null;
                 if (!runner.Grounded) maxJumpH = Mathf.Max(maxJumpH, runner.Height);
@@ -566,7 +578,14 @@ namespace BubbleWash.Tests
                 $"clearExactPerObject={perTxt}\n" + $"clearExactWhere={exWhere}\n");
             runner.Jumped -= onJumpC; runner.Landed -= onLandC;
             File.WriteAllText(Path.Combine(OutDir, name + "_mascot_track.csv"), track.ToString());
-            Assert.Greater(runner.Distance, start + (end - start) * 0.8f, "mascot did not travel the segment");
+            if (afterFinish > 0)
+            {
+                File.AppendAllText(Path.Combine(OutDir, name + "_summary.txt"), string.Format(inv,
+                    "afterFinishFrames={0}\ncelebrationFrames={1}\ncelebrationStartS={2:F1}\ncelebrationStartFrame={3}\ncelebrationPoseReached={4}\nfinishedAtEnd={5}\nfinalS={6:F1}\n",
+                    afterFinish, celebFrames, celebStartS, celebStartFrame, celebPoseSeen || runner.InCelebrationPose, gm.Celebrating, runner.Distance));
+            }
+            if (afterFinish > 0 && gm.Celebrating) Assert.IsTrue(celebFrames > 0, "celebration frames were not recorded");
+            else Assert.Greater(runner.Distance, start + (end - start) * 0.8f, "mascot did not travel the segment");
             Assert.AreEqual(0, rearViolations, "camera was not behind the mascot during gameplay");
             if (jumpAt.Count > 0) Assert.GreaterOrEqual(jumps, 1, "requested jumps (BWK_PLAY_JUMPS) never happened");
         }
