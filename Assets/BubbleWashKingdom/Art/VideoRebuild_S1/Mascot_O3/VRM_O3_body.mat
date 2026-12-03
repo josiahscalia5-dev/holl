@@ -32,12 +32,12 @@ Material:
     - _AO: 0.3
     - _ClumpDensity: 0.45
     - _ClumpL: 0.06
-    - _ClumpTone: 0.15
+    - _ClumpTone: 0.3
     - _ClumpW: 0.03
     - _CombLen: 0.012
     - _EdgeSoft: 0.4
     - _FlowLean: 0.5
-    - _FormDark: 0.5
+    - _FormDark: 0.72
     - _FurLength: 0.035
     - _Glow: 0.08
     - _Gravity: 0.012
@@ -52,13 +52,13 @@ Material:
     - _SilhouetteFade: 0.45
     - _StaticMode: 0
     - _StrandAniso: 0.5
-    - _StrandContrast: 0.3
+    - _StrandContrast: 0.5
     - _StrandSize: 0.0024
     - _Swirl: 0.25
     - _SwirlFreq: 1.6
     - _Thinning: 0.75
     - _TipLight: 0.35
-    - _UnderDark: 0.5
+    - _UnderDark: 0.65
     - _Underfur: 0.7
     - _UseVertexTint: 1
     - _Wrap: 0.6
