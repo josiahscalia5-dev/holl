@@ -5,7 +5,21 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
-- OWNER 2026-12-03 ~10:00 (NEWEST, every account; CRITICAL SCOPE CORRECTION = THE APPROVED OPENING SCREEN ONLY; verbatim
+- OWNER 2026-12-03 ~12:00 (NEWEST, every account; OPENING SCREEN ONLY = 8 NUMBERED FIXES from his two annotated comparisons; verbatim
+  Captures/agents/_shared/OWNER_BRIEF_1200_opening_8_numbered_fixes.txt, images Captures/owner_uploads_1203/annotated_1200/; keeps 10:00):
+  1 pink washing machine (rounded toy housing, polished gold trim, crisp bright cyan shirt outline in its dark display, yellow + blue buttons)
+  2 roller (extremely dense soft radial fibres in distinct pink / cyan / white bands; decide geometry vs groom -> Unity fur cards vs material,
+  no arbitrary variation) 3 gold portal (thick rounded glossy rim, modelled bevels + PBR gold, warm bulbs, tunnel depth with glowing rings;
+  never bloom-only) 4 the visible neon stars (crisp outlines, saturated cyan + yellow, soft glow, his positions; add none) 5 purple gem
+  (custom sharply faceted crystal mesh + glossy material, his facets / scale / orientation / placement; brighter != fixed) 6 glossy rounded
+  candy-pink rails (cross-section, roughness, highlights; water + arrows stay readable) 7 foam = irregular overlapping soft clusters (not a row
+  of spheres) + transparent iridescent bubbles at his positions / sizes 8 mascot (round plush ball, soft irregular fur, hat fit, light pom ON
+  top, short furry arm, tail puff + jet, visible foot, organic branching splash; real mesh / fur / hat changes, say so if a technique cannot).
+  Read-only assessment of the real compare-camera assets FIRST, smallest effective method per item, no competing speculative agents, protect
+  it221 + it228 + a NEW working checkpoint, no camera / crop / scale change, opening Play Mode only. Report: approved | Unity SBS with NUMBERED
+  ARROWS on the remaining mismatches + mascot close-up (body, fur, hat, pom, arm, tail, foot, splash) + improved / still wrong / worse +
+  checkpoint path + real Play Mode opening clip. NEVER beyond the very beginning of the game until he says so.
+- OWNER 2026-12-03 ~10:00 (every account; CRITICAL SCOPE CORRECTION = THE APPROVED OPENING SCREEN ONLY; verbatim
   Captures/agents/_shared/OWNER_BRIEF_1000_opening_only_critical.txt; the re-sent original Captures/owner_uploads_1203/opening_only_1003/
   APPROVED_opening_owner_upload_1003.png = the same picture as Reference/approved_opening_screen_1536.png, sharper): work ONLY on what the approved
   opening image shows (mascot, splash, water + arrows, pink rails, gold portal + the VISIBLE tunnel entrance, roller, pink machinery + shirt icon,
