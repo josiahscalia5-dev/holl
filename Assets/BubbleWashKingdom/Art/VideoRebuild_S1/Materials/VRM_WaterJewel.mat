@@ -59,12 +59,12 @@ Material:
     - _Reflect: 0
     - _Ripple: 0.6
     - _SparkleAmount: 2.5
-    - _SparkleDensity: 0.08
+    - _SparkleDensity: 0.15
     - _SparkleFar: 14
     - _SparkleFreq: 9
     - _SparkleSize: 3.2
     - _Squiggle: 0.012
-    - _StreakAll: 0.3
+    - _StreakAll: 0.45
     - _StreakAmount: 1.7
     - _StreakBreak: 1
     - _StreakBreakFreq: 2
