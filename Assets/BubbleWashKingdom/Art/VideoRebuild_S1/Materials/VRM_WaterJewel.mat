@@ -34,7 +34,7 @@ Material:
     - _BreakHi: 0.52
     - _BreakLo: 0.3
     - _CausticAlong: 1
-    - _CausticAmount: 0.6
+    - _CausticAmount: 0.35
     - _CausticPower: 20
     - _CausticScale: 7
     - _Contrast: 0.5
@@ -66,7 +66,7 @@ Material:
     - _Squiggle: 0.012
     - _StreakAll: 0.7
     - _StreakAmount: 2.2
-    - _SwAmount: 0.55
+    - _SwAmount: 0.4
     - _SwFar: 0.4
     - _SwFreq: 3.4
     - _SwGain: 0.9
