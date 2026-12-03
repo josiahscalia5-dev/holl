@@ -1,4 +1,4 @@
-# b10 r7 (cyan scale back to 0.98 = b9: 1.04 and 1.00 both cut the pom-line distance to .450 < b9 .454) + b10 r5 + b10 r4 + b10 r3 + b10 r2 + b10 soft (agent blender:roller-b10, owner 21:40 PART 4): rounded tufted disc bands (convex lock length per band, soft groove),
+# b10 r9 (lighter undercoat: r8 groove gaps showed hard magenta undercoat splotches) + b10 r8 (ESPL .10 + RMIX .70: r7 showed dark-root magenta specks through the white band and at the face edge) + b10 r7 (cyan scale back to 0.98 = b9: 1.04 and 1.00 both cut the pom-line distance to .450 < b9 .454) + b10 r5 + b10 r4 + b10 r3 + b10 r2 + b10 soft (agent blender:roller-b10, owner 21:40 PART 4): rounded tufted disc bands (convex lock length per band, soft groove),
 # thinner bent jittered locks with pale tips, creamy whites, groove shading; same 10 objects / pivot / axis / materials as b9.
 # VR_S1 opening screen - ROLLER V3: the giant fluffy striped washing roller as STACKED FLUFFY BRUSH DISCS made of clumped
 # tufts + the gold support assembly (flat-faced gold hub cylinder with boss + ring groove, larger bevelled lavender disc,
@@ -190,9 +190,9 @@ def _c(*v):
 # reproduces both). b8: the palette below = the wanted SCREEN colours (approved medians), baked light applied in screen space, then
 # enc() inverts the Unity chain (pow 2.2 x _Gain VC_GAIN -> URP post) per vertex and writes the sRGB-encoded number the FBX must
 # hold; attribute "PV" = predicted Unity screen colour (linear) for the Blender preview only (removed before the export).
-_PK = {"root": _c(208, 86, 152), "mid": _c(244, 124, 190), "tip": _c(250, 176, 218), "under": _c(220, 98, 166)}   # b10 deeper root, pale tip   # b9 (approved 243,129,195)   # b8 final (b8a tips read pale on the face)
-_WH = {"root": _c(232, 204, 236), "mid": _c(250, 224, 246), "tip": _c(252, 234, 250), "under": _c(238, 212, 240)}   # b10 creamy (approved 249,223,248)   # b9 creamy (approved 249,223,248)
-_CY = {"root": _c(58, 146, 200), "mid": _c(88, 180, 228), "tip": _c(142, 210, 242), "under": _c(72, 160, 212)}   # b10 r2 (r1 sat .39)   # b10 pale tip   # b9 (approved 115,191,227 S .49)   # b8 final (b8a cyan median 137,190,225 = too pale)
+_PK = {"root": _c(208, 86, 152), "mid": _c(244, 124, 190), "tip": _c(250, 176, 218), "under": _c(234, 116, 182)}   # b10 deeper root, pale tip   # b9 (approved 243,129,195)   # b8 final (b8a tips read pale on the face)
+_WH = {"root": _c(232, 204, 236), "mid": _c(250, 224, 246), "tip": _c(252, 234, 250), "under": _c(244, 220, 244)}   # b10 creamy (approved 249,223,248)   # b9 creamy (approved 249,223,248)
+_CY = {"root": _c(58, 146, 200), "mid": _c(88, 180, 228), "tip": _c(142, 210, 242), "under": _c(84, 172, 222)}   # b10 r2 (r1 sat .39)   # b10 pale tip   # b9 (approved 115,191,227 S .49)   # b8 final (b8a cyan median 137,190,225 = too pale)
 BCOL = [_PK, _PK, _CY, _WH, _PK]
 VC_GAIN = float(os.environ.get("RV3_GAIN", "1.8"))   # b9: whites cap 243 at 1.8 (236 at 1.5, b9/gain_cap.py)      # Unity VRM_RollerV3Fibre _Gain for b8 (Neutral tonemap caps 1.0 at 217/255)
 POST = dict(exposure=-0.15, contrast=22.0, saturation=12.0)   # cfg['post'] it155
@@ -530,10 +530,10 @@ CLUMP = (3, 5)                                           # b7 bristles per clump
 CL_R = float(os.environ.get("RV3_CLR", "0.016"))
 DOME = float(os.environ.get("RV3_DOME", "0.14"))   # b9: clump centre bristles longest -> rounded tuft heads         # clump root spread (m)
 CL_TILT = math.radians(float(os.environ.get("RV3_CLT", "11.0")))                              # +- tilt per bristle
-RING_MIX = float(os.environ.get("RV3_RMIX", "0.50"))     # widest-ring colour = root -> body mix
+RING_MIX = float(os.environ.get("RV3_RMIX", "0.70"))     # widest-ring colour = root -> body mix
 TIP_MIX = float(os.environ.get("RV3_TMIX", "0.75"))      # tip vertex = body -> tip mix (b7b: the dense outer layer = tips read pastel)
 CLV = (0.95, 1.04)   # b10 r2: calmer per-clump value (softer)                                       # per-clump value (coherent clumps)             # per-lock value spread (+-)
-EDGE_SPL = float(os.environ.get("RV3_ESPL", "0.30"))     # tilt of pink / cyan locks toward a white ring (b5 0.16)
+EDGE_SPL = float(os.environ.get("RV3_ESPL", "0.10"))     # tilt of pink / cyan locks toward a white ring (b5 0.16)
 STRK = float(os.environ.get("RV3_STRK", "0.0"))   # b9: +- value streak per ring vertex
 UVS = 0.25                                               # coherent UV scale (BWK/Soft noise x40 -> ~10 cm cells)
 NV_LOCK = 2 + len(LS) * LK
@@ -1449,5 +1449,4 @@ print("CHECK clearance b10 vs b9 / b8 / b6", json.dumps(cmp_))
 info["clearance_vs_integrated"] = cmp_
 info["clearance_cut"] = CUT_LOG
 info["vc_gain_unity"] = VC_GAIN
-json.dump(info, open(CAP + "/%s_info.json" % TAG, "w"), indent=1)
-print("DONE", round(time.time() - T0, 1), "s")
+json.dump(info, open(CAP + 
