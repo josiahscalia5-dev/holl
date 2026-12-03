@@ -49,7 +49,7 @@ Material:
     - _ReflectBoost: 0
     - _RimPower: 2.5
     - _RimStrength: 0.1
-    - _Saturation: 1
+    - _Saturation: 1.4
     - _Smoothness: 0.12
     - _SpecPower: 40
     - _SpecStrength: 0
