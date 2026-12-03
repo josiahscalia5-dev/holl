@@ -1,4 +1,4 @@
-# b10 r2 + b10 soft (agent blender:roller-b10, owner 21:40 PART 4): rounded tufted disc bands (convex lock length per band, soft groove),
+# b10 r3 + b10 r2 + b10 soft (agent blender:roller-b10, owner 21:40 PART 4): rounded tufted disc bands (convex lock length per band, soft groove),
 # thinner bent jittered locks with pale tips, creamy whites, groove shading; same 10 objects / pivot / axis / materials as b9.
 # VR_S1 opening screen - ROLLER V3: the giant fluffy striped washing roller as STACKED FLUFFY BRUSH DISCS made of clumped
 # tufts + the gold support assembly (flat-faced gold hub cylinder with boss + ring groove, larger bevelled lavender disc,
@@ -693,7 +693,7 @@ for bi in range(5):
     if bi == 4:
         tilt = np.where(xc > 0, 0.55 * xc ** 2 + nrng.normal(0, 0.03, n), tilt)        # far end rounds off
     Dd = nrm_rows(radial + A[None] * tilt[:, None] + tang * nrng.normal(0, 0.07, n)[:, None])   # b10 per-lock direction jitter
-    r_tip = profile(np.clip(tr + tilt * 0.10, EDG[0], EDG[5] - 1e-4))[0] * TIPS   # b9: length variation = clump dome (lock_params lenf)
+    r_tip = profile(np.clip(tr + tilt * 0.10, EDG[bi] + 1e-4, EDG[bi + 1] - 1e-4))[0] * TIPS   # b10 r3: sampled inside its OWN band (groove stays open)   # b9: length variation = clump dome (lock_params lenf)
     Lt = (r_tip - rho_r) / np.maximum(np.sqrt(np.maximum(1 - (Dd @ A) ** 2, 0.3)), 0.55)
     Pr = H[None] + A[None] * tr[:, None] + radial * rho_r[:, None]
     qd = tang * nrng.choice([-1.0, 1.0], n)[:, None] + A[None] * nrng.normal(0, 0.25 if not isW else 0.0, n)[:, None]
@@ -708,7 +708,7 @@ for bi in range(5):
     band_t = np.full(n, bi)
     cr, cm, ct = lock_colours(band_t)
     cr, cm, ct = clump_shade(_ci, cr, cm, ct)
-    ao = 1 - (0.10 if isW else 0.16) * np.abs(xc) ** 3          # b10: soft groove shadow between neighbouring discs
+    ao = 1 - (0.12 if isW else 0.22) * np.abs(xc) ** 2.5          # b10: soft groove shadow between neighbouring discs
     if bi == 0:
         ao = np.where(xc < 0, 1.0, ao)
     if bi == 4:
@@ -810,6 +810,7 @@ print("CHECK b8 clearance cut", json.dumps(CUT_LOG), "POM_PT", [round(float(x), 
 
 LOCK_PTS = []
 CLAMP_LOG = {}
+Y_SWEPT_MIN = float(os.environ.get("RV3_YMIN", "0.964"))   # b10 r3
 # b10 r2: b9 FBX max fibre radius per 0.1 m of t from 0.2 (b9_info.json clearance_vs_integrated, same cl_stats)
 _B9_MAXR = [0.448, 0.448, 0.464, 0.527, 0.528, 0.552, 0.554, 0.565, 0.584, 0.566, 0.567, 0.626, 0.637, 0.637, 0.576, 0.445]
 # ring colour = mix root -> mid -> tip per ring (root point = root, tip point = tip)
@@ -857,6 +858,7 @@ def build_locks(name, d, noroot=False):
     _rel = V - H[None, None]; _t = _rel @ A; _rv = _rel - A[None, None] * _t[..., None]; _r = np.linalg.norm(_rv, axis=-1)
     _cb = lambda x: np.array(_B9_MAXR)[np.clip(np.floor((x - 0.2) / 0.1).astype(int), 0, len(_B9_MAXR) - 1)]
     _lim = np.minimum(np.minimum(_cb(_t - 0.03), _cb(_t)), _cb(_t + 0.03)) - 0.004
+    _lim = np.minimum(_lim, (H[1] + _t * A[1] - Y_SWEPT_MIN) / math.sqrt(1 - A[1] ** 2))   # b10 r3: swept lowest point at any spin phase
     _f = np.minimum(1.0, _lim / np.maximum(_r, 1e-6))
     CLAMP_LOG[name] = int((_f < 0.999).any(axis=1).sum())
     V = H[None, None] + A[None, None] * _t[..., None] + _rv * _f[..., None]
