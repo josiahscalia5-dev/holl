@@ -1449,4 +1449,5 @@ print("CHECK clearance b10 vs b9 / b8 / b6", json.dumps(cmp_))
 info["clearance_vs_integrated"] = cmp_
 info["clearance_cut"] = CUT_LOG
 info["vc_gain_unity"] = VC_GAIN
-json.dump(info, open(CAP + 
+json.dump(info, open(CAP + "/%s_info.json" % TAG, "w"), indent=1)
+print("DONE", round(time.time() - T0, 1), "s")
