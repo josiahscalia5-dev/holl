@@ -24,17 +24,17 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _MainTex:
-        m_Texture: {fileID: 2800000, guid: 5d29119b72f01924fbe8e28ab026ca2f, type: 3}
+        m_Texture: {fileID: 2800000, guid: ced3f13fea8b7924a9aa5730e79cd3c8, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _Ambient: 0.55
-    - _Cutoff: 0.4
-    - _Gain: 0.85
-    - _RootDark: 0.5
-    - _Sat: 1.1
-    - _TipLight: 0.15
+    - _Ambient: 0.8
+    - _Cutoff: 0.35
+    - _Gain: 1.6
+    - _RootDark: 0.3
+    - _Sat: 1
+    - _TipLight: 0.35
     - _VCSRGB: 1
     - _Wrap: 0.6
     m_Colors:

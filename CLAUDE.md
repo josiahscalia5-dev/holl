@@ -5,7 +5,17 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
-- OWNER 2026-12-03 ~13:38 (NEWEST, every account; STRICT OPENING RECONSTRUCTION + MESHY; verbatim
+- OWNER 2026-12-03 ~14:15 (NEWEST, every account; MESHY MASCOT SERIES; verbatim Captures/agents/_shared/OWNER_BRIEF_1415_meshy_mascot_series.txt;
+  14:05 Captures/agents/_shared/OWNER_1405_meshy_credits_ok.txt): use up to his whole Meshy GENERAL balance (~3,002) on a CONTROLLED, judged
+  series for the opening mascot ONLY - meshy-7.1 Ultra 2k / 4k geometry + meshy-7 4K / 8K textures, T2.5 + N1 for clean playable topology,
+  multi-image ONLY from genuine original-video views (never fictional angles as footage), separate editable body / hat / pom / limb parts,
+  auto-split / remesh / retexture as useful; NO purchases, top-ups, upgrades or payment-method charges; Agent Credits only if verified usable
+  (the API balance excludes them). Fix the structure (no invented face / extra limbs; rear-left view, round body + underside, small arm, tail
+  puff, foot, ribbed knit hat with curved crown + thick cuff + pale stripe, large airy violet pom); fur = a Unity-compatible fur solution on the
+  Meshy body (never smooth plastic, scale patterns, long strands or painted fur). Measure at the locked opening camera; never replace the mascot
+  before it is visibly closer in the real Unity opening; optimized game mesh; save GLB / FBX / textures; show approved vs new from the identical
+  opening camera + close-ups (body, hat, fur, pom, arm, tail, foot); save assets + checkpoint before going further. Mascot at the very beginning ONLY.
+- OWNER 2026-12-03 ~13:38 (every account; STRICT OPENING RECONSTRUCTION + MESHY; verbatim
   Captures/agents/_shared/OWNER_BRIEF_1338_meshy_strict_opening.txt, his sheets Captures/owner_uploads_1203/meshy_brief_1338/zip/ = NINE
   numbered details 1 machine / cyan shirt 2 brush 3 gold portal 4 stars / tunnel 5 mascot / hat / plush 6 splash 7 gems / coins 8 rails / water
   9 foam / bubbles + mascot sheet items 1 pom high + airy 2 curved taller crown (no slouchy cuff) 3 short soft individual fibres 4 arm stub not
