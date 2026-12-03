@@ -101,8 +101,8 @@ Material:
     - _Warp: 0.5
     - _Wave: 0.008
     m_Colors:
-    - _BodyColor: {r: 0.2, g: 0.62, b: 0.95, a: 1}
-    - _DeepColor: {r: 0.1, g: 0.48, b: 0.93, a: 1}
+    - _BodyColor: {r: 0.28, g: 0.66, b: 0.95, a: 1}
+    - _DeepColor: {r: 0.18, g: 0.53, b: 0.93, a: 1}
     - _EdgeColor: {r: 0.23529412, g: 0.4117647, b: 0.93333334, a: 1}
     - _EdgeColor2: {r: 0.627451, g: 0.4117647, b: 0.9607843, a: 1}
     - _FarColor: {r: 0.16, g: 0.66, b: 0.97, a: 1}
