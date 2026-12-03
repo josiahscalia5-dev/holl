@@ -37,7 +37,7 @@ Shader "BWK/VRFibreCard"
             o.uv = TRANSFORM_TEX(i.uv, _MainTex);
             o.uv1 = i.uv1;
             half3 c = i.c.rgb;
-            c = lerp(c, SRGBToLinear(c), _VCSRGB);
+            c = lerp(c, pow(max(c, 0), 2.2), _VCSRGB);
             o.c = half4(c, 1);
             o.nv = mul((float3x3)UNITY_MATRIX_V, TransformObjectToWorldNormal(i.n));
             o.fog = ComputeFogFactor(o.pos.z);
