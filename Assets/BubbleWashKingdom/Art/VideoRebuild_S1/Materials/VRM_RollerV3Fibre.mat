@@ -32,7 +32,7 @@ Material:
     - _Cull: 0
     - _DstBlend: 0
     - _FormShade: 0
-    - _Gain: 1.5
+    - _Gain: 1.8
     - _GlintAmount: 0.5
     - _Glow: 0.06
     - _HotBoost: 0.6

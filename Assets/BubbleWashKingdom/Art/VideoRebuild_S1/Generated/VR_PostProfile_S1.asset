@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!114 &-8260646037366393984
+--- !u!114 &-7588809661398811069
 MonoBehaviour:
   m_ObjectHideFlags: 3
   m_CorrespondingSourceObject: {fileID: 0}
@@ -50,7 +50,7 @@ MonoBehaviour:
   dirtIntensity:
     m_OverrideState: 1
     m_Value: 0
---- !u!114 &-6404689434482323121
+--- !u!114 &-905658191360171772
 MonoBehaviour:
   m_ObjectHideFlags: 3
   m_CorrespondingSourceObject: {fileID: 0}
@@ -91,12 +91,12 @@ MonoBehaviour:
   m_Name: VR_PostProfile_S1
   m_EditorClassIdentifier: Unity.RenderPipelines.Core.Runtime::UnityEngine.Rendering.VolumeProfile
   components:
-  - {fileID: -8260646037366393984}
-  - {fileID: 5417306556146904671}
-  - {fileID: 2244156326578398520}
-  - {fileID: -6404689434482323121}
-  - {fileID: 4124124792928065310}
---- !u!114 &2244156326578398520
+  - {fileID: -7588809661398811069}
+  - {fileID: 8126749893330623369}
+  - {fileID: 2077888045761632080}
+  - {fileID: -905658191360171772}
+  - {fileID: 4103441285724396560}
+--- !u!114 &2077888045761632080
 MonoBehaviour:
   m_ObjectHideFlags: 3
   m_CorrespondingSourceObject: {fileID: 0}
@@ -124,7 +124,7 @@ MonoBehaviour:
   saturation:
     m_OverrideState: 1
     m_Value: 12
---- !u!114 &4124124792928065310
+--- !u!114 &4103441285724396560
 MonoBehaviour:
   m_ObjectHideFlags: 3
   m_CorrespondingSourceObject: {fileID: 0}
@@ -144,7 +144,7 @@ MonoBehaviour:
   contribution:
     m_OverrideState: 1
     m_Value: 0
---- !u!114 &5417306556146904671
+--- !u!114 &8126749893330623369
 MonoBehaviour:
   m_ObjectHideFlags: 3
   m_CorrespondingSourceObject: {fileID: 0}
