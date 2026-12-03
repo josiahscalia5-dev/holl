@@ -538,6 +538,10 @@ of one enormous magical washing machine. These instructions come only from the o
   autosave with verified pushes, no force-push / history rewrite, chat history and recovery notes LOCAL only.
 
 ## Current handoff (read first)
+- 2026-12-03 13:25 (session 59698bc5 = LEAD, stopped by the owner who switched to his other account): CONTINUE FROM
+  Captures/handoff/BWK_HANDOFF_1325_continue_here.md (copy in Downloads; paste text at its top). LIVE SAVED = it244 (mascot stage of the
+  12:00 8-fix order); scenery PASS A quick pass it250 (not saved) = the start of the scenery stage; then the NEW mascot hat / pom / arm / foot /
+  tail modelled from his picture (owner YES 13:23). Nothing running except the ONE autosave loop.
 - 2026-11-28 08:31 (session 20325f06 = LEAD, new account, opened in C:/Users/josia/thanksgiving): previous lead 33f9a5ce stopped at 08:23 (usage
   limit); wf_c8e12ec3-060 dead with it (impl A / B / C returned, nothing to resume); art07 saved in the protected test scene = best baseline. OWNER
   08:29 TUNNEL-ONLY SCOPE LOCK (rule above). Newest state block: top of Captures/handoff/NEXT_ACCOUNT_START.md (STATE 08:31).
