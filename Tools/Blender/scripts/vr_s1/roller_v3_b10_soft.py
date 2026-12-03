@@ -1,4 +1,4 @@
-# b10 r6 (cyan scale 1.00: 1.04 cut the pom-line distance to .450 < b9 .454) + b10 r5 + b10 r4 + b10 r3 + b10 r2 + b10 soft (agent blender:roller-b10, owner 21:40 PART 4): rounded tufted disc bands (convex lock length per band, soft groove),
+# b10 r7 (cyan scale back to 0.98 = b9: 1.04 and 1.00 both cut the pom-line distance to .450 < b9 .454) + b10 r5 + b10 r4 + b10 r3 + b10 r2 + b10 soft (agent blender:roller-b10, owner 21:40 PART 4): rounded tufted disc bands (convex lock length per band, soft groove),
 # thinner bent jittered locks with pale tips, creamy whites, groove shading; same 10 objects / pivot / axis / materials as b9.
 # VR_S1 opening screen - ROLLER V3: the giant fluffy striped washing roller as STACKED FLUFFY BRUSH DISCS made of clumped
 # tufts + the gold support assembly (flat-faced gold hub cylinder with boss + ring groove, larger bevelled lavender disc,
@@ -125,7 +125,7 @@ EDG = np.array(P_["edges"], float)        # band edges along the axis from the h
 # .545, bottom .471 .. .494 vs .453 .. .504) -> near pink -0.02, near white 0.070 -> 0.045 m, cyan +0.115 m, far white 0.083 -> 0.063 m
 # (b4 = fit + [0, 0, 0, .10, .08, 0]); whites less proud (1.17 / 1.16 -> 1.10 / 1.10), cyan a little fuller (1.03 -> 1.06)
 EDG = np.array(json.loads(os.environ.get("RV3_EDGES", json.dumps([EDG[0], EDG[0] + 0.19, EDG[0] + 0.40, EDG[0] + 0.70, EDG[0] + 1.03, EDG[5]]))), float)   # b9: face pink .19 / pink .21 / cyan .30 / white .33 / far pink .36 m (approved centre line: cyan t ~.69-1.03, b9/band_probe.py)   # b8: near white .08 / cyan .50 / far white .125 m (b7 .046 / .596 / .063)
-RK = np.array(P_["R"], float) * np.array(json.loads(os.environ.get("RV3_BSCALE", "[1.0, 1.10, 1.00, 1.18, 0.94]")), float)
+RK = np.array(P_["R"], float) * np.array(json.loads(os.environ.get("RV3_BSCALE", "[1.0, 1.10, 0.98, 1.18, 0.94]")), float)
 MM, MF = P_["m"], P_["mf"]
 MM = float(os.environ.get("RV3_MM", "0.80"))   # b10 r2: deeper soft groove (r1 .86 invisible from the camera)   # b10: tip radius at band edges = 86 % -> locks ~28 % shorter at the edges (roots straight)   # b9: a little more notch = distinct rounded disc rings   # b8: shallower notches between the band discs (b7 fit .862) = fuller rounded cylinder
 TB = LH + DD                               # brush end-face plane (fan roots, just behind the disc)

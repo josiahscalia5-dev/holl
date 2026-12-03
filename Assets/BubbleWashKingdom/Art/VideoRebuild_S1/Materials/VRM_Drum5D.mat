@@ -28,16 +28,16 @@ Material:
     - _Cull: 0
     - _Gain: 1
     - _GlowAdd: 0.5
-    - _GlowD0: 45
-    - _GlowD1: 90
-    - _GlowMul: 8
+    - _GlowD0: 60
+    - _GlowD1: 120
+    - _GlowMul: 5
     - _Pale: 0
     - _Reflect: 0.06
     - _RimPower: 3
     - _RimStrength: 0
     - _Saturation: 1
     - _SpecPower: 26
-    - _SpecStrength: 0.45
+    - _SpecStrength: 0.7
     - _VCSRGB: 0
     m_Colors:
     - _FillDir: {r: 0.6, g: 0.35, b: 0.7, a: 0}
