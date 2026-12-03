@@ -5,6 +5,19 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-12-03 ~16:10 (NEWEST, every account; ENTIRE OPENING = 12 NUMBERED AREAS; verbatim
+  Captures/agents/_shared/OWNER_BRIEF_1610_entire_opening_12_items.txt, his sheet Captures/owner_uploads_1203/annotated_1610/; keeps 15:56 + 14:15
+  + 13:38): the WHOLE approved opening image matters, NOT only the mascot - 1 mascot (body, hat, fur, foot, splash) 2 brush (fibre tufts, colour
+  bands, gold hub) 3 portal (ring profile, bulbs) 4 inner tunnel (neon rings, cobalt / violet glow, depth) 5 machine (gold sign frame, shirt glow,
+  buttons) 6 stars 7 foam (whipped white, not grey / rounded) 8 gems (facets, crystal highlights, positions) 9 pink rails (candy gloss, no pale
+  striping) 10 bubbles (iridescence, rims, size, overlap) 11 paw coins (position, raised paw, gold shading) 12 water + arrows (flow reflections,
+  saturation, arrow glow); plus towels, gold pipes, mounting hardware, splashes, foreground decorations. Per item check shape, proportions,
+  position, colour, texture, material, highlights, lighting response. An item WORSE than a protected earlier version is never kept: identify
+  the better asset / settings and preserve them. ORDER (15:56 + 16:10): finish the scenery stage -> save + PROTECT its verified checkpoint ->
+  complete numbered approved-vs-Unity comparison -> g03 mascot rebuild with the command-line Blender workflow (v5 mascot = fallback, compare at
+  the identical locked camera before replacing, O2 fur retuned) -> another FULL numbered opening comparison. Never interrupt the scenery
+  specialist, no second heavy application, no unnecessary installs / reconnections; Meshy / Blender / Unity / procedural / shaders as best
+  suited per object. Opening ONLY. Never call the opening finished because the mascot improved or Play Mode passed.
 - OWNER 2026-12-03 ~14:15 (NEWEST, every account; MESHY MASCOT SERIES; verbatim Captures/agents/_shared/OWNER_BRIEF_1415_meshy_mascot_series.txt;
   14:05 Captures/agents/_shared/OWNER_1405_meshy_credits_ok.txt): use up to his whole Meshy GENERAL balance (~3,002) on a CONTROLLED, judged
   series for the opening mascot ONLY - meshy-7.1 Ultra 2k / 4k geometry + meshy-7 4K / 8K textures, T2.5 + N1 for clean playable topology,
