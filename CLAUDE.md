@@ -5,7 +5,27 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
-- OWNER 2026-12-02 ~22:53 (NEWEST, every account; OPENING-SCREEN VISUAL ACCEPTANCE GATE; verbatim
+- OWNER 2026-12-03 ~06:05 (NEWEST, every account; FOUR CRITICAL VISUAL REFERENCES = strict 3D production references; verbatim
+  Captures/agents/_shared/OWNER_BRIEF_0605_four_critical_reference_pack.txt + his CLAUDIA_READ_FIRST (copy OWNER_0605_CLAUDIA_READ_FIRST_four_critical.md),
+  package Captures/owner_uploads_1203/four_critical_0605/ (slide-1..4 = approved crop | Unity it201 crop + checklists, crops/*_APPROVED / *_UNITY_it201.png);
+  keeps 22:53 + 21:40 + 20:57 + 18:09): four areas, each with a DECISION RECORD (GameObject / source file; observed mismatch; confirmed cause; minimum edit;
+  Blender or Unity; checkpoint; real render proof; gameplay clearance; ACCEPT / STILL DIFFERENT / BLOCKED): 1 MASCOT = the WHOLE character, MOST IMPORTANT
+  the overall BODY SHAPE + FUR, not only the hat (round plush orb leaning left, visible body size below the hat, longer soft directional fur instead of
+  velvet, knitted hat that wraps the head without dominating, airy round pom attached on top, tail puff, tiny feet, small furry arm, swimming pose, airy
+  broken splash - no opaque / glass sheets; no whole-character scaling to solve clearance) + 2 ROLLER (correct the EXISTING Blender fibre geometry: soft
+  feathery tapered tufts, pastel pink / pale cyan / creamy white bands, rounded full cylinder, gold mechanism + spin + mascot clearance kept) = ONE coupled
+  integration gate (hat / pom vs roller); then 3 GOLD DOOR + TUNNEL (thick rounded warm gold rim, bright warm bulbs, violet -> cobalt drum, dark vents,
+  glowing stars, receding gold rings, small intense far white core; real meshes / lights, never a flat backdrop; route + it186+ extension intact) and 4
+  FOREGROUND (turquoise water with fine directional shimmer - no white web in MOTION, luminous aqua chevrons, glossy hot-pink rails without the pale /
+  yellow strip, organic soft white foam (not grey spheres), pearly bubbles (not huge glass balls), broken frothy splash, faceted violet gems, embossed paw
+  coins last). Inspect mesh / Blender source / material / shader / light / animation first; smallest effective correction to the real editable 3D; no
+  flat images, no needless rebuilds, never duplicate an active specialist (mark OWNED). One Unity integrator + at most one isolated Blender builder;
+  small versioned checkpoints; a failed focused iteration = keep the isolated work, report cause + next action (no 7 more variants). After EACH batch:
+  approved reference | newest saved Unity | matched side-by-side + 50 % overlay | the reference crops as checklists | second 3D angle | real opening
+  Play Mode video | standard + full-route tests; per area APPROVED TARGET / LATEST SAVED UNITY / CORRECTED / STILL DIFFERS / ASSET PATHS / GAMEPLAY TEST /
+  STATUS; a Blender preview = PREVIEW ONLY until integrated in Unity. MATCHED only with visual evidence; HE approves; credits efficiently; goal = a
+  completed opening screen, not endless experimental versions.
+- OWNER 2026-12-02 ~22:53 (every account; OPENING-SCREEN VISUAL ACCEPTANCE GATE; verbatim
   Captures/agents/_shared/OWNER_BRIEF_2253_opening_screen_gate.txt; keeps 21:40 + 20:57 + 18:09): his approved original opening screen (re-sent 22:45,
   = Reference/approved_opening_screen_1536.png) stays one of the HIGHEST priorities and is a SEPARATE mandatory quality gate - a passing full-route
   gameplay test never means the opening is matched; he wants BOTH (complete playable game AND an opening that genuinely looks like his original, the
