@@ -28,23 +28,23 @@ Material:
     - _AOStrength: 1
     - _BumpScale: 5
     - _BumpStrength: 0.14
-    - _FormBias: -0.3
-    - _FormGamma: 1.7
+    - _FormBias: -0.35
+    - _FormGamma: 1.5
     - _GlintAmount: 0.18
     - _Glow: 0
-    - _HotAmount: 0.18
+    - _HotAmount: 0.26
     - _HotPow: 8
-    - _KeyWeight: 0.8
+    - _KeyWeight: 1
     - _RimPower: 2.2
-    - _RimStrength: 0.08
+    - _RimStrength: 0.14
     - _SceneLight: 0.06
-    - _SkyWeight: 0.35
+    - _SkyWeight: 0.45
     - _SpecPow: 6
-    - _SpecStrength: 0.08
+    - _SpecStrength: 0.1
     m_Colors:
-    - _ColorA: {r: 1.2, g: 1.18, b: 1.24, a: 1}
+    - _ColorA: {r: 1.32, g: 1.3, b: 1.36, a: 1}
     - _KeyDir: {r: -0.5, g: 0.62, b: 0.6, a: 0}
     - _RimColor: {r: 1.05, g: 1.03, b: 1.1, a: 1}
-    - _ShadowColor: {r: 0.55, g: 0.48, b: 0.85, a: 1}
+    - _ShadowColor: {r: 0.58, g: 0.5, b: 0.88, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
