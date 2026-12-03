@@ -5,6 +5,11 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-12-03 ~17:05 (NEWEST, every account; VISUAL ONLY until HE approves; Captures/agents/_shared/OWNER_BRIEF_1705_visual_only.txt): work
+  EXCLUSIVELY on the visible look of the approved opening (the approved image = the only target); no code / gameplay / tooling / research /
+  route work; stop any nonvisual work at once (never mid-save). Progress = only what is visible in approved | Unity at the identical locked
+  camera / crop / scale with numbered arrows + plain IMPROVED / STILL WRONG / WORSE after every visual pass; a change that is not visibly
+  closer is reverted to the better protected version; a detail the tools cannot reach -> name the exact 3D artwork / replacement needed.
 - OWNER 2026-12-03 ~17:00 (NEWEST, every account; PLAN APPROVED + STRICT STOPPING RULE; verbatim
   Captures/agents/_shared/OWNER_BRIEF_1700_plan_approved_stopping_rule.txt; keeps 16:50 / 16:40 / 16:10): execute ASSET_PLAN_1655.md in order -
   pass D (it244 brush / bubbles / right foam / tunnel colour back, it265 gains kept) -> protected checkpoint -> A1 mascot (g03 + command-line
