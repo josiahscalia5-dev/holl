@@ -29,21 +29,21 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _AO: 0.2
+    - _AO: 0.25
     - _CombDown: 1.2
     - _CombLen: 0.5
-    - _EdgeSoft: 0.3
-    - _FurLength: 0.045
-    - _Glow: 0.05
+    - _EdgeSoft: 0.35
+    - _FurLength: 0.055
+    - _Glow: 0.08
     - _Gravity: 0.012
     - _LenNoise: 0.4
-    - _LockPull: 0.7
-    - _LockShade: 0.45
-    - _LockSize: 0.021505374
+    - _LockPull: 0.55
+    - _LockShade: 0.22
+    - _LockSize: 0.027956989
     - _LockStretch: 0.6
-    - _LockTone: 0.1
+    - _LockTone: 0.06
     - _LockWarp: 0.6
-    - _PartingDark: 0.45
+    - _PartingDark: 0.18
     - _PawGlow: 0.45
     - _RimPower: 3
     - _RimSelf: 0.5
@@ -51,16 +51,16 @@ Material:
     - _SilhouetteFade: 0.45
     - _StaticMode: 0
     - _StrandAniso: 0.3
-    - _StrandContrast: 0.5
+    - _StrandContrast: 0.25
     - _StrandSize: 0.0037634408
     - _Thinning: 0.8
-    - _TipLight: 0.35
+    - _TipLight: 0.5
     - _Underfur: 0.7
     - _UseVertexTint: 1
     - _Wrap: 0.6
     m_Colors:
     - _BaseColor: {r: 0.6, g: 0.24999997, b: 0.37999994, a: 1}
-    - _DownOS: {r: -0.43872294, g: 0.232515, b: 0.8680202, a: 0}
+    - _DownOS: {r: -0.476002, g: 0.21318497, b: 0.8532141, a: 0}
     - _PawRootColor: {r: 0.5, g: 0.11999995, b: 0.31999996, a: 1}
     - _PawTipColor: {r: 0.8, g: 0.41999996, b: 0.62, a: 1}
     - _RimColor: {r: 1, g: 0.8862745, b: 0.8627451, a: 1}
