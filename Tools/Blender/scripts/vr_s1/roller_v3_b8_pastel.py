@@ -56,7 +56,7 @@ CONV = tuple(json.loads(os.environ.get("RV3_CONV", "[0.82, 1.0]")))   # tip offs
 SPLAY = float(os.environ.get("RV3_SPLAY", "0.0"))          # stray splay strands (b4 0.06)
 UND = float(os.environ.get("RV3_UND", "0.64"))
 RC = float(os.environ.get("RV3_RC", "0.50"))
-TIPS = float(os.environ.get("RV3_TIP", "1.025"))
+TIPS = float(os.environ.get("RV3_TIP", "0.995"))   # b8: 1.025 -> .995 so no fibre reaches lower over the path than the it155 roller
 nrng = np.random.default_rng(1202)
 os.makedirs(WORK, exist_ok=True)
 
@@ -460,7 +460,7 @@ for nm in ("P", "W", "C"):
     und.mi(BAND_MAT[nm])
 UPLATE = 0.034
 und_prof = [(0.0, TB + UPLATE + 0.01), (0.90 * RD, TB + UPLATE)]
-r_rim = float(os.environ.get("RV3_FPLATE", "0.92")) * RK[0]          # b7: face plate backs the whole fan
+r_rim = float(os.environ.get("RV3_FPLATE", "0.74")) * RK[0]          # b8: plate stays inside the shortened face fan (b7 .92)
 for k in range(1, 11):
     rr = 0.90 * RD + (r_rim - 0.90 * RD) * k / 10
     und_prof.append((rr, float(face_t(rr)) + UPLATE))
@@ -723,7 +723,7 @@ SS["Far"].add(root=Pr, tip=tip, w=wv, flat=1.0, fax=np.repeat(E1[None], n, 0), b
 # ------------------------------------------------------------------ b8: soft band transitions, pastel per-clump variation, clearance cut
 SOFT_W = float(os.environ.get("RV3_SOFTW", "0.05"))       # colour blend half-width at every internal band edge (m)
 CUT_M = float(os.environ.get("RV3_CUT", "0.10"))           # lower fibres near the hub end this much shorter (new mascot pom / hat)
-T_CUT0, T_CUT1 = EDG[2], EDG[2] + 0.30                     # full cut up to the end of the near white ring, fades out in the cyan
+T_CUT0, T_CUT1 = EDG[0] + 0.12, EDG[2] + 0.04              # full cut over the face fan + first 12 cm of the near band (contact within 0.15 m of the disc), 0 by the start of the cyan
 _lay = json.load(open(ROOT + "/Captures/step1_1130/layout/v5/layout.json"))["track"]["centerline"]
 _cl = np.array([(p["x"], p["y"], p["z"]) for p in _lay])
 _cs = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(_cl, axis=0), axis=1))])
@@ -748,26 +748,40 @@ def _soft_and_vary(d):
     d["cm"] = d["cm"] + (d["ct"] - d["cm"]) * lift[:, None]
 
 
+# max fibre radius per 0.1 m of t of the roller in it155 (= VR_RollerV3.fbx, b6 geometry; measured by this script's cl_stats on the
+# imported FBX): b8 never reaches further out (the brush spins, so radius = reach toward the slide at every angle); margin 8 mm
+_IT155_MAXR = [0.55, 0.549, 0.547, 0.563, 0.569, 0.586, 0.601, 0.605, 0.597, 0.574, 0.575, 0.636, 0.651, 0.645, 0.605, 0.599]
+
+
+def _cap_it155(t):
+    i = np.clip(np.floor((np.asarray(t, float) - 0.2) / 0.1).astype(int), 0, len(_IT155_MAXR) - 1)
+    return np.array(_IT155_MAXR)[i] - 0.008
+
+
 def _clear_cut(d, key):
+    """b8: the brush SPINS (spin block, child prefix VR_RollerV3_Brush) -> the cut must be rotationally symmetric: near the hub end
+    every fibre tip radius is limited to (band profile x TIPS - CUT_M x w(t)); w = 1 up to T_CUT0, fades to 0 at T_CUT1."""
     root, tip = d["root"], d["tip"]
-    rel = root - H[None]; t = rel @ A
-    rn = nrm_rows(rel - A[None] * t[:, None] + 1e-9)
-    side = np.maximum(rn @ POM_DIR, -(rn @ UP))
-    w = np.clip((T_CUT1 - t) / (T_CUT1 - T_CUT0), 0, 1) * np.clip((side - 0.2) / 0.5, 0, 1)
-    L = np.linalg.norm(tip - root, axis=1)
-    f = np.maximum(0.25, (L - CUT_M * w) / np.maximum(L, 1e-6))
+    def rad(P):
+        rel = P - H[None]; t_ = rel @ A
+        return t_, np.linalg.norm(rel - A[None] * t_[:, None], axis=1)
+    t_r, r_r = rad(root); t_t, r_t = rad(tip)
+    w = np.clip((T_CUT1 - t_t) / (T_CUT1 - T_CUT0), 0, 1)
+    r_max = np.minimum(profile(np.clip(t_t, EDG[0], EDG[5] - 1e-4))[0] * TIPS - CUT_M * w, _cap_it155(t_t))
+    over = r_t > r_max
+    f = np.ones(len(r_t))
+    f[over] = np.clip((r_max[over] - r_r[over]) / np.maximum(r_t[over] - r_r[over], 1e-4), 0.25, 1.0)
     zone = w > 0.5
-    lo0 = float(tip[zone, 1].min()) if zone.any() else None
+    r0 = float(r_t[zone].max()) if zone.any() else None
     d["tip"] = root + (tip - root) * f[:, None]
-    CUT_LOG[key] = {"bristles_cut": int((w > 0).sum()), "full_cut": int((w >= 0.999).sum()),
-                    "zone_lowest_tip_y_before": round(lo0, 3) if lo0 is not None else None,
-                    "zone_lowest_tip_y_after": round(float(d["tip"][zone, 1].min()), 3) if zone.any() else None}
+    CUT_LOG[key] = {"fibres_shortened": int((f < 0.999).sum()), "zone_max_tip_radius_before": round(r0, 3) if r0 is not None else None,
+                    "zone_max_tip_radius_after": round(float(rad(d["tip"])[1][zone].max()), 3) if zone.any() else None}
 
 
 for _k in ("Body", "Face", "Far"):
     _dd = SS[_k].cat()
     _soft_and_vary(_dd)
-    if _k in ("Body", "Face"):
+    if True:                                       # b8: cut + it155 radius cap on every fibre set
         _clear_cut(_dd, _k)
     SS[_k].d = {k: [v] for k, v in _dd.items()}
 print("CHECK b8 clearance cut", json.dumps(CUT_LOG), "POM_PT", [round(float(x), 3) for x in POM_PT])
@@ -911,6 +925,8 @@ o_hub = hub.finish(H)
 o_disc = disc.finish(H)
 o_arm = arm.finish(H)
 o_und = und.finish(H, under_cols)
+_uc = np.empty(len(o_und.data.vertices) * 3, np.float32); o_und.data.vertices.foreach_get("co", _uc); _uc = _uc.reshape(-1, 3)
+UND_PTS = np.stack([-(_uc[:, 0] + o_und.location.x), _uc[:, 2] + o_und.location.z, -(_uc[:, 1] + o_und.location.y)], 1)   # Unity world
 root_e = bpy.data.objects.new("VR_RollerV3", None)
 root_e.empty_display_type = 'ARROWS'; root_e.empty_display_size = 0.3
 scene.collection.objects.link(root_e)
@@ -1358,10 +1374,14 @@ def cl_stats(P):
     ss = np.linspace(8.6, 9.8, 25)
     line = np.stack([np.interp(ss, _cs, _cl[:, 0]), np.interp(ss, _cs, _cl[:, 1]) + 0.95, np.interp(ss, _cs, _cl[:, 2])], 1)
     out["min_dist_to_path_line_s8.6-9.8_at_+0.95m"] = round(float(np.min(np.linalg.norm(P[:, None, :] - line[None], axis=-1))), 3)
+    # roller's own frame (the brush spins): max fibre radius per 0.1 m of axial position t from the hub face
+    rel = P - H[None]; ta = rel @ A; ra = np.linalg.norm(rel - A[None] * ta[:, None], axis=1)
+    out["max_radius_per_t"] = [[round(float(t0), 2), round(float(ra[(ta >= t0) & (ta < t0 + 0.1)].max()), 3)]
+                               for t0 in np.arange(0.2, 1.8, 0.1) if ((ta >= t0) & (ta < t0 + 0.1)).any()]
     return out
 
 
-b8_pts = np.concatenate(LOCK_PTS)
+b8_pts = np.concatenate(LOCK_PTS + [UND_PTS])
 cmp_ = {"b8": cl_stats(b8_pts)}
 B7_FBX = OUT_DIR + "/VR_RollerV3.fbx"
 if os.path.exists(B7_FBX):
@@ -1371,7 +1391,7 @@ if os.path.exists(B7_FBX):
     bpy.context.view_layer.update()
     pts7 = []
     for ob in bpy.data.objects:
-        if ob.type == 'MESH' and ob.name.startswith("VR_RollerV3_Brush_Fibres"):
+        if ob.type == "MESH" and ob.name.startswith("VR_RollerV3_Brush"):
             co = np.empty(len(ob.data.vertices) * 3, np.float32); ob.data.vertices.foreach_get("co", co); co = co.reshape(-1, 3)
             M = np.array(ob.matrix_world); b = co @ M[:3, :3].T + M[:3, 3]
             pts7.append(np.stack([-b[:, 0], b[:, 2], -b[:, 1]], 1))
