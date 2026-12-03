@@ -1,0 +1,380 @@
+{
+ "label": "O3 (g03 -> clean parts)",
+ "created_by": "blender:o3-build, plan PLAN_O3_g03.md section 2 (B1-B7)",
+ "units": "g03 model space (metres as authored, Blender Z up); FBX exported with bake_space_transform + axis_forward -Z / axis_up Y + FBX_SCALE_ALL = Unity Y up, no root rotation; mesh vertices relative to pivot_model; the O3 root (model origin) maps to the locked compare camera space by fit_matrix_world_model_to_cam (camera at origin, looking down -Z, +Y up; x_px = 1536 (0.5 + fx X / -Z), y_px = 864 (cy - fy Y / -Z))",
+ "source": "Captures/meshy_1203/series/g03_m71_single4k/model.glb (unchanged)",
+ "work_files": [
+  "Tools/Blender/work/o3/o3_b1_g03_dec.blend",
+  "Tools/Blender/work/o3/o3_b7_parts.blend"
+ ],
+ "glb_all": "Captures/meshy_1203/o3/export/O3_all_parts.glb",
+ "parts": [
+  {
+   "name": "O3_Body",
+   "file": "Captures/meshy_1203/o3/export/O3_Body.fbx",
+   "tris": 5292,
+   "verts": 2648,
+   "bone": "body",
+   "pivot_model": [
+    0.004920558462640013,
+    -0.06369948308728252,
+    -0.19728663602110377
+   ],
+   "box_px_locked_projected": [
+    360,
+    309,
+    760,
+    737
+   ],
+   "box_px_visible": [
+    369,
+    389,
+    759,
+    737
+   ],
+   "material": "stand-in colour; O2 fur in Unity"
+  },
+  {
+   "name": "O3_Hat",
+   "file": "Captures/meshy_1203/o3/export/O3_Hat.fbx",
+   "tris": 5856,
+   "verts": 2977,
+   "bone": "hat (or head)",
+   "pivot_model": [
+    0.0016286893490573494,
+    0.2850277040171808,
+    -0.28245359659194946
+   ],
+   "box_px_locked_projected": [
+    324,
+    210,
+    725,
+    579
+   ],
+   "box_px_visible": [
+    325,
+    211,
+    724,
+    578
+   ],
+   "material": "hat: textures/O3_Hat_basecolor.png + O3_Hat_normal.png (+ roughness), g03 UVs; others: clean atlas / sphere UVs, stand-in colour only (O2 fur shells in Unity; pom + tail _Radial)"
+  },
+  {
+   "name": "O3_Pom",
+   "file": "Captures/meshy_1203/o3/export/O3_Pom.fbx",
+   "tris": 1088,
+   "verts": 546,
+   "bone": "hat (or hat_tip / pompom)",
+   "pivot_model": [
+    -0.044414287388309326,
+    0.7095652895403683,
+    0.5778953233950076
+   ],
+   "box_px_locked_projected": [
+    342,
+    209,
+    549,
+    406
+   ],
+   "box_px_visible": [
+    343,
+    209,
+    544,
+    389
+   ],
+   "material": "stand-in colour; O2 fur in Unity (_Radial)"
+  },
+  {
+   "name": "O3_Arm",
+   "file": "Captures/meshy_1203/o3/export/O3_Arm.fbx",
+   "tris": 624,
+   "verts": 314,
+   "bone": "the visible arm / hand bone",
+   "pivot_model": [
+    -0.6323353075064166,
+    -0.4536331845940689,
+    -0.17587940926299306
+   ],
+   "box_px_locked_projected": [
+    737,
+    496,
+    835,
+    581
+   ],
+   "box_px_visible": [
+    387,
+    386,
+    835,
+    706
+   ],
+   "material": "stand-in colour; O2 fur in Unity"
+  },
+  {
+   "name": "O3_Tail",
+   "file": "Captures/meshy_1203/o3/export/O3_Tail.fbx",
+   "tris": 440,
+   "verts": 222,
+   "bone": "tail",
+   "pivot_model": [
+    -0.45374571143880216,
+    0.2635223641132498,
+    -0.7240168956491293
+   ],
+   "box_px_locked_projected": [
+    502,
+    688,
+    570,
+    759
+   ],
+   "box_px_visible": [
+    502,
+    694,
+    570,
+    759
+   ],
+   "material": "stand-in colour; O2 fur in Unity (_Radial)"
+  },
+  {
+   "name": "O3_Foot",
+   "file": "Captures/meshy_1203/o3/export/O3_Foot.fbx",
+   "tris": 440,
+   "verts": 222,
+   "bone": "the visible foot bone (foot.L or foot.R, whichever is screen-right at the opening)",
+   "pivot_model": [
+    -0.40849840873939636,
+    -0.4086606551682723,
+    -0.7985286095098318
+   ],
+   "box_px_locked_projected": [
+    673,
+    673,
+    747,
+    738
+   ],
+   "box_px_visible": [
+    383,
+    213,
+    746,
+    738
+   ],
+   "material": "stand-in colour; O2 fur in Unity"
+  }
+ ],
+ "measure": {
+  "iou_locked_silhouette": 0.9003,
+  "g03_iou_locked": 0.9494,
+  "it244_iou_locked": 0.738,
+  "iou_hat_pom_violet_region": 0.7289,
+  "iou_pink_body_limbs_region": 0.6733,
+  "approved_mask_box": [
+   338,
+   207,
+   834,
+   743
+  ],
+  "o3_mask_box": [
+   325,
+   209,
+   835,
+   759
+  ],
+  "approved_violet_box": [
+   338,
+   208,
+   805,
+   743
+  ],
+  "o3_hat_pom_box": [
+   325,
+   209,
+   724,
+   578
+  ],
+  "owner_box_cover_o3": {
+   "arm": 0.818,
+   "tail": 0.99,
+   "foot": 0.453,
+   "pom": 0.823
+  },
+  "owner_box_cover_approved": {
+   "arm": 0.682,
+   "tail": 0.945,
+   "foot": 0.247,
+   "pom": 0.8
+  },
+  "g03_owner_box_cover": {
+   "arm": 0.612,
+   "tail": 0.901,
+   "foot": 0.211,
+   "pom": 0.758
+  },
+  "visible_px_per_part": {
+   "O3_Body": 69254,
+   "O3_Hat": 72577,
+   "O3_Pom": 22578,
+   "O3_Arm": 6797,
+   "O3_Tail": 3599,
+   "O3_Foot": 3488
+  },
+  "visible_box_per_part": {
+   "O3_Body": [
+    369,
+    389,
+    759,
+    737
+   ],
+   "O3_Hat": [
+    325,
+    211,
+    724,
+    578
+   ],
+   "O3_Pom": [
+    343,
+    209,
+    544,
+    389
+   ],
+   "O3_Arm": [
+    387,
+    386,
+    835,
+    706
+   ],
+   "O3_Tail": [
+    502,
+    694,
+    570,
+    759
+   ],
+   "O3_Foot": [
+    383,
+    213,
+    746,
+    738
+   ]
+  }
+ },
+ "blender": {
+  "camera": {
+   "fx": 0.6944444444444444,
+   "fy": 1.2345679012345678,
+   "cy": 0.37,
+   "w": 1536,
+   "h": 864
+  },
+  "fit_matrix_world_model_to_cam": [
+   [
+    -0.3191188873489445,
+    -0.41664102995868785,
+    0.022451843719465018,
+    -0.4211054097610938
+   ],
+   [
+    0.023721004506515,
+    0.01010394204147928,
+    0.5246579092081737,
+    -0.30084387887821207
+   ],
+   [
+    -0.4165706987734992,
+    0.3197481194697696,
+    0.012676372240211184,
+    -2.1464687245805316
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  ],
+  "hat_fit": {
+   "axis_model": [
+    0.007448869955619743,
+    0.3781074784247349,
+    0.9257317371116067
+   ],
+   "edge_plane_point_model": [
+    -0.0022579158345858255,
+    0.12212143486572637,
+    -0.015687772176331945
+   ],
+   "h_neck": 1.0007240097331294,
+   "h_top": 1.0275233190670616,
+   "profile_rho": [
+    0.7929,
+    0.7963,
+    0.7943,
+    0.7862,
+    0.7753,
+    0.7653,
+    0.7574,
+    0.7492,
+    0.7357,
+    0.7142,
+    0.6886,
+    0.6643,
+    0.6402,
+    0.6112,
+    0.5771,
+    0.542,
+    0.5077,
+    0.4701,
+    0.4257,
+    0.3822,
+    0.3559,
+    0.3536,
+    0.3654,
+    0.3774,
+    0.3849,
+    0.3896,
+    0.3912,
+    0.3879,
+    0.3802,
+    0.3704,
+    0.359,
+    0.3437,
+    0.322,
+    0.2936,
+    0.2599,
+    0.2233
+   ],
+   "azimuth_coef": [
+    1.0,
+    -0.0005,
+    0.0268,
+    -0.0462,
+    -0.0016
+   ]
+  },
+  "pom": {
+   "radius_m_cam": 0.18448395891762434,
+   "moved_onto_crown_m": 0.0,
+   "diameter_px_target": 196.8
+  },
+  "arm": {
+   "anchor_px_x": 758,
+   "radius_m_cam": 0.07899269461631775,
+   "length_m_cam": 0.18847739696502686
+  },
+  "foot": {
+   "ray_hit_body": false,
+   "moved_m": 0.052046285415397256
+  },
+  "body": {
+   "ellipsoid_centre_model": [
+    0.004920558462640013,
+    -0.06369948308728252,
+    -0.19728663602110377
+   ],
+   "ellipsoid_radii_model": [
+    0.7289465688339652,
+    0.7697175040817734,
+    0.8255556634081066
+   ],
+   "inside_hat_clamped_verts": 353
+  },
+  "z_neck_model": 0.6958482809364797
+ }
+}
