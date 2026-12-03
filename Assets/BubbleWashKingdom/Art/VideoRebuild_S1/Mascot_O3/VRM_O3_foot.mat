@@ -37,7 +37,7 @@ Material:
     - _CombLen: 0.012
     - _EdgeSoft: 0.4
     - _FlowLean: 0.5
-    - _FormDark: 0.72
+    - _FormDark: 0.8
     - _FurLength: 0.02
     - _Glow: 0.08
     - _Gravity: 0.012
@@ -52,28 +52,28 @@ Material:
     - _SilhouetteFade: 0.45
     - _StaticMode: 0
     - _StrandAniso: 0.5
-    - _StrandContrast: 0.5
-    - _StrandSize: 0.0024
+    - _StrandContrast: 0.35
+    - _StrandSize: 0.0015
     - _Swirl: 0.25
     - _SwirlFreq: 1.6
     - _Thinning: 0.75
     - _TipLight: 0.35
-    - _UnderDark: 0.65
-    - _Underfur: 0.7
+    - _UnderDark: 0.75
+    - _Underfur: 0.8
     - _UseVertexTint: 1
     - _Wrap: 0.6
     m_Colors:
     - _BackOS: {r: 0.14729169, g: 0.9382063, b: -0.3131679, a: 0}
-    - _BaseColor: {r: 0.54, g: 0.19, b: 0.34, a: 1}
+    - _BaseColor: {r: 0.62, g: 0.2, b: 0.4, a: 1}
     - _CentreOS: {r: 0.02544117, g: -0.02927284, b: 0.0039515495, a: 0.09106089}
     - _DownOS: {r: 0.4490363, g: 0.21868362, b: 0.8663393, a: 0}
     - _LeftOS: {r: -0.8812898, g: 0.26822832, b: 0.38907835, a: 0}
     - _PawRootColor: {r: 0.5, g: 0.11999995, b: 0.31999996, a: 1}
     - _PawTipColor: {r: 0.8, g: 0.41999996, b: 0.62, a: 1}
     - _RimColor: {r: 1, g: 0.8862745, b: 0.8627451, a: 1}
-    - _RootColor: {r: 0.36, g: 0.07, b: 0.2, a: 1}
+    - _RootColor: {r: 0.32, g: 0.05, b: 0.18, a: 1}
     - _ShadeDirOS: {r: 0.2667627, g: -0.03357649, b: -0.9631772, a: 0}
-    - _TipColor: {r: 0.78, g: 0.38, b: 0.54, a: 1}
+    - _TipColor: {r: 0.92, g: 0.45, b: 0.65, a: 1}
     - _UpOS: {r: -0.4490363, g: -0.21868362, b: -0.8663393, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
