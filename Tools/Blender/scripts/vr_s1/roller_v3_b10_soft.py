@@ -1,4 +1,4 @@
-# b10 r3 + b10 r2 + b10 soft (agent blender:roller-b10, owner 21:40 PART 4): rounded tufted disc bands (convex lock length per band, soft groove),
+# b10 r6 (cyan scale 1.00: 1.04 cut the pom-line distance to .450 < b9 .454) + b10 r5 + b10 r4 + b10 r3 + b10 r2 + b10 soft (agent blender:roller-b10, owner 21:40 PART 4): rounded tufted disc bands (convex lock length per band, soft groove),
 # thinner bent jittered locks with pale tips, creamy whites, groove shading; same 10 objects / pivot / axis / materials as b9.
 # VR_S1 opening screen - ROLLER V3: the giant fluffy striped washing roller as STACKED FLUFFY BRUSH DISCS made of clumped
 # tufts + the gold support assembly (flat-faced gold hub cylinder with boss + ring groove, larger bevelled lavender disc,
@@ -125,7 +125,7 @@ EDG = np.array(P_["edges"], float)        # band edges along the axis from the h
 # .545, bottom .471 .. .494 vs .453 .. .504) -> near pink -0.02, near white 0.070 -> 0.045 m, cyan +0.115 m, far white 0.083 -> 0.063 m
 # (b4 = fit + [0, 0, 0, .10, .08, 0]); whites less proud (1.17 / 1.16 -> 1.10 / 1.10), cyan a little fuller (1.03 -> 1.06)
 EDG = np.array(json.loads(os.environ.get("RV3_EDGES", json.dumps([EDG[0], EDG[0] + 0.19, EDG[0] + 0.40, EDG[0] + 0.70, EDG[0] + 1.03, EDG[5]]))), float)   # b9: face pink .19 / pink .21 / cyan .30 / white .33 / far pink .36 m (approved centre line: cyan t ~.69-1.03, b9/band_probe.py)   # b8: near white .08 / cyan .50 / far white .125 m (b7 .046 / .596 / .063)
-RK = np.array(P_["R"], float) * np.array(json.loads(os.environ.get("RV3_BSCALE", "[1.0, 1.10, 0.98, 1.18, 0.94]")), float)
+RK = np.array(P_["R"], float) * np.array(json.loads(os.environ.get("RV3_BSCALE", "[1.0, 1.10, 1.00, 1.18, 0.94]")), float)
 MM, MF = P_["m"], P_["mf"]
 MM = float(os.environ.get("RV3_MM", "0.80"))   # b10 r2: deeper soft groove (r1 .86 invisible from the camera)   # b10: tip radius at band edges = 86 % -> locks ~28 % shorter at the edges (roots straight)   # b9: a little more notch = distinct rounded disc rings   # b8: shallower notches between the band discs (b7 fit .862) = fuller rounded cylinder
 TB = LH + DD                               # brush end-face plane (fan roots, just behind the disc)
@@ -648,6 +648,7 @@ SS["Face"].add(root=Pr, tip=tip, w=wv, flat=FFLAT, fax=np.repeat(A[None], nf, 0)
 # (b) BAND SIDES: locks rooted on a core inside each band disc, radial with an axial splay that rounds each disc; pink / cyan
 # locks keep ~0.75 lock radius away from a white ring and barely lean over it (clean band edges); white rings = narrower locks
 wband = np.diff(EDG)
+ARC_LOG = {}   # b10 r4
 t_lo = EDG[:5].copy(); t_lo[0] = float(face_t(RK[0]))          # the near band's side coat starts at the fan rim
 area = (EDG[1:] - t_lo) * RK
 WMUL = float(os.environ.get("RV3_WMUL", "1.2"))
@@ -705,15 +706,22 @@ for bi in range(5):
     for _arr in (Pr, tip):
         _t = (_arr - H[None]) @ A
         _arr += A[None] * (np.clip(_t, e_lo, e_hi) - _t)[:, None]
+    # b10 r4: tip radius follows the convex band arc at the TIP position -> every band = its own rounded tufted disc
+    _tt = (tip - H[None]) @ A; _rt = np.linalg.norm(tip - H[None] - A[None] * _tt[:, None], axis=1)
+    _tr0 = (Pr - H[None]) @ A; _rr0 = np.linalg.norm(Pr - H[None] - A[None] * _tr0[:, None], axis=1)
+    _ra = profile(np.clip(_tt, EDG[bi] + 1e-4, EDG[bi + 1] - 1e-4))[0] * TIPS * nrng.uniform(0.95, 1.0, n)
+    _fs = np.clip((_ra - _rr0) / np.maximum(_rt - _rr0, 1e-4), 0.35, 1.0)
+    ARC_LOG[bi] = int((_fs < 0.999).sum())
+    tip = Pr + (tip - Pr) * _fs[:, None]
     band_t = np.full(n, bi)
     cr, cm, ct = lock_colours(band_t)
     cr, cm, ct = clump_shade(_ci, cr, cm, ct)
-    ao = 1 - (0.12 if isW else 0.22) * np.abs(xc) ** 2.5          # b10: soft groove shadow between neighbouring discs
+    ao = 1 - (0.08 if isW else 0.11) * np.abs(xc) ** 2.5   # b10 r5: softer groove shade (r4 magenta specks)          # b10: soft groove shadow between neighbouring discs
     if bi == 0:
         ao = np.where(xc < 0, 1.0, ao)
     if bi == 4:
         ao = np.where(xc > 0, 1.0, ao)
-    cr = cr * ao[:, None]; cm = cm * (0.4 + 0.6 * ao)[:, None]
+    cr = cr * (0.5 + 0.5 * ao)[:, None]; cm = cm * ao[:, None]   # b10 r5: shade the visible body, not the hidden dark root
     dt = 0.004                                                   # proxy normal = outward normal of the rounded band disc
     slope = (profile(np.clip(tr + dt, EDG[0], EDG[5] - 1e-5))[0] - profile(np.clip(tr - dt, EDG[0], EDG[5] - 1e-5))[0]) / (2 * dt)
     pnt = nrm_rows(radial - A[None] * np.clip(slope, -2.5, 2.5)[:, None] * 0.8)
@@ -806,6 +814,7 @@ for _k in ("Body", "Face", "Far"):
     if True:                                       # b8: cut + it155 radius cap on every fibre set
         _clear_cut(_dd, _k)
     SS[_k].d = {k: [v] for k, v in _dd.items()}
+print("CHECK b10 arc-shortened locks per band", ARC_LOG)
 print("CHECK b8 clearance cut", json.dumps(CUT_LOG), "POM_PT", [round(float(x), 3) for x in POM_PT])
 
 LOCK_PTS = []
