@@ -5,6 +5,17 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-12-03 ~17:00 (NEWEST, every account; PLAN APPROVED + STRICT STOPPING RULE; verbatim
+  Captures/agents/_shared/OWNER_BRIEF_1700_plan_approved_stopping_rule.txt; keeps 16:50 / 16:40 / 16:10): execute ASSET_PLAN_1655.md in order -
+  pass D (it244 brush / bubbles / right foam / tunnel colour back, it265 gains kept) -> protected checkpoint -> A1 mascot (g03 + command-line
+  Blender) -> A2 brush tuft roller (pink / cyan / white bands) -> A3 white foam clusters -> A4 thick gold portal + ~54 small bulbs + visible
+  cobalt-violet tunnel light -> A5 thick branching white splash -> then every remaining visible detail (gem reflections, iridescent bubbles,
+  glossy rails, paw coins, stars, machine + shirt icon, turquoise water, arrows, gold pipes, towels, ...). Real 3D reconstruction where the asset
+  needs it (no approximate geometry / simple shader tweaks instead). LOCK + protect every area once it matches or is significantly closer
+  (Captures/step1_1130/build/area_locks.json + check_locks.py). STOPPING RULE: if pass D and A1 do not give a clearly measurable AND visually
+  convincing improvement -> STOP reconstruction passes and explain the technical blockers before spending more usage. No installs / purchases /
+  Meshy credits without his authorization; never interrupt running work, overwrite PROTECTED_*, or touch later sections. Keep the continuation
+  notes current so another account can resume from the newest protected checkpoint.
 - OWNER 2026-12-03 ~16:50 (NEWEST, every account; UPDATE FORMAT + DIRECT ANSWER; verbatim Captures/agents/_shared/OWNER_BRIEF_1650_direct_answer_A_or_B.txt;
   keeps 16:40 + 16:10): goal = a near-copy of the approved opening proof screen (opening ONLY). EVERY meaningful update = (1) approved | current
   Unity side-by-side, (2) arrows / numbered callouts on what is still wrong, (3) a blunt list IMPROVED / STILL WRONG / WORSE, (4) the exact next
