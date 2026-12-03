@@ -5,7 +5,18 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
-- OWNER 2026-12-02 ~20:57 (NEWEST, every account; FULL APPROVED-OPENING RECONSTRUCTION + REAL 3D ARTWORK; verbatim
+- OWNER 2026-12-02 ~21:40 (NEWEST, every account; MASTER VISUAL VERIFICATION + CORRECTION CHECKLIST it182; verbatim
+  Captures/agents/_shared/OWNER_BRIEF_2140_master_visual_checklist.txt = THE quality-control list until he approves; keeps 20:57 + 18:09): finish the
+  read-only audit first, confirm exclusive Unity ownership, then fix. Three separate judgments per object: VISUAL MATCH / FUNCTIONAL SAFETY / MOBILE
+  PERFORMANCE. FIRST technical priority = the FULL GAMEPLAY ROUTE (video leaves finished scenery ~85 m, water ends ~94 m, white-pink washout): find the
+  INTENDED endpoint from scene + design docs, inspect water / rail ends / every tunnel segment past 85 m / materials / far clip, decide endpoint vs gap
+  vs unfinished extension, fix that specific issue (no invented extra gameplay), full-length test + real video with no unfinished scenery. Then tunnel
+  depth (no bloom / saturation pushes), roller fibres (soft, varied, rounded tips; modify existing geometry), water GRID (find the exact pass / texture /
+  UV; judge in MOVING gameplay), arrows, rails, mascot proportions (no whole-character scaling / random fur noise), splash, foam, bubbles, coins / gems,
+  machinery only where proven, light. Per object report = OBJECT / REFERENCE / CURRENT PROBLEM / ROOT CAUSE (else NOT VERIFIED) / CORRECTIVE ACTION /
+  RESULT (before + after real Unity) / STATUS / GAMEPLAY / REMAINING GAP; label every test result by its length + route + checkpoint (never mix the
+  short 13-coin segment with the long 32-coin video). Never call the opening finished before his FINAL ACCEPTANCE list incl. his own approval.
+- OWNER 2026-12-02 ~20:57 (every account; FULL APPROVED-OPENING RECONSTRUCTION + REAL 3D ARTWORK; verbatim
   Captures/agents/_shared/OWNER_BRIEF_2057_full_approved_reconstruction_assets.txt; keeps the 18:09 batch order + proof rules below): his ORIGINAL
   approved screen is the constant reference for EVERYTHING (same colours, textures, shapes, proportions, light - never "prettier than the last Unity").
   CREATE or improve the real editable 3D artwork wherever the comparison proves it is needed: ROLLER pastel pink / powder-cyan / THICK soft white bands,
