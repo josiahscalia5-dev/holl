@@ -181,9 +181,9 @@ def _c(*v):
 # reproduces both). b8: the palette below = the wanted SCREEN colours (approved medians), baked light applied in screen space, then
 # enc() inverts the Unity chain (pow 2.2 x _Gain VC_GAIN -> URP post) per vertex and writes the sRGB-encoded number the FBX must
 # hold; attribute "PV" = predicted Unity screen colour (linear) for the Blender preview only (removed before the export).
-_PK = {"root": _c(205, 80, 150), "mid": _c(240, 122, 186), "tip": _c(250, 172, 218), "under": _c(200, 84, 152)}
+_PK = {"root": _c(205, 78, 150), "mid": _c(240, 118, 184), "tip": _c(249, 162, 212), "under": _c(200, 84, 152)}   # b8 final (b8a tips read pale on the face)
 _WH = {"root": _c(214, 190, 228), "mid": _c(246, 224, 246), "tip": _c(252, 242, 252), "under": _c(214, 190, 228)}
-_CY = {"root": _c(74, 160, 206), "mid": _c(115, 192, 228), "tip": _c(172, 222, 242), "under": _c(74, 160, 206)}
+_CY = {"root": _c(70, 158, 206), "mid": _c(100, 186, 228), "tip": _c(158, 214, 240), "under": _c(70, 158, 206)}   # b8 final (b8a cyan median 137,190,225 = too pale)
 BCOL = [_PK, _WH, _CY, _WH, _PK]
 VC_GAIN = float(os.environ.get("RV3_GAIN", "1.5"))      # Unity VRM_RollerV3Fibre _Gain for b8 (Neutral tonemap caps 1.0 at 217/255)
 POST = dict(exposure=-0.15, contrast=22.0, saturation=12.0)   # cfg['post'] it155
@@ -521,7 +521,7 @@ CLUMP = (3, 5)                                           # b7 bristles per clump
 CL_R = float(os.environ.get("RV3_CLR", "0.012"))         # clump root spread (m)
 CL_TILT = math.radians(float(os.environ.get("RV3_CLT", "10.0")))                              # +- tilt per bristle
 RING_MIX = float(os.environ.get("RV3_RMIX", "0.50"))     # widest-ring colour = root -> body mix
-TIP_MIX = float(os.environ.get("RV3_TMIX", "0.55"))      # tip vertex = body -> tip mix (b7b: the dense outer layer = tips read pastel)
+TIP_MIX = float(os.environ.get("RV3_TMIX", "0.45"))      # tip vertex = body -> tip mix (b7b: the dense outer layer = tips read pastel)
 CLV = (0.92, 1.06)                                       # per-clump value (coherent clumps)             # per-lock value spread (+-)
 EDGE_SPL = float(os.environ.get("RV3_ESPL", "0.04"))     # tilt of pink / cyan locks toward a white ring (b5 0.16)
 UVS = 0.25                                               # coherent UV scale (BWK/Soft noise x40 -> ~10 cm cells)
