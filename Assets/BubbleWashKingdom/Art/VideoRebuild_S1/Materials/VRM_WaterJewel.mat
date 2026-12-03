@@ -8,7 +8,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: VRM_WaterJewel
-  m_Shader: {fileID: 4800000, guid: b80709d3190247a4eadf72bc22e12317, type: 3}
+  m_Shader: {fileID: 4800000, guid: cb6b16530f9accb44b2f956065cdebd1, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
@@ -64,16 +64,20 @@ Material:
     - _SparkleFreq: 9
     - _SparkleSize: 3.2
     - _Squiggle: 0.012
-    - _StreakAll: 0.2
+    - _StreakAll: 0.15
     - _StreakAmount: 1.7
+    - _StreakBreak: 1
+    - _StreakBreakFreq: 2
     - _SwAmount: 0.6
     - _SwFar: 0.4
     - _SwFreq: 3.4
-    - _SwGain: 0.9
+    - _SwGain: 0.6
     - _SwHalo: 0.15
-    - _SwSoft: 0.2
+    - _SwLatFreq: 3.3
+    - _SwLatWarp: 0.3
+    - _SwSoft: 0.1
     - _SwStretch: 2.5
-    - _SwThresh: 0.86
+    - _SwThresh: 0.94
     - _SwTrough: 0.7
     - _SwWeb: 0.3
     - _SwWobble: 1.2
