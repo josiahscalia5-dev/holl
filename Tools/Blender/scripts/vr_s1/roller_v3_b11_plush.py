@@ -127,7 +127,7 @@ EDG = np.array(P_["edges"], float)        # band edges along the axis from the h
 # b5: the approved shows NARROW white rings and a broad cyan band (b5a cyan top W>C .502 .. C>W .531 vs approved P>C .498 .. C>W
 # .545, bottom .471 .. .494 vs .453 .. .504) -> near pink -0.02, near white 0.070 -> 0.045 m, cyan +0.115 m, far white 0.083 -> 0.063 m
 # (b4 = fit + [0, 0, 0, .10, .08, 0]); whites less proud (1.17 / 1.16 -> 1.10 / 1.10), cyan a little fuller (1.03 -> 1.06)
-EDG = np.array(json.loads(os.environ.get("RV3_EDGES", json.dumps([EDG[0], EDG[0] + 0.23, EDG[0] + 0.46, EDG[0] + 0.75, EDG[0] + 0.94, EDG[5]]))), float)   # b9: face pink .19 / pink .21 / cyan .30 / white .33 / far pink .36 m (approved centre line: cyan t ~.69-1.03, b9/band_probe.py)   # b8: near white .08 / cyan .50 / far white .125 m (b7 .046 / .596 / .063)
+EDG = np.array(json.loads(os.environ.get("RV3_EDGES", json.dumps([EDG[0], EDG[0] + 0.23, EDG[0] + 0.46, EDG[0] + 0.75, EDG[0] + 0.93, EDG[5]]))), float)   # b9: face pink .19 / pink .21 / cyan .30 / white .33 / far pink .36 m (approved centre line: cyan t ~.69-1.03, b9/band_probe.py)   # b8: near white .08 / cyan .50 / far white .125 m (b7 .046 / .596 / .063)
 RK = np.array(P_["R"], float) * np.array(json.loads(os.environ.get("RV3_BSCALE", "[1.0, 1.10, 0.98, 1.18, 0.94]")), float)
 MM, MF = P_["m"], P_["mf"]
 MM = float(os.environ.get("RV3_MM", "1.0"))   # b9: a little more notch = distinct rounded disc rings   # b8: shallower notches between the band discs (b7 fit .862) = fuller rounded cylinder
@@ -225,7 +225,7 @@ def _c(*v):
 # hold; attribute "PV" = predicted Unity screen colour (linear) for the Blender preview only (removed before the export).
 _PK = {"root": _c(212, 82, 160), "mid": _c(245, 124, 194), "tip": _c(252, 184, 225), "under": _c(206, 80, 156)}   # b11
 _WH = {"root": _c(236, 206, 238), "mid": _c(251, 230, 249), "tip": _c(255, 242, 253), "under": _c(238, 212, 240)}   # b11 creamy pink-lavender
-_CY = {"root": _c(46, 128, 194), "mid": _c(98, 180, 226), "tip": _c(156, 210, 238), "under": _c(58, 140, 204)}   # b11
+_CY = {"root": _c(30, 118, 196), "mid": _c(78, 174, 230), "tip": _c(140, 206, 240), "under": _c(44, 132, 206)}   # b11
 BCOL = [_PK, _PK, _CY, _WH, _PK]
 VC_GAIN = float(os.environ.get("RV3_GAIN", "1.8"))   # b9: whites cap 243 at 1.8 (236 at 1.5, b9/gain_cap.py)      # Unity VRM_RollerV3Fibre _Gain for b8 (Neutral tonemap caps 1.0 at 217/255)
 POST = dict(exposure=-0.15, contrast=22.0, saturation=12.0)   # cfg['post'] it155
@@ -585,11 +585,11 @@ RING_MIX = float(os.environ.get("RV3_RMIX", "0.50"))     # widest-ring colour = 
 TIP_MIX = float(os.environ.get("RV3_TMIX", "0.75"))      # tip vertex = body -> tip mix (b7b: the dense outer layer = tips read pastel)
 CLV = (0.86, 1.06)
 INNER_FRAC = float(os.environ.get("RV3_INNER", "0.30"))   # b11: share of clumps in the short dark inner layer
-OVL = float(os.environ.get("RV3_OVL", "1.8"))            # b11: pink / cyan tips may cross a band edge by OVL lock radii
-SPL_B = float(os.environ.get("RV3_SPLB", "0.12"))        # b11: axial lean at band ends (b9 0.42 = individually domed discs)
+OVL = float(os.environ.get("RV3_OVL", "1.0"))            # b11: pink / cyan tips may cross a band edge by OVL lock radii
+SPL_B = float(os.environ.get("RV3_SPLB", "0.06"))        # b11: axial lean at band ends (b9 0.42 = individually domed discs)
 _INNER = None                                       # per-clump value (coherent clumps)             # per-lock value spread (+-)
 EDGE_SPL = float(os.environ.get("RV3_ESPL", "0.04"))     # tilt of pink / cyan locks toward a white ring (b5 0.16)
-STRK = float(os.environ.get("RV3_STRK", "0.10"))   # b9: +- value streak per ring vertex
+STRK = float(os.environ.get("RV3_STRK", "0.04"))   # b9: +- value streak per ring vertex
 UVS = 0.25                                               # coherent UV scale (BWK/Soft noise x40 -> ~10 cm cells)
 NV_LOCK = 2 + len(LS) * LK
 
@@ -677,7 +677,7 @@ BOUNCE = np.array([0.10, 0.02, 0.13])
 
 def bake_light(cols, nrmls):
     d = np.clip(((nrmls @ KEYL) + 0.5) / 1.5, 0, 1)
-    f = 0.83 + 0.35 * d                                       # b7c read ~7 % dark (V .87 vs approved .94)
+    f = 0.86 + 0.34 * d                                       # b7c read ~7 % dark (V .87 vs approved .94)
     up = np.clip(-(nrmls @ UP), 0, 1)
     c = np.clip(cols * f[:, None] + BOUNCE[None] * up[:, None], 0, 1)
     sheen = 0.20 * np.clip(nrmls @ KEYL, 0, 1)[:, None] ** 2   # lit upper-left tips go pastel like the approved top (S .34)
@@ -695,7 +695,7 @@ rho0 = 0.96 * RD + (0.62 * RK[0] - 0.96 * RD) * u_ ** 1.6          # b7: most br
 ang = ((np.arange(_nc) * 2.39996323 + nrng.uniform(0, 0.4, _nc)) % (2 * math.pi))[_ci]       # golden-angle spread per clump
 radial = np.cos(ang)[:, None] * E1[None] + np.sin(ang)[:, None] * E2[None]
 tang = -np.sin(ang)[:, None] * E1[None] + np.cos(ang)[:, None] * E2[None]
-rho_tip = RK[0] * nrng.uniform(0.94, 1.0, nf)
+rho_tip = RK[0] * nrng.uniform(0.84, 1.0, nf)
 t_tip = face_t(rho_tip) - nrng.uniform(0.0, 0.02, nf)
 t0 = TB + 0.018 + nrng.uniform(-0.006, 0.006, nf)
 Pr = H[None] + A[None] * t0[:, None] + radial * rho0[:, None]
@@ -753,7 +753,7 @@ for bi in range(5):
     spl_v = np.where(toward_w, EDGE_SPL, spl)
     tilt = spl_v * xc ** 3 + nrng.normal(0, 0.008 if isW else 0.018, n)
     if bi == 0:
-        tilt = np.where(xc < 0, -0.10 + 0.25 * xc + nrng.normal(0, 0.03, n), tilt)     # front of the near band leans toward the fan
+        tilt = np.where(xc < 0, -0.16 + 0.32 * xc + nrng.normal(0, 0.04, n), tilt)     # front of the near band leans toward the fan
     if bi == 4:
         tilt = np.where(xc > 0, 0.55 * xc ** 2 + nrng.normal(0, 0.03, n), tilt)        # far end rounds off
     Dd = nrm_rows(radial + A[None] * tilt[:, None] + tang * nrng.normal(0, 0.03, n)[:, None])
@@ -1489,4 +1489,4 @@ info["clearance_vs_integrated"] = cmp_
 info["clearance_cut"] = CUT_LOG
 info["vc_gain_unity"] = VC_GAIN
 json.dump(info, open(CAP + "/%s_info.json" % TAG, "w"), indent=1)
-print("D
+print("DONE", round(time.time() - T0, 1), "s")
