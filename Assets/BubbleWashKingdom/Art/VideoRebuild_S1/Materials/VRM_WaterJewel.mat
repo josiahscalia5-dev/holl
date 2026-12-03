@@ -34,7 +34,7 @@ Material:
     - _BreakHi: 0.52
     - _BreakLo: 0.3
     - _CausticAlong: 1
-    - _CausticAmount: 0.35
+    - _CausticAmount: 0
     - _CausticPower: 20
     - _CausticScale: 7
     - _Contrast: 0.5
@@ -47,26 +47,26 @@ Material:
     - _FlowSpeed: 1.6
     - _Gain: 1.28
     - _GlintAmount: 0
-    - _HaloAmount: 0.6
-    - _Layer2: 0.3
+    - _HaloAmount: 0.45
+    - _Layer2: 0
     - _LineBase: 0.55
     - _LineCell: 0.06
     - _LineMinPx: 1.1
     - _Morph: 0.9
     - _Mottle: 0.5
-    - _NodeAmount: 0.8
+    - _NodeAmount: 0
     - _NodeSharp: 9
     - _Reflect: 0
     - _Ripple: 0.6
     - _SparkleAmount: 2.5
-    - _SparkleDensity: 0.05
+    - _SparkleDensity: 0.08
     - _SparkleFar: 14
     - _SparkleFreq: 9
     - _SparkleSize: 3.2
     - _Squiggle: 0.012
-    - _StreakAll: 0.7
-    - _StreakAmount: 2.2
-    - _SwAmount: 0.4
+    - _StreakAll: 0.6
+    - _StreakAmount: 1.7
+    - _SwAmount: 0.6
     - _SwFar: 0.4
     - _SwFreq: 3.4
     - _SwGain: 0.9
@@ -74,9 +74,9 @@ Material:
     - _SwSoft: 0.06
     - _SwStretch: 6
     - _SwThresh: 0.94
-    - _SwTrough: 0.55
+    - _SwTrough: 0.7
     - _SwWeb: 0.3
-    - _SwWobble: 0.6
+    - _SwWobble: 0.3
     - _Trough: 0.15
     - _W3Amount: 1
     - _W3ClAniso: 0.6
