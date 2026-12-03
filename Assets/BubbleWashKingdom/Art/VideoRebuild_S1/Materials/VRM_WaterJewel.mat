@@ -47,7 +47,7 @@ Material:
     - _FlowSpeed: 1.6
     - _Gain: 1.28
     - _GlintAmount: 0
-    - _HaloAmount: 0.45
+    - _HaloAmount: 0.15
     - _Layer2: 0
     - _LineBase: 0.55
     - _LineCell: 0.06
@@ -64,19 +64,19 @@ Material:
     - _SparkleFreq: 9
     - _SparkleSize: 3.2
     - _Squiggle: 0.012
-    - _StreakAll: 0.6
+    - _StreakAll: 0.2
     - _StreakAmount: 1.7
     - _SwAmount: 0.6
     - _SwFar: 0.4
     - _SwFreq: 3.4
     - _SwGain: 0.9
     - _SwHalo: 0.15
-    - _SwSoft: 0.06
-    - _SwStretch: 6
-    - _SwThresh: 0.94
+    - _SwSoft: 0.2
+    - _SwStretch: 2.5
+    - _SwThresh: 0.86
     - _SwTrough: 0.7
     - _SwWeb: 0.3
-    - _SwWobble: 0.3
+    - _SwWobble: 1.2
     - _Trough: 0.15
     - _W3Amount: 1
     - _W3ClAniso: 0.6
