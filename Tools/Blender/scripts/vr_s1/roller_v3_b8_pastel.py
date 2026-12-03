@@ -252,7 +252,7 @@ def set_col(me, data=None):
         pv.data.foreach_set("color", np.ones(n * 4, np.float32))
     else:
         d4 = np.asarray(data, np.float32).reshape(-1, 4).copy()
-        d4[:, :3] = unity_screen_lin(d4[:, :3])
+        d4[:, :3] = unity_screen_lin(_l2s(d4[:, :3]))            # attribute is linear; FBX / Unity get its sRGB encoding
         pv.data.foreach_set("color", d4.ravel())
     me.color_attributes.active_color = attr
 
@@ -492,7 +492,7 @@ def under_cols(me):
         tt_ = float((uw - H) @ A)
         rel_ = uw - H - A * tt_
         nn_ = -A if tt_ < TB + UPLATE + 0.02 else (nrm(rel_) if np.linalg.norm(rel_) > 1e-4 else A)
-        col = enc(bake_light(np.array([BCOL[band_of(tt_)]["under"]]), np.array([nn_])))[0]
+        col = srgb2lin(enc(bake_light(np.array([BCOL[band_of(tt_)]["under"]]), np.array([nn_]))))[0]   # exporter (SRGB) re-encodes -> FBX holds enc()
         for li in p.loop_indices:
             out[li, :3] = col
     return out.ravel()
@@ -815,7 +815,7 @@ def build_locks(name, d, noroot=False):
     V[:, -1] = tip + q * cu[:, None]
     NV[:, -1] = pn if PNB >= 1.0 else nrm_rows(0.6 * pn + 0.4 * dirv)
     VC[:, -1] = cm + (ct - cm) * TIP_MIX
-    VC = enc(bake_light(VC.reshape(-1, 3), NV.reshape(-1, 3))).reshape(n, NVL, 3)      # b8: FBX value (sRGB-encoded, Unity-inverted)
+    VC = srgb2lin(enc(bake_light(VC.reshape(-1, 3), NV.reshape(-1, 3)))).reshape(n, NVL, 3)   # b8: attribute = linear; the FBX exporter (colors_type SRGB) writes enc() = the value Unity must get
     LOCK_PTS.append(V.reshape(-1, 3).copy())
     # faces (local): root cone, ring quads, tip cone
     loc = []
@@ -1273,7 +1273,7 @@ if DO_EXPORT:
         me = ob.data
         a_ = me.color_attributes.get("Col")
         buf = np.empty(len(me.loops) * 4, np.float32); a_.data.foreach_get("color", buf)
-        INTENDED[ob.name] = [round(float(x) * 255, 1) for x in np.median(buf.reshape(-1, 4)[:, :3], 0)]
+        INTENDED[ob.name] = [round(float(x) * 255, 1) for x in np.median(_l2s(buf.reshape(-1, 4)[:, :3]), 0)]
         pv_ = me.color_attributes.get("PV")
         if pv_ is not None:
             me.color_attributes.remove(pv_)
