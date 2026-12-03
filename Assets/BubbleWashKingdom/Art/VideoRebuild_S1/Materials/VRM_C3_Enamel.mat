@@ -27,12 +27,12 @@ Material:
     m_Floats:
     - _Cull: 2
     - _Gain: 1.2
-    - _Reflect: 0.1
+    - _Reflect: 0.22
     - _RimPower: 3
-    - _RimStrength: 0.08
+    - _RimStrength: 0.16
     - _Saturation: 1.35
-    - _SpecPower: 40
-    - _SpecStrength: 0.35
+    - _SpecPower: 22
+    - _SpecStrength: 0.8
     - _VCSRGB: 1
     m_Colors:
     - _FillDir: {r: 0.6, g: 0.35, b: 0.7, a: 0}
