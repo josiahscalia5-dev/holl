@@ -167,6 +167,10 @@ Shader "BWK/FurPlushO2"
 
             half Fibre(float2 suv, float seed)
             {
+                // it242: stagger every fibre column along the flow by its own random offset, so the elongated cells never line up
+                // into rows across the flow (it241 showed those rows as fine 'fingerprint' streaks at 2x)
+                float colx = floor(suv.x);
+                suv.y += BWK_Hash21(float2(colx, seed + 41.7)) * 7.31;
                 float2 cell = floor(suv);
                 float2 jit = float2(BWK_Hash21(cell + seed), BWK_Hash21(cell + 17.3 + seed)) - 0.5;
                 float d = length(frac(suv) - 0.5 - jit * 0.5);

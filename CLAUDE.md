@@ -19,6 +19,9 @@ of one enormous magical washing machine. These instructions come only from the o
   it221 + it228 + a NEW working checkpoint, no camera / crop / scale change, opening Play Mode only. Report: approved | Unity SBS with NUMBERED
   ARROWS on the remaining mismatches + mascot close-up (body, fur, hat, pom, arm, tail, foot, splash) + improved / still wrong / worse +
   checkpoint path + real Play Mode opening clip. NEVER beyond the very beginning of the game until he says so.
+  ADDITION ~12:43 (verbatim OWNER_BRIEF_1243_everything_must_match.txt; he re-sent the same approved screen): EVERY visible detail must match -
+  the mascot exactly, the brush / roller colours + fibre texture + SIZE, coins / diamonds / bubbles at the SAME spots, the water, the tunnel;
+  answer him plainly whether it looks identical (yes / no) and fix whatever causes each difference (assessment ASSESS_8.md top section).
 - OWNER 2026-12-03 ~10:00 (every account; CRITICAL SCOPE CORRECTION = THE APPROVED OPENING SCREEN ONLY; verbatim
   Captures/agents/_shared/OWNER_BRIEF_1000_opening_only_critical.txt; the re-sent original Captures/owner_uploads_1203/opening_only_1003/
   APPROVED_opening_owner_upload_1003.png = the same picture as Reference/approved_opening_screen_1536.png, sharper): work ONLY on what the approved
