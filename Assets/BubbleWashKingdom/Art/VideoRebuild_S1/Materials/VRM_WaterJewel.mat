@@ -8,7 +8,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: VRM_WaterJewel
-  m_Shader: {fileID: 4800000, guid: cb6b16530f9accb44b2f956065cdebd1, type: 3}
+  m_Shader: {fileID: 4800000, guid: e518194112018cd4f97a2a6905cf5241, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
@@ -81,6 +81,7 @@ Material:
     - _SwTrough: 0.7
     - _SwWeb: 0.3
     - _SwWobble: 1.2
+    - _TimeOverride: -1
     - _Trough: 0.15
     - _W3Amount: 1
     - _W3ClAniso: 0.6
