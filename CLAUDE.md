@@ -5,7 +5,24 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
-- OWNER 2026-12-03 ~12:00 (NEWEST, every account; OPENING SCREEN ONLY = 8 NUMBERED FIXES from his two annotated comparisons; verbatim
+- OWNER 2026-12-03 ~13:38 (NEWEST, every account; STRICT OPENING RECONSTRUCTION + MESHY; verbatim
+  Captures/agents/_shared/OWNER_BRIEF_1338_meshy_strict_opening.txt, his sheets Captures/owner_uploads_1203/meshy_brief_1338/zip/ = NINE
+  numbered details 1 machine / cyan shirt 2 brush 3 gold portal 4 stars / tunnel 5 mascot / hat / plush 6 splash 7 gems / coins 8 rails / water
+  9 foam / bubbles + mascot sheet items 1 pom high + airy 2 curved taller crown (no slouchy cuff) 3 short soft individual fibres 4 arm stub not
+  protruding 5 tail puff + jet 6 round bottom + small plain foot 7 thick white branching splash; keeps 12:00 + 12:43 + 10:00): opening screen
+  ONLY; read-only review first (his "current Unity" = the it244 compare render, verified by pixel match); never overwrite it221 / it228 / it234 /
+  later protected checkpoints, never revert to an older character because it is easier. MESHY (his Premier account): official remote MCP
+  https://mcp.meshy.ai/mcp (user config "meshy", added 13:45) or the official CLI meshy-cli (OAuth sign-in done by the owner; never ask for an
+  API key); confirm balance + library + which credits apply BEFORE spending; ONE controlled candidate first (object, model, credit cost, why it
+  beats correcting the existing asset) with his OK; Meshy only where suitable (mascot base shape, maybe the machine housing) - NOT bubbles,
+  water, neon, repeated bulbs, thousands of fibres (procedural / shaders there); inputs = isolated crops of the APPROVED original (never the
+  whole screen, never the Unity render); GLB / FBX + textures + source crops in an organized folder separate from checkpoints; preview +
+  compare before import; never replace the working mascot unless the candidate demonstrably improves the approved-camera comparison and keeps
+  the movement. Measure silhouette / placement in px at the same scale; test colours through Unity light (never paste screen RGB). Final
+  evidence: saved checkpoint, numbered-arrow SBS, close-ups mascot / brush / portal / machine / rails / foam / bubbles / gems / coins, real
+  opening Play Mode clip, per numbered difference FIXED / PARTIALLY CORRECTED / UNCHANGED / WORSE, which asset came from Meshy, which was
+  retained, which materials / shaders changed, what still prevents a closer match.
+- OWNER 2026-12-03 ~12:00 (every account; OPENING SCREEN ONLY = 8 NUMBERED FIXES from his two annotated comparisons; verbatim
   Captures/agents/_shared/OWNER_BRIEF_1200_opening_8_numbered_fixes.txt, images Captures/owner_uploads_1203/annotated_1200/; keeps 10:00):
   1 pink washing machine (rounded toy housing, polished gold trim, crisp bright cyan shirt outline in its dark display, yellow + blue buttons)
   2 roller (extremely dense soft radial fibres in distinct pink / cyan / white bands; decide geometry vs groom -> Unity fur cards vs material,
@@ -538,6 +555,10 @@ of one enormous magical washing machine. These instructions come only from the o
   autosave with verified pushes, no force-push / history rewrite, chat history and recovery notes LOCAL only.
 
 ## Current handoff (read first)
+- 2026-12-03 13:50 (session e9ee6041 = LEAD, owner's other account): continues the 13:25 handoff below + the owner's 13:38 brief (rule above).
+  Read-only review Captures/vr_s1/opening_8fix/REVIEW_1338.md; scenery stage re-run from it250 (tags it251-it269); Meshy CLI meshy-cli 0.8.9
+  installed (Node portable), sign-in by the owner (device code flow); MCP "meshy" in user config for new sessions. Newest STATE block: top
+  of Captures/handoff/NEXT_ACCOUNT_START.md.
 - 2026-12-03 13:25 (session 59698bc5 = LEAD, stopped by the owner who switched to his other account): CONTINUE FROM
   Captures/handoff/BWK_HANDOFF_1325_continue_here.md (copy in Downloads; paste text at its top). LIVE SAVED = it244 (mascot stage of the
   12:00 8-fix order); scenery PASS A quick pass it250 (not saved) = the start of the scenery stage; then the NEW mascot hat / pom / arm / foot /
