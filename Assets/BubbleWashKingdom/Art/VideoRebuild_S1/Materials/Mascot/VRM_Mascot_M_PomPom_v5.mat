@@ -35,18 +35,18 @@ Material:
     - _ClumpScale: 7
     - _Curl: 0.5
     - _Density: 400
-    - _EdgeSoft: 0.5
+    - _EdgeSoft: 0.35
     - _FlowRadial: 0
     - _Fray: 0
     - _FurLength: 0.05
-    - _Glow: 0.06
+    - _Glow: 0.14
     - _Gravity: 0
     - _LenNoise: 0
     - _LenNoiseScale: 0.5
     - _PawGlow: 0
     - _PlushMode: 0
     - _RimPower: 2.6
-    - _RimSelf: 0.25
+    - _RimSelf: 0.4
     - _RimStrength: 0.15
     - _SeatLight: 0
     - _SilhouetteFade: 0.45
@@ -72,6 +72,6 @@ Material:
     - _RootColor: {r: 0.28, g: 0.11, b: 0.5, a: 1}
     - _SeatColor: {r: 1, g: 0.9, b: 0.92, a: 1}
     - _SeatRange: {r: 0.42, g: 0.3, b: 0, a: 0}
-    - _TipColor: {r: 0.62, g: 0.46, b: 0.84, a: 1}
+    - _TipColor: {r: 0.8, g: 0.66, b: 0.97, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

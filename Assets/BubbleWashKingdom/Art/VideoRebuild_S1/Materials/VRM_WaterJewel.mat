@@ -71,18 +71,18 @@ Material:
     - _SwAmount: 0.6
     - _SwFar: 0.8
     - _SwFreq: 3.4
-    - _SwGain: 1
+    - _SwGain: 0.9
     - _SwHalo: 0.15
     - _SwLatFreq: 3.3
     - _SwLatWarp: 0.3
     - _SwSoft: 0.1
     - _SwStretch: 4
-    - _SwThresh: 0.88
+    - _SwThresh: 0.89
     - _SwTrough: 0.7
     - _SwWeb: 0.3
     - _SwWobble: 1.2
     - _TimeOverride: -1
-    - _Trough: 0.08
+    - _Trough: 0.11
     - _W3Amount: 1
     - _W3ClAniso: 0.6
     - _W3ClFreq: 1.1
@@ -103,7 +103,7 @@ Material:
     - _Wave: 0.008
     m_Colors:
     - _BodyColor: {r: 0.28, g: 0.66, b: 0.95, a: 1}
-    - _DeepColor: {r: 0.22, g: 0.62, b: 0.95, a: 1}
+    - _DeepColor: {r: 0.2, g: 0.57, b: 0.94, a: 1}
     - _EdgeColor: {r: 0.23529412, g: 0.4117647, b: 0.93333334, a: 1}
     - _EdgeColor2: {r: 0.627451, g: 0.4117647, b: 0.9607843, a: 1}
     - _FarColor: {r: 0.16, g: 0.66, b: 0.97, a: 1}

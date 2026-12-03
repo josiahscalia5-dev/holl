@@ -27,7 +27,7 @@ Material:
     m_Floats:
     - _BandSharpness: 18
     - _Brightness: 0.8
-    - _Contrast: 1.45
+    - _Contrast: 1.25
     - _Emission: 0.08
     - _EnvReflect: 0
     - _EnvRoughness: 0.3
