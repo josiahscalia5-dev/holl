@@ -33,8 +33,8 @@ Material:
     - _Reflect: 0.03
     - _RimStrength: 0
     - _Sat: 1.35
-    - _Shade: 0.1
-    - _StreakAmount: 0.15
+    - _Shade: 0.3
+    - _StreakAmount: 0.1
     - _StreakU: 24
     - _StreakV: 0.6
     - _StripeAmount: 0.8
