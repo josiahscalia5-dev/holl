@@ -30,7 +30,7 @@ Material:
     - _GlowAdd: 0.5
     - _GlowD0: 50
     - _GlowD1: 105
-    - _GlowMul: 6.5
+    - _GlowMul: 8
     - _Pale: 0
     - _Reflect: 0.06
     - _RimPower: 3
