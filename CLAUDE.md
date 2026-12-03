@@ -5,6 +5,16 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-12-03 ~16:40 (NEWEST, every account; CONTROLLED PATH TO COMPLETION; verbatim Captures/agents/_shared/OWNER_BRIEF_1640_controlled_path.txt;
+  keeps 16:10): no more endless revision cycles. Pass D only in a FULL usage window (or a handed-off session on his other account), never two
+  competing agents; Pass D = ONE focused regression-correction pass on protected it265 (restore the better it244 brush, bubbles, right-side foam,
+  tunnel colouring; keep the real it265 gains; recover gem highlights + arrow glow; visible opening only) -> protected checkpoint -> real
+  full-screen comparison. Then the g03 mascot with the WORKING command-line Blender workflow (never troubleshoot the GUI Blender connector),
+  current mascot = fallback, tested from the approved opening camera. Then all 12 areas + every smaller detail vs the approved, shown with ARROWS
+  (not numbers / gameplay reports). STOP adding tools, repeating research, unnecessary variations, changes that undo earlier gains. If major
+  mismatches remain after this cycle: NO more small Unity tweaks - give him a concrete plan of the specific 3D models, textures, effects or
+  professional artwork required (+ reusable existing assets). Money / credits only for visible progress. Opening only; never "finished" before the
+  side-by-side justifies it. Ready scripts: Captures/handoff/workflows_c3f4/ (W1 pass D, W2 g03 mascot; README there).
 - OWNER 2026-12-03 ~16:10 (NEWEST, every account; ENTIRE OPENING = 12 NUMBERED AREAS; verbatim
   Captures/agents/_shared/OWNER_BRIEF_1610_entire_opening_12_items.txt, his sheet Captures/owner_uploads_1203/annotated_1610/; keeps 15:56 + 14:15
   + 13:38): the WHOLE approved opening image matters, NOT only the mascot - 1 mascot (body, hat, fur, foot, splash) 2 brush (fibre tufts, colour
