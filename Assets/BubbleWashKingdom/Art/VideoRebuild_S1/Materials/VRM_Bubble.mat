@@ -27,7 +27,8 @@ Material:
     m_Floats:
     - _Alpha: 0.28
     - _Bubble: 1
-    - _FilmStrength: 2
+    - _FilmFloor: 0.32
+    - _FilmStrength: 2.4
     - _FresnelPower: 3
     - _Glow: 0.5
     - _Iridescence: 1

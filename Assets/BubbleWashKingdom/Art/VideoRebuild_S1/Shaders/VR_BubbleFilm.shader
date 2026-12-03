@@ -22,6 +22,7 @@ Shader "BWK/VRBubbleFilm"
         _WindowStrength ("Bubble Window Highlights", Range(0,3)) = 1.2
         _RimWidth ("Bubble Rim Sharpness", Float) = 5
         _PaletteMix ("it250 pink / cyan / violet film palette", Range(0,1)) = 1
+        _FilmFloor ("it261 film reflectance at the centre (0.06 = before)", Range(0,1)) = 0.06
     }
     SubShader
     {
@@ -31,7 +32,7 @@ Shader "BWK/VRBubbleFilm"
         CBUFFER_START(UnityPerMaterial)
             half4 _Tint;
             half _Alpha, _FresnelPower, _Reflectivity, _Smoothness, _Iridescence, _IridescenceScale, _Glow;
-            half _Bubble, _FilmStrength, _WindowStrength, _RimWidth, _PaletteMix;
+            half _Bubble, _FilmStrength, _WindowStrength, _RimWidth, _PaletteMix, _FilmFloor;
         CBUFFER_END
         ENDHLSL
         Pass
@@ -121,7 +122,7 @@ Shader "BWK/VRBubbleFilm"
                     half3 pal = ph < 0.25 ? lerp(pPink, pViol, ph * 4.0) : ph < 0.5 ? lerp(pViol, pCyan, (ph - 0.25) * 4.0)
                               : ph < 0.75 ? lerp(pCyan, pMag, (ph - 0.5) * 4.0) : lerp(pMag, pPink, (ph - 0.75) * 4.0);
                     irid = lerp(irid, pal, _PaletteMix);
-                    half filmR = 0.06 + 0.94 * edge * edge;
+                    half filmR = _FilmFloor + (1.0 - _FilmFloor) * edge * edge;
                     half patchy = 0.3 + 0.7 * smoothstep(0.25, 0.7, BWK_ValueNoise3(fp * 1.1 + 7.3));
                     half3 filmC = irid * filmR * patchy * 1.3 * _FilmStrength;
                     // p4 (p3: rim faint vs the reference's bright pink-white ring): a brighter PINK-WHITE rim band
