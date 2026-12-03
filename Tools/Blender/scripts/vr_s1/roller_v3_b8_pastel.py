@@ -755,7 +755,8 @@ _IT155_MAXR = [0.55, 0.549, 0.547, 0.563, 0.569, 0.586, 0.601, 0.605, 0.597, 0.5
 
 def _cap_it155(t):
     i = np.clip(np.floor((np.asarray(t, float) - 0.2) / 0.1).astype(int), 0, len(_IT155_MAXR) - 1)
-    return np.array(_IT155_MAXR)[i] - 0.008
+    tb = np.asarray(t, float); cb = lambda x: np.array(_IT155_MAXR)[np.clip(np.floor((x - 0.2) / 0.1).astype(int), 0, len(_IT155_MAXR) - 1)]
+    return np.minimum(np.minimum(cb(tb - 0.07), cb(tb)), cb(tb + 0.07)) - 0.008   # +-7 cm: ring vertices lean across bin edges
 
 
 def _clear_cut(d, key):
