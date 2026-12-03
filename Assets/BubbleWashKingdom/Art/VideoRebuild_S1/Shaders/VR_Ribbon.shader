@@ -39,6 +39,10 @@ Shader "BWK/VRRibbon"
         _StripeWidth ("it126 crisp white stripe width", Range(0.002, 0.2)) = 0.025
         _StripeAmount ("it126 crisp white stripe amount", Range(0, 2)) = 0
         _StripeRep ("it127 stripe repeats across", Float) = 1
+        _WarmS0 ("it177 warm streak starts at track distance (m)", Float) = -100000
+        _WarmS1 ("it177 warm streak full from track distance (m)", Float) = -99999
+        _HueMix ("it177 hot-pink / violet sheen streaks", Range(0, 2)) = 0
+        _HueColor ("it177 sheen colour", Color) = (0.72, 0.45, 1.0, 1)
     }
     SubShader
     {
@@ -52,6 +56,8 @@ Shader "BWK/VRRibbon"
             half _StripePos, _StripeWidth, _StripeAmount, _StripeRep;
             half _Gain, _Sat, _Warp, _StreakAmount, _HiAmount, _HiSharp, _WarmAmount, _WarmPos, _WarmWidth, _Shade, _Reflect, _RimStrength;
             float _StreakU, _StreakV, _FlowSpeed;
+            float _WarmS0, _WarmS1, _HueMix;
+            half4 _HueColor;
         CBUFFER_END
         ENDHLSL
         Pass
@@ -107,8 +113,12 @@ Shader "BWK/VRRibbon"
                 col += _HiColor.rgb * (hi * _HiAmount * lerp(0.35, 1.0, fade));
                 float sp = (frac((uu - _StripePos) * _StripeRep + 0.5) - 0.5) / max(_StripeWidth * _StripeRep, 1e-3);
                 col = lerp(col, _HiColor.rgb * 1.15, saturate(exp(-sp * sp) * (0.55 + 0.45 * smoothstep(0.25, 0.7, s1)) * _StripeAmount));
+                // it177 (Batch B, owner 18:09: no continuous yellow strip): violet / pink sheen streaks along the flow, and the warm gold
+                // reflection only near the door (track distance window _WarmS0 -> _WarmS1; defaults = everywhere, older passes unchanged)
+                col = lerp(col, _HueColor.rgb, saturate(pow(saturate(s2 * s3 * 1.6), 3.0) * _HueMix));
                 float w = (uu - _WarmPos) / _WarmWidth;
-                col = lerp(col, _WarmColor.rgb * (1.0 + 0.35 * st), saturate(exp(-w * w) * (0.35 + 0.9 * s3) * _WarmAmount));
+                float wS = smoothstep(_WarmS0, _WarmS1, i.uv1.y);
+                col = lerp(col, _WarmColor.rgb * (1.0 + 0.35 * st), saturate(exp(-w * w) * (0.35 + 0.9 * s3) * _WarmAmount * wS));
                 // form: faces turned away from the sky get a deeper, more saturated tone
                 half up = saturate(n.y * 0.5 + 0.5);
                 half form = lerp(1.0h - _Shade, 1.0h, up * up);

@@ -29,6 +29,7 @@ Material:
     - _Gain: 1.25
     - _HiAmount: 2
     - _HiSharp: 18
+    - _HueMix: 0
     - _Reflect: 0.03
     - _RimStrength: 0
     - _Sat: 1.35
@@ -42,6 +43,8 @@ Material:
     - _StripeWidth: 0.018
     - _WarmAmount: 0.4
     - _WarmPos: 0.38
+    - _WarmS0: -100000
+    - _WarmS1: -99999
     - _WarmWidth: 0.06
     - _Warp: 0.07
     m_Colors:
@@ -54,6 +57,7 @@ Material:
     - _C6: {r: 0.9882353, g: 0.7058824, b: 0.9647059, a: 1}
     - _C7: {r: 0.9607843, g: 0.65882355, b: 0.91764706, a: 1}
     - _HiColor: {r: 1, g: 0.96999997, b: 1, a: 1}
+    - _HueColor: {r: 0.72, g: 0.45, b: 1, a: 1}
     - _PosA: {r: 0, g: 0.13, b: 0.28, a: 0.4}
     - _PosB: {r: 0.54, g: 0.74, b: 0.92, a: 1}
     - _RimColor: {r: 1, g: 0.9, b: 1, a: 1}

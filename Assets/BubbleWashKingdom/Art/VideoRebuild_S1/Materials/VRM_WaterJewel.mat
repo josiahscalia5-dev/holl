@@ -34,7 +34,7 @@ Material:
     - _BreakHi: 0.52
     - _BreakLo: 0.3
     - _CausticAlong: 1
-    - _CausticAmount: 2.45
+    - _CausticAmount: 0.6
     - _CausticPower: 20
     - _CausticScale: 7
     - _Contrast: 0.5
@@ -54,19 +54,19 @@ Material:
     - _LineMinPx: 1.1
     - _Morph: 0.9
     - _Mottle: 0.5
-    - _NodeAmount: 1.5
+    - _NodeAmount: 0.8
     - _NodeSharp: 9
     - _Reflect: 0
     - _Ripple: 0.6
     - _SparkleAmount: 2.5
-    - _SparkleDensity: 0.018
+    - _SparkleDensity: 0.05
     - _SparkleFar: 14
     - _SparkleFreq: 9
     - _SparkleSize: 3.2
     - _Squiggle: 0.012
-    - _StreakAll: 0.04
-    - _StreakAmount: 0.2
-    - _SwAmount: 1
+    - _StreakAll: 0.7
+    - _StreakAmount: 2.2
+    - _SwAmount: 0.55
     - _SwFar: 0.4
     - _SwFreq: 3.4
     - _SwGain: 0.9
@@ -75,8 +75,8 @@ Material:
     - _SwStretch: 6
     - _SwThresh: 0.94
     - _SwTrough: 0.55
-    - _SwWeb: 0.8
-    - _SwWobble: 1.2
+    - _SwWeb: 0.3
+    - _SwWobble: 0.6
     - _Trough: 0.15
     - _W3Amount: 1
     - _W3ClAniso: 0.6
@@ -97,12 +97,12 @@ Material:
     - _Warp: 0.5
     - _Wave: 0.008
     m_Colors:
-    - _BodyColor: {r: 0, g: 0.7058824, b: 1, a: 1}
-    - _DeepColor: {r: 0, g: 0.54901963, b: 0.972549, a: 1}
+    - _BodyColor: {r: 0.2, g: 0.62, b: 0.95, a: 1}
+    - _DeepColor: {r: 0.1, g: 0.48, b: 0.93, a: 1}
     - _EdgeColor: {r: 0.23529412, g: 0.4117647, b: 0.93333334, a: 1}
     - _EdgeColor2: {r: 0.627451, g: 0.4117647, b: 0.9607843, a: 1}
-    - _FarColor: {r: 0, g: 0.7529412, b: 0.9882353, a: 1}
-    - _LightColor: {r: 0, g: 0.8235294, b: 1, a: 1}
+    - _FarColor: {r: 0.16, g: 0.66, b: 0.97, a: 1}
+    - _LightColor: {r: 0.35, g: 0.86, b: 1, a: 1}
     - _LineColor: {r: 0.9, g: 1, b: 1, a: 1}
     - _SwTroughColor: {r: 0.05, g: 0.3, b: 0.68, a: 1}
     - _W3TroughColor: {r: 0, g: 0.42, b: 0.86, a: 1}
