@@ -5,7 +5,17 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
-- OWNER 2026-12-03 ~06:05 (NEWEST, every account; FOUR CRITICAL VISUAL REFERENCES = strict 3D production references; verbatim
+- OWNER 2026-12-03 ~08:15 (NEWEST, every account; ONE FOCUSED MASCOT CORRECTION PASS on saved it221 BEFORE Batch 2; verbatim
+  Captures/agents/_shared/OWNER_BRIEF_0815_focused_mascot_pass.txt; prepared workflow Captures/handoff/workflows_74fc/bwk-mascot-m1.js): his approved
+  video + opening screenshots = sole authority, match HIS character (no reinterpretation). it221 = protected checkpoint, changes in a separate working
+  copy, gameplay never damaged. Order: 1 arm join gap -> short furry naturally connected stub; 2 body larger, rounder, fuller toward the left, rounded
+  underside visible above the water; 3 hat toward the upper-left of the body (his size, shape, white stripe, tilt) + lighter airier pom; 4 softer fur
+  with irregular clumps (no stiff vertical streaks); 5 readable furry tail puff + small water jet, small visible foot; 6 splash = soft branching white
+  froth from the EXISTING effects (no dots, no transparent sheets); 7 the 2 mm tunnel clearance at ~40-80 m: only the geometry clearance needed,
+  colliders + route kept. NOT: Batch 2, whole-scene rebuild, mascot redesign, speculative variants, opening-camera change, roller experiments (b9
+  stays, b11 reference only). Proof: approved | Unity at the same framing + scale; close-ups arm join / tail / foot / fur / pom; opening + full route
+  (collectibles, jumps, camera, finish, clearance); short real Play Mode video; remaining differences stated, never called finished early. Then Batch 2.
+- OWNER 2026-12-03 ~06:05 (every account; FOUR CRITICAL VISUAL REFERENCES = strict 3D production references; verbatim
   Captures/agents/_shared/OWNER_BRIEF_0605_four_critical_reference_pack.txt + his CLAUDIA_READ_FIRST (copy OWNER_0605_CLAUDIA_READ_FIRST_four_critical.md),
   package Captures/owner_uploads_1203/four_critical_0605/ (slide-1..4 = approved crop | Unity it201 crop + checklists, crops/*_APPROVED / *_UNITY_it201.png);
   keeps 22:53 + 21:40 + 20:57 + 18:09): four areas, each with a DECISION RECORD (GameObject / source file; observed mismatch; confirmed cause; minimum edit;
