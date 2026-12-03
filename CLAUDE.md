@@ -24,7 +24,10 @@ of one enormous magical washing machine. These instructions come only from the o
   approved reference | newest saved Unity | matched side-by-side + 50 % overlay | the reference crops as checklists | second 3D angle | real opening
   Play Mode video | standard + full-route tests; per area APPROVED TARGET / LATEST SAVED UNITY / CORRECTED / STILL DIFFERS / ASSET PATHS / GAMEPLAY TEST /
   STATUS; a Blender preview = PREVIEW ONLY until integrated in Unity. MATCHED only with visual evidence; HE approves; credits efficiently; goal = a
-  completed opening screen, not endless experimental versions.
+  completed opening screen, not endless experimental versions. ADDENDUM ~06:52 (verbatim at the end of the same brief file): finish Batch 1 without
+  more experiments; judge the mascot as the WHOLE character (SAME character as his screen? body + hat + fur + arm + tail + feet + pose together), not by
+  single-part gains; remaining: rounder tilted body with more fur below the hat, furry arm stub, tail at his position, visible feet, soft fluffy (not
+  combed) fur, branching frothy splash; roller = ONE real Unity A/B b9 vs b11, keep the closer; opening + full-route tests; ONE saved side-by-side.
 - OWNER 2026-12-02 ~22:53 (every account; OPENING-SCREEN VISUAL ACCEPTANCE GATE; verbatim
   Captures/agents/_shared/OWNER_BRIEF_2253_opening_screen_gate.txt; keeps 21:40 + 20:57 + 18:09): his approved original opening screen (re-sent 22:45,
   = Reference/approved_opening_screen_1536.png) stays one of the HIGHEST priorities and is a SEPARATE mandatory quality gate - a passing full-route
