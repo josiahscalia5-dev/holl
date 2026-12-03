@@ -32,7 +32,7 @@ Material:
     - _Cull: 0
     - _DstBlend: 0
     - _FormShade: 0
-    - _Gain: 1
+    - _Gain: 1.5
     - _GlintAmount: 0.5
     - _Glow: 0.06
     - _HotBoost: 0.6
@@ -48,7 +48,7 @@ Material:
     - _Reflect: 0
     - _ReflectBoost: 0
     - _RimPower: 2.5
-    - _RimStrength: 0.12
+    - _RimStrength: 0.1
     - _Saturation: 1
     - _Smoothness: 0.12
     - _SpecPower: 40
