@@ -35,7 +35,7 @@ Material:
     - _ClumpScale: 7
     - _Curl: 0.35
     - _Density: 300
-    - _EdgeSoft: 0.35
+    - _EdgeSoft: 0.5
     - _FlowRadial: 0
     - _Fray: 0
     - _FurLength: 0.055
