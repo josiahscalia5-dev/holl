@@ -25,9 +25,9 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _Alpha: 0.28
+    - _Alpha: 0.2
     - _Bubble: 1
-    - _FilmFloor: 0.5
+    - _FilmFloor: 0.4
     - _FilmStrength: 2.8
     - _FresnelPower: 3
     - _Glow: 0.5
