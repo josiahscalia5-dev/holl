@@ -5,7 +5,27 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
-- OWNER 2026-12-02 ~18:09 (NEWEST, every account; STRICT SOURCE-LOCKED RECOVERY ORDER, supersedes the 17:59 batch order; verbatim
+- OWNER 2026-12-02 ~20:57 (NEWEST, every account; FULL APPROVED-OPENING RECONSTRUCTION + REAL 3D ARTWORK; verbatim
+  Captures/agents/_shared/OWNER_BRIEF_2057_full_approved_reconstruction_assets.txt; keeps the 18:09 batch order + proof rules below): his ORIGINAL
+  approved screen is the constant reference for EVERYTHING (same colours, textures, shapes, proportions, light - never "prettier than the last Unity").
+  CREATE or improve the real editable 3D artwork wherever the comparison proves it is needed: ROLLER pastel pink / powder-cyan / THICK soft white bands,
+  rounded fluffy silhouette, dense soft tips (texture + silhouette, not only colour), safe clearance above the pom without shrinking the mascot;
+  TUNNEL magenta-violet + darker cobalt + black vents + yellow / cyan stars + warm gold rings shrinking into a concentrated white far glow (less pale
+  lilac, deeper blue, keep the door clearance); WATER bright turquoise, fine sparkle, flowing highlights, no white web, aqua arrows integrated, one
+  continuous flow between the rails into the door; RAILS glossy hot pink with lavender / violet highlights + only occasional warm gold; MASCOT round
+  tilted plush body, longer soft directional fur (not velvet), tail puff, tiny feet, furry arm, rounded hat + diagonal pale stripe, airy pom, apparent
+  size; SPLASH broken airy translucent strands + droplets + froth (no solid chunks / glass ribbons), mobile-safe; FOAM bright white soft mounds with
+  lavender shading (not shiny balls; lower right + the oversized lower-left bubbles); BUBBLES pearly pink / lavender / cyan / rainbow; then cabinet,
+  gold-bordered cyan shirt display, buttons, towels, thick glowing cyan arch, violet machinery, gold pipes + railing, right casing + paw emblem,
+  faceted violet gems, polished coins with clean raised paws; LIGHT soft cinematic, gentle reflections, glow, soft shadows, depth (no blind colour
+  copying into shaders). Inspect existing assets first (no duplicates / needless rebuilds). Per major object: approved crop | Unity crop | exact
+  difference | causing mesh / material | needed change; a new / revised asset = versioned editable Blender model + materials + preview from the
+  matching camera, then shown integrated in Unity; proof only from the real game (no AI pictures). Match the comparison camera (framing, FOV, mascot
+  position, angle) BEFORE changing proportions; full-resolution aligned crops, never stretched. Preserve every checkpoint / model / shader / script;
+  a failed gameplay test keeps the useful isolated asset changes -> diagnose + repair, never restart. Per batch: original | newest saved Unity |
+  aligned side-by-side | 50 % overlay | close-ups | second camera | genuine Play Mode video (opening, roller, door, tunnel) + mascot / jump clearance,
+  pickups, camera, landings; MATCHED / IMPROVED BUT STILL DIFFERENT / NOT VERIFIED / BLOCKED with the exact remaining differences.
+- OWNER 2026-12-02 ~18:09 (every account; STRICT SOURCE-LOCKED RECOVERY ORDER, supersedes the 17:59 batch order; verbatim
   Captures/agents/_shared/OWNER_BRIEF_1810_strict_source_locked_recovery.txt + package Captures/owner_uploads_1202/strict_recovery_it142/
   (READ_FIRST + 10 images; their Unity crops were cut from the lead's 1200-px composite ~100 px too high and stretched to 2.11:1 = colours valid,
   shapes / positions must be judged on the native 1536x864 matched-camera frames)): reconstruct HIS ORIGINAL screen, not a nicer Unity screen.
