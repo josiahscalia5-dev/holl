@@ -71,13 +71,13 @@ Material:
     - _SwAmount: 0.6
     - _SwFar: 0.8
     - _SwFreq: 3.4
-    - _SwGain: 0.9
+    - _SwGain: 1
     - _SwHalo: 0.15
     - _SwLatFreq: 3.3
     - _SwLatWarp: 0.3
     - _SwSoft: 0.1
     - _SwStretch: 4
-    - _SwThresh: 0.89
+    - _SwThresh: 0.885
     - _SwTrough: 0.7
     - _SwWeb: 0.3
     - _SwWobble: 1.2

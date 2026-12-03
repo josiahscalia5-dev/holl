@@ -116,10 +116,10 @@ MF = P_["mf"]
 # c1 bands near -> far: PINK (face fan + its rim) / CYAN / thin WHITE / FAR PINK (no second pink band, audit N1).
 # Widths: compromise between the audit's starting values (.19 / .40 / .14 / .66) and b9's measured approved centre-line probe
 # (cyan t ~.69-1.03 from the hub face = .41 m of pink before the cyan): pink .36 / cyan .36 / white .14 / far pink = rest (.53).
-W3 = json.loads(os.environ.get("RV4_W", "[0.40, 0.33, 0.16]"))
+W3 = json.loads(os.environ.get("RV4_W", "[0.46, 0.31, 0.16]"))
 E0, E5 = float(EF[0]), float(EF[5])
 EDG = np.array([E0, E0 + W3[0], E0 + W3[0] + W3[1], E0 + W3[0] + W3[1] + W3[2], E5])
-RK = np.array(json.loads(os.environ.get("RV4_R", json.dumps([P_["R"][0], P_["R"][2] * 0.98, 0.58, 0.63]))), float)
+RK = np.array(json.loads(os.environ.get("RV4_R", json.dumps([P_["R"][0], P_["R"][2] * 0.98, 0.58, P_["R"][4] * 0.94]))), float)
 MM = float(os.environ.get("RV4_MM", "0.88"))      # notch between bands = distinct rounded disc rings
 BAND_CLS = ["P", "C", "W", "P"]
 LABEL_RGB = {"P": (1, 0, 0), "W": (0, 1, 0), "C": (0, 0, 1)}
@@ -170,7 +170,7 @@ def _c(*v):
     return np.array(v, float) / 255.0
 
 
-STOPS = {"P": [_c(226, 100, 168), _c(244, 136, 198), _c(253, 205, 230)],   # r2 lighter (r1 meanV .787 vs approved .877)
+STOPS = {"P": [_c(220, 88, 160), _c(246, 138, 200), _c(253, 205, 230)],   # r2 lighter (r1 meanV .787 vs approved .877)
          "C": [_c(92, 172, 216), _c(122, 196, 230), _c(205, 240, 252)],
          "W": [_c(232, 218, 240), _c(250, 232, 250), _c(255, 250, 255)]}
 STOP_Q = (0.0, 0.25, 1.0)
@@ -193,10 +193,10 @@ def ramp(cls_arr, q):
 
 def bake_light(cols, nrmls):
     d = np.clip(((nrmls @ KEYL) + 0.5) / 1.5, 0, 1)
-    f = 0.88 + 0.24 * d
+    f = 0.94 + 0.22 * d                                     # r3: brighter (r2 meanV .813 vs approved .877)
     up = np.clip(-(nrmls @ UP), 0, 1)
     c = np.clip(cols * f[:, None] + BOUNCE[None] * up[:, None] * 0.6, 0, 1)
-    sheen = 0.18 * np.clip(nrmls @ KEYL, 0, 1)[:, None] ** 2
+    sheen = 0.22 * np.clip(nrmls @ KEYL, 0, 1)[:, None] ** 2
     return np.clip(c + (1 - c) * sheen, 0, 1)
 
 
@@ -290,7 +290,7 @@ def make_atlas(path):
         alpha = np.zeros((S, S)); lum = np.zeros((S, S))
         for s in range(ns):
             k = r.integers(ncl)
-            x0 = np.clip(ccen[k] + r.normal(0, 0.07), 0.05, 0.95)
+            x0 = np.clip(ccen[k] + r.normal(0, 0.035), 0.04, 0.96)   # r4: tight clumps = visible locks with gaps
             Ls = r.uniform(0.72, 0.98) * (1.0 - 0.18 * abs(x0 - ccen[k]) / 0.2)       # clump centre longest = rounded tuft head
             Ls = float(np.clip(Ls, 0.55, 0.98))
             lean = clean[k] + r.normal(0, 0.025); curl = ccurl[k] + r.normal(0, 0.015)
@@ -303,12 +303,12 @@ def make_atlas(path):
             tipf = np.clip((Ls - v) / 0.07, 0, 1); tipf = tipf * tipf * (3 - 2 * tipf)   # soft rounded tip
             a_s = cov * tipf * (v <= Ls)
             core = 1.0 - 0.25 * np.clip(d / np.maximum(hw, 1e-4), 0, 1) ** 2
-            l_s = r.uniform(0.84, 1.0) * core
+            l_s = r.uniform(0.78, 1.0) * core
             upd = a_s > alpha
             lum = np.where(upd, l_s, lum); alpha = np.maximum(alpha, a_s)
         alpha = np.maximum(alpha, (v < 0.10).astype(float))                    # solid root strip merges into the undercoat
         alpha = alpha * (1.0 - 0.22 * v)                                       # gentle global fade root -> tip
-        lum = np.where(lum > 0, lum, 0.86) * (0.86 + 0.14 * np.clip(v / 0.6, 0, 1))   # r2: root .86 -> 1.0 (depth inside each card)
+        lum = np.where(lum > 0, lum, 0.55) * (0.62 + 0.38 * np.clip(v / 0.7, 0, 1))   # r4: root .62 -> 1.0, dark between strands (depth inside each card)
         img[cy * S:(cy + 1) * S, cx * S:(cx + 1) * S, 0] = lum
         img[cy * S:(cy + 1) * S, cx * S:(cx + 1) * S, 1] = lum
         img[cy * S:(cy + 1) * S, cx * S:(cx + 1) * S, 2] = lum
@@ -420,9 +420,9 @@ def fit_clear(P0, D, L, Bv, Wv, Wd):
     return L * f, int((f < 0.999).sum())
 
 
-N_FACE = int(os.environ.get("RV4_FACE", "3000"))
-N_SIDE = int(os.environ.get("RV4_SIDE", "26000"))
-N_FAR = int(os.environ.get("RV4_FAR", "2500"))
+N_FACE = int(os.environ.get("RV4_FACE", "1800"))
+N_SIDE = int(os.environ.get("RV4_SIDE", "13000"))
+N_FAR = int(os.environ.get("RV4_FAR", "1400"))
 UND = 0.74
 LOG = {}
 
@@ -435,7 +435,7 @@ for b in range(4):
     nb = int(nside[b]); ncl = max(1, nb // 5)
     lo, hi = EDG[b] + (0.02 if b == 0 else 0.0), EDG[b + 1]
     tc = rng.uniform(lo, hi, ncl); thc = rng.uniform(0, 2 * math.pi, ncl)
-    cj = rng.normal(0, math.radians(5), (ncl, 2)); clf = rng.uniform(0.88, 1.0, ncl)
+    cj = rng.normal(0, math.radians(5), (ncl, 2)); clf = rng.uniform(0.95, 1.0, ncl)
     ci = rng.integers(0, ncl, nb)
     dt = rng.normal(0, 0.012, nb); dth = rng.normal(0, 0.012, nb) / RK[b]
     t = np.clip(tc[ci] + dt, lo, hi - 1e-4); th = thc[ci] + dth
@@ -449,12 +449,12 @@ for b in range(4):
     rr = UND * profile(t)[0] - 0.012
     P0 = H[None] + A[None] * t[:, None] + er * rr[:, None]
     dist_c = np.sqrt(dt ** 2 + (dth * RK[b]) ** 2)
-    lf = clf[ci] * rng.uniform(0.95, 1.0, nb) * (1 - 0.10 * np.clip(dist_c / 0.025, 0, 1) ** 2)
+    lf = clf[ci] * rng.uniform(0.97, 1.0, nb) * (1 - 0.06 * np.clip(dist_c / 0.025, 0, 1) ** 2)
     rtip = profile(np.clip(t + lean * 0.06, EDG[0], EDG[4] - 1e-4))[0] * TIPS * lf
     L = (rtip - rr) / np.maximum((D * er).sum(1), 0.45)
     phi = rng.uniform(-math.radians(30), math.radians(30), nb)
     Wd = nrm_rows(rot_about(et - D * (D * et).sum(1, keepdims=True), D, phi))
-    Wv = rng.uniform(0.012, 0.020, nb)
+    Wv = rng.uniform(0.028, 0.042, nb)   # r4: wide clumped cards (r3 1.2-2 cm read as blurred fuzz: strands below 1 px)
     Bv = 0.10 * np.sign(lean)[:, None] * A[None] * np.abs(lean)[:, None] / 0.55 + rng.normal(0, 0.025, nb)[:, None] * et - 0.04 * er
     P_l.append(P0); D_l.append(D); L_l.append(L); Wd_l.append(Wd); Wv_l.append(Wv); Bv_l.append(Bv)
     cls_l.append(np.array([BAND_CLS[b]] * nb, dtype=object)); ne_l.append(nrm_rows(er + 0.6 * lean[:, None] * A[None]))
@@ -462,7 +462,7 @@ for b in range(4):
 SIDE = dict(P0=np.concatenate(P_l), D=np.concatenate(D_l), L=np.concatenate(L_l), Wd=np.concatenate(Wd_l), Wv=np.concatenate(Wv_l),
             Bv=np.concatenate(Bv_l), cls=np.concatenate(cls_l), ne=np.concatenate(ne_l), var=np.concatenate(var_l))
 SIDE["L"], LOG["side_cut"] = fit_clear(SIDE["P0"], SIDE["D"], SIDE["L"], SIDE["Bv"], SIDE["Wv"], SIDE["Wd"])
-SIDE["lf_jit"] = rng.uniform(-0.06, 0.06, len(SIDE["L"]))
+SIDE["lf_jit"] = rng.uniform(-0.03, 0.03, len(SIDE["L"]))
 
 # (b) FACE fan: radial cards lying in the (slightly concave) hub face, rooted from the lavender disc outward, swirl + forward bulge
 nf = N_FACE
@@ -479,8 +479,8 @@ Pt = H[None] + A[None] * tt[:, None] + er * rho_t[:, None] + et * (rng.normal(0,
 vec = Pt - P0; L = np.linalg.norm(vec, axis=1); D = vec / L[:, None]
 phi = rng.uniform(-math.radians(25), math.radians(25), nf)
 Wd = nrm_rows(rot_about(et - D * (D * et).sum(1, keepdims=True), D, phi))
-Wv = rng.uniform(0.013, 0.020, nf)
-Bv = rng.normal(0, 0.05, nf)[:, None] * et - A[None] * rng.uniform(0.0, 0.10, nf)[:, None]
+Wv = rng.uniform(0.030, 0.045, nf)
+Bv = rng.normal(0, 0.03, nf)[:, None] * et - A[None] * rng.uniform(0.0, 0.10, nf)[:, None]
 FACE = dict(P0=P0, D=D, L=L, Wd=Wd, Wv=Wv, Bv=Bv, cls=np.array(["P"] * nf, dtype=object),
             ne=nrm_rows(-A[None] * 0.85 + er * 0.35), var=rng.integers(0, 4, nf), rho0=rho0)
 FACE["L"], LOG["face_cut"] = fit_clear(FACE["P0"], FACE["D"], FACE["L"], FACE["Bv"], FACE["Wv"], FACE["Wd"])
@@ -495,7 +495,7 @@ D = nrm_rows(er * np.cos(al)[:, None] + A[None] * np.sin(al)[:, None] + rng.norm
 L = rng.uniform(0.10, 0.16, nfa)
 L = np.minimum(L, np.maximum((E5 + 0.05 - t) / np.maximum((D @ A), 0.2), 0.04))
 P0 = H[None] + A[None] * t[:, None] + er * rr[:, None]
-Wd = nrm_rows(np.cross(D, er)); Wv = rng.uniform(0.012, 0.020, nfa)
+Wd = nrm_rows(np.cross(D, er)); Wv = rng.uniform(0.025, 0.040, nfa)
 Bv = 0.06 * A[None] + rng.normal(0, 0.04, nfa)[:, None] * et
 FAR = dict(P0=P0, D=D, L=L, Wd=Wd, Wv=Wv, Bv=Bv, cls=np.array(["P"] * nfa, dtype=object), ne=nrm_rows(er + A[None]),
            var=rng.integers(0, 4, nfa))

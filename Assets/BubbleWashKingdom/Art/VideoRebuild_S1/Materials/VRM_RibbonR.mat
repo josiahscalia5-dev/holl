@@ -26,13 +26,13 @@ Material:
     m_Ints: []
     m_Floats:
     - _FlowSpeed: 1.5
-    - _Gain: 1.28
-    - _HiAmount: 3.5
+    - _Gain: 1.4
+    - _HiAmount: 4.5
     - _HiSharp: 10
     - _HueMix: 0.6
     - _Reflect: 0.03
     - _RimStrength: 0
-    - _Sat: 1.1
+    - _Sat: 1.15
     - _Shade: 0.1
     - _StreakAmount: 0.25
     - _StreakU: 24
