@@ -37,7 +37,7 @@ Material:
     - _StreakAmount: 0.25
     - _StreakU: 24
     - _StreakV: 0.6
-    - _StripeAmount: 0.25
+    - _StripeAmount: 0.12
     - _StripePos: 0.45
     - _StripeRep: 3
     - _StripeWidth: 0.018
