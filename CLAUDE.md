@@ -5,7 +5,23 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
-- OWNER 2026-12-03 ~08:15 (NEWEST, every account; ONE FOCUSED MASCOT CORRECTION PASS on saved it221 BEFORE Batch 2; verbatim
+- OWNER 2026-12-03 ~10:00 (NEWEST, every account; CRITICAL SCOPE CORRECTION = THE APPROVED OPENING SCREEN ONLY; verbatim
+  Captures/agents/_shared/OWNER_BRIEF_1000_opening_only_critical.txt; the re-sent original Captures/owner_uploads_1203/opening_only_1003/
+  APPROVED_opening_owner_upload_1003.png = the same picture as Reference/approved_opening_screen_1536.png, sharper): work ONLY on what the approved
+  opening image shows (mascot, splash, water + arrows, pink rails, gold portal + the VISIBLE tunnel entrance, roller, pink machinery + shirt icon,
+  pipes, coins / gems / foam / bubbles IN that frame); NOT the route, deeper tunnel, distant ribs, later collectibles / jumps, finish, celebration,
+  other scenes. it221 + it228 = protected working versions, NEVER the artistic authority; new separate checkpoint for the opening reconstruction.
+  Gameplay results are NOT visual evidence; focused opening Play Mode test only (full route only if a change can materially affect the wider game).
+  Order: 1 body silhouette (real geometry: large round plush ball, volume on the left, round underside above the water, body : hat relation, the approved
+  size / position; no global stretch / scale) 2 pink plush fur (soft dense clumped fine fibres at the opening distance; if the shell shader /
+  grooming cannot do it SAY SO and use a better asset / rendering approach; no parameter-only "progress") 3 hat + pom (knit ribs, stripe, curved
+  crown, pom clearly ON TOP; never flatten / hide it for clearance - explain + safest fix instead) 4 arm / tail + jet / foot, no gaps / dark bits /
+  spikes 5 branching curved splash + froth visible in real Play Mode 6 roller 7 portal + visible tunnel light 8 foam / bubbles / composition (6-8 only
+  after the mascot is substantially corrected; no brightness / saturation pushes, no new decorations). Locked-camera side-by-side BEFORE editing,
+  largest structural mismatch first, re-render the same camera, diagnose if no visible gain; one proven approach at a time; inspect source assets +
+  confirm the fix can work BEFORE major edits; stop when a method clearly fails. Acceptance: original | Unity opening, close-ups body + fur and hat /
+  pom / arm / tail / foot / splash, real Play Mode opening clip, improved / still-differs report, checkpoint path; judged ONLY by visible similarity.
+- OWNER 2026-12-03 ~08:15 (every account; ONE FOCUSED MASCOT CORRECTION PASS on saved it221 BEFORE Batch 2; verbatim
   Captures/agents/_shared/OWNER_BRIEF_0815_focused_mascot_pass.txt; prepared workflow Captures/handoff/workflows_74fc/bwk-mascot-m1.js): his approved
   video + opening screenshots = sole authority, match HIS character (no reinterpretation). it221 = protected checkpoint, changes in a separate working
   copy, gameplay never damaged. Order: 1 arm join gap -> short furry naturally connected stub; 2 body larger, rounder, fuller toward the left, rounded
