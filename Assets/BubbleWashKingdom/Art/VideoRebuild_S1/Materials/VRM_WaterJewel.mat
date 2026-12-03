@@ -69,15 +69,15 @@ Material:
     - _StreakBreak: 1
     - _StreakBreakFreq: 2
     - _SwAmount: 0.6
-    - _SwFar: 0.8
+    - _SwFar: 0.4
     - _SwFreq: 3.4
-    - _SwGain: 1
+    - _SwGain: 0.6
     - _SwHalo: 0.15
     - _SwLatFreq: 3.3
     - _SwLatWarp: 0.3
     - _SwSoft: 0.1
-    - _SwStretch: 4
-    - _SwThresh: 0.885
+    - _SwStretch: 2.5
+    - _SwThresh: 0.94
     - _SwTrough: 0.7
     - _SwWeb: 0.3
     - _SwWobble: 1.2
