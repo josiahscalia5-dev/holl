@@ -5,6 +5,15 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-12-03 ~16:50 (NEWEST, every account; UPDATE FORMAT + DIRECT ANSWER; verbatim Captures/agents/_shared/OWNER_BRIEF_1650_direct_answer_A_or_B.txt;
+  keeps 16:40 + 16:10): goal = a near-copy of the approved opening proof screen (opening ONLY). EVERY meaningful update = (1) approved | current
+  Unity side-by-side, (2) arrows / numbered callouts on what is still wrong, (3) a blunt list IMPROVED / STILL WRONG / WORSE, (4) the exact next
+  fix pass. Check every area (mascot, brush, portal rim, inner tunnel, machine / sign / shirt / buttons, stars, foam, gems, rails, bubbles, coins,
+  water + arrows) + towels, pipes, hardware, splashes, glow, highlights, depth - per area shape, size / proportions, placement, colour, material /
+  texture, lighting / glow, highlights / reflections, composition. Never "good enough because it runs"; never keep a change that makes an area
+  worse than a protected version; no summary without visual proof. Lead answer 16:55 (B -> A with custom assets): Captures/vr_s1/opening_8fix/
+  ASSET_PLAN_1655.md = the agreed path (pass D -> mascot -> brush tuft roller -> foam clusters -> portal rim + bulbs / tunnel glow -> splash ->
+  material batch -> final grade; each area LOCKED once it matches).
 - OWNER 2026-12-03 ~16:40 (NEWEST, every account; CONTROLLED PATH TO COMPLETION; verbatim Captures/agents/_shared/OWNER_BRIEF_1640_controlled_path.txt;
   keeps 16:10): no more endless revision cycles. Pass D only in a FULL usage window (or a handed-off session on his other account), never two
   competing agents; Pass D = ONE focused regression-correction pass on protected it265 (restore the better it244 brush, bubbles, right-side foam,
