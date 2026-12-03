@@ -5,7 +5,22 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
-- OWNER 2026-12-02 ~21:40 (NEWEST, every account; MASTER VISUAL VERIFICATION + CORRECTION CHECKLIST it182; verbatim
+- OWNER 2026-12-02 ~22:53 (NEWEST, every account; OPENING-SCREEN VISUAL ACCEPTANCE GATE; verbatim
+  Captures/agents/_shared/OWNER_BRIEF_2253_opening_screen_gate.txt; keeps 21:40 + 20:57 + 18:09): his approved original opening screen (re-sent 22:45,
+  = Reference/approved_opening_screen_1536.png) stays one of the HIGHEST priorities and is a SEPARATE mandatory quality gate - a passing full-route
+  gameplay test never means the opening is matched; he wants BOTH (complete playable game AND an opening that genuinely looks like his original, the
+  WHOLE screen, not just the same objects). After the running work safely finishes (never interrupt / duplicate / overwrite it): a dedicated
+  OPENING-SCREEN MATCH PASS on the latest verified checkpoint - match comparison camera / FOV / framing / mascot pose FIRST (full-res original, never
+  stretched crops), find the exact meshes / materials / textures / shaders / light / animation causing each visible difference, correct the largest
+  PROVEN mismatches with the existing 3D assets, new editable 3D only where the audit proves it. Mascot: apparent size, fur length, round tilted body,
+  hat-to-body ratio, fluffy pom, small arm, tail puff, feet, splashing posture. Roller: pastel colours AND soft feathery fibres, rounded full shape, band
+  proportions, placement (never approve right colours on a stiff brush). Doorway: sculpted polished gold rim, warm bulbs, deep violet / cobalt tunnel,
+  receding glowing gold rings. Water / rails: turquoise flowing highlights, soft luminous aqua arrows, deep glossy hot-pink + violet. Environment:
+  rounded pink cabinet, glowing shirt icon, towels, cyan arch, connected gold machinery, soft white foam, pearly bubbles. Light: calibrated softness,
+  plush fibres, glossy reflections, pastel vibrancy, depth (never just brighter). Proof each pass: 1 his original unchanged | 2 latest Unity opening at
+  matched framing | 3 aligned 50 % overlay | 4 close-ups mascot / roller / doorway / water / rails / foam | 5 real opening gameplay recording in motion |
+  6 list of what matches + what still differs. Meaningful visual matching, no speculative experiments.
+- OWNER 2026-12-02 ~21:40 (every account; MASTER VISUAL VERIFICATION + CORRECTION CHECKLIST it182; verbatim
   Captures/agents/_shared/OWNER_BRIEF_2140_master_visual_checklist.txt = THE quality-control list until he approves; keeps 20:57 + 18:09): finish the
   read-only audit first, confirm exclusive Unity ownership, then fix. Three separate judgments per object: VISUAL MATCH / FUNCTIONAL SAFETY / MOBILE
   PERFORMANCE. FIRST technical priority = the FULL GAMEPLAY ROUTE (video leaves finished scenery ~85 m, water ends ~94 m, white-pink washout): find the
