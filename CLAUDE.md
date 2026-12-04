@@ -5,6 +5,14 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-12-03 ~22:45 (NEWEST, every account; MASCOT v2 KEPT, CORRECT THE REST; verbatim Captures/agents/_shared/OWNER_BRIEF_2245_mascot_corrections.txt):
+  it332's v2 mascot is visually better than it299 (rounder body, pom placement) - PRESERVE it (PROTECTED_it332 / it333), but it is NOT final.
+  Correct in the actual Unity artwork: pom properly round + fluffy; the tall ribbed purple knitted hat + thick white stripe; pink body size +
+  dense soft plush fur; tail smaller + reshaped like his; the thick white branching water splash; arm + feet. Gameplay video: the mascot rides
+  near the RIGHT edge of the slide -> make its positioning natural WITHOUT changing the approved opening camera (measured 12-03: the v2 parts
+  sit 0.4-0.7 m right / 0.4-0.8 m behind the v5 position = an artefact of fitting along the oblique compare-camera ray). No other scenery
+  redesign, no restart, no credits on unrelated work; keep protected versions safe; show approved | corrected Unity opening; keep only
+  changes that visibly improve the match. Ultimate goal: the ENTIRE opening nearly identical to his approved original.
 - OWNER 2026-12-03 ~17:05 (NEWEST, every account; VISUAL ONLY until HE approves; Captures/agents/_shared/OWNER_BRIEF_1705_visual_only.txt): work
   EXCLUSIVELY on the visible look of the approved opening (the approved image = the only target); no code / gameplay / tooling / research /
   route work; stop any nonvisual work at once (never mid-save). Progress = only what is visible in approved | Unity at the identical locked
