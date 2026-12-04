@@ -93,8 +93,14 @@ BAND_NAMES = ["Band0_HubPink", "Band1_White", "Band2_Cyan", "Band3_White", "Band
 E1 = nrm(np.cross(UP, A)); E2 = nrm(np.cross(A, E1))
 if E2[1] < 0:
     E1, E2 = -E1, -E2
-TL = np.array(json.loads(os.environ.get("RV7_TL", "[0.065, 0.05, 0.06, 0.055, 0.065]")), float)   # outline tuft length per band
+TL = np.array(json.loads(os.environ.get("RV7_TL", "[0.095, 0.075, 0.085, 0.08, 0.095]")), float)   # outline tuft length per band (r1 .05-.065)
 LEAN = 0.30
+# r2 outline-tuft softness: ribbons per tuft, base width (m), tuft spacing along a row (m), tip splay sigma (m), root colour ramp start
+TK = int(os.environ.get("RV7_TK", "5"))
+TW = float(os.environ.get("RV7_TW", "0.010"))
+TSP = float(os.environ.get("RV7_TSP", "0.016"))
+TSPL = float(os.environ.get("RV7_TSPL", "0.014"))
+TQ0 = float(os.environ.get("RV7_TQ0", "0.38"))
 
 
 def _c(*v):
@@ -608,8 +614,24 @@ def bake(kind, name, samples, colorspace, **kw):
     img_node.image = img; nt_l.nodes.active = img_node
     scene.cycles.samples = samples
     t1 = time.time()
+    # r2 FIX: bpy.ops re-uses the LAST pass_filter of the operator for unset properties -> r1's COMBINED bake ran with the
+    # DIFFUSE call's {'COLOR'} filter = no light = a black LIT texture. Every bake now passes its filter explicitly.
+    if kind == 'COMBINED':
+        kw.setdefault("pass_filter", {'EMIT', 'DIRECT', 'INDIRECT', 'DIFFUSE', 'GLOSSY', 'TRANSMISSION'})
+    elif kind == 'NORMAL':
+        kw.setdefault("pass_filter", set())
+    try:
+        rb = scene.render.bake
+        for k_, v_ in (("use_pass_direct", True), ("use_pass_indirect", True), ("use_pass_diffuse", True), ("use_pass_glossy", True),
+                       ("use_pass_transmission", True), ("use_pass_emit", True)):
+            if hasattr(rb, k_):
+                setattr(rb, k_, v_ if kind == 'COMBINED' else getattr(rb, k_))
+    except Exception as ex:
+        print("CHECK bake settings", ex)
     bpy.ops.object.bake(type=kind, use_selected_to_active=True, cage_extrusion=0.075, max_ray_distance=0.0, margin=12,
                         use_clear=True, target='IMAGE_TEXTURES', **kw)
+    px = np.empty(RES * RES * 4, np.float32); img.pixels.foreach_get(px); px = px.reshape(-1, 4)[:, :3]
+    print("CHECK bake", kind, "mean rgb", px.mean(0).round(3).tolist(), "black<0.04 frac", round(float((px.max(1) < 0.04).mean()), 3))
     p = BAKED + "/V7_%s_%s.png" % (name.split("_")[-1], TAG)
     img.filepath_raw = p; img.file_format = 'PNG'; img.save()
     print("PREVIEW bake", kind, p, "samples", samples, round(time.time() - t1, 1), "s")
@@ -624,6 +646,24 @@ sun.rotation_euler = Vector(B(A)).to_track_quat('-Z', 'Y').to_euler()
 img_alb, p_alb = bake('DIFFUSE', "RV7_albedo", 2, 'sRGB', pass_filter={'COLOR'})
 img_nrm, p_nrm = bake('NORMAL', "RV7_normal", 2, 'Non-Color', normal_space='TANGENT')
 img_lit, p_lit = bake('COMBINED', "RV7_lit", LITS, 'sRGB')
+# r2: LIT exposure = his colours. The LIT bake keeps the RELATIVE fibre self-shadowing; one global gain puts its median luminance
+# on the albedo median * LITG (screen colours were measured on his frame). A failed (black) LIT bake falls back to the albedo.
+_pa = np.empty(RES * RES * 4, np.float32); img_alb.pixels.foreach_get(_pa); _pa = _pa.reshape(RES, RES, 4)
+_pl = np.empty(RES * RES * 4, np.float32); img_lit.pixels.foreach_get(_pl); _pl = _pl.reshape(RES, RES, 4)
+_vv = (np.arange(RES) + 0.5) / RES
+_in = np.zeros(RES, bool)
+for a_, c_ in ROWS:
+    _in |= (_vv >= a_) & (_vv <= c_)
+_la = _pa[_in, :, :3].mean(-1); _ll = _pl[_in, :, :3].mean(-1)
+LITG = float(os.environ.get("RV7_LITG", "0.97"))
+if float((_ll < 0.04).mean()) > 0.5:
+    print("WARNING LIT bake still black (frac %.3f) -> LIT = albedo" % float((_ll < 0.04).mean()))
+    _pl[..., :3] = _pa[..., :3]; LIT_GAIN = None
+else:
+    LIT_GAIN = float(np.median(_la) * LITG / max(np.median(_ll), 1e-4))
+    _pl[..., :3] = np.clip(_pl[..., :3] * LIT_GAIN, 0, 1)
+print("CHECK LIT gain", LIT_GAIN, "albedo median %.3f lit median before %.3f" % (float(np.median(_la)), float(np.median(_ll))))
+img_lit.pixels.foreach_set(_pl.ravel()); img_lit.update(); img_lit.save()
 sun.hide_render = True
 for o in (o_groom, o_under, o_low):
     o.hide_render = True
@@ -657,7 +697,7 @@ for b in range(5):
     for ri, so in enumerate(rows):
         s_row = np.clip(s_cr + so, GS[RANGES[b][0]], GS[RANGES[b][1] - 1])
         r_row = float(np.interp(s_row, GS, GM[:, 1]))
-        n_t = int(2 * math.pi * r_row / 0.020)
+        n_t = int(2 * math.pi * r_row / TSP)
         phc = (np.arange(n_t) + 0.5 * (ri % 2)) / n_t * 2 * math.pi + rng.normal(0, 0.25 / n_t * 2 * math.pi, n_t)
         sr = s_row + rng.normal(0, 0.006, n_t)
         t0 = np.interp(sr, GS, GM[:, 0]); r0 = np.interp(sr, GS, GM[:, 1])
@@ -670,12 +710,15 @@ for b in range(5):
         Lw = TL[b] * rng.uniform(0.80, 1.22, n_t) * (1.0 if ri == 0 else 0.92) + sink
         La = allowed_len(tr0, rr0, dt, dr, Lw)
         La = np.where(La < sink + 0.012, sink + 0.012, La)
-        bend = rng.uniform(0.08, 0.20, n_t)
-        K = 6
+        bend = rng.uniform(0.08, 0.20, n_t) * rng.choice([-0.6, 1.0], n_t)
+        K = TK
         for kk in range(K):
-            o_phi = rng.normal(0, 0.0085, n_t); o_s = rng.normal(0, 0.006, n_t)
-            Lk = La * rng.uniform(0.84, 1.0, n_t)
-            tt = tr0[:, None] + o_s[:, None] * (1 - FT[None]) + dt[:, None] * Lk[:, None] * FT[None] + bend[:, None] * Lk[:, None] * FT[None] ** 2 * 0.5
+            # r2: SPLAYED soft tufts (r1 tips converged = needles): small root offset, the tip offset grows (a fanned brush tip)
+            o_r = rng.normal(0, 0.005, (n_t, 2)); o_tp = rng.normal(0, TSPL, (n_t, 2))
+            o_phi = o_r[:, 0][:, None] * (1 - FT[None]) + o_tp[:, 0][:, None] * FT[None] ** 1.3
+            o_s2 = o_r[:, 1][:, None] * (1 - FT[None]) + 0.6 * o_tp[:, 1][:, None] * FT[None] ** 1.3
+            Lk = La * rng.uniform(0.62, 1.0, n_t)
+            tt = tr0[:, None] + o_s2 + dt[:, None] * Lk[:, None] * FT[None] + bend[:, None] * Lk[:, None] * FT[None] ** 2 * 0.5
             rr = rr0[:, None] + dr[:, None] * Lk[:, None] * FT[None]
             # clearance after the bend: shrink toward the root until under the cap
             for _ in range(10):
@@ -683,19 +726,24 @@ for b in range(5):
                 if not bad.any():
                     break
                 tt[bad] = tt[bad, :1] + (tt[bad] - tt[bad, :1]) * 0.92; rr[bad] = rr[bad, :1] + (rr[bad] - rr[bad, :1]) * 0.92
-            ph = phc[:, None] + (o_phi[:, None] * (1 - 0.85 * FT[None] ** 1.3)) / np.maximum(rr, 0.08)
+            ph = phc[:, None] + o_phi / np.maximum(rr, 0.08)
             rh = np.cos(ph)[..., None] * E1 + np.sin(ph)[..., None] * E2
             ep = -np.sin(ph)[..., None] * E1 + np.cos(ph)[..., None] * E2
             Pp = H + A * tt[..., None] + rr[..., None] * rh                   # (n_t, NPT_T, 3)
-            wdt = (0.0046 * rng.uniform(0.8, 1.2, n_t))[:, None] * (1 - FT[None]) ** 0.85 + 0.00035
-            Vl = Pp - ep * wdt[..., None] * 0.5; Vr = Pp + ep * wdt[..., None] * 0.5
+            # r2: ribbon width at a random angle around the strand (r1 = always tangential = seen EDGE-ON on the silhouette = spikes)
+            tg = nrm_rows(np.gradient(Pp, axis=1))
+            mv = nrm_rows(np.cross(tg, ep))
+            th = rng.uniform(0, math.pi, n_t)[:, None, None]
+            wv = nrm_rows(np.cos(th) * ep + np.sin(th) * mv)
+            wdt = (TW * rng.uniform(0.75, 1.25, n_t))[:, None] * (1 - FT[None] ** 1.15) ** 0.9 + 0.0005
+            Vl = Pp - wv * wdt[..., None] * 0.5; Vr = Pp + wv * wdt[..., None] * 0.5
             V = np.stack([Vl, Vr], 2).reshape(-1, 3)                        # per tuft-strand: NPT_T x 2
             base_i = sum(len(x) for x in RV)
             bi = base_i + (np.arange(n_t) * NPT_T * 2)[:, None]
             kq = np.arange(NPT_T - 1)[None]
             Q = np.stack([bi + 2 * kq, bi + 2 * kq + 1, bi + 2 * kq + 3, bi + 2 * kq + 2], -1).reshape(-1, 4)
             st = STOPS[b]
-            qf = np.clip(0.25 + 0.75 * FT[None] + rng.normal(0, 0.05, (n_t, 1)), 0, 1)[..., None]
+            qf = np.clip(TQ0 + (1 - TQ0) * FT[None] + rng.normal(0, 0.05, (n_t, 1)), 0, 1)[..., None]
             cc = np.where(qf < 0.55, st[0] + (st[1] - st[0]) * (qf / 0.55), st[1] + (st[2] - st[1]) * ((qf - 0.55) / 0.45) ** 1.2)
             cc = np.clip(cc * (1 + rng.normal(0, 0.04, (n_t, 1, 1))), 0, 1)
             RV.append(V); RQ.append(Q); RC.append(np.repeat(cc.reshape(-1, 3), 2, 0))
@@ -710,7 +758,7 @@ for b in range(5):
     ob = bpy.data.objects.new(me.name, me); scene.collection.objects.link(ob)
     ob.parent = root_e; ob.matrix_world = Matrix.Translation(B(H))
     tuft_objs.append(ob)
-    tuft_stats.append({"band": BAND_NAMES[b], "rows": len(rows), "tufts": int(nt_count), "strands_per_tuft": 6, "quads": int(len(Q))})
+    tuft_stats.append({"band": BAND_NAMES[b], "rows": len(rows), "tufts": int(nt_count), "strands_per_tuft": TK, "quads": int(len(Q))})
     print("CHECK tufts band", b, "tufts", nt_count, "quads", len(Q))
 body_pts = np.concatenate([BODY[b]["P"] for b in range(5)])
 CL_V7 = cl_stats(np.concatenate([body_pts] + tuft_pts_all))
@@ -807,7 +855,7 @@ info = {"tag": TAG, "engine_preview": ENG, "bake_res": RES, "hub_point_unity": H
         "band_edges_t_his": EF_HIS.round(4).tolist(), "band_edges_t_v7": EF.round(4).tolist(), "band_names": BAND_NAMES,
         "tuft_length_m": TL.tolist(), "atlas_rows_v": [[round(a, 4), round(c, 4)] for a, c in ROWS],
         "groom": {"strands": int(NSTR), "per_band": n_groom, "clump_spacing_m": SPC, "verts": int(gm_count[0]), "quads": int(gm_count[1])},
-        "tufts": tuft_stats, "tris": tris, "tris_bodies": tri_body, "tris_tufts": tri_tuft, "tris_brush_total": tri_body + tri_tuft,
+        "tufts": tuft_stats, "tuft_params": {"TK": TK, "TW": TW, "TSP": TSP, "TSPL": TSPL, "TQ0": TQ0, "TL": TL.tolist()}, "lit_gain": LIT_GAIN, "tris": tris, "tris_bodies": tri_body, "tris_tufts": tri_tuft, "tris_brush_total": tri_body + tri_tuft,
         "clearance_b9_same_measure": CL_B9, "clearance_v7": CL_V7,
         "crest_rho": [round(float(GM[k, 1]), 3) for k in CREST], "his_fit_radii": RK.round(3).tolist(),
         "bake": {"albedo": p_alb, "normal": p_nrm, "lit": p_lit, "sun": SUN, "sky": AMB, "lit_samples": LITS}}
