@@ -393,7 +393,7 @@ def assign(ob, m):
 # new pieces
 assign(o_glass, mat_flat("PV_BulbGlass", srgb2lin(P["bulbs"]["glass_rgb"]), P["bulbs"]["glass_strength"]))
 assign(o_core, mat_flat("PV_BulbCore", srgb2lin(P["bulbs"]["core_rgb"]), P["bulbs"]["core_strength"]))
-assign(o_sock, mat_gold("PV_Socket", (250, 200, 120), (170, 95, 40)))
+assign(o_sock, mat_gold("PV_Socket", (255, 215, 140), (205, 130, 60)))
 assign(o_lip, mat_emis_attr("PV_Lip", 1.0))
 for ob in ring_objs:
     if "Band" in ob.name:
