@@ -5,7 +5,17 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
-- OWNER 2026-12-04 ~09:58 (NEWEST, every account; STOP REPEATING FAILED METHODS, ONE MAJOR VISIBLE FIX AT A TIME, STRICT ACCEPTANCE; verbatim
+- OWNER 2026-12-04 ~10:47 (NEWEST, every account; HIS 8-ITEM VISUAL GUIDES = DIRECT RECONSTRUCTION INSTRUCTIONS; verbatim + the 8 items transcribed
+  Captures/agents/_shared/OWNER_BRIEF_1204_1047_eight_item_visual_guides.txt, sheets Captures/owner_uploads_1204/guides_1050/; keeps 09:58): 1 brush
+  (long radial tuft clusters, rounded bands, fuller cyan / thick white, gold hub kept) 2 cyan tube (thicker luminous bend, joints, bloom) 3 gold
+  portal (warm separate rim bulbs, rich rounded gold, not blown-out white) 4 tunnel (violet-blue ceiling, NOT the pink band, softer markings,
+  white-violet end; owner 10:34 Captures/agents/_shared/OWNER_BRIEF_1204_1034_tunnel_pink_band.txt) 5 water + arrows + rails 6 foam (whipped
+  irregular layers, not spheres) 7 mascot + splash 8 coins / gems / bubbles. Per item: shape / silhouette / fibre construction / curvature wrong
+  -> Blender rebuild (never keep recolouring wrong geometry); colour / glow / reflections / water / light -> Unity; verify with a REAL Unity
+  screenshot beside the approved original; show BEFORE / AFTER Unity with the corrected asset HIGHLIGHTED; biggest first; keep the improved
+  tunnel rings AND his warm portal bulbs; never interrupt running specialists (lead directive channel Captures/agents/LEAD_DIRECTIVE_NOW.txt,
+  printed at the end of run_fast.sh / run_checkpoint.sh); no broad audits; opening only. Queue: Captures/vr_s1/lead_a903/NEXT_CORRECTIONS_1050.md.
+- OWNER 2026-12-04 ~09:58 (every account; STOP REPEATING FAILED METHODS, ONE MAJOR VISIBLE FIX AT A TIME, STRICT ACCEPTANCE; verbatim
   Captures/agents/_shared/OWNER_BRIEF_1204_0958_stop_repeating_one_major_fix.txt; keeps 08:53 as the 15-area checklist + 06:10 + 05:46): the very
   beginning opening ONLY; his approved original = the only authority; NO new general audit and no dozens of tiny corrections (the differences are
   documented: the it367 lens + critic findings Captures/vr_s1/audit_0853/final/_INPUT_lenses_critic*.json = the checklist); ONE major visual
