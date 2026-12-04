@@ -1,0 +1,700 @@
+{
+ "label": "MIX {\"O3_Body\": \"v3\", \"O3_Hat\": \"v3\", \"O3_Pom\": \"v3\", \"O3_Arm\": \"v2\", \"O3_Tail\": \"v3\", \"O3_Foot\": \"v3\"}",
+ "created_by": "blender:o3v3-parts (Captures/meshy_1203/o3/v3/work/design.py + o3v3_build_parts.py), same conventions as v1 / v2",
+ "units": "g03 model space (metres as authored, Blender Z up); FBX exported with bake_space_transform + axis_forward -Z / axis_up Y + FBX_SCALE_ALL = Unity Y up, no root rotation; mesh vertices relative to pivot_model; the O3 root (model origin) maps to the locked compare camera space by fit_matrix_world_model_to_cam (camera at origin, looking down -Z, +Y up; x_px = 1536 (0.5 + fx X / -Z), y_px = 864 (cy - fy Y / -Z))",
+ "source": "Captures/meshy_1203/series/g03_m71_single4k/model.glb (unchanged)",
+ "work_files": [
+  "Tools/Blender/work/o3/o3v3_parts.blend"
+ ],
+ "v2_parts": "Captures/meshy_1203/o3/v2/export/ (unchanged)",
+ "glb_all": "Captures/meshy_1203/o3/v3/export/O3_all_parts.glb",
+ "parts": [
+  {
+   "name": "O3_Body",
+   "file": "Captures/meshy_1203/o3/v3/export/O3_Body.fbx",
+   "tris": 5292,
+   "verts": 2904,
+   "bone": "body",
+   "pivot_model": [
+    0.004920558462640013,
+    -0.06369948308728252,
+    -0.19728663602110377
+   ],
+   "box_px_locked_projected": [
+    363,
+    309,
+    738,
+    714
+   ],
+   "box_px_visible": [
+    408,
+    442,
+    737,
+    713
+   ],
+   "material": "stand-in colour; O2 fur in Unity"
+  },
+  {
+   "name": "O3_Hat",
+   "file": "Captures/meshy_1203/o3/v3/export/O3_Hat.fbx",
+   "tris": 23856,
+   "verts": 12097,
+   "bone": "hat (or head)",
+   "pivot_model": [
+    0.0274491339403081,
+    0.1957437825379211,
+    -0.48331445086179836
+   ],
+   "box_px_locked_projected": [
+    335,
+    297,
+    717,
+    602
+   ],
+   "box_px_visible": [
+    336,
+    298,
+    716,
+    602
+   ],
+   "material": "hat: v3/export/textures/O3v3_Hat_basecolor.png + O3v3_Hat_knit_normal.png (tangent, OpenGL +Y) on the hat UVs (u = azimuth, 1 rib = 1/84; v = BAND coordinate: cuff 0..v_cuff_top, stripe ..v_stripe_top, crown ..1, follows the tilted stripe), vertex colour Col = cuff / stripe / crown zones; others: stand-in colour only (O2 fur shells in Unity; pom + tail _Radial)"
+  },
+  {
+   "name": "O3_Pom",
+   "file": "Captures/meshy_1203/o3/v3/export/O3_Pom.fbx",
+   "tris": 6240,
+   "verts": 3321,
+   "bone": "hat (or hat_tip / pompom)",
+   "pivot_model": [
+    -0.15210177307969852,
+    0.4149824691232331,
+    0.5450359730957945
+   ],
+   "box_px_locked_projected": [
+    367,
+    205,
+    532,
+    368
+   ],
+   "box_px_visible": [
+    368,
+    205,
+    532,
+    367
+   ],
+   "material": "stand-in colour; O2 fur in Unity (_Radial)"
+  },
+  {
+   "name": "O3_Arm",
+   "file": "Captures/meshy_1203/o3/v2/export/O3_Arm.fbx",
+   "tris": 600,
+   "verts": 302,
+   "bone": "the visible arm / hand bone",
+   "pivot_model": [
+    -0.6118444747970981,
+    -0.47990007017829095,
+    -0.21415118641097142
+   ],
+   "box_px_locked_projected": [
+    716,
+    503,
+    829,
+    568
+   ],
+   "box_px_visible": [
+    360,
+    385,
+    828,
+    681
+   ],
+   "material": "stand-in colour; O2 fur in Unity"
+  },
+  {
+   "name": "O3_Tail",
+   "file": "Captures/meshy_1203/o3/v3/export/O3_Tail.fbx",
+   "tris": 1680,
+   "verts": 943,
+   "bone": "tail",
+   "pivot_model": [
+    -0.481512788675428,
+    0.27915189379052174,
+    -0.5907897925612544
+   ],
+   "box_px_locked_projected": [
+    512,
+    652,
+    563,
+    698
+   ],
+   "box_px_visible": [
+    512,
+    655,
+    563,
+    698
+   ],
+   "material": "stand-in colour; O2 fur in Unity (_Radial)"
+  },
+  {
+   "name": "O3_Foot",
+   "file": "Captures/meshy_1203/o3/v3/export/O3_Foot.fbx",
+   "tris": 1088,
+   "verts": 627,
+   "bone": "the visible foot bone (foot.L or foot.R, whichever is screen-right at the opening)",
+   "pivot_model": [
+    -0.42327251275888456,
+    -0.4331538946662197,
+    -0.7530807652694476
+   ],
+   "box_px_locked_projected": [
+    685,
+    660,
+    746,
+    715
+   ],
+   "box_px_visible": [
+    402,
+    297,
+    745,
+    715
+   ],
+   "material": "stand-in colour; O2 fur in Unity"
+  }
+ ],
+ "measure": {
+  "iou_locked_silhouette": 0.8616,
+  "g03_iou_locked": 0.9494,
+  "it244_iou_locked": 0.738,
+  "iou_hat_pom_violet_region": 0.7663,
+  "iou_pink_body_limbs_region": 0.6836,
+  "approved_mask_box": [
+   338,
+   207,
+   834,
+   743
+  ],
+  "o3_mask_box": [
+   336,
+   205,
+   823,
+   715
+  ],
+  "approved_violet_box": [
+   338,
+   208,
+   805,
+   743
+  ],
+  "o3_hat_pom_box": [
+   336,
+   205,
+   716,
+   602
+  ],
+  "owner_box_cover_o3": {
+   "arm": 0.44,
+   "tail": 0.529,
+   "foot": 0.192,
+   "pom": 0.681
+  },
+  "owner_box_cover_approved": {
+   "arm": 0.682,
+   "tail": 0.945,
+   "foot": 0.247,
+   "pom": 0.8
+  },
+  "g03_owner_box_cover": {
+   "arm": 0.612,
+   "tail": 0.901,
+   "foot": 0.211,
+   "pom": 0.758
+  },
+  "visible_px_per_part": {
+   "O3_Body": 48380,
+   "O3_Hat": 74572,
+   "O3_Pom": 19928,
+   "O3_Arm": 6580,
+   "O3_Tail": 1785,
+   "O3_Foot": 2338
+  },
+  "visible_box_per_part": {
+   "O3_Body": [
+    408,
+    442,
+    737,
+    713
+   ],
+   "O3_Hat": [
+    336,
+    298,
+    716,
+    602
+   ],
+   "O3_Pom": [
+    368,
+    205,
+    532,
+    367
+   ],
+   "O3_Arm": [
+    408,
+    442,
+    823,
+    693
+   ],
+   "O3_Tail": [
+    512,
+    655,
+    563,
+    698
+   ],
+   "O3_Foot": [
+    402,
+    297,
+    745,
+    715
+   ]
+  },
+  "fur_halo_iou": {
+   "v2": {
+    "iou_core": 0.8705,
+    "iou_with_fur_halo": 0.8772
+   },
+   "v3": {
+    "iou_core": 0.8616,
+    "iou_with_fur_halo": 0.8951
+   },
+   "per_box": {
+    "hat_pom": {
+     "v2": 0.907,
+     "v3": 0.91
+    },
+    "body": {
+     "v2": 0.881,
+     "v3": 0.91
+    },
+    "arm": {
+     "v2": 0.658,
+     "v3": 0.679
+    },
+    "tail": {
+     "v2": 0.853,
+     "v3": 0.894
+    },
+    "foot": {
+     "v2": 0.792,
+     "v3": 0.891
+    }
+   }
+  }
+ },
+ "blender": {
+  "camera": {
+   "fx": 0.6944444444444444,
+   "fy": 1.2345679012345678,
+   "cy": 0.37,
+   "w": 1536,
+   "h": 864
+  },
+  "fit_matrix_world_model_to_cam": [
+   [
+    -0.3191188873489445,
+    -0.41664102995868785,
+    0.022451843719465018,
+    -0.4211054097610938
+   ],
+   [
+    0.023721004506515,
+    0.01010394204147928,
+    0.5246579092081737,
+    -0.30084387887821207
+   ],
+   [
+    -0.4165706987734992,
+    0.3197481194697696,
+    0.012676372240211184,
+    -2.1464687245805316
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  ],
+  "pom": {
+   "radius_m_cam": 0.14030000000000004,
+   "r_base_m_cam": 0.13021343616989461,
+   "moved_onto_crown_m": 0.0,
+   "diameter_px_target": 192.0,
+   "fur_m": 0.035
+  },
+  "arm": {
+   "anchor_px_x": 722,
+   "radius_m_cam": 0.0728883023778697,
+   "length_m_cam": 0.30358093597048336
+  },
+  "foot": {
+   "ray_hit_body": true,
+   "moved_m": 0.0
+  },
+  "body": {
+   "ellipsoid_centre_model": [
+    0.004920558462640013,
+    -0.06369948308728252,
+    -0.19728663602110377
+   ],
+   "ellipsoid_radii_model": [
+    0.7289465688339652,
+    0.7697175040817734,
+    0.8255556634081066
+   ],
+   "inside_hat_clamped_verts": 353,
+   "v3_remap": {
+    "remap_centre_px": [
+     565.0,
+     590.0
+    ],
+    "k_min": 0.7857563516365462,
+    "k_mean": 0.94353218690948,
+    "fur_inset_px": 14.0,
+    "k_by_theta": {
+     "-180": 0.914,
+     "-170": 0.986,
+     "-160": 1.0,
+     "-150": 1.0,
+     "-140": 1.0,
+     "-130": 1.0,
+     "-120": 1.0,
+     "-110": 1.0,
+     "-100": 1.0,
+     "-90": 1.0,
+     "-80": 1.0,
+     "-70": 1.0,
+     "-60": 1.0,
+     "-50": 0.984,
+     "-40": 0.842,
+     "-30": 0.788,
+     "-20": 0.833,
+     "-10": 0.889,
+     "0": 0.917,
+     "10": 0.93,
+     "20": 0.987,
+     "30": 1.036,
+     "40": 1.035,
+     "50": 0.973,
+     "60": 0.898,
+     "70": 0.862,
+     "80": 0.838,
+     "90": 0.827,
+     "100": 0.828,
+     "110": 0.835,
+     "120": 0.844,
+     "130": 0.859,
+     "140": 0.862,
+     "150": 0.855,
+     "160": 0.845,
+     "170": 0.848
+    },
+    "clamped_inside_hat": 1108
+   }
+  },
+  "hat_fit": {
+   "axis_model": [
+    0.2290794223760872,
+    0.435095291392185,
+    0.8707552501433384
+   ],
+   "edge_plane_point_model": [
+    -0.06493901262043922,
+    0.019794365292300498,
+    -0.17376040358402567
+   ]
+  },
+  "z_neck_model": 0.6958482809364797,
+  "design_v3": {
+   "hat": {
+    "fit_params": {
+     "roll": 26.711470741864446,
+     "pitch": 5.9806181773304985,
+     "bx": 559.9753475930504,
+     "by": 518.0321140155402,
+     "R": 0.30638666604614545,
+     "Hcs": 0.23170081336665563,
+     "Hcr": 0.22,
+     "pc": 1.7,
+     "s0": 0.78,
+     "lean": 0.0,
+     "lean_ang": 83.45980999719285,
+     "ecc": 0.16,
+     "ecc_ang": -17.580316698330357,
+     "d0": 0.24531863418814884,
+     "d1": 0.060176498532228694,
+     "phd": 155.8699634390318
+    },
+    "fit_errors_px": {
+     "bottom": 9.517490804311507,
+     "stripe": 6.090304400045605,
+     "right": 11.706421612517174,
+     "left": 11.944041368564749,
+     "crown_top": 9.02073759226432,
+     "outside": 5.645161290322576
+    },
+    "v2like_errors_px": {
+     "bottom": 8.590238296123328,
+     "stripe": 10.503200036790865,
+     "right": 10.106370536947809,
+     "left": 14.723335175402111,
+     "crown_top": 21.808160777536987,
+     "outside": 35.866935483870954
+    },
+    "ribs": 84,
+    "verts_per_rib": 4,
+    "rib_amp_frac": {
+     "cuff": 0.026,
+     "stripe": 0.022,
+     "crown_base": 0.022,
+     "lip": 0.004
+    },
+    "uv": {
+     "u": "azimuth, 1 rib = 1/84 (ridge at u = k/84)",
+     "v_cuff_top": 0.25208325157735206,
+     "v_stripe_top": 0.3647583038784001
+    },
+    "axis_cam": [
+     -0.4470513167723864,
+     0.8884194618913388,
+     0.10419203378751944
+    ],
+    "base_cam": [
+     -0.41253053047678273,
+     -0.39334906641713224,
+     -2.1152904751937043
+    ],
+    "R_m": 0.30638666604614545,
+    "cuff_stripe_h_m": 0.23170081336665563,
+    "crown_h_m": 0.22,
+    "v2_R_m": 0.345088648438213,
+    "v2_H_m": 0.39669209939792843
+   },
+   "pom": {
+    "centre_cam": [
+     -0.5539875,
+     0.05729212499999999,
+     -1.87
+    ],
+    "centre_px": [
+     452.00000000000006,
+     287.0
+    ],
+    "r_base_m": 0.13021343616989461,
+    "r_envelope_m": 0.14030000000000004,
+    "tuft_env_factor": 1.0774617745049373,
+    "target_diam_incl_fur_px": 192.0,
+    "sink_frac": 0.25380967317698166,
+    "depth_m": 1.87,
+    "tufts": 170,
+    "tuft_amp": 0.11,
+    "tuft_width_rad": 0.2,
+    "v2_core_r_m": 0.13405,
+    "contact_cam": [
+     -0.5332285220329689,
+     -0.01430149281895143,
+     -1.9435086396896901
+    ]
+   },
+   "arm": {
+    "attach_px": [
+     722,
+     512
+    ],
+    "attach_cam": [
+     -0.0931350530383891,
+     -0.3893855087031083,
+     -2.1596534037887314
+    ],
+    "tip_radius_m": 0.0728883023778697,
+    "root_radius_m": 0.061226173997410545,
+    "length_m": 0.30358093597048336,
+    "len_over_diam": 2.082507933829012
+   },
+   "tail": {
+    "centre_px": [
+     538.0,
+     675.0
+    ],
+    "centre_cam": [
+     -0.39943493010119413,
+     -0.6170748667980709,
+     -1.8524518497446685
+    ],
+    "semis_px_incl_tufts": [
+     26.5,
+     21.5,
+     22.0
+    ],
+    "fur_m": 0.02
+   },
+   "foot": {
+    "centre_px": [
+     716.0,
+     688.0
+    ],
+    "centre_cam": [
+     -0.10309496622318497,
+     -0.7302295761408358,
+     -2.1147685379114853
+    ],
+    "semis_px": [
+     30.0,
+     25.5,
+     30.0
+    ],
+    "fur_m": 0.02
+   },
+   "lateral_v3": {
+    "O3_Body": {
+     "max_dx_all_m": 0.3408,
+     "max_dx_lower_m": 0.3408,
+     "min_dx_all_m": -0.3915,
+     "depth_range_m": [
+      1.812,
+      2.569
+     ]
+    },
+    "O3_Hat": {
+     "max_dx_all_m": 0.3024,
+     "max_dx_lower_m": -0.1046,
+     "min_dx_all_m": -0.4441,
+     "depth_range_m": [
+      1.811,
+      2.395
+     ]
+    },
+    "O3_Pom": {
+     "max_dx_all_m": -0.0121,
+     "max_dx_lower_m": 0,
+     "min_dx_all_m": -0.2926,
+     "depth_range_m": [
+      1.724,
+      2.012
+     ]
+    },
+    "O3_Arm": {
+     "max_dx_all_m": 0.5139,
+     "max_dx_lower_m": 0.2673,
+     "min_dx_all_m": 0.2115,
+     "depth_range_m": [
+      2.093,
+      2.227
+     ]
+    },
+    "O3_Tail": {
+     "max_dx_all_m": 0.0474,
+     "max_dx_lower_m": 0.0474,
+     "min_dx_all_m": -0.0429,
+     "depth_range_m": [
+      1.815,
+      1.892
+     ]
+    },
+    "O3_Foot": {
+     "max_dx_all_m": 0.357,
+     "max_dx_lower_m": 0.357,
+     "min_dx_all_m": 0.2379,
+     "depth_range_m": [
+      2.055,
+      2.174
+     ]
+    },
+    "all": {
+     "max_dx_all_m": 0.5139,
+     "max_dx_lower_m": 0.357,
+     "min_dx_all_m": -0.4441,
+     "depth_range_m": [
+      1.724,
+      2.569
+     ]
+    }
+   },
+   "lateral_v2": {
+    "O3_Body": {
+     "max_dx_all_m": 0.3856,
+     "max_dx_lower_m": 0.3812,
+     "min_dx_all_m": -0.3944,
+     "depth_range_m": [
+      1.782,
+      2.569
+     ]
+    },
+    "O3_Hat": {
+     "max_dx_all_m": 0.3254,
+     "max_dx_lower_m": -0.1515,
+     "min_dx_all_m": -0.4172,
+     "depth_range_m": [
+      1.737,
+      2.463
+     ]
+    },
+    "O3_Pom": {
+     "max_dx_all_m": -0.0174,
+     "max_dx_lower_m": 0,
+     "min_dx_all_m": -0.2855,
+     "depth_range_m": [
+      1.706,
+      1.974
+     ]
+    },
+    "O3_Arm": {
+     "max_dx_all_m": 0.5181,
+     "max_dx_lower_m": 0.4149,
+     "min_dx_all_m": 0.3005,
+     "depth_range_m": [
+      1.999,
+      2.112
+     ]
+    },
+    "O3_Tail": {
+     "max_dx_all_m": 0.0551,
+     "max_dx_lower_m": 0.0551,
+     "min_dx_all_m": -0.0614,
+     "depth_range_m": [
+      1.804,
+      1.92
+     ]
+    },
+    "O3_Foot": {
+     "max_dx_all_m": 0.3494,
+     "max_dx_lower_m": 0.3494,
+     "min_dx_all_m": 0.254,
+     "depth_range_m": [
+      2.062,
+      2.169
+     ]
+    },
+    "all": {
+     "max_dx_all_m": 0.5181,
+     "max_dx_lower_m": 0.4149,
+     "min_dx_all_m": -0.4172,
+     "depth_range_m": [
+      1.706,
+      2.569
+     ]
+    }
+   },
+   "iou": {
+    "v3_core": 0.863767602211461,
+    "v3_with_fur_halo": 0.8944742581565321,
+    "v2_core": 0.871634800815472,
+    "v2_with_fur_halo": 0.8795469200926034
+   }
+  },
+  "textures": {
+   "normal": "export/textures/O3v3_Hat_knit_normal.png (tangent, OpenGL +Y)",
+   "basecolor": "export/textures/O3v3_Hat_basecolor.png (stand-in zones by v band)",
+   "v_cuff_top": 0.25208325157735206,
+   "v_stripe_top": 0.3647583038784001,
+   "ribs_u": 84,
+   "stitch_rows": 34
+  }
+ }
+}
