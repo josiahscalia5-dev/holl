@@ -45,8 +45,8 @@ Material:
     - _FadeEnd: 20
     - _FadeStart: 7
     - _FlowSpeed: 1.6
-    - _Gain: 1.28
-    - _GlintAmount: 2.5
+    - _Gain: 1.18
+    - _GlintAmount: 0
     - _HaloAmount: 0.15
     - _Layer2: 0
     - _LineBase: 0.55
@@ -56,20 +56,20 @@ Material:
     - _Mottle: 0.5
     - _NodeAmount: 0
     - _NodeSharp: 9
-    - _Reflect: 0.22
+    - _Reflect: 0
     - _Ripple: 0.6
-    - _SparkleAmount: 5
-    - _SparkleDensity: 0.4
+    - _SparkleAmount: 2.5
+    - _SparkleDensity: 0.15
     - _SparkleFar: 14
     - _SparkleFreq: 9
     - _SparkleSize: 3.2
-    - _Squiggle: 0
+    - _Squiggle: 0.012
     - _StreakAll: 0.45
     - _StreakAmount: 1.7
     - _StreakBreak: 1
     - _StreakBreakFreq: 2
     - _SwAmount: 0.6
-    - _SwFar: 0.2
+    - _SwFar: 0.4
     - _SwFreq: 3.4
     - _SwGain: 0.6
     - _SwHalo: 0.15
@@ -88,13 +88,13 @@ Material:
     - _W3ClFreq: 1.1
     - _W3ClHi: 0.92
     - _W3ClLo: 0.75
-    - _W3Crinkle: 0.004
+    - _W3Crinkle: 0.012
     - _W3CrinkleFreq: 22
     - _W3Faint: 0
     - _W3Halo: 0.35
     - _W3InHi: 0.45
     - _W3InLo: 0.08
-    - _W3LineGain: 0.2
+    - _W3LineGain: 0.35
     - _W3LineW: 0.032
     - _W3Node: 1
     - _W3Trough: 0.14
@@ -103,10 +103,10 @@ Material:
     - _Wave: 0.008
     m_Colors:
     - _BodyColor: {r: 0.06, g: 0.6, b: 1, a: 1}
-    - _DeepColor: {r: 0.04, g: 0.5, b: 1, a: 1}
+    - _DeepColor: {r: 0.02, g: 0.44, b: 1, a: 1}
     - _EdgeColor: {r: 0.23529412, g: 0.4117647, b: 0.93333334, a: 1}
     - _EdgeColor2: {r: 0.627451, g: 0.4117647, b: 0.9607843, a: 1}
-    - _FarColor: {r: 0.05, g: 0.52, b: 1, a: 1}
+    - _FarColor: {r: 0.2, g: 0.6, b: 1, a: 1}
     - _LightColor: {r: 0.45, g: 0.82, b: 1, a: 1}
     - _LineColor: {r: 0.9, g: 1, b: 1, a: 1}
     - _SwTroughColor: {r: 0.06, g: 0.48, b: 0.95, a: 1}
