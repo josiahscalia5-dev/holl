@@ -57,7 +57,7 @@ Material:
     - _Swirl: 0.25
     - _SwirlFreq: 1.6
     - _Thinning: 0.75
-    - _TipLight: 0.35
+    - _TipLight: 0.6
     - _UnderDark: 0.3
     - _Underfur: 0.7
     - _UseVertexTint: 1
@@ -73,7 +73,7 @@ Material:
     - _RimColor: {r: 0.85490197, g: 0.6901961, b: 1, a: 1}
     - _RootColor: {r: 0.32, g: 0.07, b: 0.2, a: 1}
     - _ShadeDirOS: {r: 0.40443033, g: -0.50060046, b: -0.7653988, a: 0}
-    - _TipColor: {r: 0.82, g: 0.45, b: 0.62, a: 1}
+    - _TipColor: {r: 0.95, g: 0.6, b: 0.78, a: 1}
     - _UpOS: {r: -0.33591613, g: -0.58516127, b: -0.73806953, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

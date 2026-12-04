@@ -32,12 +32,12 @@ Material:
     - _AO: 0.3
     - _ClumpDensity: 0.3
     - _ClumpL: 0.023655912
-    - _ClumpTone: 0.4
-    - _ClumpW: 0.045
+    - _ClumpTone: 0.35
+    - _ClumpW: 0.04
     - _CombLen: 0
     - _EdgeSoft: 0.08
     - _FlowLean: 0.8
-    - _FormDark: 0.7
+    - _FormDark: 0.6
     - _FurLength: 0.035
     - _Glow: 0.03
     - _Gravity: 0.012
@@ -52,11 +52,11 @@ Material:
     - _SilhouetteFade: 0.8
     - _StaticMode: 0
     - _StrandAniso: 0.3
-    - _StrandContrast: 0.9
+    - _StrandContrast: 0.7
     - _StrandSize: 0.002
     - _Swirl: 0.25
     - _SwirlFreq: 1.6
-    - _Thinning: 1.5
+    - _Thinning: 0.9
     - _TipLight: 0.7
     - _UnderDark: 0.2
     - _Underfur: 0.7
@@ -65,7 +65,7 @@ Material:
     m_Colors:
     - _BackOS: {r: 0.31681362, g: 0.6677504, b: -0.67360115, a: 0}
     - _BaseColor: {r: 0.32, g: 0.13, b: 0.6, a: 1}
-    - _CentreOS: {r: -0.007064931, g: 0.050985426, b: -0.03779742, a: 0.1126265}
+    - _CentreOS: {r: -0.008477919, g: 0.061182514, b: -0.045356903, a: 0.1351518}
     - _DownOS: {r: 0.33591613, g: 0.58516127, b: 0.73806953, a: 0}
     - _LeftOS: {r: -0.8870115, g: 0.460104, b: 0.038921088, a: 0}
     - _PawRootColor: {r: 0.86, g: 0.8, b: 0.8399999, a: 1}
