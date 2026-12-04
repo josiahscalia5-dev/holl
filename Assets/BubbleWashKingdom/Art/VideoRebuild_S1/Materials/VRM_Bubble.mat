@@ -28,14 +28,14 @@ Material:
     - _Alpha: 0.2
     - _Bubble: 1
     - _FilmFloor: 0.4
-    - _FilmStrength: 2.2
+    - _FilmStrength: 3
     - _FresnelPower: 3
-    - _Glow: 0.4
+    - _Glow: 0.5
     - _Iridescence: 1
     - _IridescenceScale: 1
     - _PaletteMix: 1
     - _Reflectivity: 0.8
-    - _RimWidth: 5
+    - _RimWidth: 4
     - _Smoothness: 0.96
     - _WindowStrength: 1.8
     m_Colors:
