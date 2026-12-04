@@ -81,7 +81,7 @@ E1 = nrm(np.cross(UP, A)); E2 = nrm(np.cross(A, E1))
 if E2[1] < 0:
     E1, E2 = -E1, -E2
 FURL = np.array(json.loads(os.environ.get("RV6_L", "[0.13, 0.10, 0.11, 0.10, 0.12]")), float)   # intended shell length per band
-LEAN = 0.45                                             # strand / shell lean away from the hub (tan ~ 24 deg)
+LEAN = float(os.environ.get("RV6_LEAN", "0.30"))        # strand / shell lean away from the hub (d1 0.45 hid too much of each band)
 
 # his band colours = approved pixel percentiles inside his colour classes (measure_bands.py -> band_colours.json), SCREEN sRGB
 def _c(*v):
@@ -273,6 +273,18 @@ for n in brush_names:
 
 # ------------------------------------------------------------------ 1. profiles: his tip envelope, capped by b9's clearance
 CAPB = [(float(a), float(b) - 0.004) for a, b in CL_B9["max_radius_per_t"]]   # b9 max radius per 0.1 m t-bin minus 4 mm
+# d2: pom-line clearance made ROTATIONAL (the brush spins): distance of a (t, rho) circle to the line points = sqrt(dt^2 + drho^2)
+_ss = np.linspace(8.6, 9.8, 49)
+_line = np.stack([np.interp(_ss, _cs, _cl[:, 0]), np.interp(_ss, _cs, _cl[:, 1]) + 0.95, np.interp(_ss, _cs, _cl[:, 2])], 1)
+LQ_T, LQ_R = tr_of(_line)
+DMIN = float(CL_B9["min_dist_to_path_line_s8.6-9.8_at_+0.95m"]) + 0.002
+
+
+def line_ok(t, r):
+    t = np.asarray(t, float); r = np.asarray(r, float)
+    d2 = (t[..., None] - LQ_T) ** 2 + (r[..., None] - LQ_R) ** 2
+    return np.sqrt(d2.min(-1)) >= DMIN
+
 
 
 def cap_bin(t):
@@ -369,10 +381,12 @@ for b in range(5):
         rf = np.linspace(RD - 0.012, rho_fe, 12)
         tf = np.minimum(face_t(np.minimum(rf + 0.94 * L, RRIM)) + 0.035, TB + 0.012)
         side = np.concatenate([np.stack([tf, rf], 1), side], 0)
+    if b == 4:
+        side = side[side[:, 0] <= hi - 0.035]
     if b == 4:                                               # far end: rounded closure toward the axis (faces away from the camera)
         tl, rl = side[-1]
         ang = np.linspace(0, math.pi / 2, 7)[1:]
-        cap_pts = np.stack([tl + 0.07 * np.sin(ang), 0.04 + (rl - 0.04) * np.cos(ang)], 1)
+        cap_pts = np.stack([tl + 0.035 * np.sin(ang), 0.04 + (rl - 0.04) * np.cos(ang)], 1)
         side = np.concatenate([side, cap_pts], 0)
     P = chaikin(side, 2)
     MER.append(resample(P, 0.012))
@@ -406,7 +420,7 @@ def allowed_len(t0, r0, dt, dr, L):
     ok = np.ones_like(t0, bool); best = np.zeros_like(t0)
     for f in np.linspace(0.08, 1.0, 24):
         ti, ri = t0 + dt * L * f, r0 + dr * L * f
-        good = ok & (ri <= cap_s(ti) + 1e-6)
+        good = ok & (ri <= cap_s(ti) + 1e-6) & line_ok(ti, ri)
         best = np.where(good, L * f, best); ok = good
     return best
 
@@ -434,7 +448,7 @@ for b in range(5):
     Ne = nrm_rows(nm_[:, 0][:, None, None] * A[None, None] + (nm_[:, 1] + 1.0 * facew)[:, None, None] * EP[None])
     # vertex tint (RGB multiplies the shell colours): darker in the valleys between bands (root occlusion), 1 on the crests
     rel = np.clip((r_m - r_m.min()) / max(r_m.max() - r_m.min(), 1e-3), 0, 1)
-    tint = 0.80 + 0.20 * rel
+    tint = 0.88 + 0.12 * rel
     if b == 0:
         tint = np.where(facew > 0.5, 0.92 + 0.08 * rel, tint)
     CORE.append(dict(P=P, n=nm_, V=V, N=Nw, Ne=Ne, theta=theta, mask=mask, tint=tint, facew=facew, dt=dt, dr=dr))
@@ -473,7 +487,7 @@ def build_band_mesh(b, d):
     tint = d["tint"][ii]
     ca = np.ones((len(li), 4), np.float32); ca[:, :3] = srgb2lin(np.stack([tint] * 3, 1))[li]; ca[:, 3] = 1.0
     me.color_attributes.new("Col", 'FLOAT_COLOR', 'CORNER').data.foreach_set("color", ca.ravel())
-    root_c = STOPS[b][0] * 0.86
+    root_c = STOPS[b][0] * 0.95
     pv = np.ones((len(li), 4), np.float32); pv[:, :3] = srgb2lin(np.clip(root_c[None] * tint[:, None], 0, 1))[li]
     me.color_attributes.new("PV", 'FLOAT_COLOR', 'CORNER').data.foreach_set("color", pv.ravel())
     lb = np.ones((len(li), 4), np.float32); lb[:, :3] = LABEL_RGB[BAND_CLS[b]]
@@ -528,7 +542,7 @@ for b in range(5):
     dtc, drc = dtc + jit[:, 0], drc + jit[:, 1]
     L0 = np.where(fw0 > 0.5, FURL[0], furlen(t0)) * rng.uniform(0.78, 1.12, ns)
     Lc = np.where(fwc > 0.5, FURL[0], furlen(tcl)) * rng.uniform(0.9, 1.08, ncl)
-    pull = rng.uniform(0.45, 0.8, ns)
+    pull = rng.uniform(0.6, 0.9, ns)
     # strand points in (t, rho) + tangent offset (phi) - own path, clump path, blended with s^1.4 toward the clump
     pts_t = np.zeros((ns, NPT)); pts_r = np.zeros((ns, NPT)); pts_ph = np.zeros((ns, NPT))
     bend = rng.uniform(0.06, 0.16, ns)
@@ -545,7 +559,7 @@ for b in range(5):
         pts_t[:, k] += bend * L0 * f * f * 0.5
     # clearance: shrink strands whose path leaves the cap
     for _ in range(12):
-        bad = (pts_r > cap_s(pts_t) + 1e-6).any(1)
+        bad = ((pts_r > cap_s(pts_t) + 1e-6) | ~line_ok(pts_t, pts_r)).any(1)
         if not bad.any():
             break
         base_t, base_r = pts_t[bad, :1], pts_r[bad, :1]
@@ -562,7 +576,7 @@ for b in range(5):
     lit = 0.90 + 0.20 * np.clip(((Dw @ KEYL) + 0.5) / 1.5, 0, 1)
     tone = (1 + rng.normal(0, 0.05, ncl))[ci] * (1 + rng.normal(0, 0.035, ns))
     cols = np.clip(cols * (lit * tone)[:, None, None], 0, 1)
-    rad = np.linspace(0.0021, 0.00045, NPT)[None].repeat(ns, 0)
+    rad = np.linspace(0.0027, 0.0006, NPT)[None].repeat(ns, 0)
     ALL_P.append(PW); ALL_C.append(cols); ALL_R.append(rad); ALL_L.append(np.full(ns, b))
     n_str.append(int(ns))
     print("CHECK strands band", b, "clumps", ncl, "strands", ns, "area m2 %.2f" % area)
