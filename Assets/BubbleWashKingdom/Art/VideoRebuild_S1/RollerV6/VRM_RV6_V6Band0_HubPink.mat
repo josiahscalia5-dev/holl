@@ -30,18 +30,18 @@ Material:
     m_Ints: []
     m_Floats:
     - _AO: 0.5
-    - _ClumpDensity: 0.35
-    - _ClumpL: 0.07
+    - _ClumpDensity: 0.5
+    - _ClumpL: 0.09
     - _ClumpTone: 0.08
-    - _ClumpW: 0.03
-    - _CombLen: 0.02
-    - _EdgeSoft: 0.08
-    - _FlowLean: 0.35
+    - _ClumpW: 0.045
+    - _CombLen: 0
+    - _EdgeSoft: 0.1
+    - _FlowLean: 0.1
     - _FormDark: 0.35
     - _FurLength: 0.13
     - _Glow: 0.12
     - _Gravity: 0
-    - _LenNoise: 0.25
+    - _LenNoise: 0.3
     - _PawGlow: 0
     - _Radial: 0
     - _RimPower: 2.6
@@ -49,31 +49,31 @@ Material:
     - _RimStrength: 0.5
     - _Sheen: 0.15
     - _SheenPow: 6
-    - _SilhouetteFade: 0.5
+    - _SilhouetteFade: 0.3
     - _StaticMode: 0
-    - _StrandAniso: 0.55
-    - _StrandContrast: 0.45
-    - _StrandSize: 0.0022
-    - _Swirl: 0.25
+    - _StrandAniso: 0.4
+    - _StrandContrast: 0.55
+    - _StrandSize: 0.01
+    - _Swirl: 0.12
     - _SwirlFreq: 1.6
-    - _Thinning: 0.85
-    - _TipLight: 0.6
+    - _Thinning: 0.8
+    - _TipLight: 0.3
     - _UnderDark: 0.15
     - _Underfur: 0.6
     - _UseVertexTint: 1
     - _Wrap: 0.6
     m_Colors:
-    - _BackOS: {r: 0.9649262, g: 0.26225427, b: 0.0118375905, a: 0}
-    - _BaseColor: {r: 0.896, g: 0.246, b: 0.571, a: 1}
-    - _CentreOS: {r: 0.23623931, g: -0.86755556, b: -0.039110422, a: 0.55}
-    - _DownOS: {r: 0.2625213, g: -0.96394473, b: -0.04351038, a: 0}
-    - _LeftOS: {r: 0, g: 0.045091923, b: -0.9989828, a: 0}
+    - _BackOS: {r: -0.80717325, g: 0.54264045, b: 0.23240618, a: 0}
+    - _BaseColor: {r: 0.88, g: 0.2, b: 0.55, a: 1}
+    - _CentreOS: {r: 0.11547954, g: -0.4241409, b: -0.019095719, a: 0.5}
+    - _DownOS: {r: -0.52145606, g: -0.8399651, b: 0.15014078, a: 0}
+    - _LeftOS: {r: 0.27668557, g: -0, b: 0.96096057, a: 0}
     - _PawRootColor: {r: 0.86, g: 0.8, b: 0.8399999, a: 1}
     - _PawTipColor: {r: 1, g: 0.97999996, b: 0.97999996, a: 1}
     - _RimColor: {r: 1, g: 0.85, b: 0.95, a: 1}
-    - _RootColor: {r: 0.565, g: 0.074, b: 0.301, a: 1}
+    - _RootColor: {r: 0.56, g: 0.06, b: 0.29, a: 1}
     - _ShadeDirOS: {r: 0.20177333, g: 0.5548765, b: 0.80709326, a: 0}
-    - _TipColor: {r: 0.956, g: 0.539, b: 0.839, a: 1}
-    - _UpOS: {r: -0.2625213, g: 0.96394473, b: 0.04351038, a: 0}
+    - _TipColor: {r: 0.93, g: 0.45, b: 0.82, a: 1}
+    - _UpOS: {r: 0.52145606, g: 0.8399651, b: -0.15014078, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

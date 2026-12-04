@@ -1,0 +1,49 @@
+{
+ "about": "PortalTunnelV1 (agent blender:portal-tunnel-v1, 2026-12-04 ~09:30). STAGED assets for the APPROVED OPENING only; nothing was done in Unity. All FBX: Unity world metres, place at pos [0,0,0] rot [0,0,0] scale 1 (same convention as DoorV3). No colliders anywhere. Build script Tools/Blender/scripts/vr_s1/portal_tunnel_v1.py (params Captures/vr_s1/portal_tunnel_v1/pt1_params.json, run tag r3). Notes + measurements: Captures/vr_s1/portal_tunnel_v1/NOTES.md.",
+ "assets": [
+  {"name": "VR_PT1_PortalBulbs", "fbx": "Assets/BubbleWashKingdom/Art/VideoRebuild_S1/PortalTunnelV1/VR_PT1_PortalBulbs.fbx", "pos": [0, 0, 0], "rot": [0, 0, 0], "scale": 1,
+   "objects": {"VR_PT1_BulbGlass": "7 glass domes r .075 m seated on VR_DoorV3_RimTube at HIS bulb positions", "VR_PT1_BulbCores": "7 filament cores r .034", "VR_PT1_BulbSockets": "7 thin gold socket rings"},
+   "materials": {"PV_BulbGlass": "VRM_PT1_BulbGlass (NEW scene-only, BWK/Emissive: _Color (1, 0.80, 0.50), _Intensity 2.5, _CoreColor (1, 0.95, 0.85), _CoreWhite 0.3, _PulseAmount 0)",
+                 "PV_BulbCore": "VRM_PT1_BulbCore (NEW scene-only, BWK/Emissive: _Color (1, 0.93, 0.78), _Intensity 6, _CoreWhite 0.7, _PulseAmount 0)",
+                 "PV_Socket": "VRM_DR3_RimPeach (existing rim gold)"},
+   "hide_exact_add": ["VRDR3_Bulbs"],
+   "bulb_halos_change": {"object": "VR_PT1_BulbCores", "material": "VRM_BulbHalo", "size": 0.26, "count": 7, "lift": 0.08, "VRM_BulbHalo_clone_values": {"_Strength": 2.2, "_Color": [1.0, 0.82, 0.55]}},
+   "bulb_positions_px_compare_cam": [[1400.6, 320.5], [1369.0, 195.0], [1268.5, 100.8], [1124.1, 76.2], [998.6, 142.0], [930.6, 235.6], [907.0, 339.3]],
+   "his_bulb_img_angles_deg": [357.7, 27.2, 59.7, 95.9, 131.6, "161.7 (hidden by the brush in his image, filled at his spacing)", 187.4],
+   "clearance": "min radius of any new door vertex from the door axis 1.464 m (free opening = VRDR3_Throat bore 1.408-1.413 m; rim tube inner edge 1.538 m). Re-run the Play Mode clearance gate with VR_PT1_ included; if clearExact drops below .374, rebuild with pt1_params bulbs.it_max 10 (bulbs move onto the front crest)."},
+  {"name": "VR_PT1_RimLip", "fbx": "Assets/BubbleWashKingdom/Art/VideoRebuild_S1/PortalTunnelV1/VR_PT1_RimLip.fbx", "pos": [0, 0, 0], "rot": [0, 0, 0], "scale": 1,
+   "objects": {"VR_PT1_RimLip": "ribbon on the inner side of the rim tube (tube phi 129-193 deg, +4 mm), only above y 0.25 (not under the water); vertex colours LINEAR = warm peach -> hot -> pink glow gradient x1.6"},
+   "materials": {"PV_Lip": "VRM_PT1_RimLip (NEW scene-only, BWK/VRBaked: _VCSRGB 0, _Gain 1.6 (vertex colours may clamp at 1 on import), _Saturation 1, _SpecStrength 0.2)"}},
+  {"name": "VR_PT1_FarGlow", "fbx": "Assets/BubbleWashKingdom/Art/VideoRebuild_S1/PortalTunnelV1/VR_PT1_FarGlow.fbx", "pos": [0, 0, 0], "rot": [0, 0, 0], "scale": 1,
+   "objects": {"VR_PT1_FarSleeve": "additive sleeve on the drum axis s 60-110, r = drum r - .12, th -40..220; UV0 u = 0.5 + 0.5 k (LightBlob radial r = k: 0 at s >= 100, 1 at s 60)",
+               "VR_PT1_FarCore0/1/2": "3 aperture disks (r 3.2 / 1.5 / 0.7 m) facing the compare camera at 0.85 x the deepest visible distance (core centre Unity (5.396, 1.08, 91.32), screen px (1320, 319)); UV0 radial"},
+   "materials (all NEW scene-only BWK/LightBlob, _Mode 1 additive, _Shape 0 radial, _Softness 1, vertex colours are preview-only and ignored by the shader)": {
+     "PV_Glow_VR_PT1_FarSleeve": {"_Color_srgb": [110, 120, 255], "_Strength": 0.5, "_Core": 1.0, "_NearFade": 18},
+     "PV_Glow_VR_PT1_FarCore0": {"_Color_srgb": [120, 125, 255], "_Strength": 0.55, "_Core": 1.2, "_NearFade": 20},
+     "PV_Glow_VR_PT1_FarCore1": {"_Color_srgb": [190, 175, 255], "_Strength": 1.0, "_Core": 1.5, "_NearFade": 20},
+     "PV_Glow_VR_PT1_FarCore2": {"_Color_srgb": [250, 240, 255], "_Strength": 2.2, "_Core": 2.0, "_NearFade": 20}},
+   "with": {"tunnel_core": "REMOVE the key (its warm / white cards are what reads pink-white)",
+            "far wall distance glow (BWK/VRBakedDistGlow)": "c2 + c3 walls / ribs: scene-only clones with _GlowColor (0.50, 0.56, 1.0), _GlowMul 5, _GlowAdd 0.4 (now (0.74, 0.70, 1.0) x 8 on magenta vertex colours = pink); c4 (s 95-115, seen only from far in the opening) the same via item_material_early -> LEAD DECISION (c4 is beyond the opening chunks, the change only acts at camera distance > 50 m)"}},
+  {"name": "VR_PT1_DotRings (OPTION B only)", "fbx": "Assets/BubbleWashKingdom/Art/VideoRebuild_S1/PortalTunnelV1/VR_PT1_DotRings.fbx", "pos": [0, 0, 0], "rot": [0, 0, 0], "scale": 1,
+   "objects": {"VR_PT1_DotRingBand_c0..c3": "slim gold band per ring (vertex colour = lit gold, LINEAR)", "VR_PT1_DotRingBulbs_c0..c3": "29 small bulbs per ring"},
+   "materials": {"PV_RingBand": "clone of VRM_Drum5D_OpenRibs with _VCSRGB 0", "PV_RingBulb": "VRM_BulbAmberOpen (recoloured, below)"},
+   "note": "Same geometry as OPTION A (config). Use A unless the lead prefers an asset; with B set the 6 old G ribs (s<95) to tube 0.0 / bulbs 0."}
+ ],
+ "drum5_ribs_OPTION_A_config": {
+  "rule": "in drum5.ribs replace ONLY the G entries with s < 95 (24, 41, 49.5, 58, 69, 80) by these and ADD s 31 and s 91; every M entry and every entry with s >= 95 stays exactly as it is",
+  "G_entries": [
+   {"s": 24.0, "type": "G", "r": 2.04, "tube": 0.05, "bulbs": 44, "bulb_r": 0.042},
+   {"s": 31.0, "type": "G", "r": 2.04, "tube": 0.05, "bulbs": 44, "bulb_r": 0.045},
+   {"s": 41.0, "type": "G", "r": 2.11, "tube": 0.05, "bulbs": 44, "bulb_r": 0.05},
+   {"s": 49.5, "type": "G", "r": 2.12, "tube": 0.055, "bulbs": 44, "bulb_r": 0.055},
+   {"s": 58.0, "type": "G", "r": 2.12, "tube": 0.06, "bulbs": 44, "bulb_r": 0.06},
+   {"s": 69.0, "type": "G", "r": 2.12, "tube": 0.065, "bulbs": 44, "bulb_r": 0.065},
+   {"s": 80.0, "type": "G", "r": 2.12, "tube": 0.07, "bulbs": 44, "bulb_r": 0.07},
+   {"s": 91.0, "type": "G", "r": 2.10, "tube": 0.075, "bulbs": 44, "bulb_r": 0.075}],
+  "clearance": "ring tube inner edge >= 1.99 m from the drum axis, ring bulbs >= 1.965 m (old G tubes reached 1.80-1.95 m) = strictly farther from the rider",
+  "materials": {"VRM_BulbAmberOpen (scene-only clone, c0-c3 only)": {"_Color": [1.0, 0.84, 0.55]}, "VRM_Drum5D_OpenRibs (scene-only clone, optional)": {"_Saturation": 1.15}}
+ },
+ "rim_gold_target (Unity material VRM_DR3_RimPeach)": {"his_mean_srgb": [237.6, 178.5, 98.1], "his_p95_srgb": [255, 235, 149], "his_hue_deg": 34.6,
+   "it367_mean_srgb": [242.1, 195.2, 100.5], "it367_p95_srgb": [255, 252, 164], "it367_hue_deg": 40.1, "direction": "deeper, warmer (less yellow-white) gold; highlights not clipped"},
+ "decision_items": ["The tunnel's vanishing point (deepest visible point through the opening) is at screen x 1306-1320 in Unity vs ~1266 in his image (40-54 px right): it follows the track curve inside the drum (gameplay geometry, not changed). Matching it needs a track / drum-axis change after the door - owner decision."]
+}
