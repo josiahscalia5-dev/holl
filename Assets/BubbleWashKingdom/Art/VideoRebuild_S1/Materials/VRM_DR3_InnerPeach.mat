@@ -26,7 +26,7 @@ Material:
     m_Ints: []
     m_Floats:
     - _BandSharpness: 18
-    - _Brightness: 0.82
+    - _Brightness: 0.74
     - _Contrast: 1.45
     - _Emission: 0.1
     - _EnvReflect: 0
@@ -45,9 +45,9 @@ Material:
     - _ViewGradient: 0
     m_Colors:
     - _BandColor: {r: 1, g: 0.92, b: 0.6, a: 1}
-    - _HighColor: {r: 1, g: 0.86, b: 0.6, a: 1}
-    - _LowColor: {r: 0.55, g: 0.22, b: 0.06, a: 1}
-    - _MidColor: {r: 0.98, g: 0.6, b: 0.24, a: 1}
+    - _HighColor: {r: 1, g: 0.74, b: 0.5, a: 1}
+    - _LowColor: {r: 0.5, g: 0.18, b: 0.06, a: 1}
+    - _MidColor: {r: 0.94, g: 0.44, b: 0.16, a: 1}
     - _ProbeBakeTint: {r: 1, g: 1, b: 1, a: 1}
     - _RimColor: {r: 1, g: 0.82, b: 0.45, a: 1}
   m_BuildTextureStacks: []
