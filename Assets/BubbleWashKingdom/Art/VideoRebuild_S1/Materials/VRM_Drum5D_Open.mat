@@ -26,7 +26,7 @@ Material:
     m_Ints: []
     m_Floats:
     - _Cull: 0
-    - _Gain: 0.82
+    - _Gain: 1
     - _GlowAdd: 0.5
     - _GlowD0: 50
     - _GlowD1: 105
@@ -35,7 +35,7 @@ Material:
     - _Reflect: 0.06
     - _RimPower: 3
     - _RimStrength: 0
-    - _Saturation: 1.55
+    - _Saturation: 1.15
     - _SpecPower: 26
     - _SpecStrength: 0.7
     - _VCSRGB: 0
