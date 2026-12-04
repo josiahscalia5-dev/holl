@@ -5,6 +5,18 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-12-04 ~17:51 (NEWEST, every account; FOUR CORRECTIONS AS ONE FOCUSED VISUAL PASS; verbatim
+  Captures/agents/_shared/OWNER_BRIEF_1204_1751_four_corrections_coin_machine_tunnel_water.txt, his sheet Captures/owner_uploads_1204/brief_1751/;
+  keeps 16:36 + 17:03): 1 the big foreground paw COIN near the purple gem (exact on-screen position, size, rotation, perspective,
+  thickness, raised paw, polished gold + reflections - fix the 3D transform / geometry, not only colour) 2 the left pink MACHINE's gold
+  hardware (gold frame of the cyan shirt display: rounded bevels, thickness, polished warm gold, highlights / shadows / reflections; nearby
+  gold pipe joints + mounting hardware) 3 the complete purple-blue TUNNEL interior (violet-purple + cobalt-blue glossy curved surfaces,
+  luminous ceiling details, soft decorative light, warm rings, depth, glowing distant centre; no pink bands, not flat) 4 turquoise WATER
+  + ARROWS + SPLASHES (rich transparent-looking turquoise, sparkling highlights, flowing, reflections, natural splashes; his broad
+  cyan-white arrows' exact shape / size / perspective / spacing / glow). Measure positions / sizes / colours on approved vs real Unity at
+  the same resolution, fix the actual objects / materials (Blender or Unity), from the latest verified checkpoint; no long reports; then
+  show approved | corrected Unity + numbered arrows on what changed and what still differs; never 'fixed' without real Unity proof;
+  part of matching the ENTIRE opening, not the end. Lead 04ccd128 folded 1-4 into the running pass 1A (LEAD_DIRECTIVE_NOW.txt 17:55).
 - OWNER 2026-12-04 ~16:36 (NEWEST, every account; FAITHFUL RECONSTRUCTION OF HIS WHOLE APPROVED PICTURE, 9 AREAS, GROUPED PASSES + ONE ZIP;
   verbatim Captures/agents/_shared/OWNER_BRIEF_1204_1636_full_opening_reconstruction_9_areas.txt, his sheet = the 10:47 GUIDE1 again
   Captures/owner_uploads_1204/brief_1636/; keeps 10:47 + 09:58 + 08:53): not "prettier" - correct every actual difference individually until

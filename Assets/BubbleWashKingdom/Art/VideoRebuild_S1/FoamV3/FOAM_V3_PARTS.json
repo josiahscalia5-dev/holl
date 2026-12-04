@@ -1,0 +1,515 @@
+{
+ "version": "foam_v3 2026-12-04 (blender:foam-v3, lead 04ccd128 pass)",
+ "units": "Unity world metres, y up",
+ "convention": "mesh vertices = Unity metres RELATIVE TO the part anchor; place each FBX at unity_pos, rot (0,0,0), scale 1, keep_prefab_xform true (same FBX convention + import defaults as FoamV2: B(u) = (-x, -z, y), axis_forward -Z, axis_up Y, FBX_SCALE_ALL)",
+ "vertex_color": "Col (sRGB bytes): R = baked crease AO (24 rays, reach 0.5 r of the nearest lobe) x underside x ridge base (BWK/VRFoamPuff _AOStrength reads R when A > 0), G = per-lobe tint .93-1, B = 1, A = 1",
+ "shader": "BWK/VRFoamPuff, NEW scene-only materials VRM_FoamV3_<part> (never edit VRM_FoamPuff / VRM_FoamV2_* / VRM_Foam0)",
+ "lock_note": "integrating needs the lead to unlock the area 'foam (it367)' (check_locks.py) - foam stayed LOCKED in pass 1A",
+ "parts": {
+  "door": {
+   "fbx": "Assets/BubbleWashKingdom/Art/VideoRebuild_S1/FoamV3/VR_FoamV3_door.fbx",
+   "fbx_child": "VR_FoamV3_door_exp",
+   "unity_pos": [
+    -0.2396,
+    -0.0782,
+    15.0469
+   ],
+   "rotation_euler": [
+    0,
+    0,
+    0
+   ],
+   "scale": 1,
+   "boxes_1536": [
+    [
+     695,
+     352,
+     1090,
+     448
+    ]
+   ],
+   "lobes": 150,
+   "tris": 9000,
+   "verts": 4500,
+   "depth_m": [
+    6.31,
+    10.75
+   ],
+   "replaces": {
+    "hide_assets": [
+     "VR_FoamV2_portal"
+    ],
+    "note": "v3 door covers his strip x 695-1090. Hide VR_FoamV2_portal (its x 700-960 puffs are invisible behind the wall, its door-base part reads as balls). If the door base x 1090-1150 then looks bare, keep VR_FoamV2_portal instead (v3 sits in front of it at x 960-1090)."
+   },
+   "material": "VRM_FoamV3_door",
+   "material_values_unity_start": {
+    "_ColorA": [
+     1.258,
+     1.224,
+     1.343
+    ],
+    "_ShadowColor": [
+     0.541,
+     0.46,
+     0.818
+    ],
+    "_RimColor": [
+     1.0,
+     0.98,
+     1.08
+    ],
+    "_KeyDir": [
+     -0.5,
+     0.62,
+     0.6
+    ],
+    "_KeyWeight": 0.95,
+    "_SkyWeight": 0.3,
+    "_FormBias": -0.3,
+    "_FormGamma": 0.8,
+    "_AOStrength": 1.0,
+    "_RimStrength": 0.08,
+    "_RimPower": 3.0,
+    "_SpecStrength": 0.06,
+    "_SpecPow": 9.0,
+    "_HotAmount": 0.0,
+    "_HotPow": 8.0,
+    "_BumpStrength": 0.08,
+    "_BumpScale": 5.0,
+    "_SceneLight": 0.3,
+    "_Glow": 0.0
+   },
+   "material_values_standin_fit": {
+    "_ColorA": [
+     1.006,
+     0.995,
+     1.033
+    ],
+    "_ShadowColor": [
+     0.541,
+     0.46,
+     0.73
+    ],
+    "_RimColor": [
+     0.92,
+     0.9,
+     1.05
+    ],
+    "_KeyDir": [
+     -0.5,
+     0.62,
+     0.6
+    ],
+    "_KeyWeight": 0.95,
+    "_SkyWeight": 0.3,
+    "_FormBias": -0.3,
+    "_FormGamma": 0.8,
+    "_RimStrength": 0.08,
+    "_RimPower": 3.0,
+    "_SpecStrength": 0.06,
+    "_SpecPow": 9.0,
+    "_AOStrength": 1.0
+   },
+   "design_metrics": {
+    "look_box": [
+     680,
+     340,
+     1100,
+     460
+    ],
+    "foam_frac": {
+     "his": 0.501,
+     "it396": 0.235,
+     "v3": 0.331
+    },
+    "iou_vs_his": {
+     "it396": 0.331,
+     "v3": 0.508
+    },
+    "white_share": {
+     "his": 0.359,
+     "it396": 0.51,
+     "v3": 0.358
+    }
+   },
+   "design_ok": true,
+   "verdict": "CLOSER (design): a continuous soft whipped ridge on the left bank from in front of the portal-left (x 700) into the door (x 1090), tops y ~385-400, bottom hidden behind the pink rail; it396 shows NO foam at x 700-960 (FoamV2 portal puffs there sit behind the back wall). STILL WRONG: a few small knob puffs inside the door (x 1000-1090) and 2 tiny detached lobes (orbit view); his row is a little denser (foam fraction .33 vs his .50 in the look box)"
+  },
+  "leftbank": {
+   "fbx": "Assets/BubbleWashKingdom/Art/VideoRebuild_S1/FoamV3/VR_FoamV3_leftbank.fbx",
+   "fbx_child": "VR_FoamV3_leftbank_exp",
+   "unity_pos": [
+    -2.0005,
+    0.3094,
+    10.7933
+   ],
+   "rotation_euler": [
+    0,
+    0,
+    0
+   ],
+   "scale": 1,
+   "boxes_1536": [
+    [
+     0,
+     362,
+     170,
+     480
+    ],
+    [
+     240,
+     405,
+     352,
+     478
+    ],
+    [
+     166,
+     432,
+     244,
+     478
+    ]
+   ],
+   "lobes": 82,
+   "tris": 9000,
+   "verts": 4502,
+   "depth_m": [
+    3.87,
+    5.1
+   ],
+   "replaces": {
+    "hide_assets": [
+     "VR_FoamMound_02",
+     "VR_FoamMound_03",
+     "VR_FoamLeft_00",
+     "VR_FoamLeft_01"
+    ],
+    "foam_puffs_count0": [
+     12
+    ],
+    "note": "v3 sits IN FRONT (depth 3.9-5.1 m) of these old balloon banks (anchors project to (-217,595) 4.4 m, (459,505) 6.6 m, (209,518) 6.0 m, (453,500) 6.6 m; foam_puffs 12 at (-62,520) 4.1 m). Hide them, then check one render: anything that pokes ABOVE the v3 top contour or a bare spot at x 350-560 -> restore only that piece (VR_FoamLeft_01 / VR_FoamMound_03 are the likely ones). Not verified by an object-ID pass."
+   },
+   "material": "VRM_FoamV3_leftbank",
+   "material_values_unity_start": {
+    "_ColorA": [
+     1.242,
+     1.209,
+     1.345
+    ],
+    "_ShadowColor": [
+     0.623,
+     0.551,
+     0.935
+    ],
+    "_RimColor": [
+     1.0,
+     0.98,
+     1.08
+    ],
+    "_KeyDir": [
+     -0.5,
+     0.62,
+     0.6
+    ],
+    "_KeyWeight": 0.95,
+    "_SkyWeight": 0.3,
+    "_FormBias": -0.15,
+    "_FormGamma": 1.1,
+    "_AOStrength": 1.0,
+    "_RimStrength": 0.08,
+    "_RimPower": 3.0,
+    "_SpecStrength": 0.06,
+    "_SpecPow": 9.0,
+    "_HotAmount": 0.0,
+    "_HotPow": 8.0,
+    "_BumpStrength": 0.08,
+    "_BumpScale": 5.0,
+    "_SceneLight": 0.12,
+    "_Glow": 0.0
+   },
+   "material_values_standin_fit": {
+    "_ColorA": [
+     0.994,
+     0.983,
+     1.035
+    ],
+    "_ShadowColor": [
+     0.623,
+     0.551,
+     0.835
+    ],
+    "_RimColor": [
+     0.92,
+     0.9,
+     1.05
+    ],
+    "_KeyDir": [
+     -0.5,
+     0.62,
+     0.6
+    ],
+    "_KeyWeight": 0.95,
+    "_SkyWeight": 0.3,
+    "_FormBias": -0.15,
+    "_FormGamma": 1.1,
+    "_RimStrength": 0.08,
+    "_RimPower": 3.0,
+    "_SpecStrength": 0.06,
+    "_SpecPow": 9.0,
+    "_AOStrength": 1.0
+   },
+   "design_metrics": {
+    "look_box": [
+     0,
+     350,
+     370,
+     480
+    ],
+    "foam_frac": {
+     "his": 0.628,
+     "it396": 0.455,
+     "v3": 0.514
+    },
+    "iou_vs_his": {
+     "it396": 0.591,
+     "v3": 0.681
+    },
+    "white_share": {
+     "his": 0.403,
+     "it396": 0.477,
+     "v3": 0.43
+    }
+   },
+   "design_ok": true,
+   "verdict": "CLOSER (design): soft rounded whipped cumulus (18-46 px lobes with merged secondary lobes and soft creases) instead of it396's big uniform satin balloons; reaches down to his rail top (no pink gap, the it362 failure). STILL WRONG: the middle (x 170-250) is one continuous mass where his has the splash + a dip; shading a little more lavender than his"
+  },
+  "mtop": {
+   "fbx": "Assets/BubbleWashKingdom/Art/VideoRebuild_S1/FoamV3/VR_FoamV3_mtop.fbx",
+   "fbx_child": "VR_FoamV3_mtop_exp",
+   "unity_pos": [
+    -1.101,
+    1.6271,
+    10.7321
+   ],
+   "rotation_euler": [
+    0,
+    0,
+    0
+   ],
+   "scale": 1,
+   "boxes_1536": [
+    [
+     185,
+     56,
+     362,
+     166
+    ],
+    [
+     362,
+     108,
+     395,
+     166
+    ]
+   ],
+   "lobes": 136,
+   "tris": 6000,
+   "verts": 3002,
+   "depth_m": [
+    3.92,
+    4.08
+   ],
+   "replaces": {
+    "hide_exact": [
+     "VRS_Soft_sud_cluster_014",
+     "VRS_Soft_sud_cluster_015",
+     "VRS_Soft_sud_cluster_016",
+     "VRS_Soft_sud_cluster_017",
+     "VRS_Soft_sud_cluster_018",
+     "VRS_Soft_sud_cluster_019",
+     "VRS_Soft_sud_cluster_020",
+     "VRS_Soft_sud_cluster_021",
+     "VRS_Soft_sud_cluster_022",
+     "VRS_Soft_sud_cluster_023",
+     "VRS_Soft_sud_cluster_024",
+     "VRS_Soft_sud_cluster_025",
+     "VRS_Soft_sud_cluster_026",
+     "VRS_Soft_sud_cluster_027",
+     "VRS_Soft_sud_cluster_028",
+     "VRS_Soft_sud_cluster_029",
+     "VRS_Soft_sud_cluster_030",
+     "VRS_Soft_sud_cluster_031",
+     "VRS_Soft_sud_cluster_032",
+     "VRS_Soft_sud_cluster_033",
+     "VRS_Soft_sud_cluster_034",
+     "VRS_Soft_sud_cluster_035",
+     "VRS_Soft_sud_cluster_036",
+     "VRS_Soft_sud_cluster_037",
+     "VRS_Soft_sud_cluster_038",
+     "VRS_Soft_sud_cluster_039",
+     "VRS_Soft_sud_cluster_040",
+     "VRS_Soft_sud_cluster_041",
+     "VRS_Soft_sud_cluster_042",
+     "VRS_Soft_sud_cluster_043",
+     "VRS_Soft_sud_cluster_044",
+     "VRS_Soft_sud_cluster_045",
+     "VRS_Soft_sud_cluster_046",
+     "VRS_Soft_sud_cluster_047",
+     "VRS_Soft_sud_cluster_048",
+     "VRS_Soft_sud_cluster_049",
+     "VRS_Soft_sud_cluster_050",
+     "VRS_Soft_sud_cluster_051",
+     "VRS_Soft_sud_cluster_052",
+     "VRS_Soft_sud_cluster_053",
+     "VRS_Soft_sud_cluster_054",
+     "VRS_Soft_sud_cluster_055",
+     "VRS_Soft_sud_cluster_056",
+     "VRS_Soft_sud_cluster_057",
+     "VRS_Soft_sud_cluster_058",
+     "VRS_Soft_sud_cluster_059",
+     "VRS_Soft_sud_cluster_060",
+     "VRS_Soft_sud_cluster_061",
+     "VRS_Soft_sud_cluster_062",
+     "VRS_Soft_sud_cluster_063",
+     "VRS_Soft_sud_cluster_064",
+     "VRS_Soft_sud_cluster_065",
+     "VRS_Soft_sud_cluster_066",
+     "VRS_Soft_sud_cluster_067",
+     "VRS_Soft_sud_cluster_068",
+     "VRS_Soft_sud_cluster_069",
+     "VRS_Soft_sud_cluster_070",
+     "VRS_Soft_sud_cluster_071",
+     "VRS_Soft_sud_cluster_072",
+     "VRS_Soft_sud_cluster_073",
+     "VRS_Soft_sud_cluster_074",
+     "VRS_Soft_sud_cluster_075",
+     "VRS_Soft_sud_cluster_076",
+     "VRS_Soft_sud_cluster_077",
+     "VRS_Soft_sud_cluster_078",
+     "VRS_Soft_sud_cluster_079",
+     "VRS_Soft_sud_cluster_080",
+     "VRS_Soft_sud_cluster_081",
+     "VRS_Soft_sud_cluster_082",
+     "VRS_Soft_sud_cluster_083",
+     "VRS_Soft_sud_cluster_084",
+     "VRS_Soft_sud_cluster_085",
+     "VRS_Soft_sud_cluster_086",
+     "VRS_Soft_sud_cluster_087",
+     "VRS_Soft_sud_cluster_088",
+     "VRS_Soft_sud_cluster_089",
+     "VRS_Soft_sud_cluster_090",
+     "VRS_Soft_sud_cluster_091",
+     "VRS_Soft_sud_cluster_092",
+     "VRS_Soft_sud_cluster_093",
+     "VRS_Soft_sud_cluster_094",
+     "VRS_Soft_sud_cluster_095",
+     "VRS_Soft_sud_cluster_096",
+     "VRS_Soft_sud_cluster_097"
+    ],
+    "note": "the 84 VRS_Soft_sud_cluster pieces of VRS_Console in the machine-top box (182-387 x 66-157, depth 3.92-4.08 m; = the grey blob 014-053 + the bead chain 054-097). Use hide_exact with these names, NOT the prefix (other sud clusters may sit elsewhere)."
+   },
+   "material": "VRM_FoamV3_mtop",
+   "material_values_unity_start": {
+    "_ColorA": [
+     1.244,
+     1.209,
+     1.348
+    ],
+    "_ShadowColor": [
+     0.621,
+     0.569,
+     0.941
+    ],
+    "_RimColor": [
+     1.0,
+     0.98,
+     1.08
+    ],
+    "_KeyDir": [
+     -0.5,
+     0.62,
+     0.6
+    ],
+    "_KeyWeight": 0.95,
+    "_SkyWeight": 0.3,
+    "_FormBias": 0.12,
+    "_FormGamma": 0.8,
+    "_AOStrength": 0.75,
+    "_RimStrength": 0.08,
+    "_RimPower": 3.0,
+    "_SpecStrength": 0.06,
+    "_SpecPow": 9.0,
+    "_HotAmount": 0.0,
+    "_HotPow": 8.0,
+    "_BumpStrength": 0.08,
+    "_BumpScale": 5.0,
+    "_SceneLight": 0.1,
+    "_Glow": 0.0
+   },
+   "material_values_standin_fit": {
+    "_ColorA": [
+     0.995,
+     0.983,
+     1.037
+    ],
+    "_ShadowColor": [
+     0.621,
+     0.569,
+     0.84
+    ],
+    "_RimColor": [
+     0.92,
+     0.9,
+     1.05
+    ],
+    "_KeyDir": [
+     -0.5,
+     0.62,
+     0.6
+    ],
+    "_KeyWeight": 0.95,
+    "_SkyWeight": 0.3,
+    "_FormBias": 0.12,
+    "_FormGamma": 0.8,
+    "_RimStrength": 0.08,
+    "_RimPower": 3.0,
+    "_SpecStrength": 0.06,
+    "_SpecPow": 9.0,
+    "_AOStrength": 0.75
+   },
+   "design_metrics": {
+    "look_box": [
+     170,
+     40,
+     410,
+     180
+    ],
+    "foam_frac": {
+     "his": 0.397,
+     "it396": 0.387,
+     "v3": 0.385
+    },
+    "iou_vs_his": {
+     "it396": 0.586,
+     "v3": 0.636
+    },
+    "white_share": {
+     "his": 0.516,
+     "it396": 0.026,
+     "v3": 0.365
+    }
+   },
+   "design_ok": true,
+   "verdict": "CLOSER (design): white whipped foam hugging the console top edge instead of the grey-pink blob + bead chain (white share .37 vs it396 .03, his .52). STILL WRONG: one continuous slab without his small drips over the front edge; judge in Unity, keep it only if the real frame is visibly closer"
+  }
+ },
+ "total_tris": 24000,
+ "config_snippet_python": [
+  "P = json.load(open(ROOT + \"/Assets/BubbleWashKingdom/Art/VideoRebuild_S1/FoamV3/FOAM_V3_PARTS.json\", encoding=\"utf-8\"))",
+  "for part, p in P[\"parts\"].items():",
+  "    cfg[\"assets\"].append({\"name\": \"VR_FoamV3_\" + part, \"fbx\": p[\"fbx\"], \"pos\": p[\"unity_pos\"], \"rot\": [0, 0, 0], \"scale\": 1, \"materials\": {\"*\": p[\"material\"]}, \"keep_prefab_xform\": True})",
+  "    mv = p[\"material_values_unity_start\"]",
+  "    cfg[\"materials\"][p[\"material\"]] = {\"shader\": \"BWK/VRFoamPuff\", \"floats\": {k: v for k, v in mv.items() if not isinstance(v, list)}, \"colors\": {k: v + [0 if k == \"_KeyDir\" else 1] for k, v in mv.items() if isinstance(v, list)}}",
+  "    rp = p[\"replaces\"]",
+  "    cfg[\"hide_exact\"] += [n for n in rp.get(\"hide_exact\", []) + rp.get(\"hide_assets\", []) if n not in cfg[\"hide_exact\"]]   # hide_assets: or drop the asset entries",
+  "    for i in rp.get(\"foam_puffs_count0\", []): cfg[\"foam_puffs\"][\"clusters\"][i][\"count\"] = 0"
+ ]
+}
