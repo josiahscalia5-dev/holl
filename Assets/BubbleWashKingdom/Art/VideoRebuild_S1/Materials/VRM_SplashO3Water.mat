@@ -25,10 +25,10 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _BodyAlpha: 0.55
-    - _EdgeAlpha: 1
+    - _BodyAlpha: 0.3
+    - _EdgeAlpha: 0.85
     - _FresnelPower: 2.4
-    - _FresnelStrength: 0.2
+    - _FresnelStrength: 0.7
     - _Glow: 0.15
     - _KeyWeight: 0.45
     - _SceneLight: 0.25
@@ -36,15 +36,15 @@ Material:
     - _SpecStrength: 0.6
     - _StreakScale: 18
     - _StreakSpeed: 1.2
-    - _StreakStrength: 0.06
+    - _StreakStrength: 0.2
     - _StreakStretch: 2.5
-    - _VertexWhite: 1
+    - _VertexWhite: 0.6
     - _Wobble: 0.003
     - _WobbleFreq: 7
     m_Colors:
     - _FoamColor: {r: 1.08, g: 1.1, b: 1.14, a: 1}
     - _KeyDir: {r: -0.5, g: 0.62, b: 0.6, a: 0}
     - _ShadeColor: {r: 0.72, g: 0.78, b: 0.95, a: 1}
-    - _WaterColor: {r: 0.72, g: 0.85, b: 1, a: 1}
+    - _WaterColor: {r: 0.62, g: 0.84, b: 1, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
