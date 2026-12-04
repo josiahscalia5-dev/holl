@@ -31,10 +31,10 @@ Material:
     m_Floats:
     - _AO: 0.3
     - _ClumpDensity: 0.3
-    - _ClumpL: 0.023655912
+    - _ClumpL: 0.08
     - _ClumpTone: 0.35
     - _ClumpW: 0.04
-    - _CombLen: 0
+    - _CombLen: 0.02
     - _EdgeSoft: 0.08
     - _FlowLean: 0.8
     - _FormDark: 0.6
@@ -51,7 +51,7 @@ Material:
     - _SheenPow: 5
     - _SilhouetteFade: 0.8
     - _StaticMode: 0
-    - _StrandAniso: 0.3
+    - _StrandAniso: 0.15
     - _StrandContrast: 0.7
     - _StrandSize: 0.002
     - _Swirl: 0.25
