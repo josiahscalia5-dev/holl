@@ -451,6 +451,13 @@ def main():
         print((r.stdout or "").strip()[-300:])
     except Exception as e:  # noqa: BLE001 - never break the checkpoint
         print("recovery_checkpoint: continuation snapshot skipped:", type(e).__name__, e)
+    # owner 2026-12-04 ~06:25: ONE compact continue-here file with the recent chat (Captures/handoff/BWK_CONTINUE_HERE_LATEST.md + Downloads
+    # copy), sent into the chat every 5 minutes by the lead session - Tools/continue_here_file.py; a failure there never breaks this checkpoint
+    try:
+        r = subprocess.run([sys.executable, "-I", f"{ROOT}/Tools/continue_here_file.py"], capture_output=True, text=True, timeout=60)
+        print((r.stdout or "").strip()[-200:])
+    except Exception as e:  # noqa: BLE001 - never break the checkpoint
+        print("recovery_checkpoint: continue-here file skipped:", type(e).__name__, e)
     print(f"recovery_checkpoint {gen}: {len([r for r in runs if r['state'] == 'RUNNING'])} running run(s), {len(watchers)} watcher(s), "
           f"{len(autosaves)} autosave loop(s), {n_changed} changed paths")
 

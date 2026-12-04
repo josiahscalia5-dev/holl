@@ -5,6 +5,9 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-12-04 ~06:25 (every lead session): send him the compact continue file Captures/handoff/BWK_CONTINUE_HERE_LATEST.md (recent chat +
+  newest status + paste-in prompt; rebuilt every 5 min by the autosave via Tools/continue_here_file.py) IN THE CHAT every 5 minutes with
+  SendUserFile, via a session CronCreate job "*/5 * * * *" (session-only: create it again in every new lead session after CronList; never two).
 - OWNER 2026-12-04 ~06:10 (NEWEST, every account; BIG DIFFERENCES FIRST, NO CREDITS ON TINY CORRECTIONS; verbatim
   Captures/agents/_shared/OWNER_BRIEF_0610_big_differences_first.txt; keeps 05:46): once the running mascot correction finishes safely, PROTECT
   the best version and STOP adjusting minor mascot details unless something is substantially wrong. Next, in this order of visual size: REBUILD
