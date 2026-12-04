@@ -32,19 +32,19 @@ Material:
     - _FormGamma: 0.8
     - _GlintAmount: 0.25
     - _Glow: 0
-    - _HotAmount: 0
-    - _HotPow: 300
+    - _HotAmount: 0.2
+    - _HotPow: 8
     - _KeyWeight: 0.7
     - _RimPower: 3
     - _RimStrength: 0.1
     - _SceneLight: 0.06
-    - _SkyWeight: 0.45
+    - _SkyWeight: 0.5
     - _SpecPow: 9
     - _SpecStrength: 0.16
     m_Colors:
-    - _ColorA: {r: 0.994, g: 0.981, b: 1.033, a: 1}
-    - _KeyDir: {r: -0.5, g: 0.62, b: 0.6, a: 1}
-    - _RimColor: {r: 0.92, g: 0.9, b: 1.05, a: 1}
-    - _ShadowColor: {r: 0.665, g: 0.55, b: 0.83, a: 1}
+    - _ColorA: {r: 1.45, g: 1.44, b: 1.52, a: 1}
+    - _KeyDir: {r: -0.5, g: 0.62, b: 0.6, a: 0}
+    - _RimColor: {r: 1.05, g: 1.03, b: 1.12, a: 1}
+    - _ShadowColor: {r: 0.74, g: 0.66, b: 0.98, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
