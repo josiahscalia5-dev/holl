@@ -5,6 +5,27 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-12-04 ~08:53 (NEWEST, every account; ENTIRE OPENING = TWIN, 15 AREAS + INDEPENDENT FULL AUDIT + READ-ONLY VISUAL INSPECTOR; verbatim
+  Captures/agents/_shared/OWNER_BRIEF_1204_0853_entire_opening_twin_15_areas.txt, his 2 attached sheets Captures/owner_uploads_1204/brief_0853/;
+  keeps 06:10 + 05:46): the very beginning opening ONLY (rules 1-3: nothing later until HE authorizes). His approved image = the authority vs the
+  latest REAL Unity opening at the identical locked camera / framing / resolution; audit the FULL image and find the discrepancies HE has not named.
+  His 15 areas: 1 thick luminous rounded cyan TUBE / ARCH behind the brush (+ its gold connections) 2 BRUSH = a genuine dense fluffy roller (Blender
+  body + fibre clusters + gold hardware, fur / microfibre that renders in Unity; never repeat a failed technique) 3 gold PORTAL (thickness, reflections,
+  warm bulbs with soft warm halos, not harsh white) + TUNNEL (violet / magenta / cobalt, concentric lit rings, stars, wall details, depth, bright far
+  centre, slide path) 4 ARROWS (broad luminous cyan-white, soft edges, his shape / spacing) + turquoise WATER (sparkle, flow) + glossy candy-pink RAILS
+  5 FOAM = whipped irregular white clouds with lavender shadows (both sides, portal, machine top, background) + SPLASH = thick branching white streams +
+  droplets + the TAIL stream 6 MASCOT as a whole (keep real gains, no endless hat passes) 7 MACHINE + cyan SHIRT icon (his blue tone, line thickness /
+  glow, screen background, buttons, polished plastic) 8 soft rolled TOWELS, GOLD pipes / brackets / trim (incl. around the first yellow star and near
+  the brush; remove wrong extras) 9 BUBBLES (the one near the brush first; clear glass + pink / cyan / blue / violet film) 10 STARS (shape, size,
+  position, darker richer colours, outline, glow) 11 COINS (esp. the big right foreground coin: tilt + relief; paw relief rebuilt in Blender) 12 GEMS
+  (facets, orientation, size, sparkle) 13 pink EXTERIOR + gold structure around the tunnel (paw column, pipes, base foam) 14 tunnel interior during
+  the APPROACH (check real Unity gameplay frames) 15 OVERALL LIGHTING / tonemapping / bloom / materials / depth (rich, soft, cinematic - not flat or
+  hard). Correct tool per problem (shape / relief / silhouette -> Blender; colour / glow / material -> Unity); no flat images or mockups. Priority:
+  brush, overall lighting, portal, tunnel, foam, water. After EVERY major reconstruction: approved | REAL Unity opening (same camera) + numbered arrows
+  on every remaining mismatch + close-ups of the changed assets + improved / still wrong / worse, CHECKED BY AN INDEPENDENT READ-ONLY VISUAL INSPECTOR
+  before it is kept; compare with the original AND the best protected version; never claim success from gameplay passes / scores / agent votes; a
+  repeatedly failing approach -> name the blocker + change approach; no regressions; protected checkpoints; no Meshy / purchases; one agent per asset
+  / scene. Short updates (a long technical explanation only when a real blocker needs his decision).
 - OWNER 2026-12-04 ~06:25 (every lead session): send him the compact continue file Captures/handoff/BWK_CONTINUE_HERE_LATEST.md (recent chat +
   newest status + paste-in prompt; rebuilt every 5 min by the autosave via Tools/continue_here_file.py) IN THE CHAT every 5 minutes with
   SendUserFile, via a session CronCreate job "*/5 * * * *" (session-only: create it again in every new lead session after CronList; never two).
