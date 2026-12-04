@@ -5,7 +5,15 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
-- OWNER 2026-12-03 ~22:45 (NEWEST, every account; MASCOT v2 KEPT, CORRECT THE REST; verbatim Captures/agents/_shared/OWNER_BRIEF_2245_mascot_corrections.txt):
+- OWNER 2026-12-04 ~05:46 (NEWEST, every account; OPENING = TWIN OF HIS PROOF SCREEN, BLENDER REBUILD PER ASSET; verbatim
+  Captures/agents/_shared/OWNER_BRIEF_0546_opening_twin_blender_rebuild.txt, his sheet Captures/owner_uploads_1204/twin_0550/): the very beginning
+  opening screen ONLY (no later part / other scene unless he says so); his approved image = the absolute authority - same composition, camera
+  framing, object placement, mascot silhouette + fur, knitted hat + pom, brush texture + colours, portal rim + bulbs, violet tunnel glow + bright
+  far core, foam, splash, rails, water + arrows, bubbles, machine / sign / buttons / towels / pipes, coins + gems. No broad technical work or
+  general tuning only: a part that does not match is REBUILT / RESHAPED IN BLENDER and brought into Unity; Unity only places, lights, shades and
+  renders the opening shot. After EVERY pass: approved | current Unity opening from the exact same camera + ONLY "improved / still wrong / worse".
+  Never "finished" until it looks like a twin; if blocked, name the exact visual asset blocking progress and whether it must be rebuilt.
+- OWNER 2026-12-03 ~22:45 (every account; MASCOT v2 KEPT, CORRECT THE REST; verbatim Captures/agents/_shared/OWNER_BRIEF_2245_mascot_corrections.txt):
   it332's v2 mascot is visually better than it299 (rounder body, pom placement) - PRESERVE it (PROTECTED_it332 / it333), but it is NOT final.
   Correct in the actual Unity artwork: pom properly round + fluffy; the tall ribbed purple knitted hat + thick white stripe; pink body size +
   dense soft plush fur; tail smaller + reshaped like his; the thick white branching water splash; arm + feet. Gameplay video: the mascot rides
