@@ -5,7 +5,16 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
-- OWNER 2026-12-04 ~17:51 (NEWEST, every account; FOUR CORRECTIONS AS ONE FOCUSED VISUAL PASS; verbatim
+- OWNER 2026-12-04 ~18:24 (NEWEST, every account; HIS MESHY MASCOT -> FAITHFUL RECONSTRUCTION IN BLENDER; verbatim
+  Captures/agents/_shared/OWNER_BRIEF_1204_1824_meshy_mascot_fix.txt; model copy Captures/meshy_1204/ultra_fluffy/src/ (3.2 M tris, one mesh,
+  no rig)): the Meshy model is only a starting point, his approved screenshot is the authority: fine dense pink plush fur with a fluffy
+  silhouette (not clay, not spikes), deep-purple ribbed knit hat (real yarn, wide brim, white-lavender stripe), big radial pom, small arms /
+  feet / tail, his proportions / position; separate regions + materials, groomed fibres reproduced mobile-friendly (no flat-texture-only bald
+  silhouette, no stiff fibres / noisy shells); preserve the source, optimized game mesh + normal maps; never overwrite the current mascot
+  before it is verified; test in the real Unity opening at the approved camera; show approved | new with close-ups. Mascot only, opening only.
+  Prepared job: Captures/handoff/workflows_04ccd128/scripts/bwk-04cc-mascot-mu1.js (Blender MU1 -> Unity candidate -> inspector); starts
+  after the 17:51 four-fix pass is saved + checked (lead unlocks 'mascot v4 body (it357)' for the Unity phase).
+- OWNER 2026-12-04 ~17:51 (every account; FOUR CORRECTIONS AS ONE FOCUSED VISUAL PASS; verbatim
   Captures/agents/_shared/OWNER_BRIEF_1204_1751_four_corrections_coin_machine_tunnel_water.txt, his sheet Captures/owner_uploads_1204/brief_1751/;
   keeps 16:36 + 17:03): 1 the big foreground paw COIN near the purple gem (exact on-screen position, size, rotation, perspective,
   thickness, raised paw, polished gold + reflections - fix the 3D transform / geometry, not only colour) 2 the left pink MACHINE's gold
