@@ -539,7 +539,7 @@ TV = Bn(TV.reshape(-1, 3))
 base = (np.arange(NSTR) * NPT * 3)[:, None, None]
 k_, j_ = np.meshgrid(np.arange(NPT - 1), np.arange(3), indexing='ij')
 a0 = base + (k_ * 3 + j_)[None]; a1 = base + (k_ * 3 + (j_ + 1) % 3)[None]
-TQ = np.stack([a0, a0 + 3, a1 + 3, a1], -1).reshape(-1, 4)          # outward winding (frame T, N1, B1)
+TQ = np.stack([a0, a1, a1 + 3, a0 + 3], -1).reshape(-1, 4)          # outward winding (r1 bake showed the other order points inward)
 me_g = mk_mesh("RV7_Groom", TV, TQ)
 gcol = np.ones((len(TV), 4), np.float32); gcol[:, :3] = srgb2lin(np.repeat(GC.reshape(-1, 3), 3, 0))
 me_g.color_attributes.new("Col", 'FLOAT_COLOR', 'POINT').data.foreach_set("color", gcol.ravel())
