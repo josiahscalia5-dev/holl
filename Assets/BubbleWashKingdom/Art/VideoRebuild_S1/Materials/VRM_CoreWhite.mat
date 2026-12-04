@@ -38,7 +38,7 @@ Material:
     - _StarInner: 0.45
     - _StarR: 0.625
     - _StarTube: 0.05
-    - _Strength: 10
+    - _Strength: 5
     m_Colors:
     - _Color: {r: 0.94, g: 0.94, b: 1, a: 1}
   m_BuildTextureStacks: []
