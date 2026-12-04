@@ -106,8 +106,8 @@ Material:
     - _DeepColor: {r: 0.02, g: 0.44, b: 1, a: 1}
     - _EdgeColor: {r: 0.23529412, g: 0.4117647, b: 0.93333334, a: 1}
     - _EdgeColor2: {r: 0.627451, g: 0.4117647, b: 0.9607843, a: 1}
-    - _FarColor: {r: 0.2, g: 0.64, b: 1, a: 1}
-    - _LightColor: {r: 0.5, g: 0.88, b: 1, a: 1}
+    - _FarColor: {r: 0.2, g: 0.6, b: 1, a: 1}
+    - _LightColor: {r: 0.45, g: 0.82, b: 1, a: 1}
     - _LineColor: {r: 0.9, g: 1, b: 1, a: 1}
     - _SwTroughColor: {r: 0.06, g: 0.48, b: 0.95, a: 1}
     - _W3TroughColor: {r: 0.05, g: 0.55, b: 0.97, a: 1}
