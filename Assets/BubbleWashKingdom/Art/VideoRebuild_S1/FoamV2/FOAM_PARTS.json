@@ -1,0 +1,293 @@
+{
+ "version": "foam_v2 2026-12-04 (blender:foam-v2)",
+ "units": "Unity world metres, y up",
+ "convention": "mesh vertices = Unity metres RELATIVE TO the region anchor; place each FBX instance at unity_pos, rotation (0,0,0), scale 1 (FBX written like A3: B(u) = (-x, -z, y), axis_forward -Z, axis_up Y, FBX_SCALE_ALL)",
+ "vertex_color": "Col (sRGB bytes): R = baked crease / underside / bank-contact occlusion (BWK/VRFoamPuff _AOStrength reads R when A > 0), G = per-puff tint .92-1, B = 1, A = 1",
+ "shader": "BWK/VRFoamPuff, NEW scene-only materials VRM_FoamV2_<region> (never edit the shared VRM_FoamPuff); values = the BWK/VRFoamPuff maths fitted to HIS foam pixels per region (Blender passes shaded in numpy, no bloom / grading)",
+ "regions": {
+  "right": {
+   "fbx": "Assets/BubbleWashKingdom/Art/VideoRebuild_S1/FoamV2/VR_FoamV2_right.fbx",
+   "fbx_child": "VR_FoamV2_right_exp",
+   "unity_pos": [
+    2.7369,
+    0.034,
+    10.3614
+   ],
+   "rotation_euler": [
+    0,
+    0,
+    0
+   ],
+   "scale": 1,
+   "anchor_cluster": 9,
+   "ground_y": 0.034,
+   "replaces_foam_puffs": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    8,
+    9,
+    10,
+    11,
+    17
+   ],
+   "puffs": 33,
+   "tris": 14672,
+   "verts": 8334,
+   "material": "VRM_FoamV2_right",
+   "material_values": {
+    "_RimColor": [
+     0.92,
+     0.9,
+     1.05
+    ],
+    "_KeyDir": [
+     -0.5,
+     0.62,
+     0.6
+    ],
+    "_SkyWeight": 0.45,
+    "_RimStrength": 0.1,
+    "_RimPower": 3.0,
+    "_SpecStrength": 0.16,
+    "_SpecPow": 9.0,
+    "_HotAmount": 0.0,
+    "_BumpStrength": 0.12,
+    "_BumpScale": 5.0,
+    "_SceneLight": 0.06,
+    "_Glow": 0.0,
+    "_ColorA": [
+     1.023,
+     1.033,
+     1.035
+    ],
+    "_ShadowColor": [
+     0.638,
+     0.597,
+     0.76
+    ],
+    "_FormBias": -0.45,
+    "_FormGamma": 1.7,
+    "_KeyWeight": 0.9,
+    "_AOStrength": 1.0
+   },
+   "iou_vs_his": {
+    "it347": 0.772,
+    "v2_preview": 0.791
+   },
+   "verdict": "CLOSER - big distinct round puffs with real intersection creases + size hierarchy instead of small shiny lavender balls; STILL WRONG: lower halves a little grey with a hard terminator (his are softer / brighter), the water gap below his gem is filled, depth-thin bank from side angles",
+   "integrate": true
+  },
+  "leftbank": {
+   "fbx": "Assets/BubbleWashKingdom/Art/VideoRebuild_S1/FoamV2/VR_FoamV2_leftbank.fbx",
+   "fbx_child": "VR_FoamV2_leftbank_exp",
+   "unity_pos": [
+    -2.376,
+    0.264,
+    10.2286
+   ],
+   "rotation_euler": [
+    0,
+    0,
+    0
+   ],
+   "scale": 1,
+   "anchor_cluster": 12,
+   "ground_y": 0.264,
+   "replaces_foam_puffs": [
+    12
+   ],
+   "puffs": 14,
+   "tris": 3332,
+   "verts": 1944,
+   "material": "VRM_FoamV2_leftbank",
+   "material_values": {
+    "_RimColor": [
+     0.92,
+     0.9,
+     1.05
+    ],
+    "_KeyDir": [
+     -0.5,
+     0.62,
+     0.6
+    ],
+    "_SkyWeight": 0.45,
+    "_RimStrength": 0.1,
+    "_RimPower": 3.0,
+    "_SpecStrength": 0.16,
+    "_SpecPow": 9.0,
+    "_HotAmount": 0.0,
+    "_BumpStrength": 0.12,
+    "_BumpScale": 5.0,
+    "_SceneLight": 0.06,
+    "_Glow": 0.0,
+    "_ColorA": [
+     0.995,
+     0.984,
+     1.035
+    ],
+    "_ShadowColor": [
+     0.668,
+     0.597,
+     0.795
+    ],
+    "_FormBias": -0.05,
+    "_FormGamma": 1.0,
+    "_KeyWeight": 0.7,
+    "_AOStrength": 0.5
+   },
+   "iou_vs_his": {
+    "it347": 0.678,
+    "v2_preview": 0.77
+   },
+   "verdict": "CLOSER (silhouette IoU .77 vs .68, colour mean 222,212,236 vs his 222,208,237); STILL WRONG: puffs more uniform / smaller than his big soft left puffs",
+   "integrate": true
+  },
+  "lowleft": {
+   "fbx": "Assets/BubbleWashKingdom/Art/VideoRebuild_S1/FoamV2/VR_FoamV2_lowleft.fbx",
+   "fbx_child": "VR_FoamV2_lowleft_exp",
+   "unity_pos": [
+    0.0521,
+    -0.016,
+    9.2504
+   ],
+   "rotation_euler": [
+    0,
+    0,
+    0
+   ],
+   "scale": 1,
+   "anchor_cluster": 40,
+   "ground_y": 0.034,
+   "replaces_foam_puffs": [
+    5,
+    40
+   ],
+   "puffs": 10,
+   "tris": 3306,
+   "verts": 1904,
+   "material": "VRM_FoamV2_lowleft",
+   "material_values": {
+    "_RimColor": [
+     0.92,
+     0.9,
+     1.05
+    ],
+    "_KeyDir": [
+     -0.5,
+     0.62,
+     0.6
+    ],
+    "_SkyWeight": 0.45,
+    "_RimStrength": 0.1,
+    "_RimPower": 3.0,
+    "_SpecStrength": 0.16,
+    "_SpecPow": 9.0,
+    "_HotAmount": 0.0,
+    "_BumpStrength": 0.12,
+    "_BumpScale": 5.0,
+    "_SceneLight": 0.06,
+    "_Glow": 0.0,
+    "_ColorA": [
+     0.998,
+     0.995,
+     1.034
+    ],
+    "_ShadowColor": [
+     0.639,
+     0.599,
+     0.803
+    ],
+    "_FormBias": -0.15,
+    "_FormGamma": 1.3,
+    "_KeyWeight": 0.7,
+    "_AOStrength": 0.5
+   },
+   "iou_vs_his": {
+    "it347": 0.457,
+    "v2_preview": 0.444
+   },
+   "verdict": "NOT CLOSER (IoU .44 vs .46) - keep the current foam_puffs 5 / 40; colour closer but the silhouette fights the it347 big bubble placement",
+   "integrate": false
+  },
+  "portal": {
+   "fbx": "Assets/BubbleWashKingdom/Art/VideoRebuild_S1/FoamV2/VR_FoamV2_portal.fbx",
+   "fbx_child": "VR_FoamV2_portal_exp",
+   "unity_pos": [
+    0.1858,
+    0.104,
+    17.0134
+   ],
+   "rotation_euler": [
+    0,
+    0,
+    0
+   ],
+   "scale": 1,
+   "anchor_cluster": 19,
+   "ground_y": 0.104,
+   "replaces_foam_puffs": [
+    18,
+    19,
+    21
+   ],
+   "puffs": 27,
+   "tris": 4476,
+   "verts": 2605,
+   "material": "VRM_FoamV2_portal",
+   "material_values": {
+    "_RimColor": [
+     0.92,
+     0.9,
+     1.05
+    ],
+    "_KeyDir": [
+     -0.5,
+     0.62,
+     0.6
+    ],
+    "_SkyWeight": 0.45,
+    "_RimStrength": 0.1,
+    "_RimPower": 3.0,
+    "_SpecStrength": 0.16,
+    "_SpecPow": 9.0,
+    "_HotAmount": 0.0,
+    "_BumpStrength": 0.12,
+    "_BumpScale": 5.0,
+    "_SceneLight": 0.06,
+    "_Glow": 0.0,
+    "_ColorA": [
+     0.994,
+     0.981,
+     1.033
+    ],
+    "_ShadowColor": [
+     0.665,
+     0.55,
+     0.83
+    ],
+    "_FormBias": -0.15,
+    "_FormGamma": 0.8,
+    "_KeyWeight": 0.7,
+    "_AOStrength": 0.75
+   },
+   "iou_vs_his": {
+    "it347": 0.395,
+    "v2_preview": 0.555
+   },
+   "verdict": "CLOSER (IoU .56 vs .40, whiter lavender strip left of / inside the door like his); STILL WRONG: reads as round balls, his strip is softer whipped cream",
+   "integrate": true
+  }
+ },
+ "config_snippet_python": [
+  "P = json.load(open(ROOT + \"/Assets/BubbleWashKingdom/Art/VideoRebuild_S1/FoamV2/FOAM_PARTS.json\", encoding=\"utf-8\"))",
+  "for reg, p in P[\"regions\"].items():",
+  "    if not p[\"integrate\"]: continue",
+  "    cfg[\"assets\"].append({\"name\": \"VR_FoamV2_\" + reg, \"fbx\": p[\"fbx\"], \"pos\": p[\"unity_pos\"], \"rot\": [0, 0, 0], \"scale\": 1, \"materials\": {\"*\": p[\"material\"]}})",
+  "    cfg[\"materials\"][p[\"material\"]] = {\"shader\": \"BWK/VRFoamPuff\", \"floats\": {k: v for k, v in p[\"material_values\"].items() if not isinstance(v, list)}, \"colors\": {k: v + [1] if len(v) == 3 else v for k, v in p[\"material_values\"].items() if isinstance(v, list)}}",
+  "    for i in p[\"replaces_foam_puffs\"]: cfg[\"foam_puffs\"][\"clusters\"][i][\"count\"] = 0"
+ ]
+}
