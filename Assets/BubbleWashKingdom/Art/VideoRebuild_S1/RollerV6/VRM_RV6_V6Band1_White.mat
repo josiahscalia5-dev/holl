@@ -1,0 +1,79 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: VRM_RV6_V6Band1_White
+  m_Shader: {fileID: 4800000, guid: 484dde800a8925a4699ede5411a1ab8e, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _NoiseTex:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _AO: 0.5
+    - _ClumpDensity: 0.35
+    - _ClumpL: 0.07
+    - _ClumpTone: 0.08
+    - _ClumpW: 0.03
+    - _CombLen: 0.02
+    - _EdgeSoft: 0.08
+    - _FlowLean: 0.35
+    - _FormDark: 0.35
+    - _FurLength: 0.1
+    - _Glow: 0.12
+    - _Gravity: 0
+    - _LenNoise: 0.25
+    - _PawGlow: 0
+    - _Radial: 0
+    - _RimPower: 2.6
+    - _RimSelf: 0
+    - _RimStrength: 0.5
+    - _Sheen: 0.15
+    - _SheenPow: 6
+    - _SilhouetteFade: 0.5
+    - _StaticMode: 0
+    - _StrandAniso: 0.55
+    - _StrandContrast: 0.45
+    - _StrandSize: 0.0022
+    - _Swirl: 0.25
+    - _SwirlFreq: 1.6
+    - _Thinning: 0.85
+    - _TipLight: 0.6
+    - _UnderDark: 0.15
+    - _Underfur: 0.6
+    - _UseVertexTint: 1
+    - _Wrap: 0.6
+    m_Colors:
+    - _BackOS: {r: 0.9649262, g: 0.26225427, b: 0.0118375905, a: 0}
+    - _BaseColor: {r: 0.922, g: 0.708, b: 0.922, a: 1}
+    - _CentreOS: {r: 0.23623931, g: -0.86755556, b: -0.039110422, a: 0.55}
+    - _DownOS: {r: 0.2625213, g: -0.96394473, b: -0.04351038, a: 0}
+    - _LeftOS: {r: 0, g: 0.045091923, b: -0.9989828, a: 0}
+    - _PawRootColor: {r: 0.86, g: 0.8, b: 0.8399999, a: 1}
+    - _PawTipColor: {r: 1, g: 0.97999996, b: 0.97999996, a: 1}
+    - _RimColor: {r: 1, g: 0.85, b: 0.95, a: 1}
+    - _RootColor: {r: 0.761, g: 0.456, b: 0.745, a: 1}
+    - _ShadeDirOS: {r: 0.20177333, g: 0.5548765, b: 0.80709326, a: 0}
+    - _TipColor: {r: 0.982, g: 0.939, b: 0.973, a: 1}
+    - _UpOS: {r: -0.2625213, g: 0.96394473, b: 0.04351038, a: 0}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
