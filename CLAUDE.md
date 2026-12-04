@@ -5,7 +5,21 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
-- OWNER 2026-12-04 ~08:53 (NEWEST, every account; ENTIRE OPENING = TWIN, 15 AREAS + INDEPENDENT FULL AUDIT + READ-ONLY VISUAL INSPECTOR; verbatim
+- OWNER 2026-12-04 ~09:58 (NEWEST, every account; STOP REPEATING FAILED METHODS, ONE MAJOR VISIBLE FIX AT A TIME, STRICT ACCEPTANCE; verbatim
+  Captures/agents/_shared/OWNER_BRIEF_1204_0958_stop_repeating_one_major_fix.txt; keeps 08:53 as the 15-area checklist + 06:10 + 05:46): the very
+  beginning opening ONLY; his approved original = the only authority; NO new general audit and no dozens of tiny corrections (the differences are
+  documented: the it367 lens + critic findings Captures/vr_s1/audit_0853/final/_INPUT_lenses_critic*.json = the checklist); ONE major visual
+  correction at a time, biggest first. BRUSH (critical): his = dense, long, soft, INDIVIDUALLY VISIBLE fluffy fibres radiating from the gold hub,
+  saturated pink / turquoise-blue / substantial white bands; the disc construction AND the it370-it372 fur-shell cotton-candy look are NOT
+  acceptable; build the correct GEOMETRY in Blender, render it in Unity; a method that cannot reach it -> say WHY + the best alternative
+  construction, no endless variations, no new expensive test series without his OK. PORTAL + TUNNEL (critical): warm illuminated gold rim,
+  integrated small bulbs, rich purple-and-blue depth, illuminated rings, detailed surfaces, glowing far centre - judged INSIDE Unity (a Blender
+  preview is never finished). Then white whipped-cloud foam, sparkling turquoise water, bright cyan arrows, pink rails, the overall soft luminous
+  look; preserve the mascot gains and every area already closer. STRICT ACCEPTANCE: approved | the ACTUAL Unity opening from the identical camera
+  + close-ups of the changed object; visibly closer in shape, proportions, colour, texture, material AND lighting, else never saved over the
+  protected version; never success from scores / gameplay tests / Blender previews / specialist opinions alone. No installs, Meshy, new
+  specialists or unrelated changes.
+- OWNER 2026-12-04 ~08:53 (every account; ENTIRE OPENING = TWIN, 15 AREAS + INDEPENDENT FULL AUDIT + READ-ONLY VISUAL INSPECTOR; verbatim
   Captures/agents/_shared/OWNER_BRIEF_1204_0853_entire_opening_twin_15_areas.txt, his 2 attached sheets Captures/owner_uploads_1204/brief_0853/;
   keeps 06:10 + 05:46): the very beginning opening ONLY (rules 1-3: nothing later until HE authorizes). His approved image = the authority vs the
   latest REAL Unity opening at the identical locked camera / framing / resolution; audit the FULL image and find the discrepancies HE has not named.
