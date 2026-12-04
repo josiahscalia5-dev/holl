@@ -487,7 +487,7 @@ def build_band_mesh(b, d):
     tint = d["tint"][ii]
     ca = np.ones((len(li), 4), np.float32); ca[:, :3] = srgb2lin(np.stack([tint] * 3, 1))[li]; ca[:, 3] = 1.0
     me.color_attributes.new("Col", 'FLOAT_COLOR', 'CORNER').data.foreach_set("color", ca.ravel())
-    root_c = STOPS[b][0] * 0.95
+    root_c = 0.5 * (STOPS[b][0] + STOPS[b][1])
     pv = np.ones((len(li), 4), np.float32); pv[:, :3] = srgb2lin(np.clip(root_c[None] * tint[:, None], 0, 1))[li]
     me.color_attributes.new("PV", 'FLOAT_COLOR', 'CORNER').data.foreach_set("color", pv.ravel())
     lb = np.ones((len(li), 4), np.float32); lb[:, :3] = LABEL_RGB[BAND_CLS[b]]
@@ -571,7 +571,7 @@ for b in range(5):
     cols = np.zeros((ns, NPT, 3))
     for k, f in enumerate(SFR):
         q = np.clip(f + rng.normal(0, 0.05, ns), 0, 1)[:, None]
-        cols[:, k] = np.where(q < 0.45, st[0] + (st[1] - st[0]) * (q / 0.45), st[1] + (st[2] - st[1]) * ((q - 0.45) / 0.55))
+        cols[:, k] = np.where(q < 0.62, st[0] + (st[1] - st[0]) * (q / 0.62), st[1] + (st[2] - st[1]) * ((q - 0.62) / 0.38) ** 1.3)
     Dw = nrm_rows(PW[:, -1] - PW[:, 0])
     lit = 0.90 + 0.20 * np.clip(((Dw @ KEYL) + 0.5) / 1.5, 0, 1)
     tone = (1 + rng.normal(0, 0.05, ncl))[ci] * (1 + rng.normal(0, 0.035, ns))

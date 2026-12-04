@@ -1,0 +1,666 @@
+{
+ "asset": "RollerV6 shell-fur band cores (agent blender:brush-v6, 2026-12-04); design preview + verdict: Captures/vr_s1/roller_v6/NOTES.md",
+ "fbx": "Assets/BubbleWashKingdom/Art/VideoRebuild_S1/RollerV6/VR_RollerV6_shellcores.fbx",
+ "hierarchy": {
+  "root": "VR_RollerV3 (empty, pure translation at the hub point, identical to b9)",
+  "mount_unchanged_from_b9": [
+   "VR_RollerV3_Mount_Hub",
+   "VR_RollerV3_Mount_Disc",
+   "VR_RollerV3_Mount_Arm",
+   "VR_RollerV3_AxisMarker"
+  ],
+  "band_cores": [
+   "VR_RollerV3_Brush_V6Band0_HubPink",
+   "VR_RollerV3_Brush_V6Band1_White",
+   "VR_RollerV3_Brush_V6Band2_Cyan",
+   "VR_RollerV3_Brush_V6Band3_White",
+   "VR_RollerV3_Brush_V6Band4_FarPink"
+  ],
+  "spin": "unchanged spin block (pivot = hub point, axis below, child_prefixes ['VR_RollerV3_Brush']) - the band cores match the prefix"
+ },
+ "hub_point_unity": [
+  0.0286,
+  1.6531,
+  10.8263
+ ],
+ "axis_unity": [
+  0.26252,
+  -0.04351,
+  0.96394
+ ],
+ "data_channels": {
+  "POSITION/NORMAL": "core surface; NORMAL = analytic outward normal, on the hub FACE tilted toward radial (n + 1.0 * rho_hat, normalized) so shells extruded along the normal fan out radially from the hub",
+  "COLOR": "RGB = tint multiplier (0.80 in the valleys between bands = root occlusion .. 1.0 on the crests), A = 1 (BWK/FurPlushO2 reads A as the 'coat' (1 = pink coat, 0 = paw colour) - keep it 1)",
+  "UV0": "(phi / 2pi around the axis, s = 0..1 along the band meridian from its hub side); seam column duplicated",
+  "UV1": "(0, fur-length mask 0..1) - the shell builder writes x = shell height h and must keep y (BWK/FurPlushO2 reads shell.y as the length mask; mask < 1 where the clearance cap needs shorter fur)",
+  "UV2": "(theta = flow angle in radians in the meridian plane = atan2(component along +axis (away from the hub), radial component), band id) - flow F = cos(theta) * rho_hat + sin(theta) * axis; rho_hat = normalize(p - hub - axis * dot(p - hub, axis))",
+  "UV3": "free in the FBX; vr2_assemble writes the rest position there for BWK/FurPlushO2"
+ },
+ "clearance": {
+  "rule": "every strand point / core point radius <= b9 max radius per 0.1 m t-bin - 4 mm (rotational: holds at any spin angle)",
+  "b9": {
+   "lowest_y_within_1p2m": 0.952,
+   "hub_zone_lowest_y_within_1p2m": 1.1,
+   "per_s_bin_lowest_y": [
+    [
+     9.5,
+     1.045
+    ],
+    [
+     10.0,
+     0.952
+    ],
+    [
+     10.5,
+     0.963
+    ]
+   ],
+   "min_dist_to_path_line_s8.6-9.8_at_+0.95m": 0.454,
+   "max_radius_per_t": [
+    [
+     0.2,
+     0.448
+    ],
+    [
+     0.3,
+     0.448
+    ],
+    [
+     0.4,
+     0.464
+    ],
+    [
+     0.5,
+     0.527
+    ],
+    [
+     0.6,
+     0.528
+    ],
+    [
+     0.7,
+     0.552
+    ],
+    [
+     0.8,
+     0.554
+    ],
+    [
+     0.9,
+     0.565
+    ],
+    [
+     1.0,
+     0.584
+    ],
+    [
+     1.1,
+     0.566
+    ],
+    [
+     1.2,
+     0.567
+    ],
+    [
+     1.3,
+     0.626
+    ],
+    [
+     1.4,
+     0.637
+    ],
+    [
+     1.5,
+     0.637
+    ],
+    [
+     1.6,
+     0.576
+    ],
+    [
+     1.7,
+     0.445
+    ]
+   ]
+  },
+  "v6_design_strands_plus_cores": {
+   "lowest_y_within_1p2m": 0.957,
+   "hub_zone_lowest_y_within_1p2m": null,
+   "per_s_bin_lowest_y": [
+    [
+     10.0,
+     0.957
+    ],
+    [
+     10.5,
+     0.959
+    ]
+   ],
+   "min_dist_to_path_line_s8.6-9.8_at_+0.95m": 0.457,
+   "max_radius_per_t": [
+    [
+     0.2,
+     0.444
+    ],
+    [
+     0.3,
+     0.444
+    ],
+    [
+     0.4,
+     0.46
+    ],
+    [
+     0.5,
+     0.523
+    ],
+    [
+     0.6,
+     0.524
+    ],
+    [
+     0.7,
+     0.548
+    ],
+    [
+     0.8,
+     0.548
+    ],
+    [
+     0.9,
+     0.56
+    ],
+    [
+     1.0,
+     0.571
+    ],
+    [
+     1.1,
+     0.562
+    ],
+    [
+     1.2,
+     0.563
+    ],
+    [
+     1.3,
+     0.622
+    ],
+    [
+     1.4,
+     0.633
+    ],
+    [
+     1.5,
+     0.633
+    ],
+    [
+     1.6,
+     0.572
+    ],
+    [
+     1.7,
+     0.441
+    ]
+   ]
+  },
+  "cap_b9_minus_4mm": [
+   [
+    0.2,
+    0.444
+   ],
+   [
+    0.3,
+    0.444
+   ],
+   [
+    0.4,
+    0.46
+   ],
+   [
+    0.5,
+    0.523
+   ],
+   [
+    0.6,
+    0.524
+   ],
+   [
+    0.7,
+    0.548
+   ],
+   [
+    0.8,
+    0.55
+   ],
+   [
+    0.9,
+    0.5609999999999999
+   ],
+   [
+    1.0,
+    0.58
+   ],
+   [
+    1.1,
+    0.5619999999999999
+   ],
+   [
+    1.2,
+    0.563
+   ],
+   [
+    1.3,
+    0.622
+   ],
+   [
+    1.4,
+    0.633
+   ],
+   [
+    1.5,
+    0.633
+   ],
+   [
+    1.6,
+    0.572
+   ],
+   [
+    1.7,
+    0.441
+   ]
+  ]
+ },
+ "bands": [
+  {
+   "id": 0,
+   "mesh": "VR_RollerV3_Brush_V6Band0_HubPink",
+   "material_slot": "VRM_RollerV6_Band0_HubPink",
+   "class": "P",
+   "t_range_from_hub_point_m": [
+    0.2814,
+    0.6037
+   ],
+   "core_rho_range_m": [
+    0.172,
+    0.408
+   ],
+   "fur_length_m": 0.13,
+   "fur_mask_mean": 0.931,
+   "screen_target_srgb_root_mid_tip": [
+    [
+     198,
+     77,
+     149
+    ],
+    [
+     243,
+     136,
+     199
+    ],
+    [
+     250,
+     194,
+     236
+    ]
+   ],
+   "FurPlushO2_start": {
+    "_RootColor": [
+     0.565,
+     0.074,
+     0.301,
+     1
+    ],
+    "_BaseColor": [
+     0.896,
+     0.246,
+     0.571,
+     1
+    ],
+    "_TipColor": [
+     0.956,
+     0.539,
+     0.839,
+     1
+    ],
+    "_FurLength": 0.13,
+    "_Radial": 0.0,
+    "_FlowLean": 0.35,
+    "_Gravity": 0.0,
+    "_ClumpW": 0.03,
+    "_ClumpL": 0.07,
+    "_StrandSize": 0.0022,
+    "_CombLen": 0.02,
+    "_StrandAniso": 0.55,
+    "_ClumpTone": 0.08,
+    "_ClumpDensity": 0.35,
+    "_StrandContrast": 0.45,
+    "_TipLight": 0.6,
+    "_Thinning": 0.85,
+    "_EdgeSoft": 0.08,
+    "_SilhouetteFade": 0.5,
+    "_UnderDark": 0.15,
+    "_FormDark": 0.35,
+    "_LenNoise": 0.25,
+    "_UseVertexTint": 1.0,
+    "_StaticMode": 0.0,
+    "_CentreOS": "axis point at t = 0.9 m in the root's local frame, w = 0.55",
+    "_UpOS": "-AxisOS (pole toward the hub: flow 'along' = radial on the hub face, away from the hub on the sides; shader lean dn = +Axis = away from the hub)"
+   }
+  },
+  {
+   "id": 1,
+   "mesh": "VR_RollerV3_Brush_V6Band1_White",
+   "material_slot": "VRM_RollerV6_Band1_White",
+   "class": "W",
+   "t_range_from_hub_point_m": [
+    0.6037,
+    0.6744
+   ],
+   "core_rho_range_m": [
+    0.385,
+    0.415
+   ],
+   "fur_length_m": 0.1,
+   "fur_mask_mean": 1.0,
+   "screen_target_srgb_root_mid_tip": [
+    [
+     226,
+     180,
+     224
+    ],
+    [
+     246,
+     219,
+     246
+    ],
+    [
+     253,
+     248,
+     252
+    ]
+   ],
+   "FurPlushO2_start": {
+    "_RootColor": [
+     0.761,
+     0.456,
+     0.745,
+     1
+    ],
+    "_BaseColor": [
+     0.922,
+     0.708,
+     0.922,
+     1
+    ],
+    "_TipColor": [
+     0.982,
+     0.939,
+     0.973,
+     1
+    ],
+    "_FurLength": 0.1,
+    "_Radial": 0.0,
+    "_FlowLean": 0.35,
+    "_Gravity": 0.0,
+    "_ClumpW": 0.03,
+    "_ClumpL": 0.07,
+    "_StrandSize": 0.0022,
+    "_CombLen": 0.02,
+    "_StrandAniso": 0.55,
+    "_ClumpTone": 0.08,
+    "_ClumpDensity": 0.35,
+    "_StrandContrast": 0.45,
+    "_TipLight": 0.6,
+    "_Thinning": 0.85,
+    "_EdgeSoft": 0.08,
+    "_SilhouetteFade": 0.5,
+    "_UnderDark": 0.15,
+    "_FormDark": 0.35,
+    "_LenNoise": 0.25,
+    "_UseVertexTint": 1.0,
+    "_StaticMode": 0.0,
+    "_CentreOS": "axis point at t = 0.9 m in the root's local frame, w = 0.55",
+    "_UpOS": "-AxisOS (pole toward the hub: flow 'along' = radial on the hub face, away from the hub on the sides; shader lean dn = +Axis = away from the hub)"
+   }
+  },
+  {
+   "id": 2,
+   "mesh": "VR_RollerV3_Brush_V6Band2_Cyan",
+   "material_slot": "VRM_RollerV6_Band2_Cyan",
+   "class": "C",
+   "t_range_from_hub_point_m": [
+    0.6744,
+    1.0555
+   ],
+   "core_rho_range_m": [
+    0.363,
+    0.452
+   ],
+   "fur_length_m": 0.11,
+   "fur_mask_mean": 0.95,
+   "screen_target_srgb_root_mid_tip": [
+    [
+     84,
+     152,
+     198
+    ],
+    [
+     122,
+     186,
+     224
+    ],
+    [
+     180,
+     240,
+     252
+    ]
+   ],
+   "FurPlushO2_start": {
+    "_RootColor": [
+     0.089,
+     0.314,
+     0.565,
+     1
+    ],
+    "_BaseColor": [
+     0.195,
+     0.491,
+     0.745,
+     1
+    ],
+    "_TipColor": [
+     0.456,
+     0.871,
+     0.973,
+     1
+    ],
+    "_FurLength": 0.11,
+    "_Radial": 0.0,
+    "_FlowLean": 0.35,
+    "_Gravity": 0.0,
+    "_ClumpW": 0.03,
+    "_ClumpL": 0.07,
+    "_StrandSize": 0.0022,
+    "_CombLen": 0.02,
+    "_StrandAniso": 0.55,
+    "_ClumpTone": 0.08,
+    "_ClumpDensity": 0.35,
+    "_StrandContrast": 0.45,
+    "_TipLight": 0.6,
+    "_Thinning": 0.85,
+    "_EdgeSoft": 0.08,
+    "_SilhouetteFade": 0.5,
+    "_UnderDark": 0.15,
+    "_FormDark": 0.35,
+    "_LenNoise": 0.25,
+    "_UseVertexTint": 1.0,
+    "_StaticMode": 0.0,
+    "_CentreOS": "axis point at t = 0.9 m in the root's local frame, w = 0.55",
+    "_UpOS": "-AxisOS (pole toward the hub: flow 'along' = radial on the hub face, away from the hub on the sides; shader lean dn = +Axis = away from the hub)"
+   }
+  },
+  {
+   "id": 3,
+   "mesh": "VR_RollerV3_Brush_V6Band3_White",
+   "material_slot": "VRM_RollerV6_Band3_White",
+   "class": "W",
+   "t_range_from_hub_point_m": [
+    1.0555,
+    1.1588
+   ],
+   "core_rho_range_m": [
+    0.37,
+    0.458
+   ],
+   "fur_length_m": 0.1,
+   "fur_mask_mean": 1.0,
+   "screen_target_srgb_root_mid_tip": [
+    [
+     226,
+     180,
+     224
+    ],
+    [
+     246,
+     219,
+     246
+    ],
+    [
+     253,
+     248,
+     252
+    ]
+   ],
+   "FurPlushO2_start": {
+    "_RootColor": [
+     0.761,
+     0.456,
+     0.745,
+     1
+    ],
+    "_BaseColor": [
+     0.922,
+     0.708,
+     0.922,
+     1
+    ],
+    "_TipColor": [
+     0.982,
+     0.939,
+     0.973,
+     1
+    ],
+    "_FurLength": 0.1,
+    "_Radial": 0.0,
+    "_FlowLean": 0.35,
+    "_Gravity": 0.0,
+    "_ClumpW": 0.03,
+    "_ClumpL": 0.07,
+    "_StrandSize": 0.0022,
+    "_CombLen": 0.02,
+    "_StrandAniso": 0.55,
+    "_ClumpTone": 0.08,
+    "_ClumpDensity": 0.35,
+    "_StrandContrast": 0.45,
+    "_TipLight": 0.6,
+    "_Thinning": 0.85,
+    "_EdgeSoft": 0.08,
+    "_SilhouetteFade": 0.5,
+    "_UnderDark": 0.15,
+    "_FormDark": 0.35,
+    "_LenNoise": 0.25,
+    "_UseVertexTint": 1.0,
+    "_StaticMode": 0.0,
+    "_CentreOS": "axis point at t = 0.9 m in the root's local frame, w = 0.55",
+    "_UpOS": "-AxisOS (pole toward the hub: flow 'along' = radial on the hub face, away from the hub on the sides; shader lean dn = +Axis = away from the hub)"
+   }
+  },
+  {
+   "id": 4,
+   "mesh": "VR_RollerV3_Brush_V6Band4_FarPink",
+   "material_slot": "VRM_RollerV6_Band4_FarPink",
+   "class": "P",
+   "t_range_from_hub_point_m": [
+    1.1588,
+    1.6692
+   ],
+   "core_rho_range_m": [
+    0.04,
+    0.518
+   ],
+   "fur_length_m": 0.12,
+   "fur_mask_mean": 0.939,
+   "screen_target_srgb_root_mid_tip": [
+    [
+     178,
+     92,
+     160
+    ],
+    [
+     236,
+     128,
+     199
+    ],
+    [
+     250,
+     192,
+     236
+    ]
+   ],
+   "FurPlushO2_start": {
+    "_RootColor": [
+     0.445,
+     0.107,
+     0.352,
+     1
+    ],
+    "_BaseColor": [
+     0.839,
+     0.216,
+     0.571,
+     1
+    ],
+    "_TipColor": [
+     0.956,
+     0.527,
+     0.839,
+     1
+    ],
+    "_FurLength": 0.12,
+    "_Radial": 0.0,
+    "_FlowLean": 0.35,
+    "_Gravity": 0.0,
+    "_ClumpW": 0.03,
+    "_ClumpL": 0.07,
+    "_StrandSize": 0.0022,
+    "_CombLen": 0.02,
+    "_StrandAniso": 0.55,
+    "_ClumpTone": 0.08,
+    "_ClumpDensity": 0.35,
+    "_StrandContrast": 0.45,
+    "_TipLight": 0.6,
+    "_Thinning": 0.85,
+    "_EdgeSoft": 0.08,
+    "_SilhouetteFade": 0.5,
+    "_UnderDark": 0.15,
+    "_FormDark": 0.35,
+    "_LenNoise": 0.25,
+    "_UseVertexTint": 1.0,
+    "_StaticMode": 0.0,
+    "_CentreOS": "axis point at t = 0.9 m in the root's local frame, w = 0.55",
+    "_UpOS": "-AxisOS (pole toward the hub: flow 'along' = radial on the hub face, away from the hub on the sides; shader lean dn = +Axis = away from the hub)"
+   }
+  }
+ ],
+ "triangles": {
+  "VR_RollerV3_Brush_V6Band0_HubPink": 7040,
+  "VR_RollerV3_Brush_V6Band1_White": 1440,
+  "VR_RollerV3_Brush_V6Band2_Cyan": 6080,
+  "VR_RollerV3_Brush_V6Band3_White": 2880,
+  "VR_RollerV3_Brush_V6Band4_FarPink": 12160,
+  "VR_RollerV3_Mount_Hub": 4176,
+  "VR_RollerV3_Mount_Disc": 3312,
+  "VR_RollerV3_Mount_Arm": 2292
+ }
+}

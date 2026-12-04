@@ -32,7 +32,7 @@ Material:
     - _HueMix: 0
     - _Reflect: 0.03
     - _RimStrength: 0
-    - _Sat: 1.1
+    - _Sat: 1.3
     - _Shade: 0.1
     - _StreakAmount: 0.1
     - _StreakU: 24

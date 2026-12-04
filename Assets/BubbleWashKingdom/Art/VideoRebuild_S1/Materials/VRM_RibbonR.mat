@@ -41,7 +41,7 @@ Material:
     - _StripePos: 0.45
     - _StripeRep: 1
     - _StripeWidth: 0.1
-    - _WarmAmount: 0.9
+    - _WarmAmount: 0.45
     - _WarmPos: 0.62
     - _WarmS0: 13.5
     - _WarmS1: 15.2
