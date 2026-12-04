@@ -5,7 +5,16 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
-- OWNER 2026-12-04 ~05:46 (NEWEST, every account; OPENING = TWIN OF HIS PROOF SCREEN, BLENDER REBUILD PER ASSET; verbatim
+- OWNER 2026-12-04 ~06:10 (NEWEST, every account; BIG DIFFERENCES FIRST, NO CREDITS ON TINY CORRECTIONS; verbatim
+  Captures/agents/_shared/OWNER_BRIEF_0610_big_differences_first.txt; keeps 05:46): once the running mascot correction finishes safely, PROTECT
+  the best version and STOP adjusting minor mascot details unless something is substantially wrong. Next, in this order of visual size: REBUILD
+  the large pink / turquoise / white washing BRUSH (thick, dense, fluffy like his); the huge golden PORTAL (warm lighting, glowing rim); the rich
+  purple-blue TUNNEL with its bright glowing distant centre; FOAM balls -> soft white whipped clouds; then turquoise water, pink rails, glowing
+  arrows, bubbles and OVERALL LIGHTING (soft, rich, colourful, magical). Blender rebuilds the artwork where necessary, Unity renders. NEVER a
+  usage window on hat stripes / coin edges / buttons / small details while major objects still look different. After each MAJOR correction:
+  approved | the actual updated Unity opening - a BIG noticeable whole-image improvement, not lists of small adjustments or scores. A major asset
+  that cannot be recreated accurately -> explain the specific blocker, no repeated experiments. Opening ONLY until he personally authorizes more.
+- OWNER 2026-12-04 ~05:46 (every account; OPENING = TWIN OF HIS PROOF SCREEN, BLENDER REBUILD PER ASSET; verbatim
   Captures/agents/_shared/OWNER_BRIEF_0546_opening_twin_blender_rebuild.txt, his sheet Captures/owner_uploads_1204/twin_0550/): the very beginning
   opening screen ONLY (no later part / other scene unless he says so); his approved image = the absolute authority - same composition, camera
   framing, object placement, mascot silhouette + fur, knitted hat + pom, brush texture + colours, portal rim + bulbs, violet tunnel glow + bright

@@ -1,0 +1,155 @@
+{
+ "created_by": "blender:mascot-v4 2026-12-04 (Captures/meshy_1203/o3/v4/work/design_v4.py + o3v4_build.py)",
+ "units": "g03 model space (metres as authored, Blender Z up); FBX exported with bake_space_transform + axis_forward -Z / axis_up Y + FBX_SCALE_ALL = Unity Y up, no root rotation; mesh vertices relative to pivot_model; the O3 root (model origin) maps to the locked compare camera space by fit_matrix_world_model_to_cam (camera at origin, looking down -Z, +Y up; x_px = 1536 (0.5 + fx X / -Z), y_px = 864 (cy - fy Y / -Z))",
+ "fit_matrix_world_model_to_cam": [
+  [
+   -0.3191188873489445,
+   -0.41664102995868785,
+   0.022451843719465018,
+   -0.4211054097610938
+  ],
+  [
+   0.023721004506515,
+   0.01010394204147928,
+   0.5246579092081737,
+   -0.30084387887821207
+  ],
+  [
+   -0.4165706987734992,
+   0.3197481194697696,
+   0.012676372240211184,
+   -2.1464687245805316
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "bone": "body",
+ "pivot_semantics": "every piece's vertices are relative to pivot_model (= the O3_Body pivot); parent all pieces to the body bone exactly like O3_Body",
+ "vertex_colour": "Col (sRGB, FBX colors_type SRGB): r = g = b = a = core whiteness (1 thick bright core .. ~.45 thin translucent edge), from HIS pixel luminance + distance to the edge",
+ "uv": "UV0 = his screen position (x / 1536, 1 - y / 864) at the locked camera (for an optional screen-locked detail mask; not needed)",
+ "shader_recipe": "white-water: albedo = lerp(pale blue-white (0.72, 0.85, 1.0), white, Col); alpha = lerp(.55, 1, Col) (transparent, ZWrite on for the opaque cores or alpha-clip .35 + dither); Fresnel rim .2; sharp specular (smoothness .9, spec .6) for crisp highlights; slight emission .15 so it stays white in shadow; NO texture streaks; disable the procedural mascot_splash_sheets (+ froth / drops) when these pieces are on",
+ "pieces": [
+  {
+   "name": "O3S_TailJet",
+   "file": "O3S_TailJet.fbx",
+   "tris": 1296,
+   "verts": 648,
+   "pivot_model": [
+    0.004920558462640013,
+    -0.06369948308728252,
+    -0.19728663602110377
+   ],
+   "box_px_locked_projected": [
+    461,
+    699,
+    563,
+    785
+   ],
+   "his_px": 3390,
+   "proj_box_px": [
+    461,
+    699,
+    563,
+    785
+   ],
+   "base_depth_m": 1.7724518497446684
+  },
+  {
+   "name": "O3S_Sweep",
+   "file": "O3S_Sweep.fbx",
+   "tris": 3990,
+   "verts": 2006,
+   "pivot_model": [
+    0.004920558462640013,
+    -0.06369948308728252,
+    -0.19728663602110377
+   ],
+   "box_px_locked_projected": [
+    221,
+    737,
+    540,
+    855
+   ],
+   "his_px": 10058,
+   "proj_box_px": [
+    221,
+    737,
+    540,
+    855
+   ],
+   "base_depth_m": 1.871387153822247
+  },
+  {
+   "name": "O3S_LeftCrown",
+   "file": "O3S_LeftCrown.fbx",
+   "tris": 6752,
+   "verts": 3362,
+   "pivot_model": [
+    0.004920558462640013,
+    -0.06369948308728252,
+    -0.19728663602110377
+   ],
+   "box_px_locked_projected": [
+    221,
+    499,
+    434,
+    737
+   ],
+   "his_px": 18959,
+   "proj_box_px": [
+    221,
+    499,
+    434,
+    737
+   ],
+   "base_depth_m": 2.111387153822247
+  },
+  {
+   "name": "O3S_Right",
+   "file": "O3S_Right.fbx",
+   "tris": 3684,
+   "verts": 1837,
+   "pivot_model": [
+    0.004920558462640013,
+    -0.06369948308728252,
+    -0.19728663602110377
+   ],
+   "box_px_locked_projected": [
+    714,
+    562,
+    926,
+    775
+   ],
+   "his_px": 11079,
+   "proj_box_px": [
+    714,
+    562,
+    926,
+    775
+   ],
+   "base_depth_m": 2.0547685379114853
+  },
+  {
+   "name": "O3S_Droplets",
+   "file": "O3S_Droplets.fbx",
+   "tris": 4680,
+   "verts": 2418,
+   "pivot_model": [
+    0.004920558462640013,
+    -0.06369948308728252,
+    -0.19728663602110377
+   ],
+   "box_px_locked_projected": [
+    223,
+    496,
+    919,
+    860
+   ],
+   "count": 39
+  }
+ ]
+}
