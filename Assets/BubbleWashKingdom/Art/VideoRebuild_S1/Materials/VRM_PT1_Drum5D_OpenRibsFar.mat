@@ -27,7 +27,7 @@ Material:
     m_Floats:
     - _Cull: 0
     - _Gain: 0.7
-    - _GlowAdd: 0.4
+    - _GlowAdd: 0.7
     - _GlowD0: 50
     - _GlowD1: 105
     - _GlowMul: 5
@@ -41,7 +41,7 @@ Material:
     - _VCSRGB: 0
     m_Colors:
     - _FillDir: {r: 0.6, g: 0.35, b: 0.7, a: 0}
-    - _GlowColor: {r: 0.5, g: 0.56, b: 1, a: 1}
+    - _GlowColor: {r: 0.36, g: 0.46, b: 1, a: 1}
     - _KeyDir: {r: -0.5, g: 0.7, b: 0.5, a: 0}
     - _RimColor: {r: 1, g: 0.8, b: 1, a: 1}
     - _SpecColor2: {r: 0.85, g: 0.7, b: 1, a: 1}
