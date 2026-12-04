@@ -27,7 +27,7 @@ Material:
     m_Floats:
     - _BandSharpness: 18
     - _Brightness: 0.8
-    - _Contrast: 1.9
+    - _Contrast: 1.7
     - _Emission: 0.12
     - _EnvReflect: 0
     - _EnvRoughness: 0.3
@@ -46,7 +46,7 @@ Material:
     m_Colors:
     - _BandColor: {r: 1, g: 0.92, b: 0.6, a: 1}
     - _HighColor: {r: 1, g: 0.78, b: 0.45, a: 1}
-    - _LowColor: {r: 0.6, g: 0.2, b: 0.02, a: 1}
+    - _LowColor: {r: 0.5, g: 0.2, b: 0.06, a: 1}
     - _MidColor: {r: 0.92, g: 0.54, b: 0.18, a: 1}
     - _ProbeBakeTint: {r: 1, g: 1, b: 1, a: 1}
     - _RimColor: {r: 1, g: 0.82, b: 0.45, a: 1}
