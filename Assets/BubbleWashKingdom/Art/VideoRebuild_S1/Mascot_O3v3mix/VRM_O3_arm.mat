@@ -30,18 +30,18 @@ Material:
     m_Ints: []
     m_Floats:
     - _AO: 0.3
-    - _ClumpDensity: 0.6
-    - _ClumpL: 0.06
-    - _ClumpTone: 0.15
-    - _ClumpW: 0.03
-    - _CombLen: 0.012
+    - _ClumpDensity: 0.3
+    - _ClumpL: 0.028
+    - _ClumpTone: 0.1
+    - _ClumpW: 0.016
+    - _CombLen: 0.006
     - _EdgeSoft: 0.4
-    - _FlowLean: 0.3
+    - _FlowLean: 0.25
     - _FormDark: 0.9
     - _FurLength: 0.025
     - _Glow: 0.08
     - _Gravity: 0.012
-    - _LenNoise: 0.2
+    - _LenNoise: 0.15
     - _PawGlow: 0
     - _Radial: 0
     - _RimPower: 2.6
@@ -51,9 +51,9 @@ Material:
     - _SheenPow: 5
     - _SilhouetteFade: 0.45
     - _StaticMode: 0
-    - _StrandAniso: 0.3
+    - _StrandAniso: 0.6
     - _StrandContrast: 0.3
-    - _StrandSize: 0.0025
+    - _StrandSize: 0.002
     - _Swirl: 0.25
     - _SwirlFreq: 1.6
     - _Thinning: 0.75

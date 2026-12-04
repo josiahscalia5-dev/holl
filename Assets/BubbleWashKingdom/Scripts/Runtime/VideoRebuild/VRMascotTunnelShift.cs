@@ -25,7 +25,23 @@ namespace BubbleWash
         [Tooltip("|Lateral| (m) at which the full shift applies; smaller offsets scale it down (0 = always full, toward -right).")]
         public float latFull = 0.25f;
 
+        // unity:o3v3-integrate 2026-12-03 (owner 22:45 "verify that its positioning looks natural without changing the approved opening
+        // camera"): optional RECENTRE of the O3 visual onto the hidden v5 mascot position. recentreLocal = (O3 centre - v5 centre) in the
+        // local space of recentreBone, measured at assembly; after the opening shot (exactly 0 for s <= rs0, smoothstep to rs1) the holders
+        // move by -recentreLocal (rotated with the bone), weighted per runner axis (lateral / forward / up). recentreBone null = off (old builds).
+        public Transform recentreBone;
+        public Vector3 recentreLocal;
+        public float rs0 = 12f, rs1 = 20f, rLat = 1f, rFwd = 0f, rUp = 0f;
+
         public float CurrentOffset { get; private set; }
+        public Vector3 CurrentRecentre { get; private set; }
+
+        public float RecentreFactor(float s)
+        {
+            if (s <= rs0) return 0f;
+            float t = Mathf.Clamp01((s - rs0) / Mathf.Max(1e-3f, rs1 - rs0));
+            return t * t * (3f - 2f * t);
+        }
 
         public float Factor(float s)
         {
@@ -41,6 +57,18 @@ namespace BubbleWash
             float dir = latFull > 0f ? -Mathf.Clamp(runner.Lateral / latFull, -1f, 1f) : -1f;
             CurrentOffset = shift * k * dir;
             Vector3 w = runner.transform.right * CurrentOffset;
+            CurrentRecentre = Vector3.zero;
+            if (recentreBone != null)
+            {
+                float kr = RecentreFactor(runner.Distance);
+                if (kr > 0f)
+                {
+                    Vector3 d = recentreBone.TransformVector(recentreLocal);
+                    Transform rt = runner.transform;
+                    CurrentRecentre = -kr * (rt.right * (Vector3.Dot(d, rt.right) * rLat) + rt.forward * (Vector3.Dot(d, rt.forward) * rFwd) + rt.up * (Vector3.Dot(d, rt.up) * rUp));
+                    w += CurrentRecentre;
+                }
+            }
             foreach (var h in holders)
             {
                 if (h == null) continue;
