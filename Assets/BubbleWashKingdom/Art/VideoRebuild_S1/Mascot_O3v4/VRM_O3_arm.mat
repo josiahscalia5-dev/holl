@@ -37,7 +37,7 @@ Material:
     - _CombLen: 0.006
     - _EdgeSoft: 0.4
     - _FlowLean: 0.25
-    - _FormDark: 0.9
+    - _FormDark: 0.45
     - _FurLength: 0.025
     - _Glow: 0.08
     - _Gravity: 0.012
@@ -58,7 +58,7 @@ Material:
     - _SwirlFreq: 1.6
     - _Thinning: 0.75
     - _TipLight: 0.5
-    - _UnderDark: 0.9
+    - _UnderDark: 0.5
     - _Underfur: 0.8
     - _UseVertexTint: 1
     - _Wrap: 0.6
