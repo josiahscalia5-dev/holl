@@ -101,6 +101,11 @@ TW = float(os.environ.get("RV7_TW", "0.010"))
 TSP = float(os.environ.get("RV7_TSP", "0.016"))
 TSPL = float(os.environ.get("RV7_TSPL", "0.014"))
 TQ0 = float(os.environ.get("RV7_TQ0", "0.38"))
+# r3 groom: max clump length off the hub face (m), strand lift off the surface (x length), clump tip pull, LIT floor (x albedo)
+GL = float(os.environ.get("RV7_GL", "0.10"))
+LIFT = json.loads(os.environ.get("RV7_LIFT", "[0.07, 0.22]"))
+PULL = json.loads(os.environ.get("RV7_PULL", "[0.55, 0.85]"))
+LFLOOR = float(os.environ.get("RV7_LFLOOR", "0.0"))
 
 
 def _c(*v):
@@ -507,15 +512,19 @@ for b in range(5):
     dir_c = np.where(s_c > sc_, -1.0, 1.0)
     dist = np.abs(sc_ - s_c)
     L_c = np.clip(dist * rng.uniform(0.85, 1.18, ncl) + rng.uniform(0.012, 0.045, ncl), 0.035, 0.36)
+    # r3: r2's strands ran root -> crest (0.1-0.38 m) = a combed straw look; his band sides are overlapping SHORT tuft clusters.
+    # Only the hub FACE keeps the long radial starburst; elsewhere a clump is <= GL long (shingled tufts all over the band).
+    face_c = (b == 0) & (s_c < sc_)
+    L_c = np.where(face_c, L_c, np.minimum(L_c, GL * rng.uniform(0.7, 1.25, ncl)))
     per = rng.integers(8, 14, ncl)
     ci = np.repeat(np.arange(ncl), per); ns = len(ci)
     rc = np.interp(s_c, GS, GM[:, 1])
     s0 = s_c[ci] + rng.normal(0, 0.011, ns) * dir_c[ci]
     ph0 = p_c[ci] + rng.normal(0, 0.011, ns) / np.maximum(rc[ci], 0.08)
     L = L_c[ci] * rng.uniform(0.86, 1.06, ns)
-    pull = rng.uniform(0.55, 0.85, ns)
+    pull = rng.uniform(PULL[0], PULL[1], ns)
     drift = rng.normal(0, 0.012, ncl)[ci]                     # slight common curve of the clump (radians at the tip)
-    h0 = rng.uniform(0.0015, 0.009, ns); lift = rng.uniform(0.07, 0.22, ns)
+    h0 = rng.uniform(0.0015, 0.009, ns); lift = rng.uniform(LIFT[0], LIFT[1], ns)
     S = s0[:, None] + dir_c[ci][:, None] * L[:, None] * FR[None]
     S = np.clip(S, 0.0, GS[-1])
     PH = ph0[:, None] + (p_c[ci] - ph0)[:, None] * pull[:, None] * FR[None] ** 1.5 + drift[:, None] * FR[None] ** 2
@@ -662,6 +671,8 @@ if float((_ll < 0.04).mean()) > 0.5:
 else:
     LIT_GAIN = float(np.median(_la) * LITG / max(np.median(_ll), 1e-4))
     _pl[..., :3] = np.clip(_pl[..., :3] * LIT_GAIN, 0, 1)
+    if LFLOOR > 0:                                           # r3: deep band valleys baked near-black (r2 groove) -> floor at albedo * LFLOOR
+        _pl[..., :3] = np.maximum(_pl[..., :3], _pa[..., :3] * LFLOOR)
 print("CHECK LIT gain", LIT_GAIN, "albedo median %.3f lit median before %.3f" % (float(np.median(_la)), float(np.median(_ll))))
 img_lit.pixels.foreach_set(_pl.ravel()); img_lit.update(); img_lit.save()
 sun.hide_render = True
@@ -855,7 +866,7 @@ info = {"tag": TAG, "engine_preview": ENG, "bake_res": RES, "hub_point_unity": H
         "band_edges_t_his": EF_HIS.round(4).tolist(), "band_edges_t_v7": EF.round(4).tolist(), "band_names": BAND_NAMES,
         "tuft_length_m": TL.tolist(), "atlas_rows_v": [[round(a, 4), round(c, 4)] for a, c in ROWS],
         "groom": {"strands": int(NSTR), "per_band": n_groom, "clump_spacing_m": SPC, "verts": int(gm_count[0]), "quads": int(gm_count[1])},
-        "tufts": tuft_stats, "tuft_params": {"TK": TK, "TW": TW, "TSP": TSP, "TSPL": TSPL, "TQ0": TQ0, "TL": TL.tolist()}, "lit_gain": LIT_GAIN, "tris": tris, "tris_bodies": tri_body, "tris_tufts": tri_tuft, "tris_brush_total": tri_body + tri_tuft,
+        "tufts": tuft_stats, "tuft_params": {"TK": TK, "TW": TW, "TSP": TSP, "TSPL": TSPL, "TQ0": TQ0, "TL": TL.tolist()}, "lit_gain": LIT_GAIN, "groom_params": {"GL": GL, "LIFT": LIFT, "PULL": PULL, "LFLOOR": LFLOOR, "SPC": SPC}, "tris": tris, "tris_bodies": tri_body, "tris_tufts": tri_tuft, "tris_brush_total": tri_body + tri_tuft,
         "clearance_b9_same_measure": CL_B9, "clearance_v7": CL_V7,
         "crest_rho": [round(float(GM[k, 1]), 3) for k in CREST], "his_fit_radii": RK.round(3).tolist(),
         "bake": {"albedo": p_alb, "normal": p_nrm, "lit": p_lit, "sun": SUN, "sky": AMB, "lit_samples": LITS}}

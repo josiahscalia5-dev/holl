@@ -21,6 +21,10 @@ of one enormous magical washing machine. These instructions come only from the o
   what it should be / the exact change / did the whole screen improve; biggest first; after the FIRST MAJOR CORRECTION PASS a full-resolution
   approved | actual Unity SBS + numbered arrows on the remaining problems + close-ups, ALL images in ONE ZIP; opening only; never "finished"
   before his approval. Lead f9f4f11f: recovery point Captures/backups/vr_s1/RECOVERY_1650_before_pass1/; register Captures/vr_s1/lead_f9f4/.
+  ADDITION ~17:03 (verbatim OWNER_BRIEF_1204_1703_verify_biggest_first_3to5.txt): verify the biggest mismatches yourself and say if anything
+  is even bigger; the first 3-5 highest-impact fixes only (brush, portal rim + warm bulbs, tunnel colours / roof too pink -> violet-blue,
+  water + arrows + rails, whipped foam, overall light), no tiny details; after the next major pass a side-by-side APPROVED | current
+  PROTECTED Unity | NEW Unity with arrows on the remaining major differences + plainly what improved / what is still wrong.
 - OWNER 2026-12-04 ~10:47 (every account; HIS 8-ITEM VISUAL GUIDES = DIRECT RECONSTRUCTION INSTRUCTIONS; verbatim + the 8 items transcribed
   Captures/agents/_shared/OWNER_BRIEF_1204_1047_eight_item_visual_guides.txt, sheets Captures/owner_uploads_1204/guides_1050/; keeps 09:58): 1 brush
   (long radial tuft clusters, rounded bands, fuller cyan / thick white, gold hub kept) 2 cyan tube (thicker luminous bend, joints, bloom) 3 gold
