@@ -45,7 +45,7 @@ Material:
     - _FadeEnd: 20
     - _FadeStart: 7
     - _FlowSpeed: 1.6
-    - _Gain: 1.18
+    - _Gain: 1.28
     - _GlintAmount: 2.5
     - _HaloAmount: 0.15
     - _Layer2: 0
