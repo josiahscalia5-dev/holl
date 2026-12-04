@@ -706,6 +706,10 @@ of one enormous magical washing machine. These instructions come only from the o
   autosave with verified pushes, no force-push / history rewrite, chat history and recovery notes LOCAL only.
 
 ## Current handoff (read first)
+- 2026-12-04 17:36 (session 04ccd128 = LEAD, new Pro account): f9f4f11f hit its 5-hour limit at 17:15 (its pass 1A, brush r2 and
+  layout register were cut). Autosave loop restarted (it had died), continue-file cron re-created. RUNNING: lead brush v7 r3 Blender
+  build + wf_3ffc6754-4cd (PASS 1A re-run: Unity tunnel / portal + water / arrows / rails quick passes || Blender FoamV3). Protected =
+  it396. Newest STATE block: top of Captures/handoff/NEXT_ACCOUNT_START.md.
 - 2026-12-04 16:40 (session f9f4f11f = LEAD, owner's other account): a9037269 hit its WEEKLY limit at 16:27 (brush v7 cut after the
   Blender r1 bake, nothing in Unity). Protected + live = it396. OWNER 16:36 brief (rule above). Newest STATE block: top of
   Captures/handoff/NEXT_ACCOUNT_START.md; run registry Captures/handoff/RUNS.json.
