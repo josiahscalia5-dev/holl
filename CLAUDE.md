@@ -5,7 +5,23 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
-- OWNER 2026-12-04 ~10:47 (NEWEST, every account; HIS 8-ITEM VISUAL GUIDES = DIRECT RECONSTRUCTION INSTRUCTIONS; verbatim + the 8 items transcribed
+- OWNER 2026-12-04 ~16:36 (NEWEST, every account; FAITHFUL RECONSTRUCTION OF HIS WHOLE APPROVED PICTURE, 9 AREAS, GROUPED PASSES + ONE ZIP;
+  verbatim Captures/agents/_shared/OWNER_BRIEF_1204_1636_full_opening_reconstruction_9_areas.txt, his sheet = the 10:47 GUIDE1 again
+  Captures/owner_uploads_1204/brief_1636/; keeps 10:47 + 09:58 + 08:53): not "prettier" - correct every actual difference individually until
+  the playable Unity opening is as close as technically possible: 1 portal + tunnel (size, position, shape, curvature, interior surfaces,
+  decorations, perspective; deep winding luminous violet / purple / sapphire, not circular / rigid / repetitive) 2 water + slide (shape, flow,
+  colour, reflections, arrow geometry, rail curvature, splashes) 3 foam (soft connected irregular whipped clusters, not balls) 4 mascot
+  (silhouette, scale, position, softness, fur, knit, pom, limbs, pose, splashes = the same character) 5 brush (fibre softness, fullness, band
+  widths, colours, shape, gold hub, lavender collar, exact position) 6 machines / arch / pipes / towels (proportions, placement, colours,
+  materials, reflections) 7 coins / gems / bubbles one by one 8 lighting / overall (one cohesive luminous soft scene, not hard / flat /
+  plastic) 9 the WHOLE COMPOSITION (framing, perspective, relative sizes, spacing) matters most. Work in C:\Users\josia\thanksgiving (verify
+  first); NEVER modify Antigravity's separate copy C:\Users\josia\BWK_agy_opening_copy (its it394 = understanding only); protect all progress
+  + a recovery point before major changes; Blender = shapes, Unity = materials / shaders / composition / light / render; group related
+  corrections + quick previews, no needless rebuilding, never skip gameplay / Unity verification; per significant mismatch: what differs /
+  what it should be / the exact change / did the whole screen improve; biggest first; after the FIRST MAJOR CORRECTION PASS a full-resolution
+  approved | actual Unity SBS + numbered arrows on the remaining problems + close-ups, ALL images in ONE ZIP; opening only; never "finished"
+  before his approval. Lead f9f4f11f: recovery point Captures/backups/vr_s1/RECOVERY_1650_before_pass1/; register Captures/vr_s1/lead_f9f4/.
+- OWNER 2026-12-04 ~10:47 (every account; HIS 8-ITEM VISUAL GUIDES = DIRECT RECONSTRUCTION INSTRUCTIONS; verbatim + the 8 items transcribed
   Captures/agents/_shared/OWNER_BRIEF_1204_1047_eight_item_visual_guides.txt, sheets Captures/owner_uploads_1204/guides_1050/; keeps 09:58): 1 brush
   (long radial tuft clusters, rounded bands, fuller cyan / thick white, gold hub kept) 2 cyan tube (thicker luminous bend, joints, bloom) 3 gold
   portal (warm separate rim bulbs, rich rounded gold, not blown-out white) 4 tunnel (violet-blue ceiling, NOT the pink band, softer markings,
@@ -686,6 +702,9 @@ of one enormous magical washing machine. These instructions come only from the o
   autosave with verified pushes, no force-push / history rewrite, chat history and recovery notes LOCAL only.
 
 ## Current handoff (read first)
+- 2026-12-04 16:40 (session f9f4f11f = LEAD, owner's other account): a9037269 hit its WEEKLY limit at 16:27 (brush v7 cut after the
+  Blender r1 bake, nothing in Unity). Protected + live = it396. OWNER 16:36 brief (rule above). Newest STATE block: top of
+  Captures/handoff/NEXT_ACCOUNT_START.md; run registry Captures/handoff/RUNS.json.
 - 2026-12-03 13:50 (session e9ee6041 = LEAD, owner's other account): continues the 13:25 handoff below + the owner's 13:38 brief (rule above).
   Read-only review Captures/vr_s1/opening_8fix/REVIEW_1338.md; scenery stage re-run from it250 (tags it251-it269); Meshy CLI meshy-cli 0.8.9
   installed (Node portable), sign-in by the owner (device code flow); MCP "meshy" in user config for new sessions. Newest STATE block: top
