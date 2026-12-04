@@ -1,6 +1,6 @@
 {
- "asset": "RollerV7 = band bodies with the baked strand groom + real outline tuft clumps (agent blender:brush-v7, tag r2); design check + recipe: Captures/vr_s1/roller_v7/NOTES.md",
- "tag": "r2",
+ "asset": "RollerV7 = band bodies with the baked strand groom + real outline tuft clumps (agent blender:brush-v7, tag r3); design check + recipe: Captures/vr_s1/roller_v7/NOTES.md",
+ "tag": "r3",
  "fbx": {
   "all": "Assets/BubbleWashKingdom/Art/VideoRebuild_S1/RollerV7/VR_RollerV7_all.fbx",
   "bodies_plus_mount": "Assets/BubbleWashKingdom/Art/VideoRebuild_S1/RollerV7/VR_RollerV7_bodies.fbx",
@@ -52,22 +52,22 @@
    "atlas_rows_v": [
     [
      0.0098,
-     0.245
+     0.2445
     ],
     [
-     0.2548,
-     0.3052
+     0.2543,
+     0.3136
     ],
     [
-     0.3149,
-     0.4647
+     0.3233,
+     0.4646
     ],
     [
-     0.4745,
-     0.5867
+     0.4743,
+     0.5907
     ],
     [
-     0.5965,
+     0.6004,
      0.9902
     ]
    ]
@@ -167,26 +167,26 @@
  "band_edges_t_v7": [
   0.2814,
   0.6037,
-  0.6964,
-  1.0295,
-  1.1788,
+  0.7044,
+  1.0215,
+  1.1848,
   1.6692
  ],
  "tris": {
-  "bodies": 43392,
-  "tufts": 88200,
-  "total": 131592,
+  "bodies": 43584,
+  "tufts": 88440,
+  "total": 132024,
   "per_object": {
    "VR_RollerV3_Brush_V7Body_Band0_HubPink": 10752,
-   "VR_RollerV3_Brush_V7Body_Band1_White": 2496,
-   "VR_RollerV3_Brush_V7Body_Band2_Cyan": 6912,
-   "VR_RollerV3_Brush_V7Body_Band3_White": 5184,
-   "VR_RollerV3_Brush_V7Body_Band4_FarPink": 18048,
+   "VR_RollerV3_Brush_V7Body_Band1_White": 2880,
+   "VR_RollerV3_Brush_V7Body_Band2_Cyan": 6528,
+   "VR_RollerV3_Brush_V7Body_Band3_White": 5568,
+   "VR_RollerV3_Brush_V7Body_Band4_FarPink": 17856,
    "VR_RollerV3_Brush_V7Tufts_Band0_HubPink": 26400,
-   "VR_RollerV3_Brush_V7Tufts_Band1_White": 14160,
+   "VR_RollerV3_Brush_V7Tufts_Band1_White": 14320,
    "VR_RollerV3_Brush_V7Tufts_Band2_Cyan": 15200,
-   "VR_RollerV3_Brush_V7Tufts_Band3_White": 15080,
-   "VR_RollerV3_Brush_V7Tufts_Band4_FarPink": 17360,
+   "VR_RollerV3_Brush_V7Tufts_Band3_White": 15120,
+   "VR_RollerV3_Brush_V7Tufts_Band4_FarPink": 17400,
    "VR_RollerV3_Mount_Hub": 4176,
    "VR_RollerV3_Mount_Disc": 3312,
    "VR_RollerV3_Mount_Arm": 2292
@@ -206,7 +206,7 @@
    0.095
   ]
  },
- "lit_gain": 1.7591526508331299,
+ "lit_gain": 1.8296209573745728,
  "clearance": {
   "rule": "every body / tuft point radius <= b9 max radius per 0.1 m t-bin - 4 mm (rotational: holds at any spin angle); hub band cap .444 m (his ~.55 m = OWNER DECISION, unchanged)",
   "b9": {
@@ -300,7 +300,7 @@
    "per_s_bin_lowest_y": [
     [
      9.5,
-     1.064
+     1.065
     ],
     [
      10.0,
@@ -308,10 +308,10 @@
     ],
     [
      10.5,
-     1.037
+     1.01
     ]
    ],
-   "min_dist_to_path_line_s8.6-9.8_at_+0.95m": 0.46,
+   "min_dist_to_path_line_s8.6-9.8_at_+0.95m": 0.459,
    "max_radius_per_t": [
     [
      0.3,
@@ -323,15 +323,15 @@
     ],
     [
      0.5,
-     0.522
-    ],
-    [
-     0.6,
      0.523
     ],
     [
+     0.6,
+     0.524
+    ],
+    [
      0.7,
-     0.525
+     0.53
     ],
     [
      0.8,
@@ -339,15 +339,15 @@
     ],
     [
      0.9,
-     0.556
+     0.553
     ],
     [
      1.0,
-     0.457
+     0.558
     ],
     [
      1.1,
-     0.561
+     0.562
     ],
     [
      1.2,
@@ -359,15 +359,15 @@
     ],
     [
      1.4,
-     0.632
+     0.633
     ],
     [
      1.5,
-     0.629
+     0.63
     ],
     [
      1.6,
-     0.466
+     0.467
     ]
    ]
   }
