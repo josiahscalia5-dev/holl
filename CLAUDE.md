@@ -5,6 +5,14 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-12-05 ~05:43 (NEWEST, every account; SMARTER, FASTER PROCESS, SAME QUALITY; verbatim
+  Captures/agents/_shared/OWNER_BRIEF_1205_0600_efficiency.txt; binding rules Captures/agents/_shared/EFFICIENCY_RULES.md): he waited ~2 hours per
+  mascot improvement - work far more efficiently without lowering quality: 1 keep what already looks right, part-level edits only (no whole-mascot
+  rebuilds); 2 fast Blender previews before a full Unity render; 3 fix related problems together in one focused pass; 4 lightweight checks during
+  development, full Unity gameplay verification only at important checkpoints; 5 never repeat failed approaches, reuse what worked; 6 one heavy
+  process at a time, memory + disk under control; 7 show approved vs the NEWEST UNITY render each round, and if a method brings no meaningful gain,
+  explain and change approach. Mascot: preserve the MU2 knitted hat; correct soft pink fur, radial pom, body shape, feet, tail; verify in Unity
+  before replacing a protected version. Goal: the whole approved opening nearly identical, as efficiently as possible.
 - OWNER 2026-12-05 ~05:40 (NEWEST, every account; MU2 = CANDIDATE ONLY, NO REPLACEMENT YET; verbatim
   Captures/agents/_shared/OWNER_BRIEF_1205_0545_mu2_keep_knit_no_replace.txt): "MU2 is getting closer, especially the knitted hat, but please
   don't approve or replace the existing mascot yet." Keep the improved V-stitch knit; body = his dense, soft pink plush fur; pom fibres softer and
