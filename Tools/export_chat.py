@@ -45,7 +45,7 @@ OUT = os.path.join(ROOT, "ChatHistory")
 AGENTS_OUT = os.path.join(OUT, "agents")
 
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
-TOKENS = re.compile(r"\b(gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9-]{20,}|xox[abp]-[A-Za-z0-9-]{10,})\b")
+TOKENS = re.compile(r"\b(gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9-]{20,}|xox[abp]-[A-Za-z0-9-]{10,}|tsk_[A-Za-z0-9_-]{20,})\b")  # tsk_ = Tripo API keys (12-05)
 SYSTEM_BLOCKS = re.compile(r"<(system-reminder|command-message|command-name|skill-format|local-command-stdout)[^>]*>.*?</\1>", re.S)
 NOREPLY = "@users.noreply.github.com"
 
