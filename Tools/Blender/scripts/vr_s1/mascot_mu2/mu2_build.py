@@ -291,6 +291,16 @@ if P["arm_push"]:
     vv_ = nrm(-Vb); fa_ = np.clip((vn_ * vv_).sum(1), 0, 1) ** P["arm_push_pow"]; wa_ = w * fa_
     Vb = Vb + vv_ * (P["arm_push"] * wa_)[:, None]; set_np(LB, Vb)
     INFO["arm_push"] = {"verts_moved": int((wa_ > 0.05).sum()), "max_m": float(P["arm_push"] * wa_.max())}; log("arm push", INFO["arm_push"]); del bfa, fn_, vn_, vv_
+if P.get("cuff_crease_smooth"):   # r2: Taubin-smooth the old MU1 hat-junction shelf right under the cuff (its crease read as a torn light / dark band)
+    it_, d1_ = P["cuff_crease_smooth"]; ycs_ = TG["ycb"]; xds_ = np.nonzero(np.isfinite(ycs_))[0]; Vb = mesh_np(LB); qv_ = proj(Vb)
+    dv_ = qv_[:, 1] - np.interp(qv_[:, 0], xds_, ycs_[xds_]); x0s_ = xds_.min() + 6
+    wv_ = np.clip((qv_[:, 0] - x0s_) / 12, 0, 1) * np.clip((xds_.max() - qv_[:, 0]) / 12, 0, 1) * np.clip((dv_ + 50) / 15, 0, 1) * np.clip((d1_ - dv_) / 25, 0, 1)
+    ed_ = np.empty(len(LB.data.edges) * 2, np.int64); LB.data.edges.foreach_get("vertices", ed_); ed_ = ed_.reshape(-1, 2)
+    cnt_ = np.zeros(len(Vb)); np.add.at(cnt_, ed_[:, 0], 1); np.add.at(cnt_, ed_[:, 1], 1); cnt_ = np.maximum(cnt_, 1)[:, None]
+    for k_ in range(2 * int(it_)):
+        acc_ = np.zeros_like(Vb); np.add.at(acc_, ed_[:, 0], Vb[ed_[:, 1]]); np.add.at(acc_, ed_[:, 1], Vb[ed_[:, 0]])
+        Vb = Vb + (0.5 if k_ % 2 == 0 else -0.53) * wv_[:, None] * (acc_ / cnt_ - Vb)
+    set_np(LB, Vb); INFO["cuff_crease_smooth"] = {"verts": int((wv_ > 0.05).sum()), "iters": int(it_)}; log("cuff crease smooth", INFO["cuff_crease_smooth"])
 # ------------------------------------------------------------------ 5. band edges per column on HIS curves -> final ribbed hat mesh
 stp, sbt, sx = TG["stripe_top"], TG["stripe_bot"], TG["stripe_x"]; ycb = TG["ycb"]; xd = np.nonzero(np.isfinite(ycb))[0]
 def f_top(x): return np.polyval(stp, x)
@@ -566,8 +576,8 @@ def sample_body(n_):
 def exposed(p, n_, bvh, dist=0.12): return np.array([bvh.ray_cast(Vector(p[i] + n_[i] * 0.002), Vector(n_[i]), dist)[0] is None for i in range(len(p))])
 p, n_, uv = sample_body(int(P["rim_cards"] * 6)); vv = nrm(-p); fac = np.abs((n_ * vv).sum(1)); k = fac < P["rim_facing"]; p, n_, uv, vv = p[k], n_[k], uv[k], vv[k]
 if P.get("rim_skip_under_cuff_px"):   # r2: no fringe cards on the edge-on body strip right under the cuff (they formed a dark card mat / violet strands there)
-    q_r = proj(p); ddr_ = q_r[:, 1] - np.interp(q_r[:, 0], xd, ycb[xd]); okx_ = (q_r[:, 0] >= xd.min() + 8) & (q_r[:, 0] <= xd.max() + 10)
-    k = ~(okx_ & (ddr_ > -40) & (ddr_ < P["rim_skip_under_cuff_px"])); INFO["rim_skip_under_cuff"] = int((~k).sum()); p, n_, uv, vv = p[k], n_[k], uv[k], vv[k]
+    q_r = proj(p); ddr_ = q_r[:, 1] - np.interp(q_r[:, 0], xd, ycb[xd]); okx_ = (q_r[:, 0] >= xd.min() + P.get("rim_skip_x_in_px", 8)) & (q_r[:, 0] <= xd.max() + 10)
+    k = ~(okx_ & (ddr_ > -40) & (rng.random(len(ddr_)) < np.clip((P["rim_skip_under_cuff_px"] - ddr_) / P.get("rim_skip_fade_px", 1.0), 0, 1)))   # density fades in below the cuff; INFO["rim_skip_under_cuff"] = int((~k).sum()); p, n_, uv, vv = p[k], n_[k], uv[k], vv[k]
 k = exposed(p, n_, bvh_hat); p, n_, uv, vv = p[k][:P["rim_cards"]], n_[k][:P["rim_cards"]], uv[k][:P["rim_cards"]], vv[k][:P["rim_cards"]]
 tx_ = np.clip((uv[:, 0] * TS).astype(int), 0, TS - 1); ty_ = np.clip((uv[:, 1] * TS).astype(int), 0, TS - 1); croot = ALB[ty_, tx_]
 comb = -UP + 0.25 * np.cross(UP, nrm(p - cB)); comb = comb - (comb * n_).sum(1)[:, None] * n_; comb = nrm(comb + 1e-9)
@@ -599,7 +609,7 @@ Wd = nrm(np.cross(Drd, tng)); r0_ = Rp * rng.uniform(*P["pom_tuft_r0"], NCL); Ll
 rtip = np.minimum(r0_ + Ll * math.sin(math.radians(P["pom_tuft_lift_deg"])), Rp * P["pom_rmax"] * 0.985)
 gain = rng.uniform(*P["pom_gain"], NCL); fcam = np.clip(cosv, 0, 1) ** 2 * P["pom_face_dark"]
 tipc = (Tcol[None] * (1 - fcam[:, None]) + Mcol[None] * fcam[:, None]) * gain[:, None]
-NSEG = 3; Vt, Ct, Nt, UVt = [], [], [], []; flip = rng.random(NCL) < 0.5; isA_ = rng.random(NCL) < P.get("pom_tuft_fracA", 0.0); uA = np.where(isA_, 0.0, P["pom_tuft_uv"][0]); uB = np.where(isA_, 0.29, P["pom_tuft_uv"][1])   # r2: some clumps of fine strands (atlas A) soften the tuft edges
+NSEG = 3; Vt, Ct, Nt, UVt = [], [], [], []; flip = rng.random(NCL) < 0.5; isA_ = (rng.random(NCL) < P.get("pom_tuft_fracA", 0.0)) | (cosv < P.get("pom_limbA_cos", -2.0)); uA = np.where(isA_, 0.0, P["pom_tuft_uv"][0]); uB = np.where(isA_, 0.29, P["pom_tuft_uv"][1])   # r2: some clumps of fine strands (atlas A) soften the tuft edges
 for f_ in np.linspace(0, 1, NSEG + 1):
     ang = (Ll * f_) / r0_; dirf = nrm(Drd * np.cos(ang)[:, None] + tng * np.sin(ang)[:, None]); rad = r0_ + (rtip - r0_) * f_
     ctr = pc + dirf * rad[:, None]; half = (Wl / 2) * float(np.interp(f_, [0, 1 / 3, 2 / 3, 1], P["pom_tuft_prof"]))   # spindle: narrow root, no straight root edge
