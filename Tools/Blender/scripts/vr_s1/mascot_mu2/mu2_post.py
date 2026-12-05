@@ -24,9 +24,9 @@ def g(d, *ks):
         d = d.get(k) if isinstance(d, dict) else None
     return d
 ROWS = [("mascot IoU", ("mascot", "iou_vs_his")), ("body IoU", ("parts", "body", "iou_vs_his")), ("body grain", ("parts", "body", "grain_hp1")),
-        ("body streaks", ("parts", "body", "dark_streak_frac")), ("body L thirds", ("parts", "body", "L_by_thirds_top_mid_low")), ("body edge", ("parts", "body", "edge_sharpness")),
+        ("body streaks", ("parts", "body", "dark_streak_frac")), ("body L thirds", ("parts", "body", "L_by_thirds_top_mid_low")), ("body edge", ("parts", "body", "edge_sharpness")), ("body clump grain hp3", ("parts", "body", "grain_hp3")),
         ("pom IoU", ("parts", "pom", "iou_vs_his")), ("pom circle", ("parts", "pom", "circle")), ("pom crevice p5", ("parts", "pom", "crevice_L_p5")), ("pom tip p95", ("parts", "pom", "tip_L_p95")),
-        ("pom median Lab", ("parts", "pom", "lab_median")), ("pom radial L", ("parts", "pom", "radial_L_0_to_R")), ("pom edge", ("parts", "pom", "edge_sharpness")),
+        ("pom median Lab", ("parts", "pom", "lab_median")), ("pom radial L", ("parts", "pom", "radial_L_0_to_R")), ("pom edge", ("parts", "pom", "edge_sharpness")), ("pom tuft contrast", ("parts", "pom", "tuft_contrast_hp3_p90_p10")),
         ("crown IoU", ("parts", "crown", "iou_vs_his")), ("crown ribs", ("parts", "crown", "rib_spectrum")), ("crown grooves", ("parts", "crown", "rib_period_px")), ("crown lit/shadow", ("parts", "crown", "L_lit_p75_95")),
         ("stripe IoU", ("parts", "stripe", "iou_vs_his")), ("stripe height", ("parts", "stripe", "height_px_x440_590")), ("stripe bbox", ("parts", "stripe", "bbox")), ("stripe ribs", ("parts", "stripe", "rib_spectrum")),
         ("cuff IoU", ("parts", "cuff", "iou_vs_his")), ("cuff ribs", ("parts", "cuff", "rib_spectrum")), ("cuff grooves", ("parts", "cuff", "rib_period_px")), ("cuff thick", ("parts", "cuff", "thickness_px_x440_590")),
