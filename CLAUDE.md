@@ -5,6 +5,13 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-12-05 ~06:15 (NEWEST, every account; FINISH HIS NEW MESHY GLB IN BLENDER, NOTHING REDESIGNED; verbatim
+  Captures/agents/_shared/OWNER_BRIEF_1205_0615_meshy_glb_blender_finish.txt): Meshy cannot add real fur or repair the white bleeding, so finish his
+  EXISTING Meshy GLB (Fixed_Stripe, copy Captures/meshy_1205/src/, original untouched) in Blender: 1 dense soft pink plush fur like his image 2 no white
+  streaks on the pink body, white-lavender ONLY on the hat stripe 3 keep the purple beanie, thick ribbing, exact proportions 4 genuinely fluffy pom with
+  soft radial fibres 5 keep round body, little arms, two visible feet, small round tail 6 fur + materials beautiful in the Unity MOBILE game. His
+  STANDALONE image (Captures/meshy_1205/src/APPROVED_standalone_mascot_0547.png = the Meshy input) is the FINAL DESIGN LOCK; efficient, keep whatever
+  already matches; show approved | finished UNITY render before replacing the current mascot (05:40 hold + 05:43 efficiency rules still apply).
 - OWNER 2026-12-05 ~05:43 (NEWEST, every account; SMARTER, FASTER PROCESS, SAME QUALITY; verbatim
   Captures/agents/_shared/OWNER_BRIEF_1205_0600_efficiency.txt; binding rules Captures/agents/_shared/EFFICIENCY_RULES.md): he waited ~2 hours per
   mascot improvement - work far more efficiently without lowering quality: 1 keep what already looks right, part-level edits only (no whole-mascot
