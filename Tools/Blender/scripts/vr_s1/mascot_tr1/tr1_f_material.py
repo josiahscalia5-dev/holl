@@ -84,7 +84,8 @@ for k, nm in PN.items():
                  "L_p5_p50_p95": np.percentile(L, [5, 50, 95]).round(2).tolist()}
 INFO["baked_light_in_basecolor"] = baked; log("baked", json.dumps(baked))
 # ---- 4 UV texel density + mip at the locked camera
-uvA = 0.5 * np.abs(np.cross(UV[F[:, 1]] - UV[F[:, 0]], UV[F[:, 2]] - UV[F[:, 0]])) * S * S          # texels
+ea = (UV[F[:, 1]] - UV[F[:, 0]]).astype(np.float64); eb = (UV[F[:, 2]] - UV[F[:, 0]]).astype(np.float64)
+uvA = 0.5 * np.abs(ea[:, 0] * eb[:, 1] - ea[:, 1] * eb[:, 0]) * S * S; del ea, eb          # texels
 tex_per_px = np.sqrt(uvA / np.maximum(AR / px_tr1 ** 2, 1e-15))                                         # texels per screen px (surface facing the camera)
 mip = np.log2(np.maximum(tex_per_px, 1e-6))
 uvd = {}
