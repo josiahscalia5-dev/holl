@@ -44,7 +44,7 @@ def score(Vx):
     return {"zone_iou": round(float((mz & hz).sum() / max((mz | hz).sum(), 1)), 4), "arm_covered_pct": round(100 * float((m & arm).sum() / arm.sum()), 1),
             "spill_px_outside_his_in_zone": int((mz & ~his).sum()), "whole_iou": round(float(((m & care) & (his & care)).sum() / max(((m & care) | (his & care)).sum(), 1)), 4)}
 res = []
-for dlt in (0.0, 0.01, 0.02, 0.03, 0.04, 0.05, 0.06):
+for dlt in (0.0, 0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.10, 0.11):
     r_ = score(V + dlt * w[:, None] * axis[None]); r_["delta_cam"] = dlt; r_["delta_px"] = round(dlt * W0 * CAM["fx"] / float(-c0[2]), 1); res.append(r_); print(r_, flush=True)
 bi = int(np.argmax([r_["zone_iou"] for r_ in res])); ch = res[bi]
 if ch["zone_iou"] - res[0]["zone_iou"] < 0.005: ch = res[0]                      # no meaningful gain -> leave the arm as Tripo made it

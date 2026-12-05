@@ -37,6 +37,10 @@ def taubin(V, F, iters, lam=0.5, mu=-0.53):
     for _ in range(iters):
         for f in (lam, mu): V = V + f * (L @ V - V) * fr
     return V, bv
+def laplace(V, F, iters, lam=0.5):   # plain Laplacian: kills 3-10 px flakes fast, shrink of the 40+ px shape features < 0.3 px
+    L, bv = lap_op(len(V), F); fr = (~bv)[:, None].astype(np.float64)
+    for _ in range(iters): V = V + lam * (L @ V - V) * fr
+    return V, bv
 def vnormals(V, F):
     fn = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]]); vn = np.zeros_like(V)
     for k in range(3): np.add.at(vn, F[:, k], fn)
@@ -46,14 +50,14 @@ def bumpiness(V, F):   # p50 / p90 angle (deg) between each vertex normal and th
     return [round(float(x), 2) for x in np.percentile(a, [50, 90])]
 # ---- body (1) and hat (2 crown, 3 stripe, 4 cuff) as two welded surfaces
 VB, FB = part(LAB == 1); INFO["body_raw"] = {"verts": len(VB), "tris": len(FB), "ring_bumpiness_deg_p50_p90": bumpiness(VB, FB)}
-VBs, bvb = taubin(VB.copy(), FB, 30); INFO["body_smoothed"] = {"taubin_iters": 30, "ring_bumpiness_deg_p50_p90": bumpiness(VBs, FB), "boundary_verts": int(bvb.sum()),
+VBs, bvb = laplace(VB.copy(), FB, 50); INFO["body_smoothed"] = {"laplace_iters": 50, "ring_bumpiness_deg_p50_p90": bumpiness(VBs, FB), "boundary_verts": int(bvb.sum()),
     "max_move_px_1536": round(float(np.max(np.linalg.norm(VBs - VB, axis=1) / (-VB[:, 2]) * CAM["w"] * CAM["fx"])), 2),
     "p90_move_px_1536": round(float(np.percentile(np.linalg.norm(VBs - VB, axis=1) / (-VB[:, 2]) * CAM["w"] * CAM["fx"], 90)), 2)}
 log("body", INFO["body_raw"], INFO["body_smoothed"]); del VB
 mh = (LAB >= 2) & (LAB <= 4); VH, FH = part(mh); LH = LAB[mh].astype(np.uint8)
 INFO["hat_raw"] = {"verts": len(VH), "tris": len(FH), "ring_bumpiness_deg_p50_p90": bumpiness(VH, FH)}
-VHs, bvh = taubin(VH.copy(), FH, 12); NHs = vnormals(VHs, FH)
-INFO["hat_smoothed"] = {"taubin_iters": 12, "ring_bumpiness_deg_p50_p90": bumpiness(VHs, FH), "boundary_verts": int(bvh.sum())}
+VHs, bvh = laplace(VH.copy(), FH, 15); NHs = vnormals(VHs, FH)
+INFO["hat_smoothed"] = {"laplace_iters": 15, "ring_bumpiness_deg_p50_p90": bumpiness(VHs, FH), "boundary_verts": int(bvh.sum())}
 log("hat", INFO["hat_raw"], INFO["hat_smoothed"])
 # ---- stripe band edges per azimuth (hat frame), MG1 rule: p3 / p97 per 2-deg bin, periodic fill, 9-bin box smoothing (~1.6 rib periods)
 a = nrm(M[:3, :3] @ np.array(BP["stripe_band"]["axis_tr1"])); c = hm(M, np.array([BP["stripe_band"]["centre_tr1"]], float))[0]
