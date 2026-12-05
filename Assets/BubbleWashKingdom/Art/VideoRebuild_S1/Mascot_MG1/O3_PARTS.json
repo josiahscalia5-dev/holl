@@ -45,16 +45,16 @@
     -0.19728663602110377
    ],
    "box_px_locked_projected": [
-    382,
-    407,
-    816,
-    749
+    380,
+    408,
+    819,
+    751
    ],
    "box_px_visible": [
-    382,
-    407,
-    816,
-    749
+    380,
+    408,
+    819,
+    751
    ],
    "material": "VRM_MG1_FurCard (BWK/VRFibreCard): MG1_Fur_atlas.png x vertex colour Col (sRGB), uv2 = along the fibre, alpha clip 0.4, Cull Off, no shadow casting"
   },
@@ -192,41 +192,18 @@
     0.012
    ]
   },
-  "recolour": {
-   "hat": {
-    "median_src": 99.0,
-    "target_srgb": [
-     120,
-     42,
-     172
-    ]
-   },
-   "stripe": {
-    "median_src": 218.3,
-    "target_srgb": [
-     238,
-     190,
-     228
-    ]
-   }
-  },
-  "body_albedo_mean_srgb": [
-   196.89999389648438,
-   72.19999694824219,
-   120.0999984741211
-  ],
   "body_fur": {
    "cards": 12000,
    "len_m": [
-    0.009,
-    0.015
+    0.012,
+    0.019
    ],
    "w_m": [
     0.008,
     0.012
    ],
-   "lift": 0.75,
-   "silhouette_weight": 0.65
+   "lift": 0.9,
+   "silhouette_weight": 0.8
   },
   "pom": {
    "centre_cam": [
