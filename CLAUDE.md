@@ -5,6 +5,12 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-12-05 ~06:52 (NEWEST, every account; FINISH THE CURRENT CORRECTION, NO TRIAL-AND-ERROR, ONE REAL UNITY RENDER FIRST; verbatim
+  Captures/agents/_shared/OWNER_BRIEF_1205_0652_finish_one_unity_render.txt; keeps 06:15): standalone image = exact design lock; keep the existing body,
+  hat, arms, feet, tail (no redesign / rebuild); only 1 pink body + arms + feet + tail = his dense soft plush fur 2 pom genuinely fluffy, soft radial
+  fibres, no stiff spikes 3 RECONSTRUCT the pale white-lavender knitted stripe with clean material boundaries, no white bleeding onto the body. Check the
+  fur really renders in UNITY; before more experiments show him ONE real Unity render beside his approved original; anything still wrong -> find its
+  EXACT cause before another correction; never repeat failed methods; preserve his design, checkpoints and all improvements; fewer tests, less waste.
 - OWNER 2026-12-05 ~06:15 (NEWEST, every account; FINISH HIS NEW MESHY GLB IN BLENDER, NOTHING REDESIGNED; verbatim
   Captures/agents/_shared/OWNER_BRIEF_1205_0615_meshy_glb_blender_finish.txt): Meshy cannot add real fur or repair the white bleeding, so finish his
   EXISTING Meshy GLB (Fixed_Stripe, copy Captures/meshy_1205/src/, original untouched) in Blender: 1 dense soft pink plush fur like his image 2 no white
