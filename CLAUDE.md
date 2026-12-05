@@ -5,7 +5,22 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
-- OWNER 2026-12-05 ~13:35 (NEWEST, every account; FINISH TR1 = HIS TRIPO MASCOT, CLOSEST TO HIS ORIGINAL, UNITY PROOF + MOBILE CHECK; verbatim
+- OWNER 2026-12-05 ~15:48 (NEWEST, every account; OPENING MASCOT 2.5D HYBRID TEST = HIS APPROVED ART AS THE VISIBLE MASCOT; verbatim
+  Captures/agents/_shared/OWNER_BRIEF_1205_1548_2p5d_sprite_hybrid_test.txt, his 3 refs Captures/sprite_hybrid_1205/refs/): approved opening
+  scene only; no restart / redesign / purchases / paid plugins / human specialists / Tripo credits. Test whether HIS actual approved pink mascot
+  artwork (the highest-resolution approved standalone = Captures/meshy_1205/src/APPROVED_standalone_mascot_0547.png, never a fake upscale) can be
+  the visible character in the existing 3D opening: clean RGBA sprite (soft fur edges, no white halo, no baked background / floor shadow /
+  scenery / water; his pink, deep violet ribbed knit, pale lavender-white stripe, fluffy purple pom, proportions) on a WORLD-SPACE quad
+  parented to the existing movement root (3D movement logic + colliders kept, only the visible mascot mesh hidden, a simple switch back to 3D,
+  never a screen overlay) in an isolated test scene; match camera orientation, scale, foot pivot, soft contact shadow, water interaction,
+  sorting / occlusion; original baked shading first (no double lighting); restrained breathing; never mirror the back, never a visible edge-on
+  plane, never distort the hat or change the approved camera; if the camera / turning exposes flatness -> stop, keep the 3D fallback, name the
+  failing shot (multi-angle hybrid only without purchases). Proof: his approved opening beside the actual Unity PLAY MODE result at the matching
+  camera, timing and mobile resolution + a mascot close-up, the complete opening recorded (camera, movement, collisions, water contact,
+  shadows, occlusion, lane changes / jumps), artefact check (halo, clipping, floating, sliding, flat edges, sorting, lighting, fur loss),
+  performance vs the 3D mascot (PC numbers; Android untested unless really tested); keep originals + the last working checkpoint; NOT merged
+  into the working game before HIS approval. Small reversible test, not a research exercise. Work: Captures/sprite_hybrid_1205/.
+- OWNER 2026-12-05 ~13:35 (every account; FINISH TR1 = HIS TRIPO MASCOT, CLOSEST TO HIS ORIGINAL, UNITY PROOF + MOBILE CHECK; verbatim
   Captures/agents/_shared/OWNER_BRIEF_1205_1335_tr1_soft_fur_hat_geometry_unity_proof.txt; keeps 13:00): continue with TR1, no other character, no
   Tripo credits, no browser; PRESERVE the detailed knitted hat geometry; match his soft DIRECTIONAL pink fur, fluffy RADIAL pom, DEEP VIOLET hat,
   LAVENDER-WHITE knitted stripe, body proportions and ARM LENGTH; fur genuinely soft and fluffy (never grainy, sandy, plastic or painted on); the
