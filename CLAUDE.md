@@ -5,7 +5,14 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
-- OWNER 2026-12-05 ~07:40 (NEWEST, every account; FULL RESPONSIBILITY - FINISH THE PINK MASCOT, STOP ASKING ABOUT TECHNICAL STEPS; verbatim
+- OWNER 2026-12-05 ~09:30 (NEWEST, every account; REFERENCE PROJECTION + AUTOMATED UNITY VARIANTS, FEWER TOKENS; verbatim
+  Captures/agents/_shared/OWNER_BRIEF_1205_0930_reference_projection_variants.txt; keeps 07:40 / 07:35 / 07:30): keep MG1 + the running corrections
+  (no regeneration, no restart); transfer his approved colours + visible surface detail onto the existing model by reference projection where
+  appropriate (de-lit, LOCAL ONLY in Art/Projected/), genuine 3D fur / knit / radial pom kept (no flat picture); automate small material / fur-shader
+  variations, render them in Unity at the locked camera, rank them against his original by numbers; priorities = his pink, natural fur direction, soft
+  purple pom, knit stitches, silhouette; no repetitive commentary, duplicate diagnoses or failed full rebuilds; installed / free tools first, no
+  purchases; finish and show the actual Unity comparison; closest possible duplicate of his design lock.
+- OWNER 2026-12-05 ~07:40 (every account; FULL RESPONSIBILITY - FINISH THE PINK MASCOT, STOP ASKING ABOUT TECHNICAL STEPS; verbatim
   Captures/agents/_shared/OWNER_BRIEF_1205_0740_full_responsibility_finish_mascot.txt; keeps 07:35 + 07:30): any tools (Blender, built-in fur tools,
   free plugins; Bystedt's free hair-card tool fetched with his permission -> Captures/tools_dl/bystedt_haircards_1205/); design lock = his FINAL approved
   image, no redesign; fix plush fur (body, arms, feet, tail), fluffy purple pom, knitted hat texture, pale lavender-white stripe; diagnose, choose the
