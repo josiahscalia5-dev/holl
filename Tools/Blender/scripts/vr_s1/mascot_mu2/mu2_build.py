@@ -1,0 +1,576 @@
+# MU2 build (blender:mu2-build 2026-12-04) - next step toward a CLONE of HIS approved mascot, starting from MU1 (mu1_build.blend):
+#  1 HAT: new clean knitted beanie = the MU1 hat shape re-sampled on a (theta, profile) grid (Meshy ribs + crack slits smoothed away),
+#    outline warped onto HIS hat outline, band edges (cuff bottom / stripe bottom / stripe top) fitted per column onto HIS curves,
+#    REAL rib geometry at HIS rib spacing (4 verts per rib, deep V groove), rounded cuff roll tucked against the body, clean UV
+#    (u around the head, v along the profile) + baked V-stitch albedo / normal / AO aligned to the ribs.
+#  2 BODY: MU1 body warped onto HIS body outline, arm moved to HIS arm; interior streak cards removed; only a short fine rim fringe
+#    (light tips, no dark roots); albedo = MU1 albedo x smooth HIS / it435 colour ratio (lighter lower-left); fine low-contrast normal.
+#  3 POM: dense ball of radial pointed tuft clumps (solid tapered cones, dark root -> light tip) + a few stray fibre cards, HIS circle.
+#  4 FOOT / 5 TAIL: body-attached plush ellipsoids at HIS spots with a short soft fringe.
+# Renders (locked camera 2x RGBA, turnaround), Workbench part masks, FBX parts + O3_PARTS.json (O3 conventions) into Mascot_MU2/.
+# Textures leave Blender as .npy (Tools/Blender/work/mascot_mu2/tex_*.npy); mu2_post.py writes the PNGs (exact sRGB encoding).
+# Run: bash Tools/blender_run.sh Tools/Blender/scripts/vr_s1/mascot_mu2/mu2_build.py mu2_build
+import bpy, bmesh, json, math, os, time
+import numpy as np
+from mathutils import Matrix, Vector
+from mathutils.bvhtree import BVHTree
+R = "C:/Users/josia/thanksgiving/"
+BL1 = R + "Tools/Blender/work/mascot_mu1/"; BL = R + "Tools/Blender/work/mascot_mu2/"; WK1 = R + "Captures/meshy_1204/ultra_fluffy/work/"
+OD = R + "Captures/meshy_1204/mu2/blender/"; REN = OD + "render/"; AS = R + "Assets/BubbleWashKingdom/Art/VideoRebuild_S1/Mascot_MU2/"
+for d in (BL, REN, AS): os.makedirs(d, exist_ok=True)
+DEF = {
+ "arm_shift_px": [-12, 27], "arm_sel_px": [700, 380, 640], "arm_r_lo": 1.04, "arm_r_hi": 1.22,
+ "hat_NT": 360, "hat_NP": 150, "hat_phi": [-80.0, 89.6], "hat_hc": 0.30, "hat_smooth_deg": 4.5, "hat_rim_smooth_deg": 8.0,
+ "warp_iters": 3, "warp_sigma_px": 22.0, "warp_eps": 0.3, "warp_dmax": 50.0, "warp_ymax_body": 712,
+ "rib_px": 16.5, "rib_amp": {"roll": 0.004, "cuff": 0.011, "stripe": 0.010, "crown": 0.009}, "rib_pow": 0.45,
+ "rows_mesh": {"cuff": 12, "stripe": 5, "crown": 22}, "rows_stitch": {"cuff": 10, "stripe": 5, "crown": 15},
+ "roll_r": 0.018, "v_bands": [0.03, 0.40, 0.56], "band_min_m": [0.05, 0.02], "cuff_puff_m": 0.0,
+ "hat_srgb": {"crown": [119, 40, 169], "cuff": [114, 38, 163], "stripe": [205, 150, 210]},
+ "hat_tex": 2048, "stitch_leg": [0.45, 0.5, 0.9, 1.0, 0.67, 0.30], "hat_nrm_strength": 0.8, "hat_alb_floor": 0.58,
+ "ratio_strength": 0.7, "albedo_cap": 0.92, "body_nrm_keep": 0.45, "body_nrm_blur": 4.0, "body_grain_amp": 0.35, "body_grain_sigma": 2.5,
+ "body_clump_amp": 0.6, "body_clump_sigma": 9.0, "albedo_grain": 0.02,
+ "rim_cards": 4500, "rim_facing": 0.42, "rim_lift": 0.55, "rim_len": [0.010, 0.017], "rim_w": [0.004, 0.007], "rim_tip_gain": 1.12,
+ "card_normal_cam": 0.6, "card_alpha_clip": 0.35,
+ "pom_px": [437, 298, 90], "pom_depth": None, "pom_tufts": 260, "pom_r0": 0.45, "pom_core": 0.6, "pom_w0": 0.085, "pom_flat": 0.6,
+ "pom_len_jit": [0.97, 1.03], "pom_bend": 0.06, "pom_nside": 6, "pom_nring": 5,
+ "pom_srgb": {"root": [40, 10, 80], "mid": [122, 52, 184], "tip": [206, 150, 244]}, "pom_mid_at": 0.55, "pom_face_dark": 0.5,
+ "pom_gain": [0.85, 1.15], "pom_stray": 2,
+ "tail_px": [541, 674, 31], "tail_srgb": [246, 135, 185], "tail_sink": 0.45, "tail_cards": 300, "tail_core": 0.82,
+ "foot_px": [728, 688, 27, 33], "foot_srgb": [223, 108, 163], "foot_sink": 0.35, "foot_cards": 260, "foot_core": 0.86,
+ "eevee_samples": 24, "render_turn": False
+}
+PF = OD + "mu2_params.json"; P = dict(DEF)
+if os.path.exists(PF): P.update(json.load(open(PF)))
+json.dump(P, open(PF, "w"), indent=1)
+t0 = time.time(); INFO = {"params_file": PF}
+def log(*a): print("CHECK %.0fs" % (time.time() - t0), *a, flush=True)
+cam = json.load(open(R + "Captures/step1_1130/build/vr2_config.json", encoding="utf-8"))["neon_stars"]["cam"]
+FX, FY, CY = cam["fx"], cam["fy"], cam["cy"]; W0, H0 = 1536, 864
+S1 = json.load(open(WK1 + "S1_stage1.json")); REG = json.load(open(WK1 + "B_register.json"))
+V4 = json.load(open(R + "Assets/BubbleWashKingdom/Art/VideoRebuild_S1/Mascot_O3v4/O3_PARTS.json"))
+TG = np.load(BL + "targets.npz"); HL = TG["lab"]; IDXB = TG["idx_body"]; IDXH = TG["idx_hat"]; PCX, PCY, PCR = [float(x) for x in TG["pom"]]
+rng = np.random.default_rng(11)
+def s2l(c): c = np.asarray(c, float) / 255.0; return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+def proj(Pc):
+    Pc = np.atleast_2d(Pc); z = -Pc[:, 2]; return np.stack([W0 * (0.5 + FX * Pc[:, 0] / z), H0 * (CY - FY * Pc[:, 1] / z)], 1)
+def shift(Pc, d):
+    Pc = np.atleast_2d(Pc).astype(float); d = np.atleast_2d(d); z = -Pc[:, 2]; o = Pc.copy()
+    o[:, 0] += d[:, 0] / W0 / FX * z; o[:, 1] -= d[:, 1] / H0 / FY * z; return o
+def px2len(px, depth): return px * depth / (W0 * FX)
+def ray_px(px, py): d = np.array([(px / W0 - 0.5) / FX, (CY - py / H0) / FY, -1.0]); return d / np.linalg.norm(d)
+def nrm(x): return x / (np.linalg.norm(x, axis=-1, keepdims=True) + 1e-12)
+def mesh_np(o):
+    m = o.data; V = np.empty(len(m.vertices) * 3, np.float32); m.vertices.foreach_get("co", V); return V.reshape(-1, 3).astype(np.float64)
+def set_np(o, V): o.data.vertices.foreach_set("co", V.astype(np.float32).ravel()); o.data.update()
+def gblur(a, s):
+    if s <= 0: return a
+    h, w = a.shape; fy = np.fft.fftfreq(h)[:, None]; fx = np.fft.rfftfreq(w)[None, :]
+    return np.fft.irfft2(np.fft.rfft2(a) * np.exp(-2 * math.pi ** 2 * s * s * (fx ** 2 + fy ** 2)), s=a.shape).astype(np.float32)
+def circ_smooth(a, sig, axis=0):   # circular gaussian along axis (numpy FFT), a may have NaN -> normalized
+    m = np.isfinite(a).astype(float); x = np.where(m > 0, a, 0.0); n = a.shape[axis]
+    f = np.fft.fftfreq(n); g = np.exp(-2 * math.pi ** 2 * sig * sig * f ** 2); sh = [1] * a.ndim; sh[axis] = n; g = g.reshape(sh)
+    num = np.real(np.fft.ifft(np.fft.fft(x, axis=axis) * g, axis=axis)); den = np.real(np.fft.ifft(np.fft.fft(m, axis=axis) * g, axis=axis))
+    return np.where(den > 1e-3, num / np.maximum(den, 1e-3), np.nan)
+# ------------------------------------------------------------------ 0. open MU1 build, drop the parts MU2 rebuilds
+bpy.ops.wm.open_mainfile(filepath=BL1 + "mu1_build.blend"); sc = bpy.context.scene
+for nm in ("MU1_BodyFur", "MU1_Pom", "MU1_Tail", "MU1_Foot", "MU1_BodyGroom", "TurnCam"):
+    o = bpy.data.objects.get(nm)
+    if o: bpy.data.objects.remove(o, do_unlink=True)
+try: bpy.data.orphans_purge(do_recursive=True)
+except Exception as ex: log("purge", ex)
+LB, LH, CAMO = bpy.data.objects["MU1_Body"], bpy.data.objects["MU1_Hat"], bpy.data.objects["LockedCam"]
+LB.name = "MU2_Body"; sc.camera = CAMO
+log("open", [o.name for o in sc.objects], "body mw identity", LB.matrix_world == Matrix.Identity(4))
+cB = np.array(S1["body_centre_cam"]); UP = np.array(S1["up_cam"])
+# ------------------------------------------------------------------ 1. body albedo / normal (positions baked BEFORE any deformation = the it435 state)
+TS = 2048
+def bake_positions(obj, size):
+    img = bpy.data.images.new("MU2_pos", size, size, alpha=True, float_buffer=True)
+    mat = bpy.data.materials.new("MU2_bakepos"); mat.use_nodes = True; nt = mat.node_tree
+    for n_ in list(nt.nodes): nt.nodes.remove(n_)
+    out = nt.nodes.new("ShaderNodeOutputMaterial"); em = nt.nodes.new("ShaderNodeEmission"); geo = nt.nodes.new("ShaderNodeNewGeometry")
+    va = nt.nodes.new("ShaderNodeVectorMath"); va.operation = "ADD"; va.inputs[1].default_value = (2.0, 2.0, 4.0)
+    vs = nt.nodes.new("ShaderNodeVectorMath"); vs.operation = "SCALE"; vs.inputs[3].default_value = 0.2
+    nt.links.new(geo.outputs["Position"], va.inputs[0]); nt.links.new(va.outputs[0], vs.inputs[0]); nt.links.new(vs.outputs[0], em.inputs["Color"])
+    nt.links.new(em.outputs[0], out.inputs["Surface"]); tn = nt.nodes.new("ShaderNodeTexImage"); tn.image = img; nt.nodes.active = tn; tn.select = True
+    old = [s.material for s in obj.material_slots]; obj.data.materials.clear(); obj.data.materials.append(mat)
+    sc.render.engine = "CYCLES"; sc.cycles.samples = 1
+    try: sc.cycles.device = "CPU"
+    except Exception: pass
+    obj.hide_viewport = False; obj.hide_render = False; obj.hide_select = False; obj.hide_set(False)
+    for x in sc.objects: x.select_set(False)
+    obj.select_set(True); bpy.context.view_layer.objects.active = obj; bpy.context.view_layer.update()
+    try: sc.render.bake.target = "IMAGE_TEXTURES"
+    except Exception: pass
+    log("bake sel", [x.name for x in bpy.context.selected_objects], obj.visible_get())
+    bpy.ops.object.bake(type="EMIT", margin=6, use_clear=True)
+    a = np.empty(size * size * 4, np.float32); img.pixels.foreach_get(a); a = a.reshape(size, size, 4)
+    obj.data.materials.clear()
+    for m_ in old: obj.data.materials.append(m_)
+    bpy.data.images.remove(img); bpy.data.materials.remove(mat); return a
+pos = bake_positions(LB, TS); valid = pos[..., :3].sum(-1) > 0.05; Pt = pos[..., :3] / 0.2 - np.array([2.0, 2.0, 4.0], np.float32); del pos
+alb = np.load(BL + "mu1_body_albedo_lin.npy").astype(np.float32); ratio = TG["ratio"].astype(np.float32)
+q = proj(Pt[valid]); xi = np.clip(q[:, 0].astype(int), 0, W0 - 1); yi = np.clip(q[:, 1].astype(int), 0, H0 - 1)
+rat = ratio[yi, xi] ** P["ratio_strength"]; new = alb.copy(); new[valid] = alb[valid] * rat; del q, xi, yi, rat, Pt
+g = gblur(rng.standard_normal((TS, TS)).astype(np.float32), 2.0); g /= g.std() + 1e-6; new *= (1 + P["albedo_grain"] * g)[..., None]
+cap = P["albedo_cap"]; lift = np.clip((new.max(-1) - cap) / 0.5, 0, 1); new = np.clip(new, 0, cap)
+np.save(BL + "tex_body_albedo_lin.npy", new.astype(np.float16)); np.save(BL + "tex_body_lift.npy", lift.astype(np.float16))
+INFO["body_albedo"] = {"valid_texels": int(valid.sum()), "mean_lin_before": alb[valid].mean(0).round(4).tolist(), "mean_lin_after": new[valid].mean(0).round(4).tolist(),
+                       "lift_texels": int((lift > 0.01).sum())}; ALB = new; del alb, g, lift
+n1 = np.load(BL + "mu1_body_normal.npy").astype(np.float32) * 2 - 1
+nb = np.stack([gblur(n1[..., c], P["body_nrm_blur"]) for c in range(3)], -1); del n1
+nk = np.array([0, 0, 1.0], np.float32) + (nb - np.array([0, 0, 1.0], np.float32)) * P["body_nrm_keep"]; del nb
+for amp, sg in ((P["body_grain_amp"], P["body_grain_sigma"]), (P["body_clump_amp"], P["body_clump_sigma"])):
+    h = gblur(rng.standard_normal((TS, TS)).astype(np.float32), sg); h /= h.std() + 1e-6; gy, gx = np.gradient(h)
+    nk[..., 0] -= gx * amp; nk[..., 1] -= gy * amp
+nk /= np.linalg.norm(nk, axis=-1, keepdims=True); np.save(BL + "tex_body_normal.npy", ((nk + 1) / 2).astype(np.float16)); del nk, h, gx, gy
+log("body textures", INFO["body_albedo"])
+# ------------------------------------------------------------------ 2. arm -> HIS arm (screen shift at constant depth, smooth weight)
+Vb = mesh_np(LB); pb = proj(Vb); dB = np.linalg.norm(Vb - cB, axis=1); rr = dB / np.median(dB)
+AX0, AY0, AY1 = P["arm_sel_px"]; cand = (pb[:, 0] > AX0) & (pb[:, 1] > AY0) & (pb[:, 1] < AY1)
+w = np.clip((rr - P["arm_r_lo"]) / (P["arm_r_hi"] - P["arm_r_lo"]), 0, 1) * cand; w = w * w * (3 - 2 * w)
+Vb = shift(Vb, np.outer(w, P["arm_shift_px"])); set_np(LB, Vb)
+INFO["arm"] = {"verts_w>.5": int((w > 0.5).sum()), "centroid_px_before": pb[w > 0.5].mean(0).round(1).tolist(), "centroid_px_after": proj(Vb[w > 0.5]).mean(0).round(1).tolist()}
+log("arm", INFO["arm"])
+# ------------------------------------------------------------------ 3. hat: smooth (theta, phi) surface from the MU1 hat
+dg = bpy.context.evaluated_depsgraph_get(); bvh_hat = BVHTree.FromObject(LH, dg); Vh = mesh_np(LH)
+bm = bmesh.new(); bm.from_mesh(LH.data); adj = {}
+for e in bm.edges:
+    if e.is_boundary:
+        a_, b_ = e.verts[0].index, e.verts[1].index; adj.setdefault(a_, []).append(b_); adj.setdefault(b_, []).append(a_)
+bm.free(); seen = set(); comps = []
+for s0 in adj:
+    if s0 in seen: continue
+    comp, st = [], [s0]; seen.add(s0)
+    while st:
+        x = st.pop(); comp.append(x)
+        for y in adj[x]:
+            if y not in seen: seen.add(y); st.append(y)
+    comps.append(comp)
+rim = max(comps, key=len) if comps else []
+if len(rim) > 30:
+    Rv = Vh[rim]; c0 = Rv.mean(0); ax = np.linalg.svd(Rv - c0)[2][2]
+    if ax @ (Vh.mean(0) - c0) < 0: ax = -ax
+    if ax @ UP < math.cos(math.radians(35)): log("rim plane axis off, using body up", ax @ UP); ax = UP / np.linalg.norm(UP)
+else:
+    ax = UP / np.linalg.norm(UP); hh = (Vh - Vh.mean(0)) @ ax; c0 = Vh[hh < np.percentile(hh, 5)].mean(0)
+hmax = float(((Vh - c0) @ ax).max()); O = c0 + ax * hmax * P["hat_hc"]
+e1 = nrm(O / np.linalg.norm(O) - (O / np.linalg.norm(O) @ ax) * ax); e2 = np.cross(ax, e1)   # theta 0 = away from the camera (seam hidden)
+NT, NP = P["hat_NT"], P["hat_NP"]; TH = 2 * math.pi * np.arange(NT) / NT; PH = np.radians(np.linspace(P["hat_phi"][0], P["hat_phi"][1], NP))
+RH = np.cos(TH)[:, None] * e1 + np.sin(TH)[:, None] * e2
+DIRS = np.cos(PH)[None, :, None] * RH[:, None, :] + np.sin(PH)[None, :, None] * ax
+rho = np.full((NT, NP), np.nan); Ov = Vector(O)
+for j in range(NT):
+    for k in range(NP):
+        hit = bvh_hat.ray_cast(Ov, Vector(DIRS[j, k]), 3.0)
+        if hit[0] is not None: rho[j, k] = hit[3]
+fin = np.isfinite(rho); kmin = np.array([np.nonzero(fin[j])[0].min() if fin[j].any() else NP for j in range(NT)])
+for j in range(NT):   # fill holes inside each column's range
+    ks = np.nonzero(fin[j])[0]
+    if len(ks) > 1: kk = np.arange(ks[0], ks[-1] + 1); rho[j, kk] = np.interp(kk, ks, rho[j, ks])
+rim_phi = circ_smooth(PH[np.clip(kmin, 0, NP - 1)].astype(float), P["hat_rim_smooth_deg"] / 360.0 * NT)
+rho_s = circ_smooth(rho, P["hat_smooth_deg"] / 360.0 * NT, 0)
+for _ in range(2):
+    pad = np.pad(rho_s, ((0, 0), (1, 1)), mode="edge"); m_ = np.isfinite(pad); x_ = np.where(m_, pad, 0)
+    num = x_[:, :-2] + 2 * x_[:, 1:-1] + x_[:, 2:]; den = m_[:, :-2] + 2 * m_[:, 1:-1] + m_[:, 2:]
+    rho_s = np.where(np.isfinite(rho_s), num / np.maximum(den, 1), np.nan)
+VAL = np.isfinite(rho_s) & (PH[None, :] >= rim_phi[:, None] - 1e-6)
+for j in range(NT):   # extend down to the smoothed rim where the raw rim was higher (nearest valid)
+    ks = np.nonzero(np.isfinite(rho_s[j]))[0]
+    if not len(ks): continue
+    lo = np.nonzero(PH >= rim_phi[j] - 1e-6)[0]; lo = lo[0] if len(lo) else ks[0]
+    if lo < ks[0]: rho_s[j, lo:ks[0]] = rho_s[j, ks[0]]
+    VAL[j] = (np.arange(NP) >= lo) & (np.arange(NP) <= ks[-1]) & np.isfinite(rho_s[j])
+S = O + rho_s[..., None] * DIRS; S[~VAL] = np.nan
+INFO["hat_frame"] = {"c0": c0.tolist(), "axis": ax.tolist(), "hmax": hmax, "O": O.tolist(), "rim_loop_verts": len(rim), "valid_frac": float(VAL.mean())}
+log("hat surface", INFO["hat_frame"])
+def grid_object(name, G, M):   # temporary quad grid from (NT, NP) points with validity
+    idx = -np.ones(M.shape, int); idx[M] = np.arange(M.sum()); F = []
+    for j in range(G.shape[0]):
+        j2 = (j + 1) % G.shape[0]
+        for k in range(G.shape[1] - 1):
+            a_, b_, c_, d_ = idx[j, k], idx[j2, k], idx[j2, k + 1], idx[j, k + 1]
+            if min(a_, b_, c_, d_) >= 0: F.append((a_, b_, c_, d_))
+    me = bpy.data.meshes.new(name); me.from_pydata(G[M].tolist(), [], F); me.update(); o = bpy.data.objects.new(name, me); sc.collection.objects.link(o); return o
+HS = grid_object("MU2_HatSmooth", S, VAL)
+# ------------------------------------------------------------------ 4. Workbench part masks + 2D outline warp onto HIS outline
+def mask_render(items, path):
+    sc.render.engine = "BLENDER_WORKBENCH"; sh = sc.display.shading; sh.light = "FLAT"; sh.color_type = "OBJECT"
+    for a_, v_ in (("show_cavity", False), ("show_shadows", False), ("show_object_outline", False), ("show_specular_highlight", False), ("show_xray", False)):
+        try: setattr(sh, a_, v_)
+        except Exception: pass
+    sc.display.render_aa = "OFF"; sc.world.color = (0, 0, 0); sc.render.film_transparent = False
+    sc.view_settings.view_transform = "Standard"; sc.view_settings.look = "None"; sc.view_settings.exposure = 0; sc.view_settings.gamma = 1
+    sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = W0, H0, 100; sc.render.use_border = False
+    keep = {o.name: o.hide_render for o in sc.objects}
+    for o in sc.objects:
+        if o.type == "MESH": o.hide_render = True
+    for o, col in items: o.hide_render = False; o.color = (col[0], col[1], col[2], 1)
+    sc.render.image_settings.file_format = "PNG"; sc.render.image_settings.color_mode = "RGB"; sc.render.filepath = path
+    bpy.ops.render.render(write_still=True)
+    for o in sc.objects: o.hide_render = keep[o.name]
+    im = bpy.data.images.load(path); a = np.empty(W0 * H0 * 4, np.float32); im.pixels.foreach_get(a); bpy.data.images.remove(im)
+    a = a.reshape(H0, W0, 4)[::-1]; lab = np.zeros((H0, W0), np.uint8)
+    lab[a[..., 0] > 0.5] = 1; lab[a[..., 1] > 0.5] = 2; lab[a[..., 2] > 0.5] = 3; return lab
+def adj_to(lab, which, okset):
+    m = lab == which; ok = np.isin(lab, okset); nb = np.zeros_like(m)
+    nb[1:] |= ok[:-1]; nb[:-1] |= ok[1:]; nb[:, 1:] |= ok[:, :-1]; nb[:, :-1] |= ok[:, 1:]; return m & nb
+def samples(lab, which, idx, ymax=10 ** 5, excl=None, step=3):
+    ys, xs = np.nonzero(adj_to(lab, which, [0])); k = ys < ymax
+    if excl is not None: k &= excl(xs, ys)
+    xs, ys = xs[k][::step], ys[k][::step]; ty, tx = idx[0][ys, xs], idx[1][ys, xs]
+    d = np.stack([tx - xs, ty - ys], 1).astype(float); ok = np.hypot(d[:, 0], d[:, 1]) < P["warp_dmax"]
+    return np.stack([xs, ys], 1)[ok].astype(float), d[ok]
+def warp_field(pp, B, D):
+    out = np.zeros((len(pp), 2)); s2 = 2 * P["warp_sigma_px"] ** 2
+    if not len(B): return out
+    for i0 in range(0, len(pp), 3000):
+        p = pp[i0:i0 + 3000]; wgt = np.exp(-((p[:, None, :] - B[None]) ** 2).sum(-1) / s2); out[i0:i0 + 3000] = (wgt @ D) / (wgt.sum(1)[:, None] + P["warp_eps"])
+    return out
+HISB, HISH = np.isin(HL, [5, 6, 7, 8, 9]), np.isin(HL, [2, 3, 4]); yy, xx = np.mgrid[0:H0, 0:W0]; NOPOM = np.hypot(xx - PCX, yy - PCY) > PCR + 8
+def ious(lab):
+    mb, mh = lab == 1, lab == 2
+    return {"body": round(float((mb & HISB).sum() / max(1, (mb | HISB).sum())), 4), "hat_outside_pom": round(float((mh & HISH & NOPOM).sum() / max(1, ((mh | HISH) & NOPOM).sum())), 4)}
+INFO["warp"] = []
+for it in range(P["warp_iters"] + 1):
+    lab = mask_render([(LB, (1, 0, 0)), (HS, (0, 1, 0))], BL + "mask_w%d.png" % it); iu = ious(lab)
+    Bb, Db = samples(lab, 1, IDXB, ymax=P["warp_ymax_body"]); Bh, Dh = samples(lab, 2, IDXH, excl=lambda xs, ys: np.hypot(xs - PCX, ys - PCY) > PCR + 8)
+    rec = {"it": it, "iou": iu, "body_n": len(Bb), "body_mean_px": round(float(np.hypot(*Db.T).mean()) if len(Db) else 0, 2),
+           "hat_n": len(Bh), "hat_mean_px": round(float(np.hypot(*Dh.T).mean()) if len(Dh) else 0, 2)}
+    INFO["warp"].append(rec); log("warp", rec)
+    if it == P["warp_iters"]: break
+    Vb = mesh_np(LB); Vb = shift(Vb, warp_field(proj(Vb), Bb, Db)); set_np(LB, Vb)
+    Sf = S[VAL]; Sf = shift(Sf, warp_field(proj(Sf), Bh, Dh)); S[VAL] = Sf; set_np(HS, Sf)
+# ------------------------------------------------------------------ 5. band edges per column on HIS curves -> final ribbed hat mesh
+stp, sbt, sx = TG["stripe_top"], TG["stripe_bot"], TG["stripe_x"]; ycb = TG["ycb"]; xd = np.nonzero(np.isfinite(ycb))[0]
+def f_top(x): return np.polyval(stp, x)
+def f_bot(x): return np.polyval(sbt, x)
+def f_cb(x): return np.interp(x, xd, ycb[xd])
+ok_s = lambda x: (x >= sx[0]) & (x <= sx[1]); ok_c = lambda x: (x >= xd.min()) & (x <= xd.max())
+PROF = []; Lcol = np.zeros(NT)
+for j in range(NT):
+    ks = np.nonzero(VAL[j])[0]; Pj = S[j, ks]; t = np.r_[0, np.cumsum(np.linalg.norm(np.diff(Pj, axis=0), axis=1))]
+    T0 = nrm(Pj[0] - Pj[min(4, len(Pj) - 1)]); et = -np.linspace(0.09, 0.01, 9); eP = Pj[0] + np.outer(-et, T0)
+    PROF.append((np.r_[et, t], np.r_[eP, Pj])); Lcol[j] = t[-1]
+vcam = -O / np.linalg.norm(O); FAC = RH @ vcam
+def crossing(tt, PP, fy, okx):
+    q_ = proj(PP); gg = q_[:, 1] - fy(q_[:, 0]); ox = okx(q_[:, 0]); i = np.nonzero((gg[:-1] > 0) & (gg[1:] <= 0) & ox[:-1] & ox[1:])[0]
+    if not len(i): return np.nan
+    i = i[0]; f = gg[i] / (gg[i] - gg[i + 1]); return tt[i] + f * (tt[i + 1] - tt[i])
+EDG = {}
+for key, fy, okx, fmin in (("cb", f_cb, ok_c, 0.25), ("sb", f_bot, ok_s, 0.15), ("st", f_top, ok_s, 0.15)):
+    v_ = np.array([crossing(*PROF[j], fy, okx) if FAC[j] > fmin else np.nan for j in range(NT)]); EDG[key] = v_
+def fill_periodic(val, order=2):
+    ok = np.isfinite(val)
+    A = np.stack([np.ones(NT)] + [f(m * TH) for m in range(1, order + 1) for f in (np.cos, np.sin)], 1)
+    c = np.linalg.lstsq(A[ok], val[ok], rcond=None)[0]; out = np.where(ok, val, A @ c); return circ_smooth(out, 2.0)
+cnt = {k: int(np.isfinite(v).sum()) for k, v in EDG.items()}
+if min(cnt.values()) < 10: raise RuntimeError("band fit: too few visible columns %s" % cnt)
+tcb, tsb, tst = fill_periodic(EDG["cb"]), fill_periodic(EDG["sb"]), fill_periodic(EDG["st"])
+tsb = np.maximum(tsb, tcb + P["band_min_m"][0]); tst = np.maximum(tst, tsb + P["band_min_m"][1]); tst = np.minimum(tst, Lcol - 0.06)
+INFO["bands"] = {"visible_cols": cnt, "t_cb_m": [float(np.nanmin(tcb)), float(np.nanmax(tcb))], "t_sb_m": [float(tsb.min()), float(tsb.max())],
+                 "t_st_m": [float(tst.min()), float(tst.max())], "L_m": [float(Lcol.min()), float(Lcol.max())]}
+log("bands", INFO["bands"])
+NC, NS, NK = P["rows_mesh"]["cuff"], P["rows_mesh"]["stripe"], P["rows_mesh"]["crown"]; rr_ = P["roll_r"]
+vb0, vsb, vst = P["v_bands"]
+VROW = np.r_[np.linspace(vb0, vsb, NC + 1), np.linspace(vsb, vst, NS + 1)[1:], np.linspace(vst, 0.985, NK + 1)[1:]]
+BAND = np.r_[["cuff"] * (NC + 1), ["stripe"] * NS, ["crown"] * NK]
+G = np.zeros((NT, len(VROW), 3)); TROW = np.zeros((NT, len(VROW)))
+for j in range(NT):
+    tt, PP = PROF[j]
+    tr = np.r_[np.linspace(tcb[j] + 0.6 * rr_, tsb[j], NC + 1), np.linspace(tsb[j], tst[j], NS + 1)[1:], np.linspace(tst[j], Lcol[j] * 0.985, NK + 1)[1:]]
+    TROW[j] = tr; G[j] = np.stack([np.interp(tr, tt, PP[:, c]) for c in range(3)], 1)
+for c in range(3): G[..., c] = circ_smooth(G[..., c], 1.2, 0)
+# rib count from the projected spacing at the cuff middle row on the visible front
+qm = proj(G[:, NC // 2]); dpx = np.hypot(*np.diff(np.r_[qm, qm[:1]], axis=0).T) / (2 * math.pi / NT)
+front = dpx[FAC > 0.3]; pxrad = float(np.percentile(front, 90)) if len(front) else 190.0
+NRIB = int(max(32, round(2 * math.pi * pxrad / P["rib_px"] / 4.0) * 4)); NU = NRIB * 4
+INFO["ribs"] = {"px_per_rad_front": round(pxrad, 1), "ribs": NRIB, "rib_px_front": round(2 * math.pi * pxrad / NRIB, 2), "columns": NU}
+log("ribs", INFO["ribs"])
+thu = 2 * math.pi * np.arange(NU + 1) / NU; jf = thu / (2 * math.pi) * NT; j0 = np.floor(jf).astype(int) % NT; j1 = (j0 + 1) % NT; fr = (jf - np.floor(jf))[:, None, None]
+GU = G[j0] * (1 - fr) + G[j1] * fr   # (NU+1, rows, 3)
+def grid_normals(Gr):
+    dth = np.roll(Gr[:-1], -1, 0) - np.roll(Gr[:-1], 1, 0); dth = np.concatenate([dth, dth[:1]], 0)
+    dt = np.zeros_like(Gr); dt[:, 1:-1] = Gr[:, 2:] - Gr[:, :-2]; dt[:, 0] = Gr[:, 1] - Gr[:, 0]; dt[:, -1] = Gr[:, -1] - Gr[:, -2]
+    n_ = nrm(np.cross(dth, dt)); sgn = np.sign(((n_ * (Gr - O)).sum(-1)).mean()); return n_ * sgn
+N0 = grid_normals(GU)
+sfr = (np.arange(NU + 1) % 4) / 4.0; prof_r = np.clip(np.sin(math.pi * sfr), 0, 1) ** P["rib_pow"]; prof_r = prof_r - prof_r[:4].mean()
+amp = np.array([P["rib_amp"][b] for b in BAND]); kc = np.nonzero(BAND == "crown")[0]
+amp[kc] *= np.clip((len(kc) - 1 - np.arange(len(kc))) / (0.3 * len(kc)), 0, 1)   # ribs fade out toward the apex (under the pom)
+GR = GU + N0 * (prof_r[:, None] * amp[None, :])[..., None] + N0 * np.where(BAND == "cuff", P["cuff_puff_m"], 0.0)[None, :, None]
+NR_ = grid_normals(GR)
+Td = nrm(GR[:, 0] - GR[:, 1]); n0 = NR_[:, 0]; ar = (prof_r * P["rib_amp"]["roll"])[:, None]
+Pb = GR[:, 0] + Td * 0.45 * rr_ - n0 * 0.25 * rr_ + n0 * ar; Pc = GR[:, 0] + Td * 0.6 * rr_ - n0 * 0.9 * rr_ + n0 * ar * 0.5; Pd = GR[:, 0] + Td * 0.3 * rr_ - n0 * 1.9 * rr_
+GF = np.concatenate([Pd[:, None], Pc[:, None], Pb[:, None], GR], 1); VF = np.r_[0.0, 0.012, 0.024, VROW]; BF = np.r_[["roll"] * 3, BAND]
+NF = grid_normals(GF); apex = GF[:, -1].mean(0) + ax * 0.004
+nr, nc_ = GF.shape[1], NU + 1
+V = np.concatenate([GF.transpose(1, 0, 2).reshape(-1, 3), apex[None]]); vid = lambda i, c: i * nc_ + c; AP = nr * nc_
+F = [(vid(i, c), vid(i, c + 1), vid(i + 1, c + 1), vid(i + 1, c)) for i in range(nr - 1) for c in range(NU)] + [(vid(nr - 1, c), vid(nr - 1, c + 1), AP) for c in range(NU)]
+UVv = np.concatenate([np.stack(np.meshgrid(np.arange(nc_) / NU, VF), -1).reshape(-1, 2), [[0.5, 1.0]]])
+NV = np.concatenate([NF.transpose(1, 0, 2).reshape(-1, 3), ax[None]])
+def make_mesh(name, V, F, UVv, C=None, N=None, mat=None):
+    me = bpy.data.meshes.new(name); me.from_pydata(np.asarray(V).tolist(), [], [list(map(int, f)) for f in F]); me.update()
+    li = np.empty(len(me.loops), np.int64); me.loops.foreach_get("vertex_index", li)
+    lay = me.uv_layers.new(name="UVMap"); lay.data.foreach_set("uv", np.asarray(UVv)[li].astype(np.float32).ravel())
+    if C is not None:
+        ca = me.color_attributes.new("Col", "FLOAT_COLOR", "POINT"); ca.data.foreach_set("color", np.c_[C, np.ones(len(C))].astype(np.float32).ravel())
+    me.polygons.foreach_set("use_smooth", np.ones(len(me.polygons), bool))
+    if N is not None:
+        try: me.normals_split_custom_set_from_vertices([tuple(x) for x in N])
+        except Exception as ex: log("custom normals failed", name, ex)
+    if mat is not None: me.materials.append(mat)
+    o = bpy.data.objects.new(name, me); sc.collection.objects.link(o); return o
+HAT = make_mesh("MU2_Hat", V, F, UVv, N=NV)
+fn = np.array([p.normal[:] for p in HAT.data.polygons[:2000]]); fc = np.array([p.center[:] for p in HAT.data.polygons[:2000]])
+if ((fn * (fc - O)).sum(1) < 0).mean() > 0.5:   # faces point inward -> flip all
+    HAT.data.flip_normals(); HAT.data.normals_split_custom_set_from_vertices([tuple(x) for x in NV]); log("hat faces flipped")
+INFO["hat"] = {"verts": len(V), "tris": sum(len(f) - 2 for f in F), "rows": nr, "cols": NU, "v_rows": VF.round(4).tolist()}
+bpy.data.objects.remove(HS, do_unlink=True); LH.hide_render = True; LH.hide_set(True)
+log("hat mesh", INFO["hat"])
+# hat textures: V-stitch columns (stockinette V in every rib), deep purl grooves, band colours, AO; normal in tangent space (u around, v up)
+HT = P["hat_tex"]; nC, nS, nK = P["rows_stitch"]["cuff"], P["rows_stitch"]["stripe"], P["rows_stitch"]["crown"]
+u = (np.arange(HT, dtype=np.float32) + 0.5) / HT; v = (np.arange(HT, dtype=np.float32) + 0.5) / HT
+r_v = np.where(v < vb0, (v - vb0) / vb0 * 0.6, np.where(v < vsb, (v - vb0) / (vsb - vb0) * nC, np.where(v < vst, nC + (v - vsb) / (vst - vsb) * nS, nC + nS + (v - vst) / (1 - vst) * nK)))
+s_u = (u * NRIB) % 1.0
+Sg, Rg = np.meshgrid(s_u.astype(np.float32), r_v.astype(np.float32)); Qg = Rg % 1.0; Xg = (Sg - 0.5) * 2.0
+lcx, lcy, ldx, ldy, lhl, lhw = P["stitch_leg"]; hs = np.zeros_like(Sg)
+for kk in (-1, 0, 1):
+    Y = Qg - kk
+    for sx_ in (-1.0, 1.0):
+        a_ = np.array([sx_ * ldx, ldy]); a_ /= np.linalg.norm(a_); b_ = np.array([a_[1], -a_[0]])
+        al = (Xg - sx_ * lcx) * a_[0] + (Y - lcy) * a_[1]; ac = (Xg - sx_ * lcx) * b_[0] + (Y - lcy) * b_[1]
+        hs = np.maximum(hs, np.sqrt(np.clip(1 - (al / lhl) ** 2 - (ac / lhw) ** 2, 0, 1)))
+del Y, al, ac
+hrib = np.clip(np.sin(math.pi * Sg), 0, 1) ** P["rib_pow"]; Hh = hrib * (0.30 + 0.70 * hs); del hs
+sid = np.floor(Rg).astype(np.int64) * 7919 + np.floor(np.meshgrid(u * NRIB, r_v)[0]).astype(np.int64) * 104729
+var = 1 + 0.035 * np.sin(sid * 12.9898 % (2 * math.pi) * 43758.5453 % (2 * math.pi)).astype(np.float32); del sid
+yn = gblur(rng.standard_normal((HT, HT)).astype(np.float32), 1.0); yn /= yn.std() + 1e-6
+band_id = np.where(r_v < nC, 0, np.where(r_v < nC + nS, 1, 2))
+cl = np.stack([s2l(P["hat_srgb"]["cuff"]), s2l(P["hat_srgb"]["stripe"]), s2l(P["hat_srgb"]["crown"])]).astype(np.float32)
+fl = P["hat_alb_floor"]; shade = (fl + (1 - fl) * np.power(Hh, 0.7)) * var * (1 + 0.03 * yn)
+HALB = cl[band_id][:, None, :] * shade[..., None]; HAO = np.clip(0.32 + 0.80 * np.power(Hh, 0.8), 0, 1)
+dX = 2.0 * NRIB / HT; dR = np.gradient(r_v) ; gy_, gx_ = np.gradient(Hh); k_ = 0.25 * P["hat_nrm_strength"]
+HN = np.stack([-gx_ / dX * k_, -gy_ / np.maximum(dR, 1e-6)[:, None] * k_, np.ones_like(Hh)], -1); HN /= np.linalg.norm(HN, axis=-1, keepdims=True)
+del gx_, gy_, shade, yn, var, Sg, Rg, Qg, Xg, hrib
+np.save(BL + "tex_hat_albedo_lin.npy", HALB.astype(np.float16)); np.save(BL + "tex_hat_normal.npy", ((HN + 1) / 2).astype(np.float16)); np.save(BL + "tex_hat_ao.npy", HAO.astype(np.float16))
+INFO["hat_tex"] = {"size": HT, "ribs": NRIB, "rows_stitch": [nC, nS, nK], "albedo_mean_lin": HALB.reshape(-1, 3).mean(0).round(4).tolist()}
+log("hat textures", INFO["hat_tex"])
+# ------------------------------------------------------------------ 6. fur atlas (strand cards u 0-.48, opaque streaks u .50-.86, solid u .90-1)
+AT = 1024; atl = np.zeros((AT, AT, 4), np.float32); ua = (np.arange(AT) + 0.5) / AT; va = (np.arange(AT) + 0.5) / AT
+Uq, Vq = np.meshgrid(ua, va)
+for sidx in range(9):   # 9 tapered strands per card
+    uc = 0.03 + sidx * 0.05 + rng.uniform(-0.008, 0.008); lenf = rng.uniform(0.75, 1.0); wv = 0.010 * np.clip(1 - Vq / lenf, 0, 1) ** 0.8 + 0.0015
+    wav = 0.006 * np.sin(Vq * rng.uniform(5, 9) + rng.uniform(0, 6)); dd = np.abs(Uq - uc - wav)
+    al_ = np.clip(1 - dd / wv, 0, 1) * (Vq < lenf) * (Uq < 0.48)
+    atl[..., 3] = np.maximum(atl[..., 3], al_); atl[..., :3] = np.maximum(atl[..., :3], (al_ > 0)[..., None] * (0.88 + 0.12 * Vq)[..., None])
+strk = gblur(rng.standard_normal((AT, AT)).astype(np.float32), 0.5); strk = np.repeat(strk[:1], AT, 0) * 0.7 + gblur(rng.standard_normal((AT, AT)).astype(np.float32), 3.0) * 0.3
+strk = (strk - strk.min()) / (strk.max() - strk.min() + 1e-6); reg = (Uq >= 0.50) & (Uq < 0.86)
+atl[reg, :3] = (0.74 + 0.26 * strk[reg])[:, None]; atl[reg, 3] = 1; sol = Uq >= 0.90; atl[sol, :3] = 1; atl[sol, 3] = 1
+np.save(BL + "tex_fur_atlas.npy", atl.astype(np.float16)); del Uq, Vq, strk
+# ------------------------------------------------------------------ 7. materials (Eevee preview; Unity recipe in MU2_UNITY_RECIPE.md)
+def fimg(name, arr, noncolor):   # float image from a bottom-up array (linear albedo or raw data)
+    h_, w_ = arr.shape[:2]; im = bpy.data.images.new(name, w_, h_, alpha=True, float_buffer=True); rgba = np.ones((h_, w_, 4), np.float32)
+    if arr.ndim == 2: rgba[..., :3] = arr[..., None]
+    else: rgba[..., :arr.shape[2]] = arr
+    im.pixels.foreach_set(rgba.ravel()); im.colorspace_settings.name = "Non-Color" if noncolor else "Linear Rec.709"; return im
+def mat_solid(name, alb, nor, ao=None, rough=0.85, nstr=1.0, spec=0.15):
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; bs = next(n_ for n_ in nt.nodes if n_.type == "BSDF_PRINCIPLED")
+    t = nt.nodes.new("ShaderNodeTexImage"); t.image = alb; col = t.outputs["Color"]
+    if ao is not None:
+        ta = nt.nodes.new("ShaderNodeTexImage"); ta.image = ao; mu = nt.nodes.new("ShaderNodeMix"); mu.data_type = "RGBA"; mu.blend_type = "MULTIPLY"
+        mu.inputs[0].default_value = 0.5; nt.links.new(col, mu.inputs[6]); nt.links.new(ta.outputs["Color"], mu.inputs[7]); col = mu.outputs[2]
+    nt.links.new(col, bs.inputs["Base Color"]); tn = nt.nodes.new("ShaderNodeTexImage"); tn.image = nor; nm = nt.nodes.new("ShaderNodeNormalMap")
+    nm.inputs["Strength"].default_value = nstr; nt.links.new(tn.outputs["Color"], nm.inputs["Color"]); nt.links.new(nm.outputs["Normal"], bs.inputs["Normal"])
+    bs.inputs["Roughness"].default_value = rough
+    try: bs.inputs["Specular IOR Level"].default_value = spec
+    except Exception: pass
+    return m
+def mat_card(name, atlas_img, clip):
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; bs = next(n_ for n_ in nt.nodes if n_.type == "BSDF_PRINCIPLED")
+    t = nt.nodes.new("ShaderNodeTexImage"); t.image = atlas_img; vc = nt.nodes.new("ShaderNodeVertexColor"); vc.layer_name = "Col"
+    mu = nt.nodes.new("ShaderNodeMix"); mu.data_type = "RGBA"; mu.blend_type = "MULTIPLY"; mu.inputs[0].default_value = 1.0
+    nt.links.new(t.outputs["Color"], mu.inputs[6]); nt.links.new(vc.outputs["Color"], mu.inputs[7]); nt.links.new(mu.outputs[2], bs.inputs["Base Color"])
+    gt = nt.nodes.new("ShaderNodeMath"); gt.operation = "GREATER_THAN"; gt.inputs[1].default_value = clip
+    nt.links.new(t.outputs["Alpha"], gt.inputs[0]); nt.links.new(gt.outputs[0], bs.inputs["Alpha"]); bs.inputs["Roughness"].default_value = 0.8
+    try: bs.inputs["Specular IOR Level"].default_value = 0.0
+    except Exception: pass
+    for a_, v_ in (("surface_render_method", "DITHERED"), ("blend_method", "HASHED"), ("use_backface_culling", False)):
+        try: setattr(m, a_, v_)
+        except Exception: pass
+    return m
+I_BA = fimg("MU2_Body_albedo", ALB, False); I_BN = fimg("MU2_Body_normal", np.load(BL + "tex_body_normal.npy").astype(np.float32), True)
+I_HA = fimg("MU2_Hat_albedo", HALB, False); I_HN = fimg("MU2_Hat_normal", (HN + 1) / 2, True); I_HO = fimg("MU2_Hat_ao", HAO, True)
+I_AT = fimg("MU2_Fur_atlas", atl, False); del HALB, HN, HAO
+LB.data.materials.clear(); LB.data.materials.append(mat_solid("MU2_Body", I_BA, I_BN, rough=0.9, nstr=1.0, spec=0.15))
+HAT.data.materials.append(mat_solid("MU2_Hat", I_HA, I_HN, I_HO, rough=0.88, nstr=1.0, spec=0.15)); MCARD = mat_card("MU2_FurCard", I_AT, P["card_alpha_clip"])
+# ------------------------------------------------------------------ 8. body rim fringe (silhouette only), pom tufts, tail, foot
+dg = bpy.context.evaluated_depsgraph_get(); bvh_hat = BVHTree.FromObject(HAT, dg); bvh_body = BVHTree.FromObject(LB, dg)
+mb = LB.data; bv = mesh_np(LB); bf = np.array([p.vertices[:] for p in mb.polygons]); ls = np.empty(len(mb.polygons), np.int64); mb.polygons.foreach_get("loop_start", ls)
+uvl = np.empty(len(mb.loops) * 2, np.float32); mb.uv_layers.active.data.foreach_get("uv", uvl); uvl = uvl.reshape(-1, 2)
+A0, B0, C0 = bv[bf[:, 0]], bv[bf[:, 1]], bv[bf[:, 2]]; fnr = np.cross(B0 - A0, C0 - A0); fa = np.linalg.norm(fnr, axis=1) / 2; fnr = nrm(fnr)
+vn = np.zeros_like(bv)
+for kk in range(3): np.add.at(vn, bf[:, kk], fnr * fa[:, None])
+vn = nrm(vn)
+class Part:
+    def __init__(s): s.V, s.F, s.UV, s.C, s.N = [], [], [], [], []; s.n = 0
+    def add(s, V, F, UV, C, N):
+        o_ = s.n; s.V.append(np.asarray(V, float)); s.F.extend([tuple(int(x) + o_ for x in f) for f in (F.tolist() if hasattr(F, 'tolist') else F)])
+        s.UV.append(np.asarray(UV, float)); s.C.append(np.asarray(C, float)); s.N.append(np.asarray(N, float)); s.n += len(V)
+    def cards(s, Pp, D, B, L, w, croot, ctip, N, u0=0.0, u1=0.48):
+        n_ = len(Pp); bw = B * (w / 2)[:, None]; tip = Pp + D * L[:, None]; V = np.concatenate([Pp - bw, Pp + bw, tip + bw * 0.85, tip - bw * 0.85]); i = np.arange(n_)
+        F = np.stack([i, i + n_, i + 2 * n_, i + 3 * n_], 1); fl_ = rng.random(n_) < 0.5; ua_ = np.where(fl_, u1, u0); ub_ = u0 + u1 - ua_
+        UV = np.concatenate([np.c_[ua_, np.zeros(n_)], np.c_[ub_, np.zeros(n_)], np.c_[ub_, np.ones(n_)], np.c_[ua_, np.ones(n_)]])
+        s.add(V, F, UV, np.concatenate([croot, croot, ctip, ctip]), np.concatenate([N, N, N, N]))
+    def ball(s, c, radii, col, axes=np.eye(3), sub=3):
+        bm_ = bmesh.new(); bmesh.ops.create_icosphere(bm_, subdivisions=sub, radius=1.0)
+        U_ = np.array([v_.co[:] for v_ in bm_.verts]); F_ = np.array([[v_.index for v_ in f_.verts] for f_ in bm_.faces]); bm_.free()
+        V = c + (U_ * radii) @ axes; Nn = nrm((U_ / np.asarray(radii)) @ axes); s.add(V, F_, np.tile([0.95, 0.5], (len(V), 1)), np.tile(col, (len(V), 1)), Nn); return V, Nn
+def pbuild(part, name):
+    return make_mesh(name, np.concatenate(part.V), part.F, np.concatenate(part.UV), np.concatenate(part.C), np.concatenate(part.N), MCARD)
+def perp(D):
+    a_ = np.where(np.abs(D[:, 0:1]) < 0.9, np.array([[1.0, 0, 0]]), np.array([[0, 1.0, 0]])); b_ = nrm(np.cross(D, a_)); c_ = np.cross(D, b_)
+    th = rng.uniform(0, math.pi, len(D))[:, None]; return b_ * np.cos(th) + c_ * np.sin(th)
+def sample_body(n_):
+    fi = rng.choice(len(bf), n_, p=fa / fa.sum()); a_, b_ = rng.random(n_), rng.random(n_); sw = a_ + b_ > 1; a_[sw], b_[sw] = 1 - a_[sw], 1 - b_[sw]
+    p = A0[fi] + (B0[fi] - A0[fi]) * a_[:, None] + (C0[fi] - A0[fi]) * b_[:, None]
+    nn = nrm(vn[bf[fi, 0]] * (1 - a_ - b_)[:, None] + vn[bf[fi, 1]] * a_[:, None] + vn[bf[fi, 2]] * b_[:, None])
+    uv = uvl[ls[fi]] * (1 - a_ - b_)[:, None] + uvl[ls[fi] + 1] * a_[:, None] + uvl[ls[fi] + 2] * b_[:, None]; return p, nn, uv
+def exposed(p, n_, bvh, dist=0.12): return np.array([bvh.ray_cast(Vector(p[i] + n_[i] * 0.002), Vector(n_[i]), dist)[0] is None for i in range(len(p))])
+p, n_, uv = sample_body(int(P["rim_cards"] * 6)); vv = nrm(-p); fac = np.abs((n_ * vv).sum(1)); k = fac < P["rim_facing"]; p, n_, uv, vv = p[k], n_[k], uv[k], vv[k]
+k = exposed(p, n_, bvh_hat); p, n_, uv, vv = p[k][:P["rim_cards"]], n_[k][:P["rim_cards"]], uv[k][:P["rim_cards"]], vv[k][:P["rim_cards"]]
+tx_ = np.clip((uv[:, 0] * TS).astype(int), 0, TS - 1); ty_ = np.clip((uv[:, 1] * TS).astype(int), 0, TS - 1); croot = ALB[ty_, tx_]
+comb = -UP + 0.25 * np.cross(UP, nrm(p - cB)); comb = comb - (comb * n_).sum(1)[:, None] * n_; comb = nrm(comb + 1e-9)
+D = nrm(n_ * P["rim_lift"] + comb * 0.8 + rng.normal(size=n_.shape) * 0.2); Bq = nrm(np.cross(n_, D))
+fur = Part(); NN = nrm(n_ + P["card_normal_cam"] * vv)
+fur.cards(p - n_ * 0.003, D, Bq, rng.uniform(*P["rim_len"], len(p)), rng.uniform(*P["rim_w"], len(p)), croot, np.clip(croot * P["rim_tip_gain"], 0, 1), NN)
+FUR = pbuild(fur, "MU2_BodyFur"); INFO["body_fur"] = {"rim_cards": len(p), "len_m": P["rim_len"], "lift": P["rim_lift"]}; log("rim cards", len(p))
+# POM: radial pointed tuft clumps on a dark core at HIS circle; depth = on top of the hat apex
+pxx, pyy, prr = P["pom_px"]
+if P["pom_depth"]: pdep = float(P["pom_depth"])
+else: pdep = float(-(apex + ax * px2len(prr, -apex[2]) * 0.55)[2])
+pc = ray_px(pxx, pyy) * pdep / -ray_px(pxx, pyy)[2]; Rp = px2len(prr, pdep)
+pom = Part(); Rcol = s2l(P["pom_srgb"]["root"]); Mcol = s2l(P["pom_srgb"]["mid"]); Tcol = s2l(P["pom_srgb"]["tip"])
+pom.ball(pc, [Rp * P["pom_core"]] * 3, Rcol * 0.9)
+NTF = P["pom_tufts"]; gi = np.arange(NTF) + 0.5; phi = np.arccos(1 - 2 * gi / NTF); thf = math.pi * (1 + 5 ** 0.5) * gi
+Dt = nrm(np.c_[np.cos(thf) * np.sin(phi), np.sin(thf) * np.sin(phi), np.cos(phi)] + rng.normal(size=(NTF, 3)) * 0.07)
+ns_, nr_ = P["pom_nside"], P["pom_nring"]; b1 = perp(Dt); b2 = np.cross(Dt, b1); r0 = P["pom_r0"] * Rp
+Lt = Rp * rng.uniform(*P["pom_len_jit"], NTF) - r0; w0 = Rp * P["pom_w0"] * rng.uniform(0.85, 1.15, NTF); flat = rng.uniform(P["pom_flat"], 1.0, NTF)
+bend = rng.normal(size=NTF) * P["pom_bend"] * Rp; gain = rng.uniform(*P["pom_gain"], NTF)
+fcam = np.clip(Dt @ nrm(-pc[None])[0], 0, 1) ** 1.5 * P["pom_face_dark"]
+taus = np.arange(nr_) / nr_; alp = 2 * math.pi * np.arange(ns_) / ns_; wt_ = (1 - taus) ** 0.85 * (1 + 0.25 * np.sin(math.pi * taus))
+root = pc + Dt * r0
+RING = (root[:, None, None] + Dt[:, None, None] * (Lt[:, None, None, None] * taus[None, :, None, None]) + b1[:, None, None] * (bend[:, None, None, None] * taus[None, :, None, None] ** 2)
+        + (w0[:, None, None, None] * wt_[None, :, None, None]) * (np.cos(alp)[None, None, :, None] * b1[:, None, None] + (flat[:, None, None, None] * np.sin(alp)[None, None, :, None]) * b2[:, None, None]))
+TIP = root + Dt * Lt[:, None] + b1 * bend[:, None]
+nper = nr_ * ns_ + 1; Vt = np.concatenate([np.concatenate([RING[i].reshape(-1, 3), TIP[i:i + 1]]) for i in range(NTF)])
+Ft = []
+for i in range(NTF):
+    o_ = i * nper
+    for kq in range(nr_ - 1):
+        for a in range(ns_): Ft.append((o_ + kq * ns_ + a, o_ + kq * ns_ + (a + 1) % ns_, o_ + (kq + 1) * ns_ + (a + 1) % ns_, o_ + (kq + 1) * ns_ + a))
+    for a in range(ns_): Ft.append((o_ + (nr_ - 1) * ns_ + a, o_ + (nr_ - 1) * ns_ + (a + 1) % ns_, o_ + nr_ * ns_))
+tv = np.r_[np.repeat(taus, ns_), 1.0]; uvt = np.c_[np.r_[np.tile(0.52 + 0.32 * np.arange(ns_) / ns_, nr_), 0.68], tv]
+ma = P["pom_mid_at"]
+def tcol(tau, tipc): return np.where(tau[:, None] < ma, Rcol + (Mcol - Rcol) * (tau[:, None] / ma), Mcol + (tipc - Mcol) * ((tau[:, None] - ma) / (1 - ma)))
+Ct = np.concatenate([np.clip(tcol(tv, Tcol * (1 - fcam[i]) + Mcol * fcam[i]) * gain[i], 0, 1) for i in range(NTF)])
+# tuft normals: radial from the tuft axis, tilted toward the tuft direction (cone), tip = axis
+Nt = []
+for i in range(NTF):
+    rad = (np.cos(alp)[:, None] * b1[i] + np.sin(alp)[:, None] * b2[i]); nn_ = nrm(rad + Dt[i] * 0.35); Nt.append(np.concatenate([np.tile(nn_, (nr_, 1)), Dt[i:i + 1]]))
+pom.add(Vt, Ft, np.tile(uvt, (NTF, 1)), Ct, np.concatenate(Nt))
+if P["pom_stray"]:
+    ks_ = np.repeat(np.arange(NTF), P["pom_stray"]); Ds = nrm(Dt[ks_] + rng.normal(size=(len(ks_), 3)) * 0.12); rs = root[ks_] + Dt[ks_] * (Lt[ks_] * 0.4)[:, None]
+    pom.cards(rs, Ds, perp(Ds), Lt[ks_] * rng.uniform(0.6, 0.75, len(ks_)), Rp * rng.uniform(0.05, 0.08, len(ks_)), np.tile(Mcol, (len(ks_), 1)), np.tile(Tcol * 1.02, (len(ks_), 1)), Ds)
+POM = pbuild(pom, "MU2_Pom"); INFO["pom"] = {"centre_px": proj(pc)[0].round(1).tolist(), "depth": pdep, "R_m": Rp, "tufts": NTF, "tris": sum(len(f.vertices) - 2 for f in POM.data.polygons)}
+log("pom", INFO["pom"])
+def anchor(px, py):
+    hit = bvh_body.ray_cast(Vector((0, 0, 0)), Vector(ray_px(px, py)), 10.0)
+    if hit[0] is not None:
+        hp, hn = np.array(hit[0][:]), np.array(hit[1][:]); hn = -hn if hn @ hp > 0 else hn; return hp, hn, True
+    best = None
+    for z in np.arange(1.5, 2.8, 0.01):
+        q_ = ray_px(px, py) * z / -ray_px(px, py)[2]; nr0 = bvh_body.find_nearest(Vector(q_))
+        if nr0[0] is not None and (best is None or nr0[3] < best[0]): best = (nr0[3], q_, nrm((q_ - np.array(nr0[0][:]))[None])[0])
+    return best[1], best[2], False
+def plush_ball(name, px, py, rx_px, ry_px, sink, core, col_srgb, ncards):
+    hp, hn, hit = anchor(px, py); dep = -hp[2]; rx, ry = px2len(rx_px * core, dep), px2len(ry_px * core, dep); rz = (rx + ry) / 2 * 0.9
+    c = hp + hn * rz * (1 - sink); c = shift(c, np.array([[px, py]]) - proj(c))[0]
+    prt = Part(); col = s2l(col_srgb); Vball, Nball = prt.ball(c, [rx, ry, rz], col)
+    dd = nrm(rng.normal(size=(ncards * 3, 3))); pp = c + dd * np.array([rx, ry, rz]); vv_ = nrm(-pp); fc_ = np.abs((dd * vv_).sum(1))
+    keep = (fc_ < 0.6) | (rng.random(len(dd)) < 0.25); dd, pp, vv_ = dd[keep][:ncards], pp[keep][:ncards], vv_[keep][:ncards]
+    comb_ = nrm(np.cross(dd, rng.normal(size=dd.shape))); Dc = nrm(dd * 0.6 + comb_ * 0.6); r_m = (rx + ry) / 2
+    prt.cards(pp - dd * 0.002, Dc, nrm(np.cross(dd, Dc)), r_m * rng.uniform(0.22, 0.34, len(dd)), r_m * rng.uniform(0.10, 0.16, len(dd)),
+              np.tile(col * 0.97, (len(dd), 1)), np.tile(np.clip(col * 1.12, 0, 1), (len(dd), 1)), nrm(dd + P["card_normal_cam"] * vv_))
+    o = pbuild(prt, name); INFO[name] = {"centre_px": proj(c)[0].round(1).tolist(), "radii_m": [rx, ry, rz], "hit_body": bool(hit), "cards": len(dd)}; log(name, INFO[name]); return o
+tpx, tpy, tpr = P["tail_px"]; TAIL = plush_ball("MU2_Tail", tpx, tpy, tpr, tpr, P["tail_sink"], P["tail_core"], P["tail_srgb"], P["tail_cards"])
+fpx, fpy, frx, fry = P["foot_px"]; FOOT = plush_ball("MU2_Foot", fpx, fpy, frx, fry, P["foot_sink"], P["foot_core"], P["foot_srgb"], P["foot_cards"])
+for o in (FUR, POM, TAIL, FOOT):
+    try: o.visible_shadow = False
+    except Exception: pass
+bpy.ops.wm.save_as_mainfile(filepath=BL + "mu2_build.blend", compress=True); log("saved blend")
+# ------------------------------------------------------------------ 9. final masks (solid parts) -> IoU vs HIS
+lab = mask_render([(LB, (1, 0, 0)), (FOOT, (1, 0, 0)), (TAIL, (1, 0, 0)), (HAT, (0, 1, 0)), (POM, (0, 0, 1))], REN + "MU2_mask.png")
+pm = lab == 3; hp_ = np.hypot(xx - PCX, yy - PCY) <= PCR
+INFO["final_iou"] = dict(ious(lab), pom=round(float((pm & hp_).sum() / max(1, (pm | hp_).sum())), 4), all=round(float(((lab > 0) & (HL > 0)).sum() / max(1, ((lab > 0) | (HL > 0)).sum())), 4))
+log("final IoU", INFO["final_iou"])
+# ------------------------------------------------------------------ 10. Eevee renders: locked camera 2x RGBA (mascot box) + turnaround
+for e in ("BLENDER_EEVEE", "BLENDER_EEVEE_NEXT"):
+    try: sc.render.engine = e; break
+    except TypeError: pass
+try: sc.eevee.taa_render_samples = P["eevee_samples"]
+except Exception: pass
+sc.camera = CAMO; sc.render.resolution_x, sc.render.resolution_y = W0, H0; sc.view_settings.view_transform = "Standard"; sc.render.film_transparent = True
+sc.render.image_settings.file_format = "PNG"; sc.render.image_settings.color_mode = "RGBA"
+x0, y0, x1, y1 = 290, 170, 900, 810; sc.render.resolution_percentage = 200; sc.render.use_border = True; sc.render.use_crop_to_border = False
+sc.render.border_min_x, sc.render.border_max_x = x0 / W0, x1 / W0; sc.render.border_min_y, sc.render.border_max_y = 1 - y1 / H0, 1 - y0 / H0
+sc.render.filepath = REN + "MU2_locked_2x.png"; bpy.ops.render.render(write_still=True); log("locked render")
+sc.render.use_border = False; sc.render.resolution_percentage = 100
+if P["render_turn"]:
+    T = Matrix(REG["matrix_world_model_to_cam"]); Rn = T.to_3x3().normalized(); upw = Vector(UP); c_w = Vector(cB)
+    tc = bpy.data.cameras.new("TurnCam"); tc.lens = 70; tco = bpy.data.objects.new("TurnCam", tc); sc.collection.objects.link(tco); sc.camera = tco
+    sc.render.resolution_x = sc.render.resolution_y = 640; sc.render.film_transparent = False
+    def look_at(pos_, target, upv):
+        z = (pos_ - target).normalized(); x = upv.cross(z).normalized(); y = z.cross(x)
+        return Matrix(((x[0], y[0], z[0], pos_[0]), (x[1], y[1], z[1], pos_[1]), (x[2], y[2], z[2], pos_[2]), (0, 0, 0, 1)))
+    lights = [o for o in sc.objects if o.type == "LIGHT"]; saved = {o.name: o.matrix_world.copy() for o in lights}
+    wbg = next(n_ for n_ in sc.world.node_tree.nodes if n_.type == "BACKGROUND"); wbg.inputs[0].default_value = (0.45, 0.45, 0.47, 1)
+    for nm, dm in (("front", Vector((0, -1, 0.12))), ("side", Vector((1, 0, 0.12))), ("rear", Vector((0, 1, 0.18)))):
+        dw = (Rn @ dm.normalized()).normalized(); pos_ = c_w + dw * 3.3; tco.matrix_world = look_at(pos_, c_w + upw * 0.12, upw); side = upw.cross(dw).normalized()
+        for i, o in enumerate(lights):
+            offs = [(dw + side * 0.9 + upw * 0.8), (dw - side * 1.0 + upw * 0.2), (-dw + upw * 0.9 + side * 0.3)][i % 3]; o.matrix_world = look_at(c_w + offs.normalized() * 2.5, c_w, upw)
+        sc.render.filepath = REN + "MU2_TURN_" + nm + ".png"; bpy.ops.render.render(write_still=True); log("turn", nm)
+    for o in lights: o.matrix_world = saved[o.name]
+    sc.camera = CAMO
+# ------------------------------------------------------------------ 11. export (O3 conventions: g03 model space minus the v4 pivots, same fit matrix)
+MX = np.array(V4["blender"]["fit_matrix_world_model_to_cam"]); MXi = np.linalg.inv(MX); piv4 = {p_["name"]: p_["pivot_model"] for p_ in V4["parts"]}
+MAP = [("O3_Body", LB, "O3_Body", "body", "VRM_MU2_Body (URP Lit): MU2_Body_albedo.png + MU2_Body_normal.png"),
+       ("O3_BodyFur", FUR, "O3_Body", "body", "VRM_MU2_FurCard: MU2_Fur_atlas.png x vertex colour Col (sRGB), alpha clip, no specular, no shadow casting"),
+       ("O3_Hat", HAT, "O3_Hat", "hat (or head)", "VRM_MU2_Hat (URP Lit): MU2_Hat_albedo.png + MU2_Hat_normal.png + MU2_Hat_ao.png, no tiling"),
+       ("O3_Pom", POM, "O3_Pom", "hat (or hat_tip / pompom)", "VRM_MU2_FurCard (same as body fur): solid tuft cones use the opaque streak region, stray fibres the strand region"),
+       ("O3_Tail", TAIL, "O3_Tail", "tail", "VRM_MU2_FurCard: solid core (u .95) + short fringe cards"),
+       ("O3_Foot", FOOT, "O3_Foot", "foot (screen-right)", "VRM_MU2_FurCard: solid core (u .95) + short fringe cards")]
+parts_json = []
+for pn, o, pv, bone, matn in MAP:
+    Vc = mesh_np(o); bx = proj(Vc); bx = [int(bx[:, 0].min()), int(bx[:, 1].min()), int(bx[:, 0].max()), int(bx[:, 1].max())]
+    piv = np.array(piv4[pv]); M = Matrix.Translation(Vector(-piv)) @ Matrix(MXi.tolist())
+    ex = o.copy(); ex.data = o.data.copy(); ex.name = pn; sc.collection.objects.link(ex); ex.data.transform(M); ex.matrix_world = Matrix.Identity(4)
+    for x in sc.objects: x.select_set(False)
+    ex.select_set(True); bpy.context.view_layer.objects.active = ex
+    kw = dict(filepath=AS + pn + ".fbx", use_selection=True, object_types={"MESH"}, apply_scale_options="FBX_SCALE_ALL", axis_forward="-Z", axis_up="Y",
+              bake_space_transform=True, mesh_smooth_type="FACE", path_mode="STRIP", use_mesh_modifiers=True)
+    try: bpy.ops.export_scene.fbx(colors_type="SRGB", **kw)
+    except TypeError: bpy.ops.export_scene.fbx(**kw)
+    tris = sum(len(pp.vertices) - 2 for pp in o.data.polygons)
+    parts_json.append({"name": pn, "file": "Assets/BubbleWashKingdom/Art/VideoRebuild_S1/Mascot_MU2/" + pn + ".fbx", "tris": tris, "verts": len(o.data.vertices), "bone": bone,
+                       "pivot_model": [float(x) for x in piv], "box_px_locked_projected": bx, "box_px_visible": bx, "material": matn})
+    bpy.data.objects.remove(ex, do_unlink=True); log("EXPORTED", pn, tris, bx)
+INFO["tris_total"] = sum(p_["tris"] for p_ in parts_json)
+PJ = {"label": "MU2 (blender:mu2-build 2026-12-04): clone step 2 of HIS approved mascot - new ribbed knit hat (V-stitch maps), MU1 body warped onto HIS outline with a rim fringe only, radial tuft pom, plush tail + foot",
+      "created_by": "Tools/Blender/scripts/vr_s1/mascot_mu2/mu2_build.py (+ mu2_targets.py, mu2_prep.py, mu2_post.py)",
+      "units": V4["units"], "source": "MU1 (Tools/Blender/work/mascot_mu1/mu1_build.blend, read only) + HIS part labels Captures/meshy_1204/mu2/measure/his_parts.png",
+      "work_files": ["Tools/Blender/work/mascot_mu2/mu2_build.blend"], "replaces": "Mascot_O3v4 / MU1 O3_Body, O3_Hat, O3_Pom, O3_Tail, O3_Foot (+ O3_BodyFur = rim fringe only); no O3_Arm (arm is part of O3_Body)",
+      "parts": parts_json, "blender": {"camera": {"fx": FX, "fy": FY, "cy": CY, "w": W0, "h": H0}, "fit_matrix_world_model_to_cam": V4["blender"]["fit_matrix_world_model_to_cam"],
+      "note": "no hat_fit block on purpose: the v4 lip_pull / rib_smooth hat options must stay OFF for MU2"}, "mu2": INFO}
+json.dump(PJ, open(AS + "O3_PARTS.json", "w"), indent=1, default=float); json.dump(INFO, open(OD + "mu2_build_info.json", "w"), indent=1, default=float)
+bpy.ops.wm.save_as_mainfile(filepath=BL + "mu2_build.blend", compress=True)
+print("DONE mu2_build tris", INFO["tris_total"], "iou", INFO.get("final_iou"), "%.0fs" % (time.time() - t0))
