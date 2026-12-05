@@ -133,6 +133,14 @@ w = np.clip((rr - P["arm_r_lo"]) / (P["arm_r_hi"] - P["arm_r_lo"]), 0, 1) * cand
 Vb = shift(Vb, np.outer(w, P["arm_shift_px"])); set_np(LB, Vb)
 INFO["arm"] = {"verts_w>.5": int((w > 0.5).sum()), "centroid_px_before": pb[w > 0.5].mean(0).round(1).tolist(), "centroid_px_after": proj(Vb[w > 0.5]).mean(0).round(1).tolist()}
 log("arm", INFO["arm"])
+if P["body_smooth_iter"]:
+    ed = np.empty(len(LB.data.edges) * 2, np.int64); LB.data.edges.foreach_get("vertices", ed); ed = ed.reshape(-1, 2); Vs = mesh_np(LB)
+    deg = np.zeros(len(Vs)); np.add.at(deg, ed[:, 0], 1); np.add.at(deg, ed[:, 1], 1); wsm = (1 - 0.85 * w)[:, None]
+    for _ in range(P["body_smooth_iter"]):
+        for fct in (0.5, -0.53):
+            acc = np.zeros_like(Vs); np.add.at(acc, ed[:, 0], Vs[ed[:, 1]]); np.add.at(acc, ed[:, 1], Vs[ed[:, 0]])
+            Vs = Vs + fct * wsm * (acc / np.maximum(deg, 1)[:, None] - Vs)
+    INFO["body_smooth"] = {"iters": P["body_smooth_iter"], "mean_move_m": float(np.linalg.norm(Vs - mesh_np(LB), axis=1).mean())}; set_np(LB, Vs); log("body smooth", INFO["body_smooth"])
 # ------------------------------------------------------------------ 3. hat: smooth (theta, phi) surface from the MU1 hat
 dg = bpy.context.evaluated_depsgraph_get(); bvh_hat = BVHTree.FromObject(LH, dg); Vh = mesh_np(LH)
 UPn = UP / np.linalg.norm(UP); hh = (Vh - Vh.mean(0)) @ UPn; lo_ = Vh[hh < np.percentile(hh, 8)]; hi_ = Vh[hh > np.percentile(hh, 97)]
@@ -179,8 +187,8 @@ def grid_object(name, G, M):   # temporary quad grid from (NT, NP) points with v
     me = bpy.data.meshes.new(name); me.from_pydata(G[M].tolist(), [], F); me.update(); o = bpy.data.objects.new(name, me); sc.collection.objects.link(o); return o
 HS = grid_object("MU2_HatSmooth", S, VAL)
 # ------------------------------------------------------------------ 4. Workbench part masks + 2D outline warp onto HIS outline
-def mask_render(items, path):
-    sc.render.engine = "BLENDER_WORKBENCH"; sh = sc.display.shading; sh.light = "FLAT"; sh.color_type = "OBJECT"
+def mask_render(items, path, ctype="OBJECT"):
+    sc.render.engine = "BLENDER_WORKBENCH"; sh = sc.display.shading; sh.light = "FLAT"; sh.color_type = ctype
     for a_, v_ in (("show_cavity", False), ("show_shadows", False), ("show_object_outline", False), ("show_specular_highlight", False), ("show_xray", False)):
         try: setattr(sh, a_, v_)
         except Exception: pass
@@ -190,7 +198,9 @@ def mask_render(items, path):
     keep = {o.name: o.hide_render for o in sc.objects}
     for o in sc.objects:
         if o.type == "MESH": o.hide_render = True
-    for o, col in items: o.hide_render = False; o.color = (col[0], col[1], col[2], 1)
+    for o, col in items:
+        o.hide_render = False
+        if col is not None: o.color = (col[0], col[1], col[2], 1)
     sc.render.image_settings.file_format = "PNG"; sc.render.image_settings.color_mode = "RGB"; sc.render.filepath = path
     bpy.ops.render.render(write_still=True)
     for o in sc.objects: o.hide_render = keep[o.name]
@@ -332,17 +342,17 @@ for kk in (-1, 0, 1):
         al = (Xg - sx_ * lcx) * a_[0] + (Y - lcy) * a_[1]; ac = (Xg - sx_ * lcx) * b_[0] + (Y - lcy) * b_[1]
         hs = np.maximum(hs, np.sqrt(np.clip(1 - (al / lhl) ** 2 - (ac / lhw) ** 2, 0, 1)))
 del Y, al, ac
-hrib = np.clip(np.sin(math.pi * Sg), 0, 1) ** P["rib_pow"]; Hh = hrib * (0.30 + 0.70 * hs); del hs
+hrib = np.clip(np.sin(math.pi * Sg), 0, 1) ** P["rib_pow"]; Hh = hrib * (P["stitch_base"] + (1 - P["stitch_base"]) * hs); del hs
 sid = np.floor(Rg).astype(np.int64) * 7919 + np.floor(np.meshgrid(u * NRIB, r_v)[0]).astype(np.int64) * 104729
 var = 1 + 0.035 * np.sin(sid * 12.9898 % (2 * math.pi) * 43758.5453 % (2 * math.pi)).astype(np.float32); del sid
 yn = gblur(rng.standard_normal((HT, HT)).astype(np.float32), 1.0); yn /= yn.std() + 1e-6
 band_id = np.where(r_v < nC, 0, np.where(r_v < nC + nS, 1, 2))
 cl = np.stack([s2l(P["hat_srgb"]["cuff"]), s2l(P["hat_srgb"]["stripe"]), s2l(P["hat_srgb"]["crown"])]).astype(np.float32)
-fl = P["hat_alb_floor"]; shade = (fl + (1 - fl) * np.power(Hh, 0.7)) * var * (1 + 0.03 * yn)
+fl = P["hat_alb_floor"]; shade = (fl + (1 - fl) * np.power(Hh, 0.7)) * (P["groove_dark"] + (1 - P["groove_dark"]) * np.power(hrib, 0.5)) * var * (1 + 0.03 * yn)
 HALB = cl[band_id][:, None, :] * shade[..., None]; HAO = np.clip(0.32 + 0.80 * np.power(Hh, 0.8), 0, 1)
 dX = 2.0 * NRIB / HT; dR = np.gradient(r_v) ; gy_, gx_ = np.gradient(Hh); k_ = 0.25 * P["hat_nrm_strength"]
 HN = np.stack([-gx_ / dX * k_, -gy_ / np.maximum(dR, 1e-6)[:, None] * k_, np.ones_like(Hh)], -1); HN /= np.linalg.norm(HN, axis=-1, keepdims=True)
-del gx_, gy_, shade, yn, var, Sg, Rg, Qg, Xg, hrib
+del gx_, gy_, shade, yn, var, Sg, Rg, Qg, Xg
 np.save(BL + "tex_hat_albedo_lin.npy", HALB.astype(np.float16)); np.save(BL + "tex_hat_normal.npy", ((HN + 1) / 2).astype(np.float16)); np.save(BL + "tex_hat_ao.npy", HAO.astype(np.float16))
 INFO["hat_tex"] = {"size": HT, "ribs": NRIB, "rows_stitch": [nC, nS, nK], "albedo_mean_lin": HALB.reshape(-1, 3).mean(0).round(4).tolist()}
 log("hat textures", INFO["hat_tex"])
@@ -396,7 +406,7 @@ I_BA = fimg("MU2_Body_albedo", ALB, False); I_BN = fimg("MU2_Body_normal", np.lo
 I_HA = fimg("MU2_Hat_albedo", HALB, False); I_HN = fimg("MU2_Hat_normal", (HN + 1) / 2, True); I_HO = fimg("MU2_Hat_ao", HAO, True)
 I_AT = fimg("MU2_Fur_atlas", atl, False); del HALB, HN, HAO
 LB.data.materials.clear(); LB.data.materials.append(mat_solid("MU2_Body", I_BA, I_BN, rough=0.9, nstr=1.0, spec=0.15))
-HAT.data.materials.append(mat_solid("MU2_Hat", I_HA, I_HN, I_HO, rough=0.88, nstr=1.0, spec=0.15)); MCARD = mat_card("MU2_FurCard", I_AT, P["card_alpha_clip"])
+HAT.data.materials.append(mat_solid("MU2_Hat", I_HA, I_HN, I_HO, rough=0.95, nstr=1.0, spec=0.05)); MCARD = mat_card("MU2_FurCard", I_AT, P["card_alpha_clip"])
 # ------------------------------------------------------------------ 8. body rim fringe (silhouette only), pom tufts, tail, foot
 dg = bpy.context.evaluated_depsgraph_get(); bvh_hat = BVHTree.FromObject(HAT, dg); bvh_body = BVHTree.FromObject(LB, dg)
 mb = LB.data; bv = mesh_np(LB); bf = np.array([p.vertices[:] for p in mb.polygons]); ls = np.empty(len(mb.polygons), np.int64); mb.polygons.foreach_get("loop_start", ls)
@@ -451,7 +461,7 @@ ns_, nr_ = P["pom_nside"], P["pom_nring"]; b1 = perp(Dt); b2 = np.cross(Dt, b1);
 Lt = Rp * rng.uniform(*P["pom_len_jit"], NTF) - r0; w0 = Rp * P["pom_w0"] * rng.uniform(0.85, 1.15, NTF); flat = rng.uniform(P["pom_flat"], 1.0, NTF)
 bend = rng.normal(size=NTF) * P["pom_bend"] * Rp; gain = rng.uniform(*P["pom_gain"], NTF)
 fcam = np.clip(Dt @ nrm(-pc[None])[0], 0, 1) ** 1.5 * P["pom_face_dark"]
-taus = np.arange(nr_) / nr_; alp = 2 * math.pi * np.arange(ns_) / ns_; wt_ = (1 - taus) ** 0.85 * (1 + 0.25 * np.sin(math.pi * taus))
+taus = np.arange(nr_) / nr_; alp = 2 * math.pi * np.arange(ns_) / ns_; wt_ = (1 - taus) ** P["pom_wpow"] * (1 + 0.25 * np.sin(math.pi * taus))
 root = pc + Dt * r0
 RING = (root[:, None, None] + Dt[:, None, None] * (Lt[:, None, None, None] * taus[None, :, None, None]) + b1[:, None, None] * (bend[:, None, None, None] * taus[None, :, None, None] ** 2)
         + (w0[:, None, None, None] * wt_[None, :, None, None]) * (np.cos(alp)[None, None, :, None] * b1[:, None, None] + (flat[:, None, None, None] * np.sin(alp)[None, None, :, None]) * b2[:, None, None]))
@@ -475,6 +485,11 @@ pom.add(Vt, Ft, np.tile(uvt, (NTF, 1)), Ct, np.concatenate(Nt))
 if P["pom_stray"]:
     ks_ = np.repeat(np.arange(NTF), P["pom_stray"]); Ds = nrm(Dt[ks_] + rng.normal(size=(len(ks_), 3)) * 0.12); rs = root[ks_] + Dt[ks_] * (Lt[ks_] * 0.4)[:, None]
     pom.cards(rs, Ds, perp(Ds), Lt[ks_] * rng.uniform(0.6, 0.75, len(ks_)), Rp * rng.uniform(0.05, 0.08, len(ks_)), np.tile(Mcol, (len(ks_), 1)), np.tile(Tcol * 1.02, (len(ks_), 1)), Ds)
+if P["pom_rim_cards"]:   # fine fibres on the pom outline (soft round silhouette, his edge is soft)
+    Dr = nrm(rng.normal(size=(P["pom_rim_cards"] * 4, 3))); fr_ = np.abs(Dr @ nrm(-pc[None])[0]); Dr = Dr[fr_ < 0.55][:P["pom_rim_cards"]]
+    rr0 = pc + Dr * (Rp * rng.uniform(*P["pom_rim_r"], len(Dr)))[:, None]
+    pom.cards(rr0, nrm(Dr + rng.normal(size=Dr.shape) * 0.15), perp(Dr), Rp * rng.uniform(*P["pom_rim_len"], len(Dr)), Rp * rng.uniform(*P["pom_rim_w"], len(Dr)),
+              np.tile(Mcol, (len(Dr), 1)), np.tile(Tcol, (len(Dr), 1)), Dr)
 POM = pbuild(pom, "MU2_Pom"); INFO["pom"] = {"centre_px": proj(pc)[0].round(1).tolist(), "depth": pdep, "R_m": Rp, "tufts": NTF, "tris": sum(len(f.vertices) - 2 for f in POM.data.polygons)}
 log("pom", INFO["pom"])
 def anchor(px, py):
@@ -486,18 +501,18 @@ def anchor(px, py):
         q_ = ray_px(px, py) * z / -ray_px(px, py)[2]; nr0 = bvh_body.find_nearest(Vector(q_))
         if nr0[0] is not None and (best is None or nr0[3] < best[0]): best = (nr0[3], q_, nrm((q_ - np.array(nr0[0][:]))[None])[0])
     return best[1], best[2], False
-def plush_ball(name, px, py, rx_px, ry_px, sink, core, col_srgb, ncards):
+def plush_ball(name, px, py, rx_px, ry_px, sink, core, col_srgb, ncards, clen=(0.22, 0.34)):
     hp, hn, hit = anchor(px, py); dep = -hp[2]; rx, ry = px2len(rx_px * core, dep), px2len(ry_px * core, dep); rz = (rx + ry) / 2 * 0.9
     c = hp + hn * rz * (1 - sink); c = shift(c, np.array([[px, py]]) - proj(c))[0]
     prt = Part(); col = s2l(col_srgb); Vball, Nball = prt.ball(c, [rx, ry, rz], col)
     dd = nrm(rng.normal(size=(ncards * 3, 3))); pp = c + dd * np.array([rx, ry, rz]); vv_ = nrm(-pp); fc_ = np.abs((dd * vv_).sum(1))
     keep = (fc_ < 0.6) | (rng.random(len(dd)) < 0.25); dd, pp, vv_ = dd[keep][:ncards], pp[keep][:ncards], vv_[keep][:ncards]
-    comb_ = nrm(np.cross(dd, rng.normal(size=dd.shape))); Dc = nrm(dd * 0.6 + comb_ * 0.6); r_m = (rx + ry) / 2
-    prt.cards(pp - dd * 0.002, Dc, nrm(np.cross(dd, Dc)), r_m * rng.uniform(0.22, 0.34, len(dd)), r_m * rng.uniform(0.10, 0.16, len(dd)),
+    comb_ = nrm(np.cross(dd, rng.normal(size=dd.shape))); Dc = nrm(dd * P["puff_lift"] + comb_ * (1 - P["puff_lift"])); r_m = (rx + ry) / 2
+    prt.cards(pp - dd * 0.002, Dc, nrm(np.cross(dd, Dc)), r_m * rng.uniform(*clen, len(dd)), r_m * rng.uniform(0.10, 0.16, len(dd)),
               np.tile(col * 0.97, (len(dd), 1)), np.tile(np.clip(col * 1.12, 0, 1), (len(dd), 1)), nrm(dd + P["card_normal_cam"] * vv_))
     o = pbuild(prt, name); INFO[name] = {"centre_px": proj(c)[0].round(1).tolist(), "radii_m": [rx, ry, rz], "hit_body": bool(hit), "cards": len(dd)}; log(name, INFO[name]); return o
-tpx, tpy, tpr = P["tail_px"]; TAIL = plush_ball("MU2_Tail", tpx, tpy, tpr, tpr, P["tail_sink"], P["tail_core"], P["tail_srgb"], P["tail_cards"])
-fpx, fpy, frx, fry = P["foot_px"]; FOOT = plush_ball("MU2_Foot", fpx, fpy, frx, fry, P["foot_sink"], P["foot_core"], P["foot_srgb"], P["foot_cards"])
+tpx, tpy, tpr = P["tail_px"]; TAIL = plush_ball("MU2_Tail", tpx, tpy, tpr, tpr, P["tail_sink"], P["tail_core"], P["tail_srgb"], P["tail_cards"], P["tail_card_len"])
+fpx, fpy, frx, fry = P["foot_px"]; FOOT = plush_ball("MU2_Foot", fpx, fpy, frx, fry, P["foot_sink"], P["foot_core"], P["foot_srgb"], P["foot_cards"], P["foot_card_len"])
 for o in (FUR, POM, TAIL, FOOT):
     try: o.visible_shadow = False
     except Exception: pass
@@ -507,6 +522,37 @@ lab = mask_render([(LB, (1, 0, 0)), (FOOT, (1, 0, 0)), (TAIL, (1, 0, 0)), (HAT, 
 pm = lab == 3; hp_ = np.hypot(xx - PCX, yy - PCY) <= PCR
 INFO["final_iou"] = dict(ious(lab), pom=round(float((pm & hp_).sum() / max(1, (pm | hp_).sum())), 4), all=round(float(((lab > 0) & (HL > 0)).sum() / max(1, ((lab > 0) | (HL > 0)).sum())), 4))
 log("final IoU", INFO["final_iou"])
+def band_mask():
+    cols = {"body": (1, 0, 0), "cuff": (0, 1, 0), "stripe": (0, 0, 1), "crown": (1, 1, 0), "pom": (0, 1, 1)}; mats = {}
+    for k_, c_ in cols.items(): m_ = bpy.data.materials.new("MASK_" + k_); m_.diffuse_color = (c_[0], c_[1], c_[2], 1); mats[k_] = m_
+    hc = HAT.copy(); hc.data = HAT.data.copy(); sc.collection.objects.link(hc); hc.data.materials.clear()
+    for k_ in ("cuff", "stripe", "crown"): hc.data.materials.append(mats[k_])
+    rowband = np.r_[[0] * 3, [{"cuff": 0, "stripe": 1, "crown": 2}[b_] for b_ in BAND]]; fi_ = np.r_[np.repeat(rowband[:-1], NU), np.full(NU, 2)]
+    hc.data.polygons.foreach_set("material_index", fi_.astype(np.int32)); hc.data.update()
+    objs = [(LB, "body"), (FOOT, "body"), (TAIL, "body"), (POM, "pom")]; saved_ = {}
+    for o_, k_ in objs: saved_[o_.name] = [sl.material for sl in o_.material_slots]; o_.data.materials.clear(); o_.data.materials.append(mats[k_])
+    sh = sc.display.shading; sh.color_type = "MATERIAL"
+    lab_ = mask_render([(LB, None), (FOOT, None), (TAIL, None), (hc, None), (POM, None)], REN + "MU2_bandmask.png", "MATERIAL")
+    im = bpy.data.images.load(REN + "MU2_bandmask.png"); a_ = np.empty(W0 * H0 * 4, np.float32); im.pixels.foreach_get(a_); bpy.data.images.remove(im); a_ = a_.reshape(H0, W0, 4)[::-1] > 0.5
+    L_ = np.zeros((H0, W0), np.uint8); r_, g_, b_ = a_[..., 0], a_[..., 1], a_[..., 2]
+    L_[r_ & ~g_ & ~b_] = 5; L_[~r_ & g_ & ~b_] = 4; L_[~r_ & ~g_ & b_] = 3; L_[r_ & g_ & ~b_] = 2; L_[~r_ & g_ & b_] = 1
+    for o_, k_ in objs:
+        o_.data.materials.clear()
+        for m_ in saved_[o_.name]: o_.data.materials.append(m_)
+    bpy.data.objects.remove(hc, do_unlink=True); sh.color_type = "OBJECT"
+    res = {}
+    for nm_, lv in (("pom", 1), ("crown", 2), ("stripe", 3), ("cuff", 4)):
+        A_, B_ = L_ == lv, HL == lv; res[nm_] = round(float((A_ & B_).sum() / max(1, (A_ | B_).sum())), 4)
+    st_ = L_ == 3; hs_ = []
+    for x_ in (360, 400, 440, 480, 520, 560, 600, 640, 680):
+        mine = np.nonzero(st_[:, x_])[0]; his_ = np.nonzero(HL[:, x_] == 3)[0]
+        hs_.append([x_, [int(mine.min()), int(mine.max())] if len(mine) else None, [int(his_.min()), int(his_.max())] if len(his_) else None])
+    cb_ = []
+    for x_ in (400, 460, 520, 580, 640, 700):
+        mine = np.nonzero(L_[:, x_] == 4)[0]; his_ = np.nonzero(HL[:, x_] == 4)[0]
+        cb_.append([x_, int(mine.max()) if len(mine) else None, int(his_.max()) if len(his_) else None])
+    res["stripe_rows_x_mine_his"] = hs_; res["cuff_bottom_x_mine_his"] = cb_; return res
+INFO["band_iou"] = band_mask(); log("band IoU", INFO["band_iou"])
 # ------------------------------------------------------------------ 10. Eevee renders: locked camera 2x RGBA (mascot box) + turnaround
 for e in ("BLENDER_EEVEE", "BLENDER_EEVEE_NEXT"):
     try: sc.render.engine = e; break
@@ -517,7 +563,7 @@ sc.camera = CAMO; sc.render.resolution_x, sc.render.resolution_y = W0, H0; sc.vi
 sc.render.image_settings.file_format = "PNG"; sc.render.image_settings.color_mode = "RGBA"
 x0, y0, x1, y1 = 290, 170, 900, 810; sc.render.resolution_percentage = 200; sc.render.use_border = True; sc.render.use_crop_to_border = False
 sc.render.border_min_x, sc.render.border_max_x = x0 / W0, x1 / W0; sc.render.border_min_y, sc.render.border_max_y = 1 - y1 / H0, 1 - y0 / H0
-sc.render.filepath = REN + "MU2_locked_2x.png"; bpy.ops.render.render(write_still=True); log("locked render")
+sc.view_settings.exposure = P["preview_exposure"]; sc.render.filepath = REN + "MU2_locked_2x.png"; bpy.ops.render.render(write_still=True); log("locked render"); sc.view_settings.exposure = 0
 sc.render.use_border = False; sc.render.resolution_percentage = 100
 if P["render_turn"]:
     T = Matrix(REG["matrix_world_model_to_cam"]); Rn = T.to_3x3().normalized(); upw = Vector(UP); c_w = Vector(cB)
