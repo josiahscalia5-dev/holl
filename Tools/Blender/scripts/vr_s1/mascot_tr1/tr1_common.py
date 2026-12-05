@@ -40,7 +40,7 @@ def load_mg1():
         out[pn] = (V, F)
     return out
 MG1_LAB = {"O3_Body": 1, "O3_Hat": 6, "O3_HatStripe": 3, "O3_Pom": 5}
-def raster(q, z, F, W, H, lab=None):
+def raster(q, z, F, W, H, lab=None, want_depth=False):
     """q (nV,2) px (x right, y down), z depth (bigger = farther), F (nT,3); pixel centres; no culling. Returns cover mask and the
     nearest triangle's label per pixel (0 = none)."""
     F = np.asarray(F, np.int64); lab = np.ones(len(F), np.uint8) if lab is None else np.asarray(lab, np.uint8)
@@ -66,11 +66,13 @@ def raster(q, z, F, W, H, lab=None):
             r_, k_ = np.nonzero(ins); ars = ar[r_, k_]
             zz = (w0[r_, k_] * z[F[ii[r_], 0]] + w1[r_, k_] * z[F[ii[r_], 1]] + w2[r_, k_] * z[F[ii[r_], 2]]) / ars
             PIX.append(py[r_, k_] * W + px[r_, k_]); DEP.append(zz.astype(np.float32)); LAB.append(lab[ii[r_]])
-    lbl = np.zeros(H * W, np.uint8)
+    lbl = np.zeros(H * W, np.uint8); dimg = np.full(H * W, np.inf, np.float32)
     if PIX:
         pix = np.concatenate(PIX); dep = np.concatenate(DEP); lb = np.concatenate(LAB)
-        o = np.lexsort((dep, pix)); pix, lb = pix[o], lb[o]; first = np.r_[True, pix[1:] != pix[:-1]]; lbl[pix[first]] = lb[first]
-    lbl = lbl.reshape(H, W); return lbl > 0, lbl
+        o = np.lexsort((dep, pix)); pix, lb, dep = pix[o], lb[o], dep[o]; first = np.r_[True, pix[1:] != pix[:-1]]; lbl[pix[first]] = lb[first]; dimg[pix[first]] = dep[first]
+    lbl = lbl.reshape(H, W)
+    if want_depth: return lbl > 0, lbl, dimg.reshape(H, W)
+    return lbl > 0, lbl
 def his_sa():
     """HIS standalone: silhouette (standalone_cam.py rule) + colour parts 1 body / 3 stripe / 6 hat / 5 pom (pom = circle fit on the top arc)."""
     SA = np.asarray(Image.open(R + "Captures/meshy_1205/src/APPROVED_standalone_mascot_0547.png").convert("RGB")).astype(np.float32) / 255
