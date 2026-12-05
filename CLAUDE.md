@@ -5,6 +5,16 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-12-05 ~12:20 (NEWEST, every account; TRIPO 3D = STUDIO MCP + HIS TRIPO MASCOT GLB AS HIGH-RES MASTER, CREDITS ONLY AFTER HIS OK;
+  verbatim Captures/agents/_shared/OWNER_BRIEF_1205_1220_tripo_mcp_glb_mascot.txt; keeps 10:50 / 09:30 / 07:40): connect the official Tripo Studio MCP
+  (https://msapi.tripo3d.ai/mcp, OAuth with his Tripo account, 4,000 Studio credits; user MCP 'tripo' added to ~/.claude.json 12-05 12:36, HE signs in
+  via /mcp) and use Tripo wherever it improves the APPROVED OPENING SCREEN only (mascot, laundry machines, environment, decorations; isolate single
+  objects from his approved screenshot as inputs). BEFORE spending any credits tell him which assets + estimated credit costs; no unnecessary generations
+  or repeated attempts. His Tripo mascot GLB (Downloads/pink furry creature 3d model.glb: one mesh 4.87 M tris / 2.69 M verts, one material, 4K
+  basecolor + rm + normal, no rig) = a potential HIGH-RES MASTER, not a rebuild: Blender optimizes the geometry, bakes the detail, makes the pink fur +
+  purple knit hat softer, Unity-compatible version; his identity / proportions / appearance kept; compare at the same camera + lighting beside his
+  approved original; the working mascot (protected it422) is NOT replaced until the new one is tested and clearly better. Preserve everything already
+  correct in Unity; Blender + Unity refine / assemble / integrate; opening scene only.
 - OWNER 2026-12-05 ~10:50 (NEWEST, every account; SHELLFURURP = ONE CONTROLLED FUR TEST, LESS CLAUDE USAGE; verbatim
   Captures/agents/_shared/OWNER_BRIEF_1205_1050_shellfurURP_test.txt; keeps 09:30 / 07:40 / 07:35 / 07:30): evaluate the free ShellFurURP
   (github.com/jiaozi158/ShellFurURP, MIT; geometry-shader + multi-pass shell fur, PlushyToy demo, performance option) against the hair-card approach;
