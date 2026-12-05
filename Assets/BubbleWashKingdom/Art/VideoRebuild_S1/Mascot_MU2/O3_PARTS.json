@@ -20,24 +20,24 @@
     -0.19728663602110377
    ],
    "box_px_locked_projected": [
-    357,
+    358,
     230,
     833,
-    738
+    736
    ],
    "box_px_visible": [
-    357,
+    358,
     230,
     833,
-    738
+    736
    ],
    "material": "VRM_MU2_Body (URP Lit): MU2_Body_albedo.png + MU2_Body_normal.png"
   },
   {
    "name": "O3_BodyFur",
    "file": "Assets/BubbleWashKingdom/Art/VideoRebuild_S1/Mascot_MU2/O3_BodyFur.fbx",
-   "tris": 13000,
-   "verts": 26000,
+   "tris": 12000,
+   "verts": 24000,
    "bone": "body",
    "pivot_model": [
     0.004920558462640013,
@@ -45,16 +45,16 @@
     -0.19728663602110377
    ],
    "box_px_locked_projected": [
-    360,
+    363,
     418,
     839,
-    745
+    743
    ],
    "box_px_visible": [
-    360,
+    363,
     418,
     839,
-    745
+    743
    ],
    "material": "VRM_MU2_FurCard: MU2_Fur_atlas.png x vertex colour Col (sRGB), alpha clip, no specular, no shadow casting"
   },
@@ -86,8 +86,8 @@
   {
    "name": "O3_Pom",
    "file": "Assets/BubbleWashKingdom/Art/VideoRebuild_S1/Mascot_MU2/O3_Pom.fbx",
-   "tris": 22520,
-   "verts": 20262,
+   "tris": 23000,
+   "verts": 17802,
    "bone": "hat (or hat_tip / pompom)",
    "pivot_model": [
     -0.15210177307969852,
@@ -95,24 +95,24 @@
     0.5450359730957945
    ],
    "box_px_locked_projected": [
-    328,
+    330,
     196,
-    540,
-    399
+    539,
+    394
    ],
    "box_px_visible": [
-    328,
+    330,
     196,
-    540,
-    399
+    539,
+    394
    ],
    "material": "VRM_MU2_FurCard (same as body fur): solid tuft cones use the opaque streak region, stray fibres the strand region"
   },
   {
    "name": "O3_Tail",
    "file": "Assets/BubbleWashKingdom/Art/VideoRebuild_S1/Mascot_MU2/O3_Tail.fbx",
-   "tris": 1720,
-   "verts": 2962,
+   "tris": 1320,
+   "verts": 2162,
    "bone": "tail",
    "pivot_model": [
     -0.481512788675428,
@@ -120,24 +120,24 @@
     -0.5907897925612544
    ],
    "box_px_locked_projected": [
-    508,
-    641,
-    572,
-    707
+    516,
+    648,
+    565,
+    699
    ],
    "box_px_visible": [
-    508,
-    641,
-    572,
-    707
+    516,
+    648,
+    565,
+    699
    ],
    "material": "VRM_MU2_FurCard: solid core (u .95) + short fringe cards"
   },
   {
    "name": "O3_Foot",
    "file": "Assets/BubbleWashKingdom/Art/VideoRebuild_S1/Mascot_MU2/O3_Foot.fbx",
-   "tris": 840,
-   "verts": 1202,
+   "tris": 920,
+   "verts": 1362,
    "bone": "foot (screen-right)",
    "pivot_model": [
     -0.42327251275888456,
@@ -145,16 +145,16 @@
     -0.7530807652694476
    ],
    "box_px_locked_projected": [
-    697,
-    645,
-    756,
-    723
+    700,
+    636,
+    753,
+    717
    ],
    "box_px_visible": [
-    697,
-    645,
-    756,
-    723
+    700,
+    636,
+    753,
+    717
    ],
    "material": "VRM_MU2_FurCard: solid core (u .95) + short fringe cards"
   }
@@ -223,8 +223,10 @@
    ]
   },
   "body_smooth": {
-   "iters": 12,
-   "mean_move_m": 0.0017958267995219102
+   "iters": 60,
+   "welded_groups": 12252,
+   "verts": 20887,
+   "mean_move_m": 0.006097624344352222
   },
   "hat_frame": {
    "c0": [
@@ -250,44 +252,44 @@
    {
     "it": 0,
     "iou": {
-     "body": 0.8458,
+     "body": 0.8476,
      "hat_outside_pom": 0.8786
     },
-    "body_n": 213,
-    "body_mean_px": 11.5,
-    "hat_n": 147,
-    "hat_mean_px": 14.38
+    "body_n": 189,
+    "body_mean_px": 9.55,
+    "hat_n": 148,
+    "hat_mean_px": 14.48
    },
    {
     "it": 1,
     "iou": {
-     "body": 0.8919,
-     "hat_outside_pom": 0.9508
+     "body": 0.8992,
+     "hat_outside_pom": 0.9517
     },
-    "body_n": 199,
-    "body_mean_px": 4.75,
+    "body_n": 184,
+    "body_mean_px": 4.08,
     "hat_n": 154,
-    "hat_mean_px": 4.4
+    "hat_mean_px": 4.38
    },
    {
     "it": 2,
     "iou": {
-     "body": 0.9068,
-     "hat_outside_pom": 0.961
+     "body": 0.9135,
+     "hat_outside_pom": 0.9607
     },
-    "body_n": 201,
-    "body_mean_px": 3.7,
+    "body_n": 185,
+    "body_mean_px": 2.38,
     "hat_n": 152,
-    "hat_mean_px": 2.8
+    "hat_mean_px": 2.78
    },
    {
     "it": 3,
     "iou": {
-     "body": 0.9038,
-     "hat_outside_pom": 0.9638
+     "body": 0.9182,
+     "hat_outside_pom": 0.9634
     },
-    "body_n": 212,
-    "body_mean_px": 3.96,
+    "body_n": 187,
+    "body_mean_px": 1.8,
     "hat_n": 153,
     "hat_mean_px": 2.8
    }
@@ -304,26 +306,26 @@
     9.1
    ],
    "t_cb_m": [
-    -0.08800618661435862,
-    0.023490003047153554
+    -0.08851807309330839,
+    0.02262326704812207
    ],
    "t_sb_m": [
-    -0.015878974353801673,
-    0.18274307937390727
+    -0.015880301618042533,
+    0.18114045679191002
    ],
    "t_st_m": [
-    0.06317815915216808,
-    0.27160095871387624
+    0.06319476926426637,
+    0.27160095871387613
    ],
    "L_m": [
-    0.46139394005044737,
-    0.7993191456212403
+    0.4613939400504473,
+    0.7982440233934172
    ]
   },
   "ribs": {
-   "px_per_rad_front": 212.5,
+   "px_per_rad_front": 212.6,
    "ribs": 80,
-   "rib_px_front": 16.69,
+   "rib_px_front": 16.7,
    "columns": 320
   },
   "hat": {
@@ -398,22 +400,22 @@
    ]
   },
   "body_fur": {
-   "rim_cards": 6500,
+   "rim_cards": 6000,
    "len_m": [
     0.012,
     0.02
    ],
-   "lift": 0.8
+   "lift": 0.75
   },
   "pom": {
    "centre_px": [
     437.0,
     298.0
    ],
-   "depth": 2.1825476495009752,
-   "R_m": 0.1841524579266448,
-   "tufts": 900,
-   "tris": 22520
+   "depth": 2.04,
+   "R_m": 0.18742500000000004,
+   "tufts": 420,
+   "tris": 23000
   },
   "MU2_Tail": {
    "centre_px": [
@@ -421,43 +423,43 @@
     674.0
    ],
    "radii_m": [
-    0.04709034519642592,
-    0.04709034519642592,
-    0.04238131067678333
+    0.03745092707499862,
+    0.03745092707499862,
+    0.03370583436749876
    ],
    "hit_body": true,
-   "cards": 700
+   "cards": 500
   },
   "MU2_Foot": {
    "centre_px": [
     727.0,
-    684.0
+    676.0
    ],
    "radii_m": [
-    0.04549668750000002,
-    0.060662250000000036,
-    0.04777152187500002
+    0.04593206250000001,
+    0.07144987500000001,
+    0.05282187187500001
    ],
    "hit_body": false,
-   "cards": 260
+   "cards": 300
   },
   "final_iou": {
-   "body": 0.9334,
-   "hat_outside_pom": 0.9608,
-   "pom": 0.7323,
-   "all": 0.9425
+   "body": 0.9508,
+   "hat_outside_pom": 0.9607,
+   "pom": 0.8449,
+   "all": 0.9551
   },
   "band_iou": {
-   "pom": 0.7091,
-   "crown": 0.7006,
-   "stripe": 0.5974,
-   "cuff": 0.8375,
+   "pom": 0.8334,
+   "crown": 0.8268,
+   "stripe": 0.804,
+   "cuff": 0.8834,
    "stripe_rows_x_mine_his": [
     [
      360,
      [
-      454,
-      489
+      466,
+      496
      ],
      [
       467,
@@ -467,8 +469,8 @@
     [
      400,
      [
-      452,
-      490
+      462,
+      496
      ],
      [
       463,
@@ -478,8 +480,8 @@
     [
      440,
      [
-      448,
-      487
+      458,
+      495
      ],
      [
       456,
@@ -489,8 +491,8 @@
     [
      480,
      [
-      434,
-      477
+      442,
+      486
      ],
      [
       444,
@@ -500,8 +502,8 @@
     [
      520,
      [
-      419,
-      464
+      426,
+      474
      ],
      [
       428,
@@ -511,8 +513,8 @@
     [
      560,
      [
-      399,
-      447
+      407,
+      459
      ],
      [
       409,
@@ -522,8 +524,8 @@
     [
      600,
      [
-      378,
-      426
+      386,
+      437
      ],
      [
       385,
@@ -533,8 +535,8 @@
     [
      640,
      [
-      351,
-      397
+      357,
+      409
      ],
      [
       357,
@@ -586,6 +588,6 @@
     ]
    ]
   },
-  "tris_total": 89280
+  "tris_total": 88440
  }
 }

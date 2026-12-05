@@ -134,13 +134,28 @@ Vb = shift(Vb, np.outer(w, P["arm_shift_px"])); set_np(LB, Vb)
 INFO["arm"] = {"verts_w>.5": int((w > 0.5).sum()), "centroid_px_before": pb[w > 0.5].mean(0).round(1).tolist(), "centroid_px_after": proj(Vb[w > 0.5]).mean(0).round(1).tolist()}
 log("arm", INFO["arm"])
 if P["body_smooth_iter"]:
-    ed = np.empty(len(LB.data.edges) * 2, np.int64); LB.data.edges.foreach_get("vertices", ed); ed = ed.reshape(-1, 2); Vs = mesh_np(LB)
-    deg = np.zeros(len(Vs)); np.add.at(deg, ed[:, 0], 1); np.add.at(deg, ed[:, 1], 1); wsm = (1 - 0.85 * w)[:, None]
+    ed = np.empty(len(LB.data.edges) * 2, np.int64); LB.data.edges.foreach_get("vertices", ed); ed = ed.reshape(-1, 2); V0s = mesh_np(LB)
+    from mathutils.kdtree import KDTree   # weld seam duplicates AND near-coincident verts (< weld_m) so smoothing never opens cracks
+    kd = KDTree(len(V0s))
+    for i_, v_ in enumerate(V0s): kd.insert(Vector(v_), i_)
+    kd.balance(); par = np.arange(len(V0s))
+    def _f(i_):
+        while par[i_] != i_: par[i_] = par[par[i_]]; i_ = par[i_]
+        return i_
+    for i_ in range(len(V0s)):
+        for _co, j_, _d in kd.find_range(Vector(V0s[i_]), P["weld_m"]):
+            a_, b_ = _f(i_), _f(j_)
+            if a_ != b_: par[b_] = a_
+    roots = np.array([_f(i_) for i_ in range(len(V0s))]); _, first, gi_ = np.unique(roots, return_index=True, return_inverse=True); gi_ = gi_.ravel()
+    Vs = V0s[first].copy(); ed = gi_[ed]; ed = ed[ed[:, 0] != ed[:, 1]]; ed = np.unique(np.sort(ed, 1), axis=0)
+    wg = np.ones(len(Vs)); np.minimum.at(wg, gi_, 1 - 0.85 * w); wsm = wg[:, None]
+    deg = np.zeros(len(Vs)); np.add.at(deg, ed[:, 0], 1); np.add.at(deg, ed[:, 1], 1)
     for _ in range(P["body_smooth_iter"]):
         for fct in (0.5, -0.53):
             acc = np.zeros_like(Vs); np.add.at(acc, ed[:, 0], Vs[ed[:, 1]]); np.add.at(acc, ed[:, 1], Vs[ed[:, 0]])
             Vs = Vs + fct * wsm * (acc / np.maximum(deg, 1)[:, None] - Vs)
-    INFO["body_smooth"] = {"iters": P["body_smooth_iter"], "mean_move_m": float(np.linalg.norm(Vs - mesh_np(LB), axis=1).mean())}; set_np(LB, Vs); log("body smooth", INFO["body_smooth"])
+    Vs = Vs[gi_]; INFO["body_smooth"] = {"iters": P["body_smooth_iter"], "welded_groups": int(len(first)), "verts": int(len(V0s)), "mean_move_m": float(np.linalg.norm(Vs - V0s, axis=1).mean())}
+    set_np(LB, Vs); log("body smooth", INFO["body_smooth"])
 # ------------------------------------------------------------------ 3. hat: smooth (theta, phi) surface from the MU1 hat
 dg = bpy.context.evaluated_depsgraph_get(); bvh_hat = BVHTree.FromObject(LH, dg); Vh = mesh_np(LH)
 UPn = UP / np.linalg.norm(UP); hh = (Vh - Vh.mean(0)) @ UPn; lo_ = Vh[hh < np.percentile(hh, 8)]; hi_ = Vh[hh > np.percentile(hh, 97)]
@@ -420,8 +435,9 @@ class Part:
     def add(s, V, F, UV, C, N):
         o_ = s.n; s.V.append(np.asarray(V, float)); s.F.extend([tuple(int(x) + o_ for x in f) for f in (F.tolist() if hasattr(F, 'tolist') else F)])
         s.UV.append(np.asarray(UV, float)); s.C.append(np.asarray(C, float)); s.N.append(np.asarray(N, float)); s.n += len(V)
-    def cards(s, Pp, D, B, L, w, croot, ctip, N, u0=0.0, u1=0.48):
-        n_ = len(Pp); bw = B * (w / 2)[:, None]; tip = Pp + D * L[:, None]; V = np.concatenate([Pp - bw, Pp + bw, tip + bw * 0.85, tip - bw * 0.85]); i = np.arange(n_)
+    def cards(s, Pp, D, B, L, w, croot, ctip, N, u0=0.0, u1=0.48, taper=0.85):
+        B = np.where((np.cross(B, D) * -np.asarray(Pp)).sum(1)[:, None] < 0, -B, B)   # front face toward the camera (no back-face darkening)
+        n_ = len(Pp); bw = B * (w / 2)[:, None]; tip = Pp + D * L[:, None]; V = np.concatenate([Pp - bw, Pp + bw, tip + bw * taper, tip - bw * taper]); i = np.arange(n_)
         F = np.stack([i, i + n_, i + 2 * n_, i + 3 * n_], 1); fl_ = rng.random(n_) < 0.5; ua_ = np.where(fl_, u1, u0); ub_ = u0 + u1 - ua_
         UV = np.concatenate([np.c_[ua_, np.zeros(n_)], np.c_[ub_, np.zeros(n_)], np.c_[ub_, np.ones(n_)], np.c_[ua_, np.ones(n_)]])
         s.add(V, F, UV, np.concatenate([croot, croot, ctip, ctip]), np.concatenate([N, N, N, N]))
@@ -446,7 +462,7 @@ tx_ = np.clip((uv[:, 0] * TS).astype(int), 0, TS - 1); ty_ = np.clip((uv[:, 1] *
 comb = -UP + 0.25 * np.cross(UP, nrm(p - cB)); comb = comb - (comb * n_).sum(1)[:, None] * n_; comb = nrm(comb + 1e-9)
 D = nrm(n_ * P["rim_lift"] + comb * 0.8 + rng.normal(size=n_.shape) * 0.2); Bq = nrm(np.cross(n_, D))
 fur = Part(); NN = nrm(n_ + P["card_normal_cam"] * vv)
-fur.cards(p - n_ * 0.003, D, Bq, rng.uniform(*P["rim_len"], len(p)), rng.uniform(*P["rim_w"], len(p)), croot, np.clip(croot * P["rim_tip_gain"], 0, 1), NN)
+fur.cards(p - n_ * 0.003, D, Bq, rng.uniform(*P["rim_len"], len(p)), rng.uniform(*P["rim_w"], len(p)), croot, np.clip(croot * P["rim_tip_gain"], 0, 1), NN, *P["sliver_uv"], P["sliver_taper"])
 FUR = pbuild(fur, "MU2_BodyFur"); INFO["body_fur"] = {"rim_cards": len(p), "len_m": P["rim_len"], "lift": P["rim_lift"]}; log("rim cards", len(p))
 # POM: radial pointed tuft clumps on a dark core at HIS circle; depth = on top of the hat apex
 pxx, pyy, prr = P["pom_px"]
@@ -454,34 +470,30 @@ if P["pom_depth"]: pdep = float(P["pom_depth"])
 else: pdep = float(-(apex + ax * px2len(prr, -apex[2]) * 0.55)[2])
 pc = ray_px(pxx, pyy) * pdep / -ray_px(pxx, pyy)[2]; Rp = px2len(prr, pdep)
 pom = Part(); Rcol = s2l(P["pom_srgb"]["root"]); Mcol = s2l(P["pom_srgb"]["mid"]); Tcol = s2l(P["pom_srgb"]["tip"])
-pom.ball(pc, [Rp * P["pom_core"]] * 3, Rcol * 0.9)
-NTF = P["pom_tufts"]; gi = np.arange(NTF) + 0.5; phi = np.arccos(1 - 2 * gi / NTF); thf = math.pi * (1 + 5 ** 0.5) * gi
-Dt = nrm(np.c_[np.cos(thf) * np.sin(phi), np.sin(thf) * np.sin(phi), np.cos(phi)] + rng.normal(size=(NTF, 3)) * 0.07)
-ns_, nr_ = P["pom_nside"], P["pom_nring"]; b1 = perp(Dt); b2 = np.cross(Dt, b1); r0 = P["pom_r0"] * Rp
-Lt = Rp * rng.uniform(*P["pom_len_jit"], NTF) - r0; w0 = Rp * P["pom_w0"] * rng.uniform(0.85, 1.15, NTF); flat = rng.uniform(P["pom_flat"], 1.0, NTF)
-bend = rng.normal(size=NTF) * P["pom_bend"] * Rp; gain = rng.uniform(*P["pom_gain"], NTF)
-fcam = np.clip(Dt @ nrm(-pc[None])[0], 0, 1) ** 1.5 * P["pom_face_dark"]
-taus = np.arange(nr_) / nr_; alp = 2 * math.pi * np.arange(ns_) / ns_; wt_ = (1 - taus) ** P["pom_wpow"] * (1 + 0.25 * np.sin(math.pi * taus))
-root = pc + Dt * r0
-RING = (root[:, None, None] + Dt[:, None, None] * (Lt[:, None, None, None] * taus[None, :, None, None]) + b1[:, None, None] * (bend[:, None, None, None] * taus[None, :, None, None] ** 2)
-        + (w0[:, None, None, None] * wt_[None, :, None, None]) * (np.cos(alp)[None, None, :, None] * b1[:, None, None] + (flat[:, None, None, None] * np.sin(alp)[None, None, :, None]) * b2[:, None, None]))
-TIP = root + Dt * Lt[:, None] + b1 * bend[:, None]
-nper = nr_ * ns_ + 1; Vt = np.concatenate([np.concatenate([RING[i].reshape(-1, 3), TIP[i:i + 1]]) for i in range(NTF)])
-Ft = []
-for i in range(NTF):
-    o_ = i * nper
-    for kq in range(nr_ - 1):
-        for a in range(ns_): Ft.append((o_ + kq * ns_ + a, o_ + kq * ns_ + (a + 1) % ns_, o_ + (kq + 1) * ns_ + (a + 1) % ns_, o_ + (kq + 1) * ns_ + a))
-    for a in range(ns_): Ft.append((o_ + (nr_ - 1) * ns_ + a, o_ + (nr_ - 1) * ns_ + (a + 1) % ns_, o_ + nr_ * ns_))
-tv = np.r_[np.repeat(taus, ns_), 1.0]; uvt = np.c_[np.r_[np.tile(0.52 + 0.32 * np.arange(ns_) / ns_, nr_), 0.68], tv]
-ma = P["pom_mid_at"]
-def tcol(tau, tipc): return np.where(tau[:, None] < ma, Rcol + (Mcol - Rcol) * (tau[:, None] / ma), Mcol + (tipc - Mcol) * ((tau[:, None] - ma) / (1 - ma)))
-Ct = np.concatenate([np.clip(tcol(tv, Tcol * (1 - fcam[i]) + Mcol * fcam[i]) * gain[i], 0, 1) for i in range(NTF)])
-# tuft normals: radial from the tuft axis, tilted toward the tuft direction (cone), tip = axis
-Nt = []
-for i in range(NTF):
-    rad = (np.cos(alp)[:, None] * b1[i] + np.sin(alp)[:, None] * b2[i]); nn_ = nrm(rad + Dt[i] * 0.35); Nt.append(np.concatenate([np.tile(nn_, (nr_, 1)), Dt[i:i + 1]]))
-pom.add(Vt, Ft, np.tile(uvt, (NTF, 1)), Ct, np.concatenate(Nt))
+pom.ball(pc, [Rp * P["pom_core"]] * 3, Rcol * P["pom_core_gain"])
+# clumps of thin fibre cones: each clump = pom_fibres fibres whose roots spread on the core and whose tips converge to the clump tip
+NCL, NFB = P["pom_clumps"], P["pom_fibres"]; gi = np.arange(NCL) + 0.5; phi = np.arccos(1 - 2 * gi / NCL); thf = math.pi * (1 + 5 ** 0.5) * gi
+Drd = nrm(np.c_[np.cos(thf) * np.sin(phi), np.sin(thf) * np.sin(phi), np.cos(phi)] + rng.normal(size=(NCL, 3)) * 0.07)
+vpc = nrm(-pc[None])[0]; cosv = Drd @ vpc; tng = nrm(-(vpc[None] - cosv[:, None] * Drd) + 1e-9)
+betat = np.radians(P["pom_tilt_deg"]) * np.clip(1 - cosv, 0, 1) ** 0.8; Dc = nrm(np.cos(betat)[:, None] * Drd + np.sin(betat)[:, None] * tng)
+r0 = P["pom_r0"] * Rp; Rtip = Rp * rng.uniform(*P["pom_len_jit"], NCL); Lc = -r0 * np.cos(betat) + np.sqrt(np.maximum(r0 ** 2 * np.cos(betat) ** 2 - r0 ** 2 + Rtip ** 2, 1e-9))
+rootc = pc + Drd * r0; tipc = rootc + Dc * Lc[:, None]; gain = rng.uniform(*P["pom_gain"], NCL); fcam = np.clip(Dc @ vpc, 0, 1) ** 1.5 * P["pom_face_dark"]
+ci = np.repeat(np.arange(NCL), NFB); nf = len(ci); t1 = perp(Drd[ci]); t2 = np.cross(Drd[ci], t1); ang = rng.uniform(0, 2 * math.pi, nf); rad_ = Rp * P["pom_clump_rad"] * np.sqrt(rng.random(nf))
+rf = rootc[ci] + (np.cos(ang)[:, None] * t1 + np.sin(ang)[:, None] * t2) * rad_[:, None]; tf = tipc[ci] + rng.normal(size=(nf, 3)) * Rp * 0.012
+Df = nrm(tf - rf); Lf = np.linalg.norm(tf - rf, axis=1); b1 = perp(Df); b2 = np.cross(Df, b1); wr = Rp * P["pom_fib_w"] * rng.uniform(0.8, 1.2, nf)
+al3 = 2 * math.pi * np.arange(3) / 3; ring = lambda c_, w_: c_[:, None, :] + w_[:, None, None] * (np.cos(al3)[None, :, None] * b1[:, None, :] + np.sin(al3)[None, :, None] * b2[:, None, :])
+Vf = np.concatenate([ring(rf, wr), ring(rf + Df * (Lf * 0.5)[:, None], wr * 0.55), tf[:, None, :]], 1)   # (nf, 7, 3)
+Ff = []
+for i in range(nf):
+    o_ = i * 7
+    for a in range(3): Ff.append((o_ + a, o_ + (a + 1) % 3, o_ + 3 + (a + 1) % 3, o_ + 3 + a))
+    for a in range(3): Ff.append((o_ + 3 + a, o_ + 3 + (a + 1) % 3, o_ + 6))
+uvf = np.tile(np.c_[np.r_[0.52 + 0.32 * np.arange(3) / 3, 0.52 + 0.32 * np.arange(3) / 3, 0.68], np.r_[0, 0, 0, 0.5, 0.5, 0.5, 1.0]], (nf, 1))
+tipcol = (Tcol[None] * (1 - fcam[:, None]) + Mcol[None] * fcam[:, None]) * gain[:, None]
+Cf = np.stack([np.tile(Rcol, (nf, 1))] * 3 + [Mcol[None] * gain[ci, None]] * 3 + [tipcol[ci]], 1)
+radn = lambda: (np.cos(al3)[None, :, None] * b1[:, None, :] + np.sin(al3)[None, :, None] * b2[:, None, :])
+Nf = np.concatenate([nrm(radn() + Df[:, None] * 0.35), nrm(radn() + Df[:, None] * 0.6), Df[:, None]], 1)
+pom.add(Vf.reshape(-1, 3), Ff, uvf, np.clip(Cf.reshape(-1, 3), 0, 1), Nf.reshape(-1, 3)); NTF = NCL; Lt = Lc; root = rootc; Dt = Dc
 if P["pom_stray"]:
     ks_ = np.repeat(np.arange(NTF), P["pom_stray"]); Ds = nrm(Dt[ks_] + rng.normal(size=(len(ks_), 3)) * 0.12); rs = root[ks_] + Dt[ks_] * (Lt[ks_] * 0.4)[:, None]
     pom.cards(rs, Ds, perp(Ds), Lt[ks_] * rng.uniform(0.6, 0.75, len(ks_)), Rp * rng.uniform(0.05, 0.08, len(ks_)), np.tile(Mcol, (len(ks_), 1)), np.tile(Tcol * 1.02, (len(ks_), 1)), Ds)
@@ -489,7 +501,7 @@ if P["pom_rim_cards"]:   # fine fibres on the pom outline (soft round silhouette
     Dr = nrm(rng.normal(size=(P["pom_rim_cards"] * 4, 3))); fr_ = np.abs(Dr @ nrm(-pc[None])[0]); Dr = Dr[fr_ < 0.55][:P["pom_rim_cards"]]
     rr0 = pc + Dr * (Rp * rng.uniform(*P["pom_rim_r"], len(Dr)))[:, None]
     pom.cards(rr0, nrm(Dr + rng.normal(size=Dr.shape) * 0.15), perp(Dr), Rp * rng.uniform(*P["pom_rim_len"], len(Dr)), Rp * rng.uniform(*P["pom_rim_w"], len(Dr)),
-              np.tile(Mcol, (len(Dr), 1)), np.tile(Tcol, (len(Dr), 1)), Dr)
+              np.tile(Mcol, (len(Dr), 1)), np.tile(Tcol, (len(Dr), 1)), Dr, *P["sliver_uv"], P["sliver_taper"])
 POM = pbuild(pom, "MU2_Pom"); INFO["pom"] = {"centre_px": proj(pc)[0].round(1).tolist(), "depth": pdep, "R_m": Rp, "tufts": NTF, "tris": sum(len(f.vertices) - 2 for f in POM.data.polygons)}
 log("pom", INFO["pom"])
 def anchor(px, py):
@@ -506,10 +518,10 @@ def plush_ball(name, px, py, rx_px, ry_px, sink, core, col_srgb, ncards, clen=(0
     c = hp + hn * rz * (1 - sink); c = shift(c, np.array([[px, py]]) - proj(c))[0]
     prt = Part(); col = s2l(col_srgb); Vball, Nball = prt.ball(c, [rx, ry, rz], col)
     dd = nrm(rng.normal(size=(ncards * 3, 3))); pp = c + dd * np.array([rx, ry, rz]); vv_ = nrm(-pp); fc_ = np.abs((dd * vv_).sum(1))
-    keep = (fc_ < 0.6) | (rng.random(len(dd)) < 0.25); dd, pp, vv_ = dd[keep][:ncards], pp[keep][:ncards], vv_[keep][:ncards]
+    keep = fc_ < P["puff_rim_facing"]; dd, pp, vv_ = dd[keep][:ncards], pp[keep][:ncards], vv_[keep][:ncards]
     comb_ = nrm(np.cross(dd, rng.normal(size=dd.shape))); Dc = nrm(dd * P["puff_lift"] + comb_ * (1 - P["puff_lift"])); r_m = (rx + ry) / 2
     prt.cards(pp - dd * 0.002, Dc, nrm(np.cross(dd, Dc)), r_m * rng.uniform(*clen, len(dd)), r_m * rng.uniform(0.10, 0.16, len(dd)),
-              np.tile(col * 0.97, (len(dd), 1)), np.tile(np.clip(col * 1.12, 0, 1), (len(dd), 1)), nrm(dd + P["card_normal_cam"] * vv_))
+              np.tile(col * 0.97, (len(dd), 1)), np.tile(np.clip(col * 1.12, 0, 1), (len(dd), 1)), nrm(dd + P["card_normal_cam"] * vv_), *P["sliver_uv"], P["sliver_taper"])
     o = pbuild(prt, name); INFO[name] = {"centre_px": proj(c)[0].round(1).tolist(), "radii_m": [rx, ry, rz], "hit_body": bool(hit), "cards": len(dd)}; log(name, INFO[name]); return o
 tpx, tpy, tpr = P["tail_px"]; TAIL = plush_ball("MU2_Tail", tpx, tpy, tpr, tpr, P["tail_sink"], P["tail_core"], P["tail_srgb"], P["tail_cards"], P["tail_card_len"])
 fpx, fpy, frx, fry = P["foot_px"]; FOOT = plush_ball("MU2_Foot", fpx, fpy, frx, fry, P["foot_sink"], P["foot_core"], P["foot_srgb"], P["foot_cards"], P["foot_card_len"])
@@ -527,7 +539,7 @@ def band_mask():
     for k_, c_ in cols.items(): m_ = bpy.data.materials.new("MASK_" + k_); m_.diffuse_color = (c_[0], c_[1], c_[2], 1); mats[k_] = m_
     hc = HAT.copy(); hc.data = HAT.data.copy(); sc.collection.objects.link(hc); hc.data.materials.clear()
     for k_ in ("cuff", "stripe", "crown"): hc.data.materials.append(mats[k_])
-    rowband = np.r_[[0] * 3, [{"cuff": 0, "stripe": 1, "crown": 2}[b_] for b_ in BAND]]; fi_ = np.r_[np.repeat(rowband[:-1], NU), np.full(NU, 2)]
+    vm_ = (VF[:-1] + VF[1:]) / 2; rowband = np.where(vm_ < vsb, 0, np.where(vm_ < vst, 1, 2)); fi_ = np.r_[np.repeat(rowband, NU), np.full(NU, 2)]
     hc.data.polygons.foreach_set("material_index", fi_.astype(np.int32)); hc.data.update()
     objs = [(LB, "body"), (FOOT, "body"), (TAIL, "body"), (POM, "pom")]; saved_ = {}
     for o_, k_ in objs: saved_[o_.name] = [sl.material for sl in o_.material_slots]; o_.data.materials.clear(); o_.data.materials.append(mats[k_])
