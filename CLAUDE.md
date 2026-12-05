@@ -5,6 +5,13 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-12-05 ~05:40 (NEWEST, every account; MU2 = CANDIDATE ONLY, NO REPLACEMENT YET; verbatim
+  Captures/agents/_shared/OWNER_BRIEF_1205_0545_mu2_keep_knit_no_replace.txt): "MU2 is getting closer, especially the knitted hat, but please
+  don't approve or replace the existing mascot yet." Keep the improved V-stitch knit; body = his dense, soft pink plush fur; pom fibres softer and
+  naturally radial; fix the small feet (CLEARLY VISIBLE and NATURALLY ATTACHED like his), tail, arm and body silhouette; then show MU2 inside the
+  actual Unity opening beside his approved mascot and it435, keeping per part whichever is visually closest without losing earlier gains. OWNER HOLD:
+  Captures/agents/OWNER_HOLD_NO_SAVE.txt makes Captures/step1_1130/build/run_checkpoint.sh refuse to save (quick passes only) until HE approves a
+  version; the protected v4 (it422) stays the game's mascot; only the lead removes the hold, after his approval.
 - OWNER 2026-12-04 ~19:50 (NEWEST, every account; THE NEW MASCOT = A CLONE OF HIS APPROVED MASCOT; verbatim
   Captures/agents/_shared/OWNER_BRIEF_1204_1950_mascot_clone.txt): "make it exactly like pretty much a clone of the mascot, pink mascot of
   the original [approved] screen ... like the fur and everything" + correction "Approved, not blue". The Meshy-based mascot (MU1+) must match

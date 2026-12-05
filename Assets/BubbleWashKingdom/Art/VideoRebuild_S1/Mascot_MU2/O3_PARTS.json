@@ -36,8 +36,8 @@
   {
    "name": "O3_BodyFur",
    "file": "Assets/BubbleWashKingdom/Art/VideoRebuild_S1/Mascot_MU2/O3_BodyFur.fbx",
-   "tris": 28000,
-   "verts": 56000,
+   "tris": 36000,
+   "verts": 72000,
    "bone": "body",
    "pivot_model": [
     0.004920558462640013,
@@ -46,14 +46,14 @@
    ],
    "box_px_locked_projected": [
     359,
-    417,
-    841,
+    419,
+    843,
     746
    ],
    "box_px_visible": [
     359,
-    417,
-    841,
+    419,
+    843,
     746
    ],
    "material": "VRM_MU2_FurCard: MU2_Fur_atlas.png x vertex colour Col (sRGB), alpha clip, no specular, no shadow casting"
@@ -95,14 +95,14 @@
     0.5450359730957945
    ],
    "box_px_locked_projected": [
-    340,
-    202,
+    341,
+    203,
     554,
     406
    ],
    "box_px_visible": [
-    340,
-    202,
+    341,
+    203,
     554,
     406
    ],
@@ -123,13 +123,13 @@
     505,
     635,
     576,
-    708
+    709
    ],
    "box_px_visible": [
     505,
     635,
     576,
-    708
+    709
    ],
    "material": "VRM_MU2_FurCard: solid core (u .95) + short fringe cards"
   },
@@ -302,6 +302,7 @@
    "verts": 4560,
    "iters": 20
   },
+  "body_custom_normals": false,
   "bands": {
    "visible_cols": {
     "cb": 139,
@@ -415,7 +416,7 @@
    "bins": 43
   },
   "body_fur": {
-   "rim_cards": 14000,
+   "rim_cards": 18000,
    "len_m": [
     0.012,
     0.024
@@ -463,14 +464,14 @@
    "cards": 1600
   },
   "final_iou": {
-   "body": 0.9459,
-   "hat_outside_pom": 0.9562,
-   "pom": 0.8615,
+   "body": 0.9458,
+   "hat_outside_pom": 0.956,
+   "pom": 0.8619,
    "all": 0.9644
   },
   "band_iou": {
-   "pom": 0.8421,
-   "crown": 0.8501,
+   "pom": 0.8428,
+   "crown": 0.8492,
    "stripe": 0.8089,
    "cuff": 0.8814,
    "stripe_rows_x_mine_his": [
@@ -640,6 +641,6 @@
     ]
    ]
   },
-  "tris_total": 132544
+  "tris_total": 140544
  }
 }

@@ -301,6 +301,12 @@ if P.get("cuff_crease_smooth"):   # r2: Taubin-smooth the old MU1 hat-junction s
         acc_ = np.zeros_like(Vb); np.add.at(acc_, ed_[:, 0], Vb[ed_[:, 1]]); np.add.at(acc_, ed_[:, 1], Vb[ed_[:, 0]])
         Vb = Vb + (0.5 if k_ % 2 == 0 else -0.53) * wv_[:, None] * (acc_ / cnt_ - Vb)
     set_np(LB, Vb); INFO["cuff_crease_smooth"] = {"verts": int((wv_ > 0.05).sum()), "iters": int(it_)}; log("cuff crease smooth", INFO["cuff_crease_smooth"])
+INFO["body_custom_normals"] = bool(LB.data.has_custom_normals); log("body custom normals", INFO["body_custom_normals"])
+if P.get("body_clear_custom_normals") and LB.data.has_custom_normals:   # r2: the MU1 custom normals did not follow the warp (lit shelf band under the cuff)
+    try:
+        with bpy.context.temp_override(object=LB, active_object=LB, selected_objects=[LB], selected_editable_objects=[LB]): bpy.ops.mesh.customdata_custom_splitnormals_clear()
+        log("body custom normals cleared", LB.data.has_custom_normals)
+    except Exception as ex: log("custom normal clear failed", ex)
 # ------------------------------------------------------------------ 5. band edges per column on HIS curves -> final ribbed hat mesh
 stp, sbt, sx = TG["stripe_top"], TG["stripe_bot"], TG["stripe_x"]; ycb = TG["ycb"]; xd = np.nonzero(np.isfinite(ycb))[0]
 def f_top(x): return np.polyval(stp, x)
