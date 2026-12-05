@@ -24,7 +24,7 @@ INFO["body"] = {"mean": o.mean(0).round().tolist(), "p10": np.percentile(o, 10, 
 # --- hat albedo
 H = np.asarray(Image.open(B0 + "MU1_Hat_albedo.png").convert("RGB")).astype(float) / 255
 mx, mn = H.max(-1), H.min(-1); s = (mx - mn) / (mx + 1e-6); pale = (s < 0.45) & (mx > 0.5) & (H[..., 1] > 0.38)
-lav = np.array([172, 112, 172]) / 255   # r0 albedo 192,150,187 already rendered near-white (L 94) in the bright preview rig -> deeper + more chroma
+lav = np.array([160, 102, 162]) / 255   # r0 albedo 192,150,187 already rendered near-white (L 94) in the bright preview rig -> deeper + more chroma
 Lp = H[pale].mean(-1); relp = (Lp / Lp.mean()) ** 0.8
 H2 = H.copy(); H2[pale] = np.clip(lav[None] * relp[:, None], 0, 1)
 pur = (~pale) & (mx > 0.02); Lq = H2.mean(-1); floor = 0.55 * np.median(Lq[pur])   # lift crack-dark purple texels to >= 55 % of the median

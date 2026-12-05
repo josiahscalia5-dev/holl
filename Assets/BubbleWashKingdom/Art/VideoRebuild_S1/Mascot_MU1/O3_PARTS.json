@@ -23,13 +23,13 @@
    "box_px_locked_projected": [
     357,
     230,
-    812,
+    836,
     736
    ],
    "box_px_visible": [
     357,
     230,
-    812,
+    836,
     736
    ],
    "material": "MU1_Body: albedo MU1_Body_albedo.png (groom-baked) + normal MU1_Body_normal.png; opaque"
@@ -37,8 +37,8 @@
   {
    "name": "O3_BodyFur",
    "file": "Assets/BubbleWashKingdom/Art/VideoRebuild_S1/Mascot_MU1/O3_BodyFur.fbx",
-   "tris": 10400,
-   "verts": 20800,
+   "tris": 14000,
+   "verts": 28000,
    "bone": "body",
    "pivot_model": [
     0.004920558462640013,
@@ -46,16 +46,16 @@
     -0.19728663602110377
    ],
    "box_px_locked_projected": [
-    392,
-    415,
-    818,
-    744
+    383,
+    387,
+    852,
+    752
    ],
    "box_px_visible": [
-    392,
-    415,
-    818,
-    744
+    383,
+    387,
+    852,
+    752
    ],
    "material": "MU1_FurCard_body.png alpha-clip / dithered fur cards x vertex colour Col (root dark -> tip light); normals = body normals"
   },
@@ -96,24 +96,24 @@
     0.5450359730957945
    ],
    "box_px_locked_projected": [
-    353,
-    201,
-    558,
-    397
+    346,
+    195,
+    564,
+    404
    ],
    "box_px_visible": [
-    353,
-    201,
-    558,
-    397
+    346,
+    195,
+    564,
+    404
    ],
    "material": "MU1_FurCard_pom.png alpha-clip / dithered radial fibre cards x vertex colour Col; core ball uses the solid strip u .9-1"
   },
   {
    "name": "O3_Tail",
    "file": "Assets/BubbleWashKingdom/Art/VideoRebuild_S1/Mascot_MU1/O3_Tail.fbx",
-   "tris": 1160,
-   "verts": 1842,
+   "tris": 1820,
+   "verts": 3162,
    "bone": "tail",
    "pivot_model": [
     -0.481512788675428,
@@ -121,24 +121,24 @@
     -0.5907897925612544
    ],
    "box_px_locked_projected": [
-    500,
-    650,
-    567,
-    719
+    481,
+    636,
+    582,
+    741
    ],
    "box_px_visible": [
-    500,
-    650,
-    567,
-    719
+    481,
+    636,
+    582,
+    741
    ],
    "material": "MU1_FurCard_body.png cards x Col + solid core"
   },
   {
    "name": "O3_Foot",
    "file": "Assets/BubbleWashKingdom/Art/VideoRebuild_S1/Mascot_MU1/O3_Foot.fbx",
-   "tris": 560,
-   "verts": 642,
+   "tris": 1360,
+   "verts": 2242,
    "bone": "foot (screen-right)",
    "pivot_model": [
     -0.42327251275888456,
@@ -146,16 +146,16 @@
     -0.7530807652694476
    ],
    "box_px_locked_projected": [
-    688,
-    660,
-    744,
-    720
+    678,
+    606,
+    763,
+    695
    ],
    "box_px_visible": [
-    688,
-    660,
-    744,
-    720
+    678,
+    606,
+    763,
+    695
    ],
    "material": "MU1_FurCard_body.png cards x Col + solid core"
   }
@@ -198,7 +198,7 @@
  },
  "mu1": {
   "params": {
-   "_why": "run 4: hat unchanged (raw stripe already on his stripe: x 420-580 484/467/463/446/426 vs his 489/472/458/449/422); his pom disc top ~207 -> centre (458, 300) r 92; pom colours = v4-measured radial profile of his pom (core 131,53,193 -> rim 223-232,145-157,218-244); cards: no shadows, body cards mid -> light pink; body normal strength .4",
+   "_why": "r1 (blender:mu1-revise, critic fixes 1-5): pom root/tip = critic [70,22,130] -> [150,68,205], hard alpha clip, per-clump gain, camera-facing tips darkened (dark core); body = interior short low-contrast cards + RIM cards lift .7 / 2.5-3.5 cm / thin / light tips; body normal .28; arm 1.2x mitten up-right; tail r 40 px dense; foot = lobe r 40 px half in the lower-right body. Hat unchanged (raw stripe on his stripe; textures recoloured by mu1_r1_textures.py). r0 = work/r0_backup/mu1_params_r0.json | r1 run 2: card specular 0 (the white glare / haze on the pom), body + hat specular .15, tail / foot card normals = body surface normal (no dark fringe), pom r 100 (alpha clip trimmed the tips), rim cards 3400 / facing .5 / 3-4.2 cm, foot anchored INSIDE the body (705,640) r 44 sink .3 so it fuses as a lobe, stripe albedo 160,102,162.",
    "hat_scale": 1.0,
    "hat_shift_px": [
     0,
@@ -208,32 +208,87 @@
     458,
     300
    ],
-   "pom_radius_px": 94,
+   "pom_radius_px": 100,
    "pom_clumps": 720,
    "pom_per_clump": 7,
    "pom_root_srgb": [
-    104,
-    38,
-    170
+    70,
+    22,
+    130
    ],
    "pom_tip_srgb": [
-    228,
-    152,
-    242
+    150,
+    68,
+    205
    ],
-   "body_cards": 5200,
+   "pom_core_srgb": [
+    58,
+    16,
+    104
+   ],
+   "pom_alpha_clip": 0.4,
+   "pom_clump_gain": [
+    0.68,
+    1.22
+   ],
+   "pom_face_dark": 0.6,
+   "pom_face_pow": 1.2,
+   "body_cards": 3600,
    "body_card_len": [
-    0.016,
-    0.027
+    0.012,
+    0.02
    ],
-   "card_lift": 0.42,
-   "body_normal_strength": 0.4,
-   "tail_r_px": 31,
+   "card_lift": 0.35,
+   "body_normal_strength": 0.28,
+   "rim_cards": 3400,
+   "rim_facing": 0.5,
+   "rim_card_lift": 0.7,
+   "rim_card_len": [
+    0.03,
+    0.042
+   ],
+   "rim_card_w": [
+    0.008,
+    0.013
+   ],
+   "arm_sel_px": [
+    700,
+    380,
+    640
+   ],
+   "arm_r_lo": 1.04,
+   "arm_r_hi": 1.22,
+   "arm_scale": 1.2,
+   "arm_shift_px": [
+    6,
+    -12
+   ],
+   "tail_r_px": 40,
+   "tail_cards": 750,
+   "tail_card_len": [
+    0.5,
+    0.75
+   ],
    "foot_px": [
-    716,
-    690
+    705,
+    640
    ],
-   "foot_r_px": 33
+   "foot_r_px": 44,
+   "foot_sink": 0.3,
+   "foot_cards": 520,
+   "foot_card_len": [
+    0.3,
+    0.45
+   ],
+   "foot_lobe": true,
+   "foot_axes": [
+    1.0,
+    0.9,
+    1.0
+   ],
+   "card_specular": 0.0,
+   "solid_specular": 0.15,
+   "puff_surface_normals": true
   },
   "hat": {
    "scale": 1.0,
@@ -247,12 +302,48 @@
     -2.1357972533937883
    ]
   },
-  "body_fur": {
-   "cards": 5200,
-   "len_m": [
-    0.016,
-    0.027
+  "arm": {
+   "sel_verts": 2716,
+   "median_r_m": 0.35557141721788166,
+   "box_px_after": [
+    700,
+    387,
+    836,
+    549
+   ],
+   "box_px_before": [
+    700,
+    413,
+    812,
+    550
    ]
+  },
+  "body_fur": {
+   "cards_interior": 3600,
+   "cards_rim": 3400,
+   "len_m": [
+    0.012,
+    0.02
+   ],
+   "rim_len_m": [
+    0.03,
+    0.042
+   ],
+   "rim_lift": 0.7
+  },
+  "pom_r1": {
+   "root": [
+    70,
+    22,
+    130
+   ],
+   "tip": [
+    150,
+    68,
+    205
+   ],
+   "clip": 0.4,
+   "face_dark": 0.6
   },
   "pom": {
    "centre_cam": [
@@ -264,34 +355,34 @@
     458.0,
     300.00000000000006
    ],
-   "R_m": 0.18328179794869656,
+   "R_m": 0.19498063611563465,
    "cards": 5040
   },
   "MU1_Tail": {
    "centre_cam": [
-    -0.39848786071916875,
-    -0.6217189501372402,
-    -1.8172568837693643
+    -0.398865566150866,
+    -0.6240755064061156,
+    -1.8100658167935586
    ],
    "centre_px": [
-    534.1014676038548,
-    684.6074277452977
+    532.9496499260274,
+    687.4459309349
    ],
-   "R_m": 0.053533883951604376,
-   "cards": 420
+   "R_m": 0.06907597929239274,
+   "cards": 750
   },
   "MU1_Foot": {
    "centre_cam": [
-    -0.10140000000000009,
-    -0.7221240000000003,
-    -2.0800000000000005
+    -0.0849216322809381,
+    -0.5948378106834055,
+    -1.9171289519622372
    ],
    "centre_px": [
-    716.0,
-    690.0
+    720.7506616911261,
+    650.6403478052653
    ],
-   "R_m": 0.06435000000000002,
-   "cards": 120
+   "R_m": 0.08021859973669053,
+   "cards": 520
   },
   "fit_det": 0.1449439284362928
  }

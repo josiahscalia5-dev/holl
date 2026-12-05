@@ -97,6 +97,8 @@ def mat_card(name, tex, rough=0.75, sheen=0.4, clip=None):
         gt = nt.nodes.new("ShaderNodeMath"); gt.operation = "GREATER_THAN"; gt.inputs[1].default_value = clip
         nt.links.new(t.outputs["Alpha"], gt.inputs[0]); nt.links.new(gt.outputs[0], bs.inputs["Alpha"])
     bs.inputs["Roughness"].default_value = rough
+    try: bs.inputs["Specular IOR Level"].default_value = P_("card_specular", 0.5)   # r1: 0 = no white key-light glare on the fibres (the pom haze)
+    except Exception: pass
     try: bs.inputs["Sheen Weight"].default_value = sheen; bs.inputs["Sheen Tint"].default_value = (1, 0.85, 0.95, 1)
     except Exception: pass
     for a, v in (("surface_render_method", "DITHERED"), ("blend_method", "HASHED")):
@@ -114,6 +116,8 @@ def mat_tex(name, alb, nor, ao=None, rough=0.85, nstr=1.0, sheen=0.0):
     nt.links.new(col, bs.inputs["Base Color"])
     tn = nt.nodes.new("ShaderNodeTexImage"); tn.image = img(nor, True); nm = nt.nodes.new("ShaderNodeNormalMap"); nm.inputs["Strength"].default_value = nstr
     nt.links.new(tn.outputs["Color"], nm.inputs["Color"]); nt.links.new(nm.outputs["Normal"], bs.inputs["Normal"]); bs.inputs["Roughness"].default_value = rough
+    try: bs.inputs["Specular IOR Level"].default_value = P_("solid_specular", 0.5)   # r1: matte plush / yarn
+    except Exception: pass
     try: bs.inputs["Sheen Weight"].default_value = sheen
     except Exception: pass
     return m
@@ -136,23 +140,38 @@ def exposed(p, n, dist=0.12):
 def comb(p, n, swirl=0.25):
     g = -up + swirl * np.cross(up, nrm(p - cB)); t = g - (g * n).sum(1)[:, None] * n; tl = np.linalg.norm(t, axis=1)
     rnd = rng.normal(size=t.shape); rnd -= (rnd * n).sum(1)[:, None] * n; t = np.where(tl[:, None] > 0.25, t, rnd); return nrm(t)
-NB = int(P_("body_cards", 3600)); p, n = sample(int(NB * 1.5)); ok = exposed(p, n); p, n = p[ok][:NB], n[ok][:NB]; nb = len(p)
-t = comb(p, n); d = nrm(n * P_("card_lift", 0.55) + t * 0.8 + rng.normal(size=t.shape) * 0.22)
-bb = nrm(np.cross(n, d)); rot = rng.uniform(-1.0, 1.0, nb)[:, None]; cc = nrm(np.cross(d, bb)); B = nrm(bb * np.cos(rot) + cc * np.sin(rot))
-Lc = rng.uniform(*P_("body_card_len", [0.024, 0.038]), nb); wc = rng.uniform(0.014, 0.022, nb); g = rng.uniform(0.9, 1.1, nb)[:, None]
-fur = Part(); fur.cards(p - n * 0.005, d, B, Lc, wc, np.clip(mid * 0.95 * g, 0, 1), np.clip(light * 1.05 * g, 0, 1), n)
-FU = fur.build("MU1_BodyFur", MC_B); INFO["body_fur"] = {"cards": nb, "len_m": P_("body_card_len", [0.024, 0.038])}; log("body cards", nb)
+# r1 (critic fix 3): RIM cards (surface seen side-on from the opening camera, |n . view| < rim_facing) = lifted, longer, thinner, light tips
+# -> a fuzzy plush outline; INTERIOR cards = short, low-contrast (mid -> slightly lighter) so they no longer streak the body face.
+NB = int(P_("body_cards", 3600)); NR = int(P_("rim_cards", 0)); p, n = sample(int((NB + NR) * 2.4)); ok = exposed(p, n); p, n = p[ok], n[ok]
+fac = np.abs((n * nrm(-p)).sum(1)); isr = fac < P_("rim_facing", 0.42)
+pr_, nr_ = p[isr][:NR], n[isr][:NR]; pi_, ni_ = p[~isr][:NB], n[~isr][:NB]
+fur = Part()
+def body_cards(p, n, lift, lens, widths, croot, ctip):
+    nb = len(p); t = comb(p, n); d = nrm(n * lift + t * 0.8 + rng.normal(size=t.shape) * 0.22)
+    bb = nrm(np.cross(n, d)); rot = rng.uniform(-1.0, 1.0, nb)[:, None]; cc = nrm(np.cross(d, bb)); B = nrm(bb * np.cos(rot) + cc * np.sin(rot))
+    Lc = rng.uniform(*lens, nb); wc = rng.uniform(*widths, nb); g = rng.uniform(0.93, 1.07, nb)[:, None]
+    fur.cards(p - n * 0.005, d, B, Lc, wc, np.clip(croot * g, 0, 1), np.clip(ctip * g, 0, 1), n)
+body_cards(pi_, ni_, P_("card_lift", 0.55), P_("body_card_len", [0.024, 0.038]), (0.014, 0.022), mid * 0.97, mid * 1.06)
+if NR: body_cards(pr_, nr_, P_("rim_card_lift", 0.7), P_("rim_card_len", [0.025, 0.035]), P_("rim_card_w", [0.008, 0.013]), mid * 0.98, light * 1.1)
+FU = fur.build("MU1_BodyFur", MC_B); INFO["body_fur"] = {"cards_interior": len(pi_), "cards_rim": len(pr_), "len_m": P_("body_card_len", [0.024, 0.038]),
+                                                         "rim_len_m": P_("rim_card_len", None), "rim_lift": P_("rim_card_lift", None)}; log("body cards", INFO["body_fur"])
 # --- 3. pom: dense soft radial fibre cards around a dark-violet core at HIS position / size
 pc_raw = np.array(S1["pom_raw"]["centre_cam"]); q = proj(pc_raw)[0]; tgt = P_("pom_centre_px", [483, 314])
 pcen = shift_px(pc_raw, tgt[0] - q[0], tgt[1] - q[1]); depth = -pcen[2]; Rp = px2len(P_("pom_radius_px", 96), depth)
-pom = Part(); pom.ball(pcen, [Rp * 0.52] * 3, s2l([80, 28, 135]))
+pom = Part(); pom.ball(pcen, [Rp * 0.52] * 3, s2l(P_("pom_core_srgb", [80, 28, 135])))
 NCL, PER = P_("pom_clumps", 520), P_("pom_per_clump", 7)
 gi = np.arange(NCL) + 0.5; phi = np.arccos(1 - 2 * gi / NCL); th = math.pi * (1 + 5 ** 0.5) * gi
 CD = np.c_[np.cos(th) * np.sin(phi), np.sin(th) * np.sin(phi), np.cos(phi)] + rng.normal(size=(NCL, 3)) * 0.08; CD = nrm(CD)
 D = nrm(np.repeat(CD, PER, 0) + rng.normal(size=(NCL * PER, 3)) * 0.13); npc = len(D)
-root = pcen + D * Rp * 0.4; Lp = Rp * rng.uniform(0.5, 0.64, npc); wp = Rp * rng.uniform(0.22, 0.30, npc); gp = rng.uniform(0.85, 1.12, npc)[:, None]
+root = pcen + D * Rp * 0.4; Lp = Rp * rng.uniform(0.5, 0.64, npc); wp = Rp * rng.uniform(0.22, 0.30, npc)
+# r1 (critic fix 1): per-CLUMP brightness (distinct radial clumps, not a uniform haze) + per-card jitter
+gcl = np.repeat(rng.uniform(*P_("pom_clump_gain", [0.85, 1.12]), NCL), PER); gp = (gcl * rng.uniform(0.94, 1.06, npc))[:, None]
 pr, pt = s2l(P_("pom_root_srgb", [78, 26, 128])), s2l(P_("pom_tip_srgb", [184, 104, 232]))
-pom.cards(root, D, perp(D), Lp, wp, np.clip(pr * gp, 0, 1), np.clip(pt * gp, 0, 1), D)
+# r1: cards pointing at the camera show their TIPS in the pom centre -> darken those tips toward the root colour (his pom: dark core, bright rim)
+vcam = -pcen / np.linalg.norm(pcen); fcam = np.clip(D @ vcam, 0, 1) ** P_("pom_face_pow", 1.2) * P_("pom_face_dark", 0.0)
+ptip = pt[None, :] * (1 - fcam[:, None]) + (pr * 1.3)[None, :] * fcam[:, None]
+pom.cards(root, D, perp(D), Lp, wp, np.clip(pr * gp, 0, 1), np.clip(ptip * gp, 0, 1), D)
+INFO["pom_r1"] = {"root": P_("pom_root_srgb", None), "tip": P_("pom_tip_srgb", None), "clip": P_("pom_alpha_clip", None), "face_dark": P_("pom_face_dark", 0.0)}
 # run 4: inner short layer for density (his pom reads opaque with bright tips)
 D2 = nrm(rng.normal(size=(npc // 2, 3))); pom.cards(pcen + D2 * Rp * 0.42, D2, perp(D2), Rp * rng.uniform(0.3, 0.42, len(D2)), Rp * rng.uniform(0.25, 0.32, len(D2)), np.tile(pr * 1.1, (len(D2), 1)), np.tile((pr + pt) * 0.55, (len(D2), 1)), D2)
 PO = pom.build("MU1_Pom", MC_P); INFO["pom"] = {"centre_cam": pcen.tolist(), "centre_px": proj(pcen)[0].tolist(), "R_m": Rp, "cards": npc}; log("pom", INFO["pom"])
@@ -172,10 +191,12 @@ def puff(name, px, py, rpx, sink, ncards, clen, cr, ct, axes_scale=(1, 1, 1)):
     elif hn @ hp > 0: hn = -hn
     Rr = px2len(rpx, -hp[2]); c = hp + hn * Rr * (1 - sink) * 0.75; prt = Part(); prt.ball(c, np.array(axes_scale) * Rr * 0.7, cr * 1.05)
     Dd = nrm(rng.normal(size=(ncards, 3))); Dd = nrm(Dd + hn * 0.35); rt = c + Dd * Rr * 0.5
-    prt.cards(rt, Dd, perp(Dd), Rr * rng.uniform(*clen, ncards), Rr * rng.uniform(0.3, 0.42, ncards), np.tile(cr, (ncards, 1)), np.tile(ct, (ncards, 1)), Dd)
+    prt.cards(rt, Dd, perp(Dd), Rr * rng.uniform(*clen, ncards), Rr * rng.uniform(0.3, 0.42, ncards), np.tile(cr, (ncards, 1)), np.tile(ct, (ncards, 1)), np.tile(hn, (ncards, 1)) if P_("puff_surface_normals", False) else Dd)   # r1: shade like the body surface (no dark fringe)
     o = prt.build(name, MC_B); INFO[name] = {"centre_cam": c.tolist(), "centre_px": proj(c)[0].tolist(), "R_m": Rr, "cards": ncards}; return o
-TA = puff("MU1_Tail", *P_("tail_px", [538, 675]), P_("tail_r_px", 25), 0.35, 420, (0.4, 0.55), mid * 0.95, light * 1.08)
-FO = puff("MU1_Foot", *P_("foot_px", [716, 690]), P_("foot_r_px", 26), 0.45, 120, (0.25, 0.38), dark * 0.95, mid * 1.05, (1.0, 0.85, 1.0))
+TA = puff("MU1_Tail", *P_("tail_px", [538, 675]), P_("tail_r_px", 25), 0.35, P_("tail_cards", 420), tuple(P_("tail_card_len", [0.4, 0.55])), mid * 0.95, light * 1.08)
+# r1 (critic fix 4): the foot = a larger rounded LOBE half-embedded in the lower-right body (his foot is a soft bulge of the body), body pink + body fur
+FO = puff("MU1_Foot", *P_("foot_px", [716, 690]), P_("foot_r_px", 26), P_("foot_sink", 0.45), P_("foot_cards", 120), tuple(P_("foot_card_len", [0.25, 0.38])),
+          mid * 0.97 if P_("foot_lobe", False) else dark * 0.95, light * 1.02 if P_("foot_lobe", False) else mid * 1.05, tuple(P_("foot_axes", [1.0, 0.85, 1.0])))
 log("tail / foot", INFO.get("MU1_Tail"), INFO.get("MU1_Foot"))
 PARTS = [o for o in (LB, FU, LH, PO, TA, FO) if o is not None]
 for o in (FU, PO, TA, FO):   # run 4: alpha cards cast no shadows (run 3 self-shadowing turned the pom + fur grey); same rule for Unity
@@ -255,4 +276,4 @@ PJ = {"label": "MU1 (blender:mu1-build 2026-12-04): the owner's Meshy 'Ultra Flu
       "mu1": INFO}
 json.dump(PJ, open(OUT + "O3_PARTS.json", "w"), indent=1, default=float)
 bpy.ops.wm.save_as_mainfile(filepath=BL + "mu1_build.blend", compress=True)
-print("DONE stage2", json.dumps({k: INFO[k] for k in ("hat", "pom")}, default
+print("DONE stage2", json.dumps({k: INFO[k] for k in ("hat", "pom")}, default=float)[:400], time.time() - t0)

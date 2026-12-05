@@ -5,7 +5,13 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
-- OWNER 2026-12-04 ~18:24 (NEWEST, every account; HIS MESHY MASCOT -> FAITHFUL RECONSTRUCTION IN BLENDER; verbatim
+- OWNER 2026-12-04 ~19:50 (NEWEST, every account; THE NEW MASCOT = A CLONE OF HIS APPROVED MASCOT; verbatim
+  Captures/agents/_shared/OWNER_BRIEF_1204_1950_mascot_clone.txt): "make it exactly like pretty much a clone of the mascot, pink mascot of
+  the original [approved] screen ... like the fur and everything" + correction "Approved, not blue". The Meshy-based mascot (MU1+) must match
+  HIS mascot in Reference/approved_opening_screen_1536.png at the locked camera part by part (fur, colours, hat ribs, stripe, pom, limbs,
+  tail, size, position); "closer than v4" is only the first gate - keep refining (Blender shape / groom, Unity materials / light) with
+  measured per-part gaps until it is a near-clone or a named blocker stops it; never call it identical unless the side-by-side shows it.
+- OWNER 2026-12-04 ~18:24 (every account; HIS MESHY MASCOT -> FAITHFUL RECONSTRUCTION IN BLENDER; verbatim
   Captures/agents/_shared/OWNER_BRIEF_1204_1824_meshy_mascot_fix.txt; model copy Captures/meshy_1204/ultra_fluffy/src/ (3.2 M tris, one mesh,
   no rig)): the Meshy model is only a starting point, his approved screenshot is the authority: fine dense pink plush fur with a fluffy
   silhouette (not clay, not spikes), deep-purple ribbed knit hat (real yarn, wide brim, white-lavender stripe), big radial pom, small arms /
