@@ -36,8 +36,8 @@
   {
    "name": "O3_BodyFur",
    "file": "Assets/BubbleWashKingdom/Art/VideoRebuild_S1/Mascot_MU2/O3_BodyFur.fbx",
-   "tris": 18000,
-   "verts": 36000,
+   "tris": 20000,
+   "verts": 40000,
    "bone": "body",
    "pivot_model": [
     0.004920558462640013,
@@ -45,16 +45,16 @@
     -0.19728663602110377
    ],
    "box_px_locked_projected": [
-    365,
-    417,
-    836,
-    740
+    362,
+    418,
+    839,
+    744
    ],
    "box_px_visible": [
-    365,
-    417,
-    836,
-    740
+    362,
+    418,
+    839,
+    744
    ],
    "material": "VRM_MU2_FurCard: MU2_Fur_atlas.png x vertex colour Col (sRGB), alpha clip, no specular, no shadow casting"
   },
@@ -86,8 +86,8 @@
   {
    "name": "O3_Pom",
    "file": "Assets/BubbleWashKingdom/Art/VideoRebuild_S1/Mascot_MU2/O3_Pom.fbx",
-   "tris": 18704,
-   "verts": 25225,
+   "tris": 24704,
+   "verts": 36425,
    "bone": "hat (or hat_tip / pompom)",
    "pivot_model": [
     -0.15210177307969852,
@@ -95,24 +95,24 @@
     0.5450359730957945
    ],
    "box_px_locked_projected": [
-    344,
-    205,
-    548,
-    401
+    343,
+    206,
+    551,
+    403
    ],
    "box_px_visible": [
-    344,
-    205,
-    548,
-    401
+    343,
+    206,
+    551,
+    403
    ],
    "material": "VRM_MU2_FurCard (same as body fur): solid tuft cones use the opaque streak region, stray fibres the strand region"
   },
   {
    "name": "O3_Tail",
    "file": "Assets/BubbleWashKingdom/Art/VideoRebuild_S1/Mascot_MU2/O3_Tail.fbx",
-   "tris": 2520,
-   "verts": 4562,
+   "tris": 3520,
+   "verts": 6562,
    "bone": "tail",
    "pivot_model": [
     -0.481512788675428,
@@ -120,24 +120,24 @@
     -0.5907897925612544
    ],
    "box_px_locked_projected": [
-    506,
-    636,
-    575,
-    707
+    505,
+    635,
+    576,
+    709
    ],
    "box_px_visible": [
-    506,
-    636,
-    575,
-    707
+    505,
+    635,
+    576,
+    709
    ],
    "material": "VRM_MU2_FurCard: solid core (u .95) + short fringe cards"
   },
   {
    "name": "O3_Foot",
    "file": "Assets/BubbleWashKingdom/Art/VideoRebuild_S1/Mascot_MU2/O3_Foot.fbx",
-   "tris": 1720,
-   "verts": 2962,
+   "tris": 2320,
+   "verts": 4162,
    "bone": "foot (screen-right)",
    "pivot_model": [
     -0.42327251275888456,
@@ -145,16 +145,16 @@
     -0.7530807652694476
    ],
    "box_px_locked_projected": [
-    694,
-    644,
-    759,
-    718
+    692,
+    642,
+    761,
+    720
    ],
    "box_px_visible": [
-    694,
-    644,
-    759,
-    718
+    692,
+    642,
+    761,
+    720
    ],
    "material": "VRM_MU2_FurCard: solid core (u .95) + short fringe cards"
   }
@@ -206,10 +206,10 @@
    ],
    "mean_lin_after": [
     0.7347000241279602,
-    0.15649999678134918,
-    0.3391999900341034
+    0.15639999508857727,
+    0.3391000032424927
    ],
-   "lift_texels": 433278
+   "lift_texels": 432986
   },
   "arm": {
    "verts_w>.5": 2326,
@@ -406,17 +406,17 @@
    ]
   },
   "cuff_band": {
-   "texels": 178859,
+   "texels": 277585,
    "ref_bins_ok": 43,
    "bins": 43
   },
   "body_fur": {
-   "rim_cards": 9000,
+   "rim_cards": 10000,
    "len_m": [
-    0.007,
-    0.014
+    0.01,
+    0.02
    ],
-   "lift": 0.45
+   "lift": 0.55
   },
   "pom": {
    "centre_px": [
@@ -425,12 +425,12 @@
    ],
    "depth": 2.04,
    "R_m": 0.18551250000000002,
-   "tufts": 2200,
+   "tufts": 2400,
    "apex_px": [
     556.6,
     299.9
    ],
-   "tris": 18704
+   "tris": 24704
   },
   "MU2_Tail": {
    "centre_px": [
@@ -443,7 +443,7 @@
     0.043276771484613424
    ],
    "hit_body": true,
-   "cards": 1100
+   "cards": 1600
   },
   "MU2_Foot": {
    "centre_px": [
@@ -456,17 +456,17 @@
     0.051827343750000025
    ],
    "hit_body": false,
-   "cards": 700
+   "cards": 1000
   },
   "final_iou": {
-   "body": 0.9469,
-   "hat_outside_pom": 0.9577,
-   "pom": 0.887,
-   "all": 0.9698
+   "body": 0.9465,
+   "hat_outside_pom": 0.9565,
+   "pom": 0.8809,
+   "all": 0.9689
   },
   "band_iou": {
-   "pom": 0.8971,
-   "crown": 0.8626,
+   "pom": 0.8732,
+   "crown": 0.8555,
    "stripe": 0.8156,
    "cuff": 0.8804,
    "stripe_rows_x_mine_his": [
@@ -636,6 +636,6 @@
     ]
    ]
   },
-  "tris_total": 92144
+  "tris_total": 101744
  }
 }

@@ -45,7 +45,7 @@ DEF = {
  "rim_uv": [0.0, 0.29], "rim_taper": 0.8, "puff_uv": [0.0, 0.29], "puff_taper": 0.8,
  "pom_tuft_cards": 1500, "pom_tuft_r0": [0.74, 0.88], "pom_tuft_len": [0.30, 0.46], "pom_tuft_w": [0.16, 0.26], "pom_tuft_lift_deg": 7,
  "pom_rmax": 0.99, "pom_rim_rmax": 1.03, "pom_tuft_uv": [0.30, 0.49], "arm_push": 0.035, "arm_push_pow": 0.7,
- "pom_tuft_prof": [0.3, 1.0, 0.8, 0.4], "pom_tuft_round": 0.5, "pom_rim_uv": [0.30, 0.49], "tuftB_w": 0.034, "tuftB_pow": 0.6, "tuftB_lo": 0.9
+ "pom_tuft_prof": [0.3, 1.0, 0.8, 0.4], "pom_tuft_round": 0.5, "pom_rim_uv": [0.30, 0.49], "tuftB_w": 0.034, "tuftB_pow": 0.6, "tuftB_lo": 0.9, "tuftB_edge": 0.5, "strandA_w": 0.011
 }
 PF = OD + "mu2_params.json"; P = dict(DEF)
 if os.path.exists(PF): P.update(json.load(open(PF)))
@@ -451,7 +451,7 @@ np.save(BL + "tex_body_albedo_lin.npy", ALB.astype(np.float16)); np.save(BL + "t
 AT = 1024; atl = np.zeros((AT, AT, 4), np.float32); ua = (np.arange(AT) + 0.5) / AT; va = (np.arange(AT) + 0.5) / AT
 Uq, Vq = np.meshgrid(ua, va)
 for sidx in range(9):   # A: 9 fine tapered strands per card (soft fringes: body rim, pom halo, tail, foot)
-    uc = 0.018 + sidx * 0.031 + rng.uniform(-0.005, 0.005); lenf = rng.uniform(0.75, 1.0); wv = 0.0075 * np.clip(1 - Vq / lenf, 0, 1) ** 0.8 + 0.001
+    uc = 0.018 + sidx * 0.031 + rng.uniform(-0.005, 0.005); lenf = rng.uniform(0.75, 1.0); wv = P["strandA_w"] * np.clip(1 - Vq / lenf, 0, 1) ** 0.8 + 0.001
     wav = 0.004 * np.sin(Vq * rng.uniform(5, 9) + rng.uniform(0, 6)); dd = np.abs(Uq - uc - wav)
     al_ = np.clip(1 - dd / wv, 0, 1) * (Vq < lenf) * (Uq < 0.29)
     atl[..., 3] = np.maximum(atl[..., 3], al_); atl[..., :3] = np.maximum(atl[..., :3], (al_ > 0)[..., None] * (0.88 + 0.12 * Vq)[..., None])
@@ -459,7 +459,7 @@ for sidx in range(7):   # B: soft tuft = 7 strands fused at the root, separating
     uc = 0.31 + sidx * 0.0283 + rng.uniform(-0.003, 0.003); lenf = rng.uniform(0.8, 1.0); wv = P["tuftB_w"] * np.clip(1 - Vq / lenf, 0, 1) ** P["tuftB_pow"] + 0.0015
     wav = 0.003 * np.sin(Vq * rng.uniform(4, 7) + rng.uniform(0, 6)); dd = np.abs(Uq - uc - wav); cc_ = np.clip(1 - dd / wv, 0, 1)
     al_ = cc_ * (Vq < lenf) * (Uq >= 0.30) * (Uq < 0.49); up_ = al_ > atl[..., 3]
-    atl[..., :3] = np.where(up_[..., None], ((P["tuftB_lo"] + (1 - P["tuftB_lo"]) * cc_) * (al_ > 0))[..., None], atl[..., :3]); atl[..., 3] = np.maximum(atl[..., 3], al_)
+    atl[..., :3] = np.where(up_[..., None], ((P["tuftB_lo"] + (1 - P["tuftB_lo"]) * cc_) * (P["tuftB_edge"] + (1 - P["tuftB_edge"]) * (1 - (2 * (Uq - 0.30) / 0.19 - 1) ** 2)) * (al_ > 0))[..., None], atl[..., :3]); atl[..., 3] = np.maximum(atl[..., 3], al_)
 strk = gblur(rng.standard_normal((AT, AT)).astype(np.float32), 0.5); strk = np.repeat(strk[:1], AT, 0) * 0.7 + gblur(rng.standard_normal((AT, AT)).astype(np.float32), 3.0) * 0.3
 strk = (strk - strk.min()) / (strk.max() - strk.min() + 1e-6); reg = (Uq >= 0.50) & (Uq < 0.86)
 atl[reg, :3] = (P["streak_lo"] + (1 - P["streak_lo"]) * strk[reg])[:, None]; atl[reg, 3] = 1; sol = Uq >= 0.90; atl[sol, :3] = 1; atl[sol, 3] = 1
