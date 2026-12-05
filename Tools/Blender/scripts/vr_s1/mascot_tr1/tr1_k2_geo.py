@@ -23,23 +23,6 @@ def faces_np(o):
     L = np.empty(len(m.loops), np.int32); m.loops.foreach_get("vertex_index", L); return L.reshape(-1, 3).astype(np.int64)
 D = np.load(WK + "tr1_k1.npz")
 CACHE = WK + "tr1_k2_dec.npz"; TGT = {"body": 24500, "hat": 38000}   # hat + stripe ~40k: lead 13:35 = keep the knit ribs as geometry
-if os.path.exists(CACHE):
-    C = np.load(CACHE); LOW = {k: (C[k + "_V"].astype(np.float64), C[k + "_F"].astype(np.int64)) for k in TGT}; log("decimated meshes from cache")
-else:
-    LOW = {}
-    for name in ("body", "hat"):
-        o = new_mesh(name + "_hi", D[name + "_V"], D[name + "_F"]); n0 = len(o.data.polygons); target = TGT[name]
-        for it in range(4):
-            n = len(o.data.polygons); mod = o.modifiers.new("dec", "DECIMATE"); mod.decimate_type = "COLLAPSE"; mod.use_collapse_triangulate = True
-            mod.ratio = min(1.0, target / n * (0.995 if it == 0 else 0.985))
-            dg = bpy.context.evaluated_depsgraph_get(); m = bpy.data.meshes.new_from_object(o.evaluated_get(dg))
-            o.modifiers.remove(mod); old = o.data; o.data = m; bpy.data.meshes.remove(old); log("decimate", name, it, n, "->", len(m.polygons))
-            if len(m.polygons) <= target: break
-        LOW[name] = (mesh_np(o), faces_np(o)); INFO["decimate_" + name] = {"from": n0, "to": len(LOW[name][1])}
-        bpy.data.objects.remove(o, do_unlink=True)
-        for mm in list(bpy.data.meshes):
-            if mm.users == 0: bpy.data.meshes.remove(mm)
-    np.savez(CACHE, body_V=LOW["body"][0], body_F=LOW["body"][1], hat_V=LOW["hat"][0], hat_F=LOW["hat"][1])
 # ------------------------------------------------------------------ helpers (numpy only)
 def edges_und(F): return np.unique(np.sort(np.r_[F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]], 1), axis=0)
 def boundary_directed(F):
@@ -101,6 +84,39 @@ def caps(V, F, want):
         ci = len(V) + len(newV); newV.append(ctr); newF += [(b_, a_, ci) for a_, b_ in es]; rep.append({"edges": int(len(es)), "capped": True})
     if not newV: return V, F, np.zeros(len(F), bool), rep
     V2 = np.r_[V, np.array(newV)]; F2 = np.r_[F, np.array(newF, np.int64)]; capm = np.r_[np.zeros(len(F), bool), np.ones(len(newF), bool)]; return V2, F2, capm, rep
+# ------------------------------------------------------------------ voxel remesh (watertight, removes TR1's flake folds that made Blender's decimator
+# leave folded slivers: decimated body dihedral p50 17 / p90 110 deg) -> Decimate collapse
+VOX = {"body": 0.004, "hat": 0.003}                       # camera units (1 px at 1536 ~ 0.0019): body ~2 px, hat ~1.6 px (keeps the 27-33 px ribs)
+def remesh_dec(name, V, F, voxel, target):
+    V, F, _, rep = caps(V, F, lambda lv, ctr, ne: True)
+    o = new_mesh(name + "_hi", V, F); n0 = len(F)
+    r = o.modifiers.new("rm", "REMESH"); r.mode = "VOXEL"; r.voxel_size = voxel; r.adaptivity = 0.0
+    dg = bpy.context.evaluated_depsgraph_get(); m = bpy.data.meshes.new_from_object(o.evaluated_get(dg)); o.modifiers.remove(r); old = o.data; o.data = m; bpy.data.meshes.remove(old)
+    nrem = len(m.polygons)
+    for x in sc.objects: x.select_set(False)
+    bpy.context.view_layer.objects.active = o; o.select_set(True); bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.mesh.separate(type="LOOSE"); bpy.ops.object.mode_set(mode="OBJECT")
+    parts = [x for x in sc.objects if x.type == "MESH" and x.name.startswith(name + "_hi")]; o = max(parts, key=lambda x: len(x.data.polygons))
+    dropped = sum(len(x.data.polygons) for x in parts if x is not o)
+    for x in parts:
+        if x is not o: bpy.data.objects.remove(x, do_unlink=True)
+    for it in range(4):
+        n = len(o.data.polygons); mod = o.modifiers.new("dec", "DECIMATE"); mod.decimate_type = "COLLAPSE"; mod.use_collapse_triangulate = True
+        mod.ratio = min(1.0, target / (2 * n if it == 0 else n) * (0.995 if it == 0 else 0.985))
+        tri = o.modifiers.new("tri", "TRIANGULATE")
+        dg = bpy.context.evaluated_depsgraph_get(); m = bpy.data.meshes.new_from_object(o.evaluated_get(dg))
+        o.modifiers.remove(mod); o.modifiers.remove(tri); old = o.data; o.data = m; bpy.data.meshes.remove(old); log("decimate", name, it, n, "->", len(m.polygons))
+        if len(m.polygons) <= target: break
+    out = (mesh_np(o), faces_np(o)); INFO["remesh_" + name] = {"from_tris": n0, "voxel": voxel, "remesh_quads": nrem, "dropped_loose_faces": dropped, "caps_before": len(rep), "to_tris": len(out[1])}
+    bpy.data.objects.remove(o, do_unlink=True)
+    for mm in list(bpy.data.meshes):
+        if mm.users == 0: bpy.data.meshes.remove(mm)
+    return out
+if os.path.exists(CACHE):
+    C = np.load(CACHE); LOW = {k: (C[k + "_V"].astype(np.float64), C[k + "_F"].astype(np.int64)) for k in TGT}; log("decimated meshes from cache")
+else:
+    LOW = {nm: remesh_dec(nm, D[nm + "_V"].astype(np.float64), D[nm + "_F"].astype(np.int64), VOX[nm], TGT[nm]) for nm in ("body", "hat")}
+    np.savez(CACHE, body_V=LOW["body"][0], body_F=LOW["body"][1], hat_V=LOW["hat"][0], hat_F=LOW["hat"][1])
 # ------------------------------------------------------------------ body
 VB, FB = LOW["body"]; INFO["body_dihedral_deg_p50_p90_p99_decimated"] = dihedral(VB, FB)
 ARM = WK + "tr1_k2_arm.npz"
