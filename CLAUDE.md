@@ -5,6 +5,10 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-12-05 ~13:00 (NEWEST, every account; PINK CHARACTER ONLY - NO TRIPO CREDITS, NO NEW GENERATIONS, NO BROWSING OF OTHER ASSETS;
+  verbatim Captures/agents/_shared/OWNER_BRIEF_1205_1300_pink_character_only_no_credits.txt; narrows 12:20): the 'pink furry creature 3d model' in his
+  Tripo account IS the GLB he attached (Downloads/pink furry creature 3d model.glb) - work from THAT file; spend no Tripo (or other) credits, start no
+  generations (the lead's brush / foam suggestions are dropped), stop browsing his Tripo account or other models; look only at the pink character.
 - OWNER 2026-12-05 ~12:20 (NEWEST, every account; TRIPO 3D = STUDIO MCP + HIS TRIPO MASCOT GLB AS HIGH-RES MASTER, CREDITS ONLY AFTER HIS OK;
   verbatim Captures/agents/_shared/OWNER_BRIEF_1205_1220_tripo_mcp_glb_mascot.txt; keeps 10:50 / 09:30 / 07:40): connect the official Tripo Studio MCP
   (https://msapi.tripo3d.ai/mcp, OAuth with his Tripo account, 4,000 Studio credits; user MCP 'tripo' added to ~/.claude.json 12-05 12:36, HE signs in
