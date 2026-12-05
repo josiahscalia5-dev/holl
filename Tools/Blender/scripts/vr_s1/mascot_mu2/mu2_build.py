@@ -45,7 +45,7 @@ DEF = {
  "rim_uv": [0.0, 0.29], "rim_taper": 0.8, "puff_uv": [0.0, 0.29], "puff_taper": 0.8,
  "pom_tuft_cards": 1500, "pom_tuft_r0": [0.74, 0.88], "pom_tuft_len": [0.30, 0.46], "pom_tuft_w": [0.16, 0.26], "pom_tuft_lift_deg": 7,
  "pom_rmax": 0.99, "pom_rim_rmax": 1.03, "pom_tuft_uv": [0.30, 0.49], "arm_push": 0.035, "arm_push_pow": 0.7,
- "pom_tuft_prof": [0.3, 1.0, 0.8, 0.4], "pom_tuft_round": 0.5, "pom_rim_uv": [0.30, 0.49], "tuftB_w": 0.034, "tuftB_pow": 0.6, "tuftB_lo": 0.9, "tuftB_edge": 0.5, "strandA_w": 0.011
+ "pom_tuft_prof": [0.3, 1.0, 0.8, 0.4], "pom_tuft_round": 0.5, "pom_rim_uv": [0.30, 0.49], "tuftB_w": 0.034, "tuftB_pow": 0.6, "tuftB_lo": 0.9, "tuftB_edge": 0.5, "strandA_w": 0.011, "pom_halo_gain": [0.8, 1.25]
 }
 PF = OD + "mu2_params.json"; P = dict(DEF)
 if os.path.exists(PF): P.update(json.load(open(PF)))
@@ -153,7 +153,7 @@ for amp, sg in ((P["body_grain_amp"], P["body_grain_sigma"]), (P["body_clump_amp
     if amp <= 0: continue
     h = gblur(rng.standard_normal((TS, TS)).astype(np.float32), sg); h /= h.std() + 1e-6; gy, gx = np.gradient(h)
     nk[..., 0] -= gx * amp; nk[..., 1] -= gy * amp
-gy, gx = np.gradient(Hm); nk[..., 0] -= gx * P["body_c3_nrm"]; nk[..., 1] -= gy * P["body_c3_nrm"]; del Hm
+gy, gx = np.gradient(Hm); nk[..., 0] -= gx * P["body_c3_nrm"]; nk[..., 1] -= gy * P["body_c3_nrm"]   # Hm kept for the cuff-band repaint
 nk /= np.linalg.norm(nk, axis=-1, keepdims=True); np.save(BL + "tex_body_normal.npy", ((nk + 1) / 2).astype(np.float16)); del nk, gx, gy
 log("body textures", INFO["body_albedo"])
 # ------------------------------------------------------------------ 2. arm -> HIS arm (screen shift at constant depth, smooth weight)
@@ -440,11 +440,11 @@ for b_ in range(len(bins) - 1):
 okb = np.isfinite(refc[:, 0]); bc_ = np.arange(len(bins) - 1); kg_ = np.exp(-0.5 * (np.arange(-4, 5) / 1.5) ** 2); kg_ /= kg_.sum()
 for c in range(3): refc[:, c] = np.convolve(np.pad(np.interp(bc_, bc_[okb], refc[okb, c]), 4, mode="edge"), kg_, mode="valid")
 band = visq & xr & (dd_ >= CBp["d_lo"]) & (dd_ <= CBp["d_hi"]); sel = np.nonzero(band)[0]
-s_x = CBp["s"] * np.clip((qq[sel, 0] - CBp["x0"]) / max(1.0, CBp["x1"] - CBp["x0"]), 0, 1); fsh = 1 - s_x * np.exp(-np.clip(dd_[sel], 0, None) / CBp["decay_px"])
-Tm = 1 + ((1 - fsh) / max(CBp["s"], 1e-3))[:, None] * (np.array(CBp["tint"], np.float32) - 1); rep = refc[bi[sel]] * fsh[:, None] * Tm
+s_x = CBp.get("s_left", 0.0) + (CBp["s"] - CBp.get("s_left", 0.0)) * np.clip((qq[sel, 0] - CBp["x0"]) / max(1.0, CBp["x1"] - CBp["x0"]), 0, 1); fsh = 1 - s_x * np.exp(-np.clip(dd_[sel], 0, None) / CBp["decay_px"])
+Tm = 1 + ((1 - fsh) / max(CBp["s"], 1e-3))[:, None] * (np.array(CBp["tint"], np.float32) - 1); rep = refc[bi[sel]] * fsh[:, None] * Tm * (1 + P["body_c3_alb"] * np.clip(Hm.ravel()[iv[sel]], -2.5, 2.5))[:, None]   # keep the fur-clump texture
 wbl = np.clip((CBp["d_hi"] - dd_[sel]) / CBp["blend_px"], 0, 1)[:, None]; A1[iv[sel]] = A1[iv[sel]] * (1 - wbl) + rep * wbl
 ALB = A1.reshape(TS, TS, 3); INFO["cuff_band"] = {"texels": int(len(sel)), "ref_bins_ok": int(okb.sum()), "bins": int(len(okb))}; log("cuff band", INFO["cuff_band"])
-del qq, zz, dd_, visq, xr, bi, refm, band, sel, iv, A1
+del qq, zz, dd_, visq, xr, bi, refm, band, sel, iv, A1, Hm
 cap = P["albedo_cap"]; lift = np.clip((ALB.max(-1) - cap) / 0.5, 0, 1); ALB = np.clip(ALB, 0, cap); INFO["body_albedo"]["lift_texels"] = int((lift > 0.01).sum())
 np.save(BL + "tex_body_albedo_lin.npy", ALB.astype(np.float16)); np.save(BL + "tex_body_lift.npy", lift.astype(np.float16)); del lift
 # ------------------------------------------------------------------ 6. fur atlas (r1: A fine strands u 0-.29, B soft tufts u .30-.49, opaque streaks u .50-.86, solid u .90-1)
@@ -586,7 +586,7 @@ if P["pom_rim_cards"]:   # soft halo: fine strands lying along the outline, clam
     rr0 = pc + Dr * (Rp * rng.uniform(*P["pom_rim_r"], len(Dr)))[:, None]
     ta_ = nrm(-(vpc[None] - (Dr @ vpc)[:, None] * Dr) + 1e-9); bt_ = np.radians(P["pom_rim_tilt_deg"]); Drc = nrm(np.cos(bt_) * Dr + np.sin(bt_) * ta_ + rng.normal(size=Dr.shape) * 0.10)
     pom.cards(rr0, Drc, perp(Drc), Rp * rng.uniform(*P["pom_rim_len"], len(Dr)), Rp * rng.uniform(*P["pom_rim_w"], len(Dr)),
-              np.tile(Mcol, (len(Dr), 1)), np.tile(Tcol, (len(Dr), 1)), nrm(Dr + vpc[None] * 0.3), *P["pom_rim_uv"], P["rim_taper"])
+              np.tile(Tcol * P["pom_halo_gain"][0], (len(Dr), 1)), np.tile(np.clip(Tcol * P["pom_halo_gain"][1], 0, 1), (len(Dr), 1)), nrm(Dr + vpc[None] * 0.3), *P["pom_rim_uv"], P["rim_taper"])
     dv_ = pom.V[-1] - pc; rn_ = np.linalg.norm(dv_, axis=1, keepdims=True); pom.V[-1] = pc + dv_ * np.minimum(1.0, Rp * P["pom_rim_rmax"] / rn_)
 POM = pbuild(pom, "MU2_Pom"); INFO["pom"] = {"centre_px": proj(pc)[0].round(1).tolist(), "depth": pdep, "R_m": Rp, "tufts": NTF, "apex_px": proj(apex)[0].round(1).tolist(), "tris": sum(len(f.vertices) - 2 for f in POM.data.polygons)}
 log("pom", INFO["pom"])
