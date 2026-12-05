@@ -5,6 +5,21 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-12-05 ~07:35 (NEWEST, every account; FREE FUR TOOLS FIRST, NO PURCHASES; verbatim
+  Captures/agents/_shared/OWNER_BRIEF_1205_0735_free_fur_tools_first.txt; keeps 07:30): before buying Cardify or any fur plugin, try Blender's built-in
+  Quick Fur / Hair Curves tools and evaluate Daniel Bystedt's free "Hair Cards from Curves" setup; design locked; diagnose the speckles first, then a
+  small soft dense plush test at the real Unity camera resolution; if it works apply it to the existing pink mascot and the pom; all approved geometry
+  and checkpoints kept; no unnecessary full rebuilds, no purchases.
+- OWNER 2026-12-05 ~07:30 (NEWEST, every account; FUR: DIAGNOSE -> SMALL UNITY TEST PATCH -> APPLY -> SAME-ANGLE UNITY PROOF; verbatim
+  Captures/agents/_shared/OWNER_BRIEF_1205_0730_fur_diagnose_test_patch_first.txt; keeps 06:52 + 06:15): no more hours of fur experiments; his
+  standalone design is FINAL and LOCKED (Meshy geometry, proportions, arms, feet, tail, hat shape, positioning kept). 1 diagnose the dark speckles first
+  (strand direction / back faces / excessive shadows / dark material values / fibres smaller than a pixel in Unity) - no guessing, no failed methods
+  2 mobile plush: approved pink, a soft detailed base material + groomed fibre clusters or textured hair cards only where needed; continuous, dense,
+  soft, fluffy AT THE REAL UNITY GAME-CAMERA RESOLUTION (never sand, dots or stiff spikes) 3 pom = his soft purple radial fibres, fullness, texture;
+  stripe = clean pale white-lavender knit with raised stitches, hat proportions kept 4 a SMALL body-fur test with the intended Unity shader at game
+  resolution FIRST; success -> body, limbs, feet, tail; failure -> exact cause, never another full reconstruction 5 final proof = his standalone image
+  beside a real Unity render from the SAME camera angle; never "fixed" from a Blender preview; originals + protected checkpoints untouched; continue
+  running work, never restart it.
 - OWNER 2026-12-05 ~06:52 (NEWEST, every account; FINISH THE CURRENT CORRECTION, NO TRIAL-AND-ERROR, ONE REAL UNITY RENDER FIRST; verbatim
   Captures/agents/_shared/OWNER_BRIEF_1205_0652_finish_one_unity_render.txt; keeps 06:15): standalone image = exact design lock; keep the existing body,
   hat, arms, feet, tail (no redesign / rebuild); only 1 pink body + arms + feet + tail = his dense soft plush fur 2 pom genuinely fluffy, soft radial
