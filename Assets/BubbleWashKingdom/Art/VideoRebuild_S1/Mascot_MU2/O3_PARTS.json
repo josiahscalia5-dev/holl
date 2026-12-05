@@ -45,16 +45,16 @@
     -0.19728663602110377
    ],
    "box_px_locked_projected": [
-    362,
-    418,
-    839,
-    744
+    361,
+    417,
+    841,
+    743
    ],
    "box_px_visible": [
-    362,
-    418,
-    839,
-    744
+    361,
+    417,
+    841,
+    743
    ],
    "material": "VRM_MU2_FurCard: MU2_Fur_atlas.png x vertex colour Col (sRGB), alpha clip, no specular, no shadow casting"
   },
@@ -70,24 +70,24 @@
     -0.48331445086179836
    ],
    "box_px_locked_projected": [
-    340,
+    339,
     298,
-    729,
-    581
+    730,
+    582
    ],
    "box_px_visible": [
-    340,
+    339,
     298,
-    729,
-    581
+    730,
+    582
    ],
    "material": "VRM_MU2_Hat (URP Lit): MU2_Hat_albedo.png + MU2_Hat_normal.png + MU2_Hat_ao.png, no tiling"
   },
   {
    "name": "O3_Pom",
    "file": "Assets/BubbleWashKingdom/Art/VideoRebuild_S1/Mascot_MU2/O3_Pom.fbx",
-   "tris": 24704,
-   "verts": 36425,
+   "tris": 34304,
+   "verts": 49225,
    "bone": "hat (or hat_tip / pompom)",
    "pivot_model": [
     -0.15210177307969852,
@@ -95,16 +95,16 @@
     0.5450359730957945
    ],
    "box_px_locked_projected": [
-    343,
-    206,
+    344,
+    205,
     551,
-    403
+    404
    ],
    "box_px_visible": [
-    343,
-    206,
+    344,
+    205,
     551,
-    403
+    404
    ],
    "material": "VRM_MU2_FurCard (same as body fur): solid tuft cones use the opaque streak region, stray fibres the strand region"
   },
@@ -120,13 +120,13 @@
     -0.5907897925612544
    ],
    "box_px_locked_projected": [
-    505,
+    504,
     635,
     576,
     709
    ],
    "box_px_visible": [
-    505,
+    504,
     635,
     576,
     709
@@ -146,15 +146,15 @@
    ],
    "box_px_locked_projected": [
     692,
-    642,
-    761,
-    720
+    646,
+    760,
+    726
    ],
    "box_px_visible": [
     692,
-    642,
-    761,
-    720
+    646,
+    760,
+    726
    ],
    "material": "VRM_MU2_FurCard: solid core (u .95) + short fringe cards"
   }
@@ -205,11 +205,11 @@
     0.30070000886917114
    ],
    "mean_lin_after": [
-    0.7350000143051147,
-    0.1565999984741211,
-    0.3393999934196472
+    0.7343999743461609,
+    0.15649999678134918,
+    0.3391000032424927
    ],
-   "lift_texels": 435769
+   "lift_texels": 440503
   },
   "arm": {
    "verts_w>.5": 2326,
@@ -389,10 +389,10 @@
     0.985
    ],
    "box_px": [
-    340,
+    339,
     298,
-    729,
-    581
+    730,
+    582
    ]
   },
   "hat_tex": {
@@ -400,13 +400,13 @@
    "ribs": 80,
    "stitch_h_m": 0.013216267997910614,
    "albedo_mean_lin": [
-    0.157,
-    0.0375,
-    0.3028
+    0.1587,
+    0.0379,
+    0.306
    ]
   },
   "cuff_band": {
-   "texels": 349780,
+   "texels": 486933,
    "ref_bins_ok": 43,
    "bins": 43
   },
@@ -425,12 +425,12 @@
    ],
    "depth": 2.04,
    "R_m": 0.18551250000000002,
-   "tufts": 2400,
+   "tufts": 4000,
    "apex_px": [
     556.6,
     299.9
    ],
-   "tris": 24704
+   "tris": 34304
   },
   "MU2_Tail": {
    "centre_px": [
@@ -448,32 +448,32 @@
   "MU2_Foot": {
    "centre_px": [
     727.0,
-    681.0
+    686.0
    ],
    "radii_m": [
     0.05492812500000002,
-    0.060243750000000026,
-    0.051827343750000025
+    0.062015625000000026,
+    0.05262468750000002
    ],
    "hit_body": false,
    "cards": 1000
   },
   "final_iou": {
-   "body": 0.9465,
-   "hat_outside_pom": 0.9565,
-   "pom": 0.8808,
-   "all": 0.9689
+   "body": 0.9457,
+   "hat_outside_pom": 0.9569,
+   "pom": 0.883,
+   "all": 0.968
   },
   "band_iou": {
-   "pom": 0.873,
-   "crown": 0.8554,
-   "stripe": 0.8156,
-   "cuff": 0.8804,
+   "pom": 0.8775,
+   "crown": 0.8529,
+   "stripe": 0.8089,
+   "cuff": 0.8814,
    "stripe_rows_x_mine_his": [
     [
      360,
      [
-      467,
+      466,
       496
      ],
      [
@@ -495,7 +495,7 @@
     [
      440,
      [
-      456,
+      457,
       495
      ],
      [
@@ -506,7 +506,7 @@
     [
      480,
      [
-      443,
+      442,
       486
      ],
      [
@@ -539,7 +539,7 @@
     [
      590,
      [
-      392,
+      393,
       441
      ],
      [
@@ -551,7 +551,7 @@
      600,
      [
       385,
-      436
+      437
      ],
      [
       385,
@@ -594,7 +594,7 @@
     [
      680,
      [
-      346,
+      345,
       387
      ],
      [
@@ -616,7 +616,7 @@
     ],
     [
      520,
-     562,
+     563,
      565
     ],
     [
@@ -626,16 +626,16 @@
     ],
     [
      640,
-     506,
+     507,
      509
     ],
     [
      700,
-     459,
+     460,
      462
     ]
    ]
   },
-  "tris_total": 101744
+  "tris_total": 111344
  }
 }
