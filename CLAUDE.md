@@ -5,6 +5,13 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-12-05 ~13:35 (NEWEST, every account; FINISH TR1 = HIS TRIPO MASCOT, CLOSEST TO HIS ORIGINAL, UNITY PROOF + MOBILE CHECK; verbatim
+  Captures/agents/_shared/OWNER_BRIEF_1205_1335_tr1_soft_fur_hat_geometry_unity_proof.txt; keeps 13:00): continue with TR1, no other character, no
+  Tripo credits, no browser; PRESERVE the detailed knitted hat geometry; match his soft DIRECTIONAL pink fur, fluffy RADIAL pom, DEEP VIOLET hat,
+  LAVENDER-WHITE knitted stripe, body proportions and ARM LENGTH; fur genuinely soft and fluffy (never grainy, sandy, plastic or painted on); the
+  goal is as close as possible to HIS original, not just better than MG1; show the actual Unity render at the locked opening camera beside his
+  original WITH the complete opening-screen comparison AND a mascot close-up; the working Unity version (it422) stays until the replacement is
+  visually verified AND tested for mobile performance (PC numbers; an Android device test needs Android Build Support + a device).
 - OWNER 2026-12-05 ~13:00 (NEWEST, every account; PINK CHARACTER ONLY - NO TRIPO CREDITS, NO NEW GENERATIONS, NO BROWSING OF OTHER ASSETS;
   verbatim Captures/agents/_shared/OWNER_BRIEF_1205_1300_pink_character_only_no_credits.txt; narrows 12:20): the 'pink furry creature 3d model' in his
   Tripo account IS the GLB he attached (Downloads/pink furry creature 3d model.glb) - work from THAT file; spend no Tripo (or other) credits, start no
