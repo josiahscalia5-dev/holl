@@ -36,7 +36,22 @@ def set_np(o, V): o.data.vertices.foreach_set("co", V.astype(np.float32).ravel()
 Vh = mesh_np(LH); ch = Vh.mean(0); k = P_("hat_scale", 352 / 333.0)
 Vh = ch + (Vh - ch) * k; ch2 = shift_px(ch, *P_("hat_shift_px", [-10, 32])); Vh += ch2 - ch; set_np(LH, Vh)
 INFO["hat"] = {"scale": k, "shift_px": P_("hat_shift_px", [-10, 32]), "centre_cam": ch2.tolist()}
-dg = bpy.context.evaluated_depsgraph_get(); bvh_hat = BVHTree.FromObject(LH, dg); bvh_body = BVHTree.FromObject(LB, dg)
+# --- 1b (r1, critic fix 4): the screen-right ARM stub -> ~1.2x rounder mitten pointing right + slightly up. Arm verts = body verts that
+# stick out of the round body (distance from the body centre > ~1.08 x median) on the screen-right side above the foot zone.
+Vb = mesh_np(LB); pb = proj(Vb); dB = np.linalg.norm(Vb - cB, axis=1); med = np.median(dB); rr = dB / med
+AX0, AY0, AY1 = P_("arm_sel_px", [700, 380, 640])
+cand = (pb[:, 0] > AX0) & (pb[:, 1] > AY0) & (pb[:, 1] < AY1)
+w = np.clip((rr - P_("arm_r_lo", 1.04)) / (P_("arm_r_hi", 1.22) - P_("arm_r_lo", 1.04)), 0, 1) * cand; w = w * w * (3 - 2 * w)
+INFO["arm"] = {"sel_verts": int((w > 0.05).sum()), "median_r_m": float(med)}
+if (w > 0.5).sum() > 20:
+    base = Vb[(w > 0.05) & (w < 0.35)].mean(0) if ((w > 0.05) & (w < 0.35)).sum() > 5 else Vb[w > 0.5].mean(0)
+    sc_ = 1 + (P_("arm_scale", 1.2) - 1) * w; V2 = base + (Vb - base) * sc_[:, None]
+    dx, dy = P_("arm_shift_px", [6, -12]); depth_a = -base[2]
+    V2 += w[:, None] * np.array([dx / W0 / FX * depth_a, -dy / H0 / FY * depth_a, 0.0]); set_np(LB, V2)
+    q2 = proj(V2[w > 0.5]); INFO["arm"].update({"box_px_after": [int(q2[:, 0].min()), int(q2[:, 1].min()), int(q2[:, 0].max()), int(q2[:, 1].max())],
+                                                 "box_px_before": [int(pb[w > 0.5, 0].min()), int(pb[w > 0.5, 1].min()), int(pb[w > 0.5, 0].max()), int(pb[w > 0.5, 1].max())]})
+log("arm", INFO["arm"])
+dg =bpy.context.evaluated_depsgraph_get(); bvh_hat = BVHTree.FromObject(LH, dg); bvh_body = BVHTree.FromObject(LB, dg)
 # --- generic card / ball builder
 class Part:
     def __init__(s): s.V, s.F, s.UV, s.C, s.N = [], [], [], [], []; s.n = 0
@@ -72,12 +87,16 @@ def img(path, noncolor=False):
     im = bpy.data.images.load(path, check_existing=True)
     if noncolor: im.colorspace_settings.name = "Non-Color"
     return im
-def mat_card(name, tex, rough=0.75, sheen=0.4):
+def mat_card(name, tex, rough=0.75, sheen=0.4, clip=None):
     m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; bs = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
     t = nt.nodes.new("ShaderNodeTexImage"); t.image = img(tex); vc = nt.nodes.new("ShaderNodeVertexColor"); vc.layer_name = "Col"
     mu = nt.nodes.new("ShaderNodeMix"); mu.data_type = "RGBA"; mu.blend_type = "MULTIPLY"; mu.inputs[0].default_value = 1.0
     nt.links.new(t.outputs["Color"], mu.inputs[6]); nt.links.new(vc.outputs["Color"], mu.inputs[7]); nt.links.new(mu.outputs[2], bs.inputs["Base Color"])
-    nt.links.new(t.outputs["Alpha"], bs.inputs["Alpha"]); bs.inputs["Roughness"].default_value = rough
+    if clip is None: nt.links.new(t.outputs["Alpha"], bs.inputs["Alpha"])
+    else:   # r1: hard alpha CLIP (opaque fibres, no translucent haze) = what the Unity AlphaClip card shader does
+        gt = nt.nodes.new("ShaderNodeMath"); gt.operation = "GREATER_THAN"; gt.inputs[1].default_value = clip
+        nt.links.new(t.outputs["Alpha"], gt.inputs[0]); nt.links.new(gt.outputs[0], bs.inputs["Alpha"])
+    bs.inputs["Roughness"].default_value = rough
     try: bs.inputs["Sheen Weight"].default_value = sheen; bs.inputs["Sheen Tint"].default_value = (1, 0.85, 0.95, 1)
     except Exception: pass
     for a, v in (("surface_render_method", "DITHERED"), ("blend_method", "HASHED")):
@@ -100,7 +119,7 @@ def mat_tex(name, alb, nor, ao=None, rough=0.85, nstr=1.0, sheen=0.0):
     return m
 LB.data.materials.clear(); LB.data.materials.append(mat_tex("MU1_Body", OUT + "MU1_Body_albedo.png", OUT + "MU1_Body_normal.png", rough=0.9, nstr=P_("body_normal_strength", 0.4), sheen=0.0))
 LH.data.materials.clear(); LH.data.materials.append(mat_tex("MU1_Hat", OUT + "MU1_Hat_albedo.png", OUT + "MU1_Hat_normal.png", OUT + "MU1_Hat_ao.png", rough=0.88, nstr=1.2, sheen=0.0))
-MC_B = mat_card("MU1_FurCard_body", OUT + "MU1_FurCard_body.png", sheen=0.0); MC_P = mat_card("MU1_FurCard_pom", OUT + "MU1_FurCard_pom.png", sheen=0.0)
+MC_B = mat_card("MU1_FurCard_body", OUT + "MU1_FurCard_body.png", sheen=0.0); MC_P = mat_card("MU1_FurCard_pom", OUT + "MU1_FurCard_pom.png", sheen=0.0, clip=P_("pom_alpha_clip", None))
 dark, light, mid = s2l(TG["his_pink_body_dark_p10_30"]), s2l(TG["his_pink_body_light_p75_95"]), s2l(TG["his_pink_body_median"])
 # --- 2. body fur cards (silhouette): area-weighted roots on the exposed body (not under / inside the hat)
 mb = LB.data; bv = mesh_np(LB); bf = np.array([p.vertices[:] for p in mb.polygons])
@@ -236,4 +255,4 @@ PJ = {"label": "MU1 (blender:mu1-build 2026-12-04): the owner's Meshy 'Ultra Flu
       "mu1": INFO}
 json.dump(PJ, open(OUT + "O3_PARTS.json", "w"), indent=1, default=float)
 bpy.ops.wm.save_as_mainfile(filepath=BL + "mu1_build.blend", compress=True)
-print("DONE stage2", json.dumps({k: INFO[k] for k in ("hat", "pom")}, default=float)[:400], time.time() - t0)
+print("DONE stage2", json.dumps({k: INFO[k] for k in ("hat", "pom")}, default
