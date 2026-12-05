@@ -381,7 +381,7 @@ for sidx in range(9):   # 9 tapered strands per card
     atl[..., 3] = np.maximum(atl[..., 3], al_); atl[..., :3] = np.maximum(atl[..., :3], (al_ > 0)[..., None] * (0.88 + 0.12 * Vq)[..., None])
 strk = gblur(rng.standard_normal((AT, AT)).astype(np.float32), 0.5); strk = np.repeat(strk[:1], AT, 0) * 0.7 + gblur(rng.standard_normal((AT, AT)).astype(np.float32), 3.0) * 0.3
 strk = (strk - strk.min()) / (strk.max() - strk.min() + 1e-6); reg = (Uq >= 0.50) & (Uq < 0.86)
-atl[reg, :3] = (0.74 + 0.26 * strk[reg])[:, None]; atl[reg, 3] = 1; sol = Uq >= 0.90; atl[sol, :3] = 1; atl[sol, 3] = 1
+atl[reg, :3] = (P["streak_lo"] + (1 - P["streak_lo"]) * strk[reg])[:, None]; atl[reg, 3] = 1; sol = Uq >= 0.90; atl[sol, :3] = 1; atl[sol, 3] = 1
 np.save(BL + "tex_fur_atlas.npy", atl.astype(np.float16)); del Uq, Vq, strk
 # ------------------------------------------------------------------ 7. materials (Eevee preview; Unity recipe in MU2_UNITY_RECIPE.md)
 def fimg(name, arr, noncolor):   # float image from a bottom-up array (linear albedo or raw data)
@@ -460,7 +460,7 @@ p, n_, uv = sample_body(int(P["rim_cards"] * 6)); vv = nrm(-p); fac = np.abs((n_
 k = exposed(p, n_, bvh_hat); p, n_, uv, vv = p[k][:P["rim_cards"]], n_[k][:P["rim_cards"]], uv[k][:P["rim_cards"]], vv[k][:P["rim_cards"]]
 tx_ = np.clip((uv[:, 0] * TS).astype(int), 0, TS - 1); ty_ = np.clip((uv[:, 1] * TS).astype(int), 0, TS - 1); croot = ALB[ty_, tx_]
 comb = -UP + 0.25 * np.cross(UP, nrm(p - cB)); comb = comb - (comb * n_).sum(1)[:, None] * n_; comb = nrm(comb + 1e-9)
-D = nrm(n_ * P["rim_lift"] + comb * 0.8 + rng.normal(size=n_.shape) * 0.2); Bq = nrm(np.cross(n_, D))
+D = nrm(n_ * P["rim_lift"] + comb * 0.8 + rng.normal(size=n_.shape) * P["rim_noise"]); Bq = nrm(np.cross(n_, D))
 fur = Part(); NN = nrm(n_ + P["card_normal_cam"] * vv)
 fur.cards(p - n_ * 0.003, D, Bq, rng.uniform(*P["rim_len"], len(p)), rng.uniform(*P["rim_w"], len(p)), croot, np.clip(croot * P["rim_tip_gain"], 0, 1), NN, *P["sliver_uv"], P["sliver_taper"])
 FUR = pbuild(fur, "MU2_BodyFur"); INFO["body_fur"] = {"rim_cards": len(p), "len_m": P["rim_len"], "lift": P["rim_lift"]}; log("rim cards", len(p))
@@ -470,37 +470,40 @@ if P["pom_depth"]: pdep = float(P["pom_depth"])
 else: pdep = float(-(apex + ax * px2len(prr, -apex[2]) * 0.55)[2])
 pc = ray_px(pxx, pyy) * pdep / -ray_px(pxx, pyy)[2]; Rp = px2len(prr, pdep)
 pom = Part(); Rcol = s2l(P["pom_srgb"]["root"]); Mcol = s2l(P["pom_srgb"]["mid"]); Tcol = s2l(P["pom_srgb"]["tip"])
-pom.ball(pc, [Rp * P["pom_core"]] * 3, Rcol * P["pom_core_gain"])
-# clumps of thin fibre cones: each clump = pom_fibres fibres whose roots spread on the core and whose tips converge to the clump tip
-NCL, NFB = P["pom_clumps"], P["pom_fibres"]; gi = np.arange(NCL) + 0.5; phi = np.arccos(1 - 2 * gi / NCL); thf = math.pi * (1 + 5 ** 0.5) * gi
-Drd = nrm(np.c_[np.cos(thf) * np.sin(phi), np.sin(thf) * np.sin(phi), np.cos(phi)] + rng.normal(size=(NCL, 3)) * 0.07)
-vpc = nrm(-pc[None])[0]; cosv = Drd @ vpc; tng = nrm(-(vpc[None] - cosv[:, None] * Drd) + 1e-9)
-betat = np.radians(P["pom_tilt_deg"]) * np.clip(1 - cosv, 0, 1) ** 0.8; Dc = nrm(np.cos(betat)[:, None] * Drd + np.sin(betat)[:, None] * tng)
-r0 = P["pom_r0"] * Rp; Rtip = Rp * rng.uniform(*P["pom_len_jit"], NCL); Lc = -r0 * np.cos(betat) + np.sqrt(np.maximum(r0 ** 2 * np.cos(betat) ** 2 - r0 ** 2 + Rtip ** 2, 1e-9))
-rootc = pc + Drd * r0; tipc = rootc + Dc * Lc[:, None]; gain = rng.uniform(*P["pom_gain"], NCL); fcam = np.clip(Dc @ vpc, 0, 1) ** 1.5 * P["pom_face_dark"]
-ci = np.repeat(np.arange(NCL), NFB); nf = len(ci); t1 = perp(Drd[ci]); t2 = np.cross(Drd[ci], t1); ang = rng.uniform(0, 2 * math.pi, nf); rad_ = Rp * P["pom_clump_rad"] * np.sqrt(rng.random(nf))
-rf = rootc[ci] + (np.cos(ang)[:, None] * t1 + np.sin(ang)[:, None] * t2) * rad_[:, None]; tf = tipc[ci] + rng.normal(size=(nf, 3)) * Rp * 0.012
-Df = nrm(tf - rf); Lf = np.linalg.norm(tf - rf, axis=1); b1 = perp(Df); b2 = np.cross(Df, b1); wr = Rp * P["pom_fib_w"] * rng.uniform(0.8, 1.2, nf)
-al3 = 2 * math.pi * np.arange(3) / 3; ring = lambda c_, w_: c_[:, None, :] + w_[:, None, None] * (np.cos(al3)[None, :, None] * b1[:, None, :] + np.sin(al3)[None, :, None] * b2[:, None, :])
-Vf = np.concatenate([ring(rf, wr), ring(rf + Df * (Lf * 0.5)[:, None], wr * 0.55), tf[:, None, :]], 1)   # (nf, 7, 3)
-Ff = []
-for i in range(nf):
-    o_ = i * 7
-    for a in range(3): Ff.append((o_ + a, o_ + (a + 1) % 3, o_ + 3 + (a + 1) % 3, o_ + 3 + a))
-    for a in range(3): Ff.append((o_ + 3 + a, o_ + 3 + (a + 1) % 3, o_ + 6))
-uvf = np.tile(np.c_[np.r_[0.52 + 0.32 * np.arange(3) / 3, 0.52 + 0.32 * np.arange(3) / 3, 0.68], np.r_[0, 0, 0, 0.5, 0.5, 0.5, 1.0]], (nf, 1))
-tipcol = (Tcol[None] * (1 - fcam[:, None]) + Mcol[None] * fcam[:, None]) * gain[:, None]
-Cf = np.stack([np.tile(Rcol, (nf, 1))] * 3 + [Mcol[None] * gain[ci, None]] * 3 + [tipcol[ci]], 1)
-radn = lambda: (np.cos(al3)[None, :, None] * b1[:, None, :] + np.sin(al3)[None, :, None] * b2[:, None, :])
-Nf = np.concatenate([nrm(radn() + Df[:, None] * 0.35), nrm(radn() + Df[:, None] * 0.6), Df[:, None]], 1)
-pom.add(Vf.reshape(-1, 3), Ff, uvf, np.clip(Cf.reshape(-1, 3), 0, 1), Nf.reshape(-1, 3)); NTF = NCL; Lt = Lc; root = rootc; Dt = Dc
+vq = nrm(-pc[None])[0]; q1 = nrm(np.cross(vq, [0.0, 1.0, 0.0])[None])[0]; q2 = np.cross(vq, q1); naz, npo = 48, 24   # core = fibre-streaked ball, UV u = azimuth around
+az = 2 * math.pi * np.arange(naz + 1) / naz; po = math.pi * np.arange(npo + 1) / npo                                       # the camera-facing pole -> radial starburst of streaks
+dg_ = np.cos(po)[:, None, None] * vq + np.sin(po)[:, None, None] * (np.cos(az)[None, :, None] * q1 + np.sin(az)[None, :, None] * q2)
+Vcg = pc + Rp * P["pom_core"] * dg_; uvc = np.stack(np.meshgrid(0.52 + 0.32 * az / (2 * math.pi), po / math.pi), -1)
+kc_ = np.clip(po / (math.pi / 2), 0, 1)[:, None, None]; Ccg = np.broadcast_to(s2l(P["pom_core_pole"]) * (1 - kc_) + s2l(P["pom_core_rim"]) * kc_, Vcg.shape)
+Fcg = [(i * (naz + 1) + j, i * (naz + 1) + j + 1, (i + 1) * (naz + 1) + j + 1, (i + 1) * (naz + 1) + j) for i in range(npo) for j in range(naz)]
+pom.add(Vcg.reshape(-1, 3), Fcg, uvc.reshape(-1, 2), np.ascontiguousarray(Ccg).reshape(-1, 3), dg_.reshape(-1, 3))
+# overlapping pointed fibre LEAVES lying on the ball, combed away from the camera-facing pole (front = radial starburst, outline = round)
+NCL = P["pom_leaves"]; gi = np.arange(NCL) + 0.5; phi = np.arccos(1 - 2 * gi / NCL); thf = math.pi * (1 + 5 ** 0.5) * gi
+Drd = nrm(np.c_[np.cos(thf) * np.sin(phi), np.sin(thf) * np.sin(phi), np.cos(phi)] + rng.normal(size=(NCL, 3)) * 0.05)
+vpc = nrm(-pc[None])[0]; cosv = Drd @ vpc; tng = -(vpc[None] - cosv[:, None] * Drd); rnd_t = perp(Drd)
+tng = nrm(np.where((np.linalg.norm(tng, axis=1) < 0.12)[:, None], rnd_t, tng) + rnd_t * 0.15)
+lam = np.radians(P["pom_leaf_lift_deg"]) * rng.uniform(0.6, 1.3, NCL); A_ = nrm(np.cos(lam)[:, None] * tng + np.sin(lam)[:, None] * Drd); Wd = nrm(np.cross(Drd, A_))
+Ll = Rp * rng.uniform(*P["pom_leaf_len"], NCL); Wl = Rp * rng.uniform(*P["pom_leaf_w"], NCL); P0 = pc + Drd * (Rp * P["pom_leaf_r"]) - A_ * (0.05 * Ll)[:, None]
+sag = lambda f_: -Drd * (Rp * 0.06 * f_ ** 2 * (Ll / Rp))[:, None]   # follow the ball curvature a little
+Vl = np.stack([P0, P0 + A_ * (0.35 * Ll)[:, None] - Wd * (Wl / 2)[:, None] + sag(0.35), P0 + A_ * (0.35 * Ll)[:, None] + Wd * (Wl / 2)[:, None] + sag(0.35),
+               P0 + A_ * (0.7 * Ll)[:, None] - Wd * (Wl / 4)[:, None] + sag(0.7), P0 + A_ * (0.7 * Ll)[:, None] + Wd * (Wl / 4)[:, None] + sag(0.7), P0 + A_ * Ll[:, None] + sag(1.0)], 1)
+Fl = []
+for i in range(NCL):
+    o_ = i * 6; Fl += [(o_, o_ + 2, o_ + 1), (o_ + 1, o_ + 2, o_ + 4, o_ + 3), (o_ + 3, o_ + 4, o_ + 5)]
+uvl_ = np.tile(np.c_[[0.68, 0.52, 0.84, 0.60, 0.76, 0.68], [0, 0.35, 0.35, 0.7, 0.7, 1.0]], (NCL, 1))
+gain = rng.uniform(*P["pom_gain"], NCL)[:, None]; fcam = (np.clip(cosv, 0, 1) ** 2 * P["pom_face_dark"])[:, None]
+tipc = (Tcol[None] * (1 - fcam) + Mcol[None] * fcam) * gain
+Cl = np.stack([np.tile(Rcol, (NCL, 1)), (Rcol + Mcol)[None].repeat(NCL, 0) * 0.5 * gain, (Rcol + Mcol)[None].repeat(NCL, 0) * 0.5 * gain, Mcol[None] * gain, Mcol[None] * gain, tipc], 1)
+Nl = np.repeat(nrm(Drd + A_ * 0.15)[:, None, :], 6, 1)
+pom.add(Vl.reshape(-1, 3), Fl, uvl_, np.clip(Cl.reshape(-1, 3), 0, 1), Nl.reshape(-1, 3)); NTF = NCL; Lt = Ll; root = P0; Dt = A_
 if P["pom_stray"]:
     ks_ = np.repeat(np.arange(NTF), P["pom_stray"]); Ds = nrm(Dt[ks_] + rng.normal(size=(len(ks_), 3)) * 0.12); rs = root[ks_] + Dt[ks_] * (Lt[ks_] * 0.4)[:, None]
     pom.cards(rs, Ds, perp(Ds), Lt[ks_] * rng.uniform(0.6, 0.75, len(ks_)), Rp * rng.uniform(0.05, 0.08, len(ks_)), np.tile(Mcol, (len(ks_), 1)), np.tile(Tcol * 1.02, (len(ks_), 1)), Ds)
 if P["pom_rim_cards"]:   # fine fibres on the pom outline (soft round silhouette, his edge is soft)
     Dr = nrm(rng.normal(size=(P["pom_rim_cards"] * 4, 3))); fr_ = np.abs(Dr @ nrm(-pc[None])[0]); Dr = Dr[fr_ < 0.55][:P["pom_rim_cards"]]
     rr0 = pc + Dr * (Rp * rng.uniform(*P["pom_rim_r"], len(Dr)))[:, None]
-    pom.cards(rr0, nrm(Dr + rng.normal(size=Dr.shape) * 0.15), perp(Dr), Rp * rng.uniform(*P["pom_rim_len"], len(Dr)), Rp * rng.uniform(*P["pom_rim_w"], len(Dr)),
+    ta_ = nrm(-(vpc[None] - (Dr @ vpc)[:, None] * Dr) + 1e-9); bt_ = np.radians(P["pom_rim_tilt_deg"]); Drc = nrm(np.cos(bt_) * Dr + np.sin(bt_) * ta_ + rng.normal(size=Dr.shape) * 0.12)
+    pom.cards(rr0, Drc, perp(Drc), Rp * rng.uniform(*P["pom_rim_len"], len(Dr)), Rp * rng.uniform(*P["pom_rim_w"], len(Dr)),
               np.tile(Mcol, (len(Dr), 1)), np.tile(Tcol, (len(Dr), 1)), Dr, *P["sliver_uv"], P["sliver_taper"])
 POM = pbuild(pom, "MU2_Pom"); INFO["pom"] = {"centre_px": proj(pc)[0].round(1).tolist(), "depth": pdep, "R_m": Rp, "tufts": NTF, "tris": sum(len(f.vertices) - 2 for f in POM.data.polygons)}
 log("pom", INFO["pom"])
@@ -518,7 +521,7 @@ def plush_ball(name, px, py, rx_px, ry_px, sink, core, col_srgb, ncards, clen=(0
     c = hp + hn * rz * (1 - sink); c = shift(c, np.array([[px, py]]) - proj(c))[0]
     prt = Part(); col = s2l(col_srgb); Vball, Nball = prt.ball(c, [rx, ry, rz], col)
     dd = nrm(rng.normal(size=(ncards * 3, 3))); pp = c + dd * np.array([rx, ry, rz]); vv_ = nrm(-pp); fc_ = np.abs((dd * vv_).sum(1))
-    keep = fc_ < P["puff_rim_facing"]; dd, pp, vv_ = dd[keep][:ncards], pp[keep][:ncards], vv_[keep][:ncards]
+    keep = (fc_ < P["puff_rim_facing"]) | (rng.random(len(dd)) < P["puff_front_frac"]); dd, pp, vv_ = dd[keep][:ncards], pp[keep][:ncards], vv_[keep][:ncards]
     comb_ = nrm(np.cross(dd, rng.normal(size=dd.shape))); Dc = nrm(dd * P["puff_lift"] + comb_ * (1 - P["puff_lift"])); r_m = (rx + ry) / 2
     prt.cards(pp - dd * 0.002, Dc, nrm(np.cross(dd, Dc)), r_m * rng.uniform(*clen, len(dd)), r_m * rng.uniform(0.10, 0.16, len(dd)),
               np.tile(col * 0.97, (len(dd), 1)), np.tile(np.clip(col * 1.12, 0, 1), (len(dd), 1)), nrm(dd + P["card_normal_cam"] * vv_), *P["sliver_uv"], P["sliver_taper"])
