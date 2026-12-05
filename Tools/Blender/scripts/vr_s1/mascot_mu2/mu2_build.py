@@ -466,6 +466,30 @@ for sidx in range(nB_):   # B: soft tuft = 7 strands fused at the root, separati
 strk = gblur(rng.standard_normal((AT, AT)).astype(np.float32), 0.5); strk = np.repeat(strk[:1], AT, 0) * 0.7 + gblur(rng.standard_normal((AT, AT)).astype(np.float32), 3.0) * 0.3
 strk = (strk - strk.min()) / (strk.max() - strk.min() + 1e-6); reg = (Uq >= 0.50) & (Uq < 0.86)
 atl[reg, :3] = (P["streak_lo"] + (1 - P["streak_lo"]) * strk[reg])[:, None]; atl[reg, 3] = 1; sol = Uq >= 0.90; atl[sol, :3] = 1; atl[sol, 3] = 1
+PATG = None   # r2: soft radial clump pattern (his pom: pointed fibre clumps radiating from the camera-facing pole, dark crevices, light tips)
+def sblur(a, s_, wrap_axis=1):
+    if s_ <= 0: return a
+    r_ = int(3 * s_ + 1); k_ = np.exp(-0.5 * (np.arange(-r_, r_ + 1) / s_) ** 2); k_ /= k_.sum()
+    a = np.apply_along_axis(lambda z: np.convolve(np.r_[z[-r_:], z, z[:r_]], k_, mode="valid"), wrap_axis, a)
+    return np.apply_along_axis(lambda z: np.convolve(np.pad(z, r_, mode="edge"), k_, mode="valid"), 1 - wrap_axis, a)
+if P.get("pom_pat"):
+    pp_ = P["pom_pat"]; NA_, NT_ = 720, 360; azg = (np.arange(NA_) + 0.5) / NA_ * 2 * math.pi; tg_ = (np.arange(NT_) + 0.5) / NT_ * 2.0
+    rr_g = np.sin(np.clip(tg_, 0, 1) * math.pi / 2)[:, None]; acc = np.zeros((NT_, NA_)); rngp = np.random.default_rng(pp_.get("seed", 7))
+    for (t0, ln, kk) in pp_["rings"]:
+        for _ in range(int(kk)):
+            a0 = rngp.uniform(0, 2 * math.pi); s0 = t0 + rngp.uniform(-0.04, 0.04); s1 = s0 + ln * rngp.uniform(0.8, 1.2); tt = (tg_[:, None] - s0) / (s1 - s0)
+            wr = pp_["w"] * rngp.uniform(0.75, 1.25) * np.clip(1 - tt, 0, 1) ** pp_["point"] + 0.004
+            da = np.angle(np.exp(1j * (azg[None, :] - a0))); prof = np.exp(-(da * np.maximum(rr_g, 0.04) / wr) ** 2)
+            along = (pp_["root"] + (1 - pp_["root"]) * np.clip(tt, 0, 1) ** 0.7) * np.clip(tt / 0.12, 0, 1) * ((tt >= 0) & (tt <= 1))
+            acc = 1 - (1 - acc) * (1 - prof * along)
+    base_ = pp_["crev"][0] + (pp_["crev"][1] - pp_["crev"][0]) * np.clip(tg_, 0, 1)[:, None]
+    PATG = sblur(base_ + (1 - base_) * acc, pp_["blur"]) * (1 + pp_["fib"] * sblur(rngp.standard_normal((NT_, NA_)), 0.6))
+    PATG[tg_ > 1.0] = pp_["crev"][1]; PATG = np.clip(PATG, 0, 1).astype(np.float32)
+    def patv(az, t):
+        ia = (np.mod(az, 2 * math.pi) / (2 * math.pi) * NA_).astype(int) % NA_; it = np.clip((np.asarray(t) / 2.0 * NT_).astype(int), 0, NT_ - 1); return PATG[it, ia]
+    c0_, c1_ = int(0.50 * AT), int(0.86 * AT); azc = np.clip(((np.arange(c0_, c1_) + 0.5) / AT - 0.52) / 0.32, 0, 1) * 2 * math.pi
+    atl[:, c0_:c1_, :3] = patv(azc[None, :], ((np.arange(AT) + 0.5) / AT * 2.0)[:, None])[..., None]; atl[:, c0_:c1_, 3] = 1
+    log("pom pattern", {"mean": round(float(PATG[tg_ <= 1].mean()), 3), "p5": round(float(np.percentile(PATG[tg_ <= 1], 5)), 3), "p95": round(float(np.percentile(PATG[tg_ <= 1], 95)), 3)})
 np.save(BL + "tex_fur_atlas.npy", atl.astype(np.float16)); del Uq, Vq, strk
 # ------------------------------------------------------------------ 7. materials (Eevee preview; Unity recipe in MU2_UNITY_RECIPE.md)
 def fimg(name, arr, noncolor):   # float image from a bottom-up array (linear albedo or raw data)
@@ -541,6 +565,9 @@ def sample_body(n_):
     uv = uvl[ls[fi]] * (1 - a_ - b_)[:, None] + uvl[ls[fi] + 1] * a_[:, None] + uvl[ls[fi] + 2] * b_[:, None]; return p, nn, uv
 def exposed(p, n_, bvh, dist=0.12): return np.array([bvh.ray_cast(Vector(p[i] + n_[i] * 0.002), Vector(n_[i]), dist)[0] is None for i in range(len(p))])
 p, n_, uv = sample_body(int(P["rim_cards"] * 6)); vv = nrm(-p); fac = np.abs((n_ * vv).sum(1)); k = fac < P["rim_facing"]; p, n_, uv, vv = p[k], n_[k], uv[k], vv[k]
+if P.get("rim_skip_under_cuff_px"):   # r2: no fringe cards on the edge-on body strip right under the cuff (they formed a dark card mat / violet strands there)
+    q_r = proj(p); ddr_ = q_r[:, 1] - np.interp(q_r[:, 0], xd, ycb[xd]); okx_ = (q_r[:, 0] >= xd.min() + 8) & (q_r[:, 0] <= xd.max() + 10)
+    k = ~(okx_ & (ddr_ > -40) & (ddr_ < P["rim_skip_under_cuff_px"])); INFO["rim_skip_under_cuff"] = int((~k).sum()); p, n_, uv, vv = p[k], n_[k], uv[k], vv[k]
 k = exposed(p, n_, bvh_hat); p, n_, uv, vv = p[k][:P["rim_cards"]], n_[k][:P["rim_cards"]], uv[k][:P["rim_cards"]], vv[k][:P["rim_cards"]]
 tx_ = np.clip((uv[:, 0] * TS).astype(int), 0, TS - 1); ty_ = np.clip((uv[:, 1] * TS).astype(int), 0, TS - 1); croot = ALB[ty_, tx_]
 comb = -UP + 0.25 * np.cross(UP, nrm(p - cB)); comb = comb - (comb * n_).sum(1)[:, None] * n_; comb = nrm(comb + 1e-9)
@@ -578,6 +605,10 @@ for f_ in np.linspace(0, 1, NSEG + 1):
     ctr = pc + dirf * rad[:, None]; half = (Wl / 2) * float(np.interp(f_, [0, 1 / 3, 2 / 3, 1], P["pom_tuft_prof"]))   # spindle: narrow root, no straight root edge
     Vt += [ctr - Wd * half[:, None], ctr + Wd * half[:, None]]
     col_f = (Rcol[None] * max(0.0, 1 - 2 * f_) + Mcol[None] * (1 - abs(2 * f_ - 1))) * gain[:, None] + tipc * max(0.0, 2 * f_ - 1)
+    if PATG is not None:   # r2: strand colour = the radial clump pattern at the strand point x the pole -> rim base colour
+        tq_ = np.arccos(np.clip(dirf @ vpc, -1, 1)) / (math.pi / 2); aq_ = np.arctan2(dirf @ q2, dirf @ q1); kq_ = np.clip(tq_, 0, 1)[:, None]
+        cb_ = s2l(P["pom_core_pole"])[None] * (1 - kq_) + s2l(P["pom_core_rim"])[None] * kq_; st_ = P["pom_pat"]["strand"]
+        col_f = cb_ * patv(aq_, tq_)[:, None] * gain[:, None] * (st_[0] + (st_[1] - st_[0]) * f_)
     Ct += [col_f, col_f]; Nt += [nrm(dirf - Wd * P["pom_tuft_round"] + vpc[None] * 0.15), nrm(dirf + Wd * P["pom_tuft_round"] + vpc[None] * 0.15)]   # rounded tuft shading
     UVt += [np.c_[np.where(flip, uB, uA), np.full(NCL, f_)], np.c_[np.where(flip, uA, uB), np.full(NCL, f_)]]
 Vt = np.stack(Vt, 1); dv_ = Vt - pc; rn_ = np.linalg.norm(dv_, axis=2, keepdims=True); Vt = pc + dv_ * np.minimum(1.0, Rp * P["pom_rmax"] / rn_)
