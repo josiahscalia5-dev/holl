@@ -63,7 +63,7 @@ namespace BubbleWash.Tests
             Directory.CreateDirectory(outDir);
             var inv = System.Globalization.CultureInfo.InvariantCulture;
             GameManager.CaptureMode = true;
-            RunnerCameraRig.ForcedAspect = 720f / 1280f;
+            RunnerCameraRig.ForcedAspect = 9f / 16f;
 #if UNITY_EDITOR
             yield return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(scenePath, new LoadSceneParameters(LoadSceneMode.Single));
 #endif
@@ -106,7 +106,7 @@ namespace BubbleWash.Tests
             {
                 canvas.renderMode = RenderMode.ScreenSpaceCamera; canvas.worldCamera = cam; canvas.planeDistance = 0.5f;
             }
-            const int w = 720, h = 1280;
+            int w = (int)EnvF("BWK_SH_W", 1080f), h = (int)EnvF("BWK_SH_H", 1920f);   // owner: a continuous recording at MOBILE resolution
             cam.aspect = (float)w / h;
             foreach (var r in Object.FindObjectsByType<RunnerCameraRig>(FindObjectsInactive.Include, FindObjectsSortMode.None)) r.aspectOverride = (float)w / h;
             yield return null;
@@ -176,7 +176,7 @@ namespace BubbleWash.Tests
                 encoder.AddFrame(tex);
 #endif
                 if (frames % 15 == 0 && stills < 80)
-                    File.WriteAllBytes(Path.Combine(outDir, string.Format(inv, "{0}_{1:00}_d{2:000.0}.png", name, stills++, runner.Distance)), tex.EncodeToPNG());
+                    File.WriteAllBytes(Path.Combine(outDir, string.Format(inv, "{0}_{1:00}_d{2:000.0}.jpg", name, stills++, runner.Distance)), tex.EncodeToJPG(92));
                 if (stillIdx < stillAt.Count && runner.Distance >= stillAt[stillIdx])
                 {
                     Shot(cam, 1080, 1920, Path.Combine(outDir, string.Format(inv, "{0}_hi_s{1:00.0}_h{2:F2}_lat{3:F2}.png", name, runner.Distance, runner.Height, runner.Lateral)));

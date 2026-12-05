@@ -32,6 +32,10 @@ namespace BubbleWash
         public MeshRenderer shadowRenderer;
         [Tooltip("THE SWITCH: true = his approved art as a sprite, false = the existing 3D mascot.")]
         public bool useSprite = true;
+        [Tooltip("While the sprite shows, the hidden 3D body keeps casting its REAL shadow (ShadowsOnly) where it cast one before.")]
+        public bool keep3DShadow = true;
+        [Tooltip("The 3D renderers' own shadow modes, recorded by the setup (restored whenever the 3D mascot shows).")]
+        public UnityEngine.Rendering.ShadowCastingMode[] originalShadowModes = new UnityEngine.Rendering.ShadowCastingMode[0];
         [Tooltip("null = Camera.main")]
         public Camera viewCamera;
 
@@ -164,7 +168,17 @@ namespace BubbleWash
             shownState = sprite; ShowingSprite = sprite;
             if (spriteRenderer != null) spriteRenderer.enabled = sprite;
             if (shadowRenderer != null) shadowRenderer.enabled = sprite;
-            foreach (var r in mascotRenderers) if (r != null) r.forceRenderingOff = sprite;
+            for (int i = 0; i < mascotRenderers.Length; i++)
+            {
+                var r = mascotRenderers[i]; if (r == null) continue;
+                var orig = i < originalShadowModes.Length ? originalShadowModes[i] : UnityEngine.Rendering.ShadowCastingMode.Off;
+                if (!sprite) { r.forceRenderingOff = false; if (i < originalShadowModes.Length) r.shadowCastingMode = orig; }
+                else if (keep3DShadow && orig != UnityEngine.Rendering.ShadowCastingMode.Off) { r.forceRenderingOff = false; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly; }
+                else r.forceRenderingOff = true;
+            }
         }
+
+        /// <summary>Puts every 3D mascot renderer back exactly as it was (the setup calls this before saving the scene).</summary>
+        public void Restore3D() { SetShown(false, true); }
     }
 }
