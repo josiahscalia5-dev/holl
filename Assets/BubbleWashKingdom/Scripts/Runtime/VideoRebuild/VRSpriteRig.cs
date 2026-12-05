@@ -179,6 +179,8 @@ namespace BubbleWash
                 mesh.MarkDynamic();
             }
             if (mf != null && mf.sharedMesh != mesh) mf.sharedMesh = mesh;
+            // the rig mesh's UVs address the ATLAS: never draw it with the single-image material (whatever order it was enabled in)
+            if (rigMaterial != null && sm.spriteRenderer.sharedMaterial != rigMaterial) sm.spriteRenderer.sharedMaterial = rigMaterial;
         }
 
         // 2D affine (pixel space, y UP, origin = sprite bottom-left) per part
@@ -205,12 +207,17 @@ namespace BubbleWash
             float W = spriteSizePx.x, H = spriteSizePx.y;
             // ---- pose per part (pixel space, y up)
             var aff = new Aff[parts.Length];
+            var done = new bool[parts.Length];
             float air = airBlend, bob = BobPx(), bodyAng = BodyAngle();
             float sy = 1f + squash, sx = 1f - 0.6f * squash;
             float shift = -steerSm * bodyShiftPx;
+            // pose in DEPENDENCY order (parents before children); the mesh below is still built in draw order (back to front)
+            for (int pass = 0; pass < parts.Length; pass++)
             for (int i = 0; i < parts.Length; i++)
             {
                 var p = parts[i];
+                if (done[i] || (p.parent >= 0 && !done[p.parent])) continue;
+                done[i] = true;
                 var piv = Up(p.pivotPx);
                 float deg = 0f, psx = 1f, psy = 1f; Vector2 mv = Vector2.zero;
                 switch (p.name)
