@@ -29,11 +29,11 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _Ambient: 0.35
+    - _Ambient: 0.2
     - _Cutoff: 0.4
-    - _Gain: 3.2
+    - _Gain: 3.6
     - _RootDark: 0
-    - _Sat: 1
+    - _Sat: 0.85
     - _TipLight: 0
     - _VCSRGB: 1
     - _Wrap: 0.6
