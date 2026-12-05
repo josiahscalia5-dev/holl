@@ -19,10 +19,10 @@ WK = R + "Tools/Blender/work/mascot_mg1/"; OUT = R + "Captures/meshy_1205/mg1/bl
 AS = R + "Assets/BubbleWashKingdom/Art/VideoRebuild_S1/Mascot_MG1/"; TX = R + "Captures/meshy_1205/src/tex/"
 for d_ in (REN, AS): os.makedirs(d_, exist_ok=True)
 DEF = {"body_tris": 20000, "hat_tris": 24000, "tex": 2048, "groom_n": 120000, "groom_len": [0.006, 0.012], "groom_w": [0.0015, 0.0026],
-       "groom_lift": 0.42, "body_nrm_keep": 0.55, "fur_cards": 12000, "fur_len": [0.009, 0.015], "fur_w": [0.008, 0.012], "fur_lift": 0.75,
+       "groom_lift": 0.42, "body_nrm_keep": 0.4, "fur_cards": 12000, "fur_len": [0.009, 0.015], "fur_w": [0.008, 0.012], "fur_lift": 0.75,
        "fur_sil_w": 0.65, "fur_tip_gain": 1.05, "card_clip": 0.4, "pom_cards": 4200, "pom_core_k": 0.86, "pom_len": [0.032, 0.048],
-       "pom_w": [0.022, 0.032], "pom_jit_deg": 10, "pom_root": [60, 20, 110], "pom_tip": [196, 140, 240], "pom_core_srgb": [100, 40, 166],
-       "eevee_samples": 24, "stripe_tris": 8000, "hat_srgb": [120, 42, 172], "stripe_srgb": [238, 190, 228], "do_bake": True, "do_render": True, "do_export": True}
+       "pom_w": [0.022, 0.032], "pom_jit_deg": 10, "pom_root": [58, 18, 108], "pom_tip": [176, 112, 236], "pom_core_srgb": [98, 38, 164],
+       "eevee_samples": 24, "stripe_tris": 8000, "hat_srgb": [120, 42, 172], "stripe_srgb": [238, 190, 228], "do_bake": True, "do_render": False, "do_export": True}
 PF = OUT + "mg1_params.json"; P = dict(DEF)
 if os.path.exists(PF): P.update(json.load(open(PF)))
 json.dump(P, open(PF, "w"), indent=1)
@@ -226,8 +226,8 @@ def strands(cw, ch, nstr, fan, conv, wid, lenr, seed):
         cx = x0 + (x1 - x0) * tt + bend * 4 * tt * (1 - tt); ww = wr * (1 - 0.75 * np.clip(tt, 0, 1)) + 0.35
         aa = np.exp(-((xx - cx) / ww) ** 2) * np.clip(1 - np.clip(tt, 0, 1) ** 2.2, 0, 1) * m_
         upd = aa > cell[..., 3]; cell[..., 3] = np.maximum(cell[..., 3], aa)
-        val = br * (0.9 + 0.1 * np.clip(tt, 0, 1)); cell[..., :3] = np.where(upd[..., None], val[..., None], cell[..., :3])
-    cell[..., :3] = np.where(cell[..., 3:4] > 0.01, cell[..., :3], 0.9); return cell
+        val = np.ones_like(tt); cell[..., :3] = np.where(upd[..., None], val[..., None], cell[..., :3])
+    cell[..., :3] = 1.0; return cell
 CW, CH = 256, 512; cells = {}
 for ci in range(3):
     atl[0:CH, ci * CW:(ci + 1) * CW] = strands(CW, CH, 24, 0.10, 0.0, (2.5, 4.5), (0.55, 1.0), 100 + ci)
@@ -261,7 +261,7 @@ def mat_card(name):
     return m
 M_CARD = mat_card("VRM_MG1_FurCard")
 def card_mesh(name, root, dirs, wdir, L, Wd, nrm_v, col_root, col_tip, uvrects):
-    n_ = len(root); hw = (Wd / 2)[:, None] * wdir
+    n_ = len(root); flip = (np.cross(wdir, dirs) * nrm_v).sum(1) < 0; wdir = np.where(flip[:, None], -wdir, wdir); hw = (Wd / 2)[:, None] * wdir
     V = np.concatenate([root - hw, root + hw, root + hw + dirs * L[:, None], root - hw + dirs * L[:, None]])
     i = np.arange(n_); Fq = np.concatenate([np.stack([i, i + n_, i + 2 * n_], 1), np.stack([i, i + 2 * n_, i + 3 * n_], 1)])
     o = new_mesh(name, V, Fq)
@@ -323,7 +323,7 @@ U_ = np.stack([rr * np.cos(phi), rr * np.sin(phi), zz], 1); U_ = nrm(U_ + rng.no
 dirs = nrm(U_ + rng.normal(size=U_.shape) * math.radians(P["pom_jit_deg"]))
 proot = cPc + U_ * (rc - 0.006); Lp_ = rng.uniform(*P["pom_len"], npc); Wp = rng.uniform(*P["pom_w"], npc)
 wdir = nrm(np.cross(dirs, rng.normal(size=dirs.shape)))
-gain = rng.uniform(0.85, 1.15, npc)[:, None]; facing_p = (U_ @ pole)
+gain = rng.uniform(0.93, 1.07, npc)[:, None]; facing_p = (U_ @ pole)
 proot_c = np.clip(np.asarray(P["pom_root"], float) / 255 * gain, 0, 1); ptip_c = np.clip(np.asarray(P["pom_tip"], float) / 255 * gain * (0.92 + 0.08 * np.clip(1 - facing_p, 0, 1))[:, None], 0, 1)
 POMC = card_mesh("MG1_PomFur", proot, dirs, wdir, Lp_, Wp, U_, s2l01(proot_c), s2l01(ptip_c), UVC["tuft"])
 INFO["pom"] = {"centre_cam": cPc.round(5).tolist(), "centre_px": proj(cPc)[0].round(1).tolist(), "meshy_r_m": [round(r05, 4), round(r50, 4), round(r95, 4)], "core_r_m": round(rc, 4),
