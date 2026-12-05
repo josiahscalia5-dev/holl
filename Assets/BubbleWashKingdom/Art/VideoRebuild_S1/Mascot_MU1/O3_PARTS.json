@@ -1,0 +1,223 @@
+{
+ "label": "MU1 (blender:mu1-build 2026-12-04): the owner's Meshy 'Ultra Fluffy Plush Mascot' -> Blender game parts (Meshy body + Meshy hat re-shaded, rebuilt fur cards / pom / tail / foot)",
+ "created_by": "Tools/Blender/scripts/vr_s1/mascot_mu1/mu1_stage1_split_bake.py + mu1_stage2_parts.py",
+ "units": "g03 model space (metres as authored, Blender Z up); FBX exported with bake_space_transform + axis_forward -Z / axis_up Y + FBX_SCALE_ALL = Unity Y up, no root rotation; mesh vertices relative to pivot_model; the O3 root (model origin) maps to the locked compare camera space by fit_matrix_world_model_to_cam (camera at origin, looking down -Z, +Y up; x_px = 1536 (0.5 + fx X / -Z), y_px = 864 (cy - fy Y / -Z))",
+ "source": "Captures/meshy_1204/ultra_fluffy/src/Meshy_AI_Ultra_Fluffy_Plush_Mascot_20261204_image-to-3d-texture.glb (unchanged)",
+ "work_files": [
+  "Tools/Blender/work/mascot_mu1/mu1_stage1.blend",
+  "Tools/Blender/work/mascot_mu1/mu1_build.blend"
+ ],
+ "replaces": "Mascot_O3v4 O3_Body / O3_Hat / O3_Pom / O3_Tail / O3_Foot; O3_Arm is NOT exported (both arms are part of the Meshy body mesh) -> no O3_Arm entry; NEW O3_BodyFur (body bone)",
+ "parts": [
+  {
+   "name": "O3_Body",
+   "file": "Assets/BubbleWashKingdom/Art/VideoRebuild_S1/Mascot_MU1/O3_Body.fbx",
+   "tris": 24000,
+   "verts": 20819,
+   "bone": "body",
+   "pivot_model": [
+    0.004920558462640013,
+    -0.06369948308728252,
+    -0.19728663602110377
+   ],
+   "box_px_locked_projected": [
+    357,
+    230,
+    812,
+    738
+   ],
+   "box_px_visible": [
+    357,
+    230,
+    812,
+    738
+   ],
+   "material": "MU1_Body: albedo MU1_Body_albedo.png (groom-baked) + normal MU1_Body_normal.png; opaque"
+  },
+  {
+   "name": "O3_BodyFur",
+   "file": "Assets/BubbleWashKingdom/Art/VideoRebuild_S1/Mascot_MU1/O3_BodyFur.fbx",
+   "tris": 7200,
+   "verts": 14400,
+   "bone": "body",
+   "pivot_model": [
+    0.004920558462640013,
+    -0.06369948308728252,
+    -0.19728663602110377
+   ],
+   "box_px_locked_projected": [
+    388,
+    419,
+    824,
+    753
+   ],
+   "box_px_visible": [
+    388,
+    419,
+    824,
+    753
+   ],
+   "material": "MU1_FurCard_body.png alpha-clip / dithered fur cards x vertex colour Col (root dark -> tip light); normals = body normals"
+  },
+  {
+   "name": "O3_Hat",
+   "file": "Assets/BubbleWashKingdom/Art/VideoRebuild_S1/Mascot_MU1/O3_Hat.fbx",
+   "tris": 26000,
+   "verts": 33664,
+   "bone": "hat (or head)",
+   "pivot_model": [
+    0.0274491339403081,
+    0.1957437825379211,
+    -0.48331445086179836
+   ],
+   "box_px_locked_projected": [
+    324,
+    237,
+    735,
+    641
+   ],
+   "box_px_visible": [
+    324,
+    237,
+    735,
+    641
+   ],
+   "material": "MU1_Hat_albedo.png + MU1_Hat_normal.png + MU1_Hat_ao.png (occlusion); opaque knit"
+  },
+  {
+   "name": "O3_Pom",
+   "file": "Assets/BubbleWashKingdom/Art/VideoRebuild_S1/Mascot_MU1/O3_Pom.fbx",
+   "tris": 7600,
+   "verts": 14722,
+   "bone": "hat (or hat_tip / pompom)",
+   "pivot_model": [
+    -0.15210177307969852,
+    0.4149824691232331,
+    0.5450359730957945
+   ],
+   "box_px_locked_projected": [
+    377,
+    214,
+    583,
+    413
+   ],
+   "box_px_visible": [
+    377,
+    214,
+    583,
+    413
+   ],
+   "material": "MU1_FurCard_pom.png alpha-clip / dithered radial fibre cards x vertex colour Col; core ball uses the solid strip u .9-1"
+  },
+  {
+   "name": "O3_Tail",
+   "file": "Assets/BubbleWashKingdom/Art/VideoRebuild_S1/Mascot_MU1/O3_Tail.fbx",
+   "tris": 840,
+   "verts": 1202,
+   "bone": "tail",
+   "pivot_model": [
+    -0.481512788675428,
+    0.27915189379052174,
+    -0.5907897925612544
+   ],
+   "box_px_locked_projected": [
+    515,
+    641,
+    570,
+    697
+   ],
+   "box_px_visible": [
+    515,
+    641,
+    570,
+    697
+   ],
+   "material": "MU1_FurCard_body.png cards x Col + solid core"
+  }
+ ],
+ "blender": {
+  "camera": {
+   "fx": 0.6944444444444444,
+   "fy": 1.2345679012345678,
+   "cy": 0.37,
+   "w": 1536,
+   "h": 864
+  },
+  "fit_matrix_world_model_to_cam": [
+   [
+    -0.3191188873489445,
+    -0.41664102995868785,
+    0.022451843719465018,
+    -0.4211054097610938
+   ],
+   [
+    0.023721004506515,
+    0.01010394204147928,
+    0.5246579092081737,
+    -0.30084387887821207
+   ],
+   [
+    -0.4165706987734992,
+    0.3197481194697696,
+    0.012676372240211184,
+    -2.1464687245805316
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  ],
+  "note": "no hat_fit block on purpose: the v4 lip_pull / rib_smooth hat options are fitted to the v4 hat and must stay OFF for MU1"
+ },
+ "mu1": {
+  "params": {},
+  "hat": {
+   "scale": 1.057057057057057,
+   "shift_px": [
+    -10,
+    32
+   ],
+   "centre_cam": [
+    -0.5732914153914749,
+    -0.18706866663148136,
+    -2.079899346158475
+   ]
+  },
+  "body_fur": {
+   "cards": 3600,
+   "len_m": [
+    0.024,
+    0.038
+   ]
+  },
+  "pom": {
+   "centre_cam": [
+    -0.5620555107631797,
+    0.011201667723280212,
+    -2.103599572446988
+   ],
+   "centre_px": [
+    483.0,
+    314.0
+   ],
+   "R_m": 0.18932396152022893,
+   "cards": 3640
+  },
+  "MU1_Tail": {
+   "centre_cam": [
+    -0.3822285011487169,
+    -0.5954280088208975,
+    -1.8146457131692506
+   ],
+   "centre_px": [
+    543.3223131840771,
+    669.6784623994314
+   ],
+   "R_m": 0.04268279112875462,
+   "cards": 260
+  },
+  "fit_det": 0.1449439284362928
+ }
+}
