@@ -5,6 +5,12 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-12-05 ~07:40 (NEWEST, every account; FULL RESPONSIBILITY - FINISH THE PINK MASCOT, STOP ASKING ABOUT TECHNICAL STEPS; verbatim
+  Captures/agents/_shared/OWNER_BRIEF_1205_0740_full_responsibility_finish_mascot.txt; keeps 07:35 + 07:30): any tools (Blender, built-in fur tools,
+  free plugins; Bystedt's free hair-card tool fetched with his permission -> Captures/tools_dl/bystedt_haircards_1205/); design lock = his FINAL approved
+  image, no redesign; fix plush fur (body, arms, feet, tail), fluffy purple pom, knitted hat texture, pale lavender-white stripe; diagnose, choose the
+  most effective solution, finish; it must look correct in the actual UNITY game; protected checkpoints + original design kept; no paid purchase without
+  his approval; handle the work yourself, show the real Unity result beside his approved character + what still needs fixing; no more trial and error.
 - OWNER 2026-12-05 ~07:35 (NEWEST, every account; FREE FUR TOOLS FIRST, NO PURCHASES; verbatim
   Captures/agents/_shared/OWNER_BRIEF_1205_0735_free_fur_tools_first.txt; keeps 07:30): before buying Cardify or any fur plugin, try Blender's built-in
   Quick Fur / Hair Curves tools and evaluate Daniel Bystedt's free "Hair Cards from Curves" setup; design locked; diagnose the speckles first, then a
