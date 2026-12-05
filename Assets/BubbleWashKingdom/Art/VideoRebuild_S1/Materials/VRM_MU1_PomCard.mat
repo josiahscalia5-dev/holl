@@ -29,14 +29,14 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _Ambient: 0.2
+    - _Ambient: 0.1
     - _Cutoff: 0.4
-    - _Gain: 3.6
+    - _Gain: 4.2
     - _RootDark: 0
-    - _Sat: 0.85
+    - _Sat: 0.8
     - _TipLight: 0
     - _VCSRGB: 1
-    - _Wrap: 0.6
+    - _Wrap: 0.4
     m_Colors:
     - _KeyDir: {r: -0.5, g: 0.7, b: 0.5, a: 0}
   m_BuildTextureStacks: []
