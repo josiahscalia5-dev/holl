@@ -31,7 +31,7 @@ Material:
     m_Floats:
     - _Ambient: 0.5
     - _Cutoff: 0.4
-    - _Gain: 1
+    - _Gain: 2.7
     - _RootDark: 0
     - _Sat: 1
     - _TipLight: 0

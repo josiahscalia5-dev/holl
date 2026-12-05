@@ -29,9 +29,9 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _Ambient: 0.5
+    - _Ambient: 0.6
     - _Cutoff: 0.35
-    - _Gain: 0.8
+    - _Gain: 1.4
     - _RootDark: 0
     - _Sat: 1
     - _TipLight: 0
