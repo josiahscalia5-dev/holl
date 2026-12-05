@@ -5,6 +5,13 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-12-05 ~10:50 (NEWEST, every account; SHELLFURURP = ONE CONTROLLED FUR TEST, LESS CLAUDE USAGE; verbatim
+  Captures/agents/_shared/OWNER_BRIEF_1205_1050_shellfurURP_test.txt; keeps 09:30 / 07:40 / 07:35 / 07:30): evaluate the free ShellFurURP
+  (github.com/jiaozi158/ShellFurURP, MIT; geometry-shader + multi-pass shell fur, PlushyToy demo, performance option) against the hair-card approach;
+  never interrupt running work; after it, test it on a DUPLICATE of the existing mascot body (never the protected original) with his approved pink at the
+  real Unity opening camera AND mobile-game resolution; clearly better -> continue with it, otherwise STOP (no hours forcing it); less usage: no duplicate
+  agents, repeated full-project scans, excessive reports or repeated experiments; automated local tests; Sonnet for routine work; geometry, protected
+  checkpoints, original artwork and the approved design untouched; closest visual twin, no redesign; no purchases without his approval.
 - OWNER 2026-12-05 ~09:30 (NEWEST, every account; REFERENCE PROJECTION + AUTOMATED UNITY VARIANTS, FEWER TOKENS; verbatim
   Captures/agents/_shared/OWNER_BRIEF_1205_0930_reference_projection_variants.txt; keeps 07:40 / 07:35 / 07:30): keep MG1 + the running corrections
   (no regeneration, no restart); transfer his approved colours + visible surface detail onto the existing model by reference projection where
