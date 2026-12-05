@@ -1,0 +1,448 @@
+{
+ "label": "MU2 (blender:mu2-build 2026-12-04): clone step 2 of HIS approved mascot - new ribbed knit hat (V-stitch maps), MU1 body warped onto HIS outline with a rim fringe only, radial tuft pom, plush tail + foot",
+ "created_by": "Tools/Blender/scripts/vr_s1/mascot_mu2/mu2_build.py (+ mu2_targets.py, mu2_prep.py, mu2_post.py)",
+ "units": "g03 model space (metres as authored, Blender Z up); FBX exported with bake_space_transform + axis_forward -Z / axis_up Y + FBX_SCALE_ALL = Unity Y up, no root rotation; mesh vertices relative to pivot_model; the O3 root (model origin) maps to the locked compare camera space by fit_matrix_world_model_to_cam (camera at origin, looking down -Z, +Y up; x_px = 1536 (0.5 + fx X / -Z), y_px = 864 (cy - fy Y / -Z))",
+ "source": "MU1 (Tools/Blender/work/mascot_mu1/mu1_build.blend, read only) + HIS part labels Captures/meshy_1204/mu2/measure/his_parts.png",
+ "work_files": [
+  "Tools/Blender/work/mascot_mu2/mu2_build.blend"
+ ],
+ "replaces": "Mascot_O3v4 / MU1 O3_Body, O3_Hat, O3_Pom, O3_Tail, O3_Foot (+ O3_BodyFur = rim fringe only); no O3_Arm (arm is part of O3_Body)",
+ "parts": [
+  {
+   "name": "O3_Body",
+   "file": "Assets/BubbleWashKingdom/Art/VideoRebuild_S1/Mascot_MU2/O3_Body.fbx",
+   "tris": 24000,
+   "verts": 20887,
+   "bone": "body",
+   "pivot_model": [
+    0.004920558462640013,
+    -0.06369948308728252,
+    -0.19728663602110377
+   ],
+   "box_px_locked_projected": [
+    357,
+    230,
+    833,
+    736
+   ],
+   "box_px_visible": [
+    357,
+    230,
+    833,
+    736
+   ],
+   "material": "VRM_MU2_Body (URP Lit): MU2_Body_albedo.png + MU2_Body_normal.png"
+  },
+  {
+   "name": "O3_BodyFur",
+   "file": "Assets/BubbleWashKingdom/Art/VideoRebuild_S1/Mascot_MU2/O3_BodyFur.fbx",
+   "tris": 9000,
+   "verts": 18000,
+   "bone": "body",
+   "pivot_model": [
+    0.004920558462640013,
+    -0.06369948308728252,
+    -0.19728663602110377
+   ],
+   "box_px_locked_projected": [
+    362,
+    415,
+    837,
+    741
+   ],
+   "box_px_visible": [
+    362,
+    415,
+    837,
+    741
+   ],
+   "material": "VRM_MU2_FurCard: MU2_Fur_atlas.png x vertex colour Col (sRGB), alpha clip, no specular, no shadow casting"
+  },
+  {
+   "name": "O3_Hat",
+   "file": "Assets/BubbleWashKingdom/Art/VideoRebuild_S1/Mascot_MU2/O3_Hat.fbx",
+   "tris": 27200,
+   "verts": 13804,
+   "bone": "hat (or head)",
+   "pivot_model": [
+    0.0274491339403081,
+    0.1957437825379211,
+    -0.48331445086179836
+   ],
+   "box_px_locked_projected": [
+    339,
+    298,
+    730,
+    582
+   ],
+   "box_px_visible": [
+    339,
+    298,
+    730,
+    582
+   ],
+   "material": "VRM_MU2_Hat (URP Lit): MU2_Hat_albedo.png + MU2_Hat_normal.png + MU2_Hat_ao.png, no tiling"
+  },
+  {
+   "name": "O3_Pom",
+   "file": "Assets/BubbleWashKingdom/Art/VideoRebuild_S1/Mascot_MU2/O3_Pom.fbx",
+   "tris": 18880,
+   "verts": 12642,
+   "bone": "hat (or hat_tip / pompom)",
+   "pivot_model": [
+    -0.15210177307969852,
+    0.4149824691232331,
+    0.5450359730957945
+   ],
+   "box_px_locked_projected": [
+    335,
+    204,
+    533,
+    392
+   ],
+   "box_px_visible": [
+    335,
+    204,
+    533,
+    392
+   ],
+   "material": "VRM_MU2_FurCard (same as body fur): solid tuft cones use the opaque streak region, stray fibres the strand region"
+  },
+  {
+   "name": "O3_Tail",
+   "file": "Assets/BubbleWashKingdom/Art/VideoRebuild_S1/Mascot_MU2/O3_Tail.fbx",
+   "tris": 920,
+   "verts": 1362,
+   "bone": "tail",
+   "pivot_model": [
+    -0.481512788675428,
+    0.27915189379052174,
+    -0.5907897925612544
+   ],
+   "box_px_locked_projected": [
+    510,
+    641,
+    571,
+    706
+   ],
+   "box_px_visible": [
+    510,
+    641,
+    571,
+    706
+   ],
+   "material": "VRM_MU2_FurCard: solid core (u .95) + short fringe cards"
+  },
+  {
+   "name": "O3_Foot",
+   "file": "Assets/BubbleWashKingdom/Art/VideoRebuild_S1/Mascot_MU2/O3_Foot.fbx",
+   "tris": 840,
+   "verts": 1202,
+   "bone": "foot (screen-right)",
+   "pivot_model": [
+    -0.42327251275888456,
+    -0.4331538946662197,
+    -0.7530807652694476
+   ],
+   "box_px_locked_projected": [
+    698,
+    653,
+    756,
+    723
+   ],
+   "box_px_visible": [
+    698,
+    653,
+    756,
+    723
+   ],
+   "material": "VRM_MU2_FurCard: solid core (u .95) + short fringe cards"
+  }
+ ],
+ "blender": {
+  "camera": {
+   "fx": 0.6944444444444444,
+   "fy": 1.2345679012345678,
+   "cy": 0.37,
+   "w": 1536,
+   "h": 864
+  },
+  "fit_matrix_world_model_to_cam": [
+   [
+    -0.3191188873489445,
+    -0.41664102995868785,
+    0.022451843719465018,
+    -0.4211054097610938
+   ],
+   [
+    0.023721004506515,
+    0.01010394204147928,
+    0.5246579092081737,
+    -0.30084387887821207
+   ],
+   [
+    -0.4165706987734992,
+    0.3197481194697696,
+    0.012676372240211184,
+    -2.1464687245805316
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  ],
+  "note": "no hat_fit block on purpose: the v4 lip_pull / rib_smooth hat options must stay OFF for MU2"
+ },
+ "mu2": {
+  "params_file": "C:/Users/josia/thanksgiving/Captures/meshy_1204/mu2/blender/mu2_params.json",
+  "body_albedo": {
+   "valid_texels": 2612470,
+   "mean_lin_before": [
+    0.6858999729156494,
+    0.12620000541210175,
+    0.30070000886917114
+   ],
+   "mean_lin_after": [
+    0.7028999924659729,
+    0.15629999339580536,
+    0.33880001306533813
+   ],
+   "lift_texels": 433987
+  },
+  "arm": {
+   "verts_w>.5": 2326,
+   "centroid_px_before": [
+    763.2,
+    465.1
+   ],
+   "centroid_px_after": [
+    751.4,
+    491.5
+   ]
+  },
+  "hat_frame": {
+   "c0": [
+    -0.4290427207000407,
+    -0.4582760608595737,
+    -2.09800214516892
+   ],
+   "axis": [
+    -0.10324158349938693,
+    0.9822776692488808,
+    -0.1564345100402262
+   ],
+   "hmax": 0.6504696946201243,
+   "O": [
+    -0.449189377087324,
+    -0.2665935041950276,
+    -2.1285289175610944
+   ],
+   "rim_loop_verts": 0,
+   "valid_frac": 0.6218148148148148
+  },
+  "warp": [
+   {
+    "it": 0,
+    "iou": {
+     "body": 0.8633,
+     "hat_outside_pom": 0.8786
+    },
+    "body_n": 180,
+    "body_mean_px": 7.41,
+    "hat_n": 151,
+    "hat_mean_px": 14.19
+   },
+   {
+    "it": 1,
+    "iou": {
+     "body": 0.8996,
+     "hat_outside_pom": 0.951
+    },
+    "body_n": 181,
+    "body_mean_px": 3.83,
+    "hat_n": 155,
+    "hat_mean_px": 4.36
+   },
+   {
+    "it": 2,
+    "iou": {
+     "body": 0.913,
+     "hat_outside_pom": 0.9615
+    },
+    "body_n": 182,
+    "body_mean_px": 2.34,
+    "hat_n": 153,
+    "hat_mean_px": 2.81
+   },
+   {
+    "it": 3,
+    "iou": {
+     "body": 0.9174,
+     "hat_outside_pom": 0.9638
+    },
+    "body_n": 185,
+    "body_mean_px": 1.88,
+    "hat_n": 152,
+    "hat_mean_px": 2.81
+   }
+  ],
+  "bands": {
+   "visible_cols": {
+    "cb": 140,
+    "sb": 132,
+    "st": 163
+   },
+   "plane_tilt_deg": [
+    6.7,
+    5.3,
+    9.1
+   ],
+   "t_cb_m": [
+    -0.08705804071291307,
+    0.023479793015075395
+   ],
+   "t_sb_m": [
+    -0.012203751214734125,
+    0.18212967691052703
+   ],
+   "t_st_m": [
+    0.06354683436179732,
+    0.2718482261160017
+   ],
+   "L_m": [
+    0.4614646801057088,
+    0.7989817732464325
+   ]
+  },
+  "ribs": {
+   "px_per_rad_front": 212.5,
+   "ribs": 80,
+   "rib_px_front": 16.69,
+   "columns": 320
+  },
+  "hat": {
+   "verts": 13804,
+   "tris": 27200,
+   "rows": 43,
+   "cols": 320,
+   "v_rows": [
+    0.0,
+    0.012,
+    0.024,
+    0.03,
+    0.0608,
+    0.0917,
+    0.1225,
+    0.1533,
+    0.1842,
+    0.215,
+    0.2458,
+    0.2767,
+    0.3075,
+    0.3383,
+    0.3692,
+    0.4,
+    0.432,
+    0.464,
+    0.496,
+    0.528,
+    0.56,
+    0.5793,
+    0.5986,
+    0.618,
+    0.6373,
+    0.6566,
+    0.6759,
+    0.6952,
+    0.7145,
+    0.7339,
+    0.7532,
+    0.7725,
+    0.7918,
+    0.8111,
+    0.8305,
+    0.8498,
+    0.8691,
+    0.8884,
+    0.9077,
+    0.927,
+    0.9464,
+    0.9657,
+    0.985
+   ],
+   "box_px": [
+    339,
+    298,
+    730,
+    582
+   ]
+  },
+  "hat_tex": {
+   "size": 2048,
+   "ribs": 80,
+   "rows_stitch": [
+    10,
+    5,
+    15
+   ],
+   "albedo_mean_lin": [
+    0.2025,
+    0.0542,
+    0.3489
+   ]
+  },
+  "body_fur": {
+   "rim_cards": 4500,
+   "len_m": [
+    0.01,
+    0.017
+   ],
+   "lift": 0.55
+  },
+  "pom": {
+   "centre_px": [
+    437.0,
+    298.0
+   ],
+   "depth": 2.1825481667799695,
+   "R_m": 0.18415250157205995,
+   "tufts": 320,
+   "tris": 18880
+  },
+  "MU2_Tail": {
+   "centre_px": [
+    541.0,
+    674.0
+   ],
+   "radii_m": [
+    0.043875486566126345,
+    0.043875486566126345,
+    0.039487937909513715
+   ],
+   "hit_body": true,
+   "cards": 300
+  },
+  "MU2_Foot": {
+   "centre_px": [
+    728.0,
+    688.0
+   ],
+   "radii_m": [
+    0.045279000000000014,
+    0.05534100000000002,
+    0.04527900000000002
+   ],
+   "hit_body": false,
+   "cards": 260
+  },
+  "final_iou": {
+   "body": 0.9439,
+   "hat_outside_pom": 0.9607,
+   "pom": 0.8044,
+   "all": 0.9545
+  },
+  "tris_total": 80840
+ }
+}

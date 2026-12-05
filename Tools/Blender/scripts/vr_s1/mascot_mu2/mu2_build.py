@@ -103,7 +103,8 @@ def bake_positions(obj, size):
     try: sc.render.bake.target = "IMAGE_TEXTURES"
     except Exception: pass
     log("bake sel", [x.name for x in bpy.context.selected_objects], obj.visible_get())
-    bpy.ops.object.bake(type="EMIT", margin=6, use_clear=True)
+    sc.render.bake.use_selected_to_active = False
+    bpy.ops.object.bake(type="EMIT", margin=6, use_clear=True, use_selected_to_active=False)
     a = np.empty(size * size * 4, np.float32); img.pixels.foreach_get(a); a = a.reshape(size, size, 4)
     obj.data.materials.clear()
     for m_ in old: obj.data.materials.append(m_)
@@ -134,26 +135,10 @@ INFO["arm"] = {"verts_w>.5": int((w > 0.5).sum()), "centroid_px_before": pb[w > 
 log("arm", INFO["arm"])
 # ------------------------------------------------------------------ 3. hat: smooth (theta, phi) surface from the MU1 hat
 dg = bpy.context.evaluated_depsgraph_get(); bvh_hat = BVHTree.FromObject(LH, dg); Vh = mesh_np(LH)
-bm = bmesh.new(); bm.from_mesh(LH.data); adj = {}
-for e in bm.edges:
-    if e.is_boundary:
-        a_, b_ = e.verts[0].index, e.verts[1].index; adj.setdefault(a_, []).append(b_); adj.setdefault(b_, []).append(a_)
-bm.free(); seen = set(); comps = []
-for s0 in adj:
-    if s0 in seen: continue
-    comp, st = [], [s0]; seen.add(s0)
-    while st:
-        x = st.pop(); comp.append(x)
-        for y in adj[x]:
-            if y not in seen: seen.add(y); st.append(y)
-    comps.append(comp)
-rim = max(comps, key=len) if comps else []
-if len(rim) > 30:
-    Rv = Vh[rim]; c0 = Rv.mean(0); ax = np.linalg.svd(Rv - c0)[2][2]
-    if ax @ (Vh.mean(0) - c0) < 0: ax = -ax
-    if ax @ UP < math.cos(math.radians(35)): log("rim plane axis off, using body up", ax @ UP); ax = UP / np.linalg.norm(UP)
-else:
-    ax = UP / np.linalg.norm(UP); hh = (Vh - Vh.mean(0)) @ ax; c0 = Vh[hh < np.percentile(hh, 5)].mean(0)
+UPn = UP / np.linalg.norm(UP); hh = (Vh - Vh.mean(0)) @ UPn; lo_ = Vh[hh < np.percentile(hh, 8)]; hi_ = Vh[hh > np.percentile(hh, 97)]
+ax = nrm((hi_.mean(0) - lo_.mean(0))[None])[0]; rim = []
+if ax @ UPn < math.cos(math.radians(30)): log("hat axis tilt > 30 deg, using body up", float(ax @ UPn)); ax = UPn
+cm_ = Vh.mean(0); c0 = cm_ + ax * float((lo_.mean(0) - cm_) @ ax)
 hmax = float(((Vh - c0) @ ax).max()); O = c0 + ax * hmax * P["hat_hc"]
 e1 = nrm(O / np.linalg.norm(O) - (O / np.linalg.norm(O) @ ax) * ax); e2 = np.cross(ax, e1)   # theta 0 = away from the camera (seam hidden)
 NT, NP = P["hat_NT"], P["hat_NP"]; TH = 2 * math.pi * np.arange(NT) / NT; PH = np.radians(np.linspace(P["hat_phi"][0], P["hat_phi"][1], NP))
@@ -258,17 +243,23 @@ def crossing(tt, PP, fy, okx):
     if not len(i): return np.nan
     i = i[0]; f = gg[i] / (gg[i] - gg[i + 1]); return tt[i] + f * (tt[i + 1] - tt[i])
 EDG = {}
-for key, fy, okx, fmin in (("cb", f_cb, ok_c, 0.25), ("sb", f_bot, ok_s, 0.15), ("st", f_top, ok_s, 0.15)):
+for key, fy, okx, fmin in (("cb", f_cb, ok_c, 0.2), ("sb", f_bot, ok_s, 0.15), ("st", f_top, ok_s, 0.15)):
     v_ = np.array([crossing(*PROF[j], fy, okx) if FAC[j] > fmin else np.nan for j in range(NT)]); EDG[key] = v_
-def fill_periodic(val, order=2):
-    ok = np.isfinite(val)
-    A = np.stack([np.ones(NT)] + [f(m * TH) for m in range(1, order + 1) for f in (np.cos, np.sin)], 1)
-    c = np.linalg.lstsq(A[ok], val[ok], rcond=None)[0]; out = np.where(ok, val, A @ c); return circ_smooth(out, 2.0)
+def plane_fill(key):   # hidden columns: the band edge = a tilted plane fitted (regularized toward the hat axis) through the visible crossings
+    tv = EDG[key]; ok = np.isfinite(tv); jv = np.nonzero(ok)[0]
+    X = np.array([[np.interp(tv[j], PROF[j][0], PROF[j][1][:, c]) for c in range(3)] for j in jv])
+    A = np.c_[X @ e1, X @ e2, -np.ones(len(X))]; b = -(X @ ax); lam = 0.05 * len(X)
+    c = np.linalg.solve(A.T @ A + np.diag([lam, lam, 0.0]), A.T @ b); n_ = ax + c[0] * e1 + c[1] * e2; d_ = c[2]; out = tv.copy()
+    for j in np.nonzero(~ok)[0]:
+        tt, PP = PROF[j]; g_ = PP @ n_ - d_; i = np.nonzero((g_[:-1] < 0) & (g_[1:] >= 0))[0]
+        if len(i): i = i[0]; out[j] = tt[i] + g_[i] / (g_[i] - g_[i + 1]) * (tt[i + 1] - tt[i])
+    jj = np.nonzero(np.isfinite(out))[0]; out = np.interp(np.arange(NT), np.r_[jj - NT, jj, jj + NT], np.r_[out[jj], out[jj], out[jj]])
+    return circ_smooth(out, 2.0), (n_ / np.linalg.norm(n_)).round(3).tolist(), float(np.degrees(np.arccos(np.clip((n_ / np.linalg.norm(n_)) @ ax, -1, 1))))
 cnt = {k: int(np.isfinite(v).sum()) for k, v in EDG.items()}
-if min(cnt.values()) < 10: raise RuntimeError("band fit: too few visible columns %s" % cnt)
-tcb, tsb, tst = fill_periodic(EDG["cb"]), fill_periodic(EDG["sb"]), fill_periodic(EDG["st"])
+if min(cnt.values()) < 6: raise RuntimeError("band fit: too few visible columns %s" % cnt)
+(tcb, ncb, gcb), (tsb, nsb, gsb), (tst, nst, gst) = plane_fill("cb"), plane_fill("sb"), plane_fill("st")
 tsb = np.maximum(tsb, tcb + P["band_min_m"][0]); tst = np.maximum(tst, tsb + P["band_min_m"][1]); tst = np.minimum(tst, Lcol - 0.06)
-INFO["bands"] = {"visible_cols": cnt, "t_cb_m": [float(np.nanmin(tcb)), float(np.nanmax(tcb))], "t_sb_m": [float(tsb.min()), float(tsb.max())],
+INFO["bands"] = {"visible_cols": cnt, "plane_tilt_deg": [round(gcb, 1), round(gsb, 1), round(gst, 1)], "t_cb_m": [float(np.nanmin(tcb)), float(np.nanmax(tcb))], "t_sb_m": [float(tsb.min()), float(tsb.max())],
                  "t_st_m": [float(tst.min()), float(tst.max())], "L_m": [float(Lcol.min()), float(Lcol.max())]}
 log("bands", INFO["bands"])
 NC, NS, NK = P["rows_mesh"]["cuff"], P["rows_mesh"]["stripe"], P["rows_mesh"]["crown"]; rr_ = P["roll_r"]
@@ -326,7 +317,7 @@ if ((fn * (fc - O)).sum(1) < 0).mean() > 0.5:   # faces point inward -> flip all
     HAT.data.flip_normals(); HAT.data.normals_split_custom_set_from_vertices([tuple(x) for x in NV]); log("hat faces flipped")
 INFO["hat"] = {"verts": len(V), "tris": sum(len(f) - 2 for f in F), "rows": nr, "cols": NU, "v_rows": VF.round(4).tolist()}
 bpy.data.objects.remove(HS, do_unlink=True); LH.hide_render = True; LH.hide_set(True)
-log("hat mesh", INFO["hat"])
+INFO["hat"]["box_px"] = [int(v) for v in np.r_[proj(V).min(0), proj(V).max(0)]]; log("hat mesh", INFO["hat"])
 # hat textures: V-stitch columns (stockinette V in every rib), deep purl grooves, band colours, AO; normal in tangent space (u around, v up)
 HT = P["hat_tex"]; nC, nS, nK = P["rows_stitch"]["cuff"], P["rows_stitch"]["stripe"], P["rows_stitch"]["crown"]
 u = (np.arange(HT, dtype=np.float32) + 0.5) / HT; v = (np.arange(HT, dtype=np.float32) + 0.5) / HT
@@ -372,7 +363,10 @@ def fimg(name, arr, noncolor):   # float image from a bottom-up array (linear al
     h_, w_ = arr.shape[:2]; im = bpy.data.images.new(name, w_, h_, alpha=True, float_buffer=True); rgba = np.ones((h_, w_, 4), np.float32)
     if arr.ndim == 2: rgba[..., :3] = arr[..., None]
     else: rgba[..., :arr.shape[2]] = arr
-    im.pixels.foreach_set(rgba.ravel()); im.colorspace_settings.name = "Non-Color" if noncolor else "Linear Rec.709"; return im
+    im.colorspace_settings.name = "Non-Color" if noncolor else "Linear Rec.709"; im.pixels.foreach_set(rgba.ravel()); im.update()
+    try: im.pack()
+    except Exception as ex: log("pack", name, ex)
+    return im
 def mat_solid(name, alb, nor, ao=None, rough=0.85, nstr=1.0, spec=0.15):
     m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; bs = next(n_ for n_ in nt.nodes if n_.type == "BSDF_PRINCIPLED")
     t = nt.nodes.new("ShaderNodeTexImage"); t.image = alb; col = t.outputs["Color"]
