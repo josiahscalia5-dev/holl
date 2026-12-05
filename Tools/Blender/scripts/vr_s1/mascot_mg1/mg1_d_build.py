@@ -18,11 +18,11 @@ R = "C:/Users/josia/thanksgiving/"
 WK = R + "Tools/Blender/work/mascot_mg1/"; OUT = R + "Captures/meshy_1205/mg1/blender/"; REN = OUT + "render/"
 AS = R + "Assets/BubbleWashKingdom/Art/VideoRebuild_S1/Mascot_MG1/"; TX = R + "Captures/meshy_1205/src/tex/"
 for d_ in (REN, AS): os.makedirs(d_, exist_ok=True)
-DEF = {"body_tris": 20000, "hat_tris": 30000, "tex": 2048, "groom_n": 120000, "groom_len": [0.006, 0.012], "groom_w": [0.0015, 0.0026],
+DEF = {"body_tris": 20000, "hat_tris": 24000, "tex": 2048, "groom_n": 120000, "groom_len": [0.006, 0.012], "groom_w": [0.0015, 0.0026],
        "groom_lift": 0.42, "body_nrm_keep": 0.55, "fur_cards": 12000, "fur_len": [0.009, 0.015], "fur_w": [0.008, 0.012], "fur_lift": 0.75,
        "fur_sil_w": 0.65, "fur_tip_gain": 1.05, "card_clip": 0.4, "pom_cards": 4200, "pom_core_k": 0.86, "pom_len": [0.032, 0.048],
        "pom_w": [0.022, 0.032], "pom_jit_deg": 10, "pom_root": [60, 20, 110], "pom_tip": [196, 140, 240], "pom_core_srgb": [100, 40, 166],
-       "eevee_samples": 24, "do_bake": True, "do_render": True, "do_export": True}
+       "eevee_samples": 24, "stripe_tris": 8000, "hat_srgb": [120, 42, 172], "stripe_srgb": [238, 190, 228], "do_bake": True, "do_render": True, "do_export": True}
 PF = OUT + "mg1_params.json"; P = dict(DEF)
 if os.path.exists(PF): P.update(json.load(open(PF)))
 json.dump(P, open(PF, "w"), indent=1)
@@ -36,6 +36,8 @@ rng = np.random.default_rng(5)
 def s2l(c): c = np.asarray(c, float) / 255.0; return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
 def l2s(c): c = np.clip(np.asarray(c, float), 0, 1); return np.where(c <= 0.0031308, c * 12.92, 1.055 * c ** (1 / 2.4) - 0.055)
 def proj(Pc): Pc = np.atleast_2d(Pc); z = -Pc[:, 2]; return np.stack([W0 * (0.5 + FX * Pc[:, 0] / z), H0 * (CY - FY * Pc[:, 1] / z)], 1)
+def s2l01(c): c = np.clip(np.asarray(c, float), 0, 1); return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+def sock(node, ident, out=False): return next(x for x in (node.outputs if out else node.inputs) if x.identifier == ident)
 def nrm(x): return x / (np.linalg.norm(x, axis=-1, keepdims=True) + 1e-12)
 def mesh_np(o): m = o.data; V = np.empty(len(m.vertices) * 3, np.float32); m.vertices.foreach_get("co", V); return V.reshape(-1, 3).astype(np.float64)
 def faces_np(o): m = o.data; L = np.empty(len(m.loops), np.int32); m.loops.foreach_get("vertex_index", L); return L.reshape(-1, 3)
@@ -61,19 +63,38 @@ def mat_tex(name, alb, nrm_img=None, rough=0.85, spec=0.25):
         if nmk in bs.inputs: bs.inputs[nmk].default_value = spec; break
     return m
 # ------------------------------------------------------------------ 1. source (camera space) + game meshes
-d = np.load(WK + "mg1_cluster.npz"); Vm, UVc, Fc, REG = d["V"].astype(np.float64), d["UV"], d["F"], d["REG"]
+d = np.load(WK + "mg1_cluster.npz"); Vm, UVc, Fc, REG = d["V"].astype(np.float64), d["UV"], d["F"], d["REG"].copy()
+# STRIPE as its own clean region: band edges = two smooth curves in the hat frame (per-azimuth p3 / p97 of the stripe faces, circular smoothing)
+ax = np.array(A["hat_axis_model"]); cs = np.array(A["stripe_centre_model"]); e1h = np.cross(ax, [1.0, 0, 0]); e1h /= np.linalg.norm(e1h); e2h = np.cross(ax, e1h)
+fcm = (Vm[Fc[:, 0]] + Vm[Fc[:, 1]] + Vm[Fc[:, 2]]) / 3; hatf = np.where((REG >= 2) & (REG <= 4))[0]; rel_ = fcm[hatf] - cs
+hh_ = rel_ @ ax; th_h = np.arctan2(rel_ @ e2h, rel_ @ e1h); NBh = 180; bi_ = np.clip(((th_h + np.pi) / (2 * np.pi) * NBh).astype(int), 0, NBh - 1)
+lo_ = np.full(NBh, np.nan); hi_ = np.full(NBh, np.nan); isst_ = REG[hatf] == 3
+for k_ in range(NBh):
+    m_ = (bi_ == k_) & isst_
+    if m_.sum() > 20: lo_[k_], hi_[k_] = np.percentile(hh_[m_], [3, 97])
+okb_ = ~np.isnan(lo_); ix_ = np.arange(NBh); lo_ = np.interp(ix_, ix_[okb_], lo_[okb_], period=NBh); hi_ = np.interp(ix_, ix_[okb_], hi_[okb_], period=NBh)
+ker = np.ones(9) / 9; lo_ = np.convolve(np.r_[lo_[-4:], lo_, lo_[:4]], ker, "valid"); hi_ = np.convolve(np.r_[hi_[-4:], hi_, hi_[:4]], ker, "valid")
+pos_ = (th_h + np.pi) / (2 * np.pi) * NBh - 0.5; i0_ = np.floor(pos_).astype(int) % NBh; i1_ = (i0_ + 1) % NBh; fr_ = pos_ - np.floor(pos_)
+Lh = lo_[i0_] * (1 - fr_) + lo_[i1_] * fr_; Hh_ = hi_[i0_] * (1 - fr_) + hi_[i1_] * fr_
+newh = np.where(hh_ < Lh, 4, np.where(hh_ > Hh_, 2, 3)).astype(np.uint8); INFO["stripe_relabel"] = {"changed": int((newh != REG[hatf]).sum()), "stripe_faces": int((newh == 3).sum()), "band_m_model": [round(float(np.median(Hh_ - Lh)), 4)]}
+REG[hatf] = newh; del fcm, rel_
 Vc = Vm @ T[:3, :3].T + T[:3, 3]; s_reg = float(np.linalg.norm(T[:3, 0])); del Vm
 uvl = UVc[Fc].reshape(-1, 2).astype(np.float32).copy(); uvl[:, 1] = 1 - uvl[:, 1]; uvl = uvl.reshape(-1, 3, 2)
 I_BODY = img_load(WK + "atlas_body_clean.png"); I_HAT = img_load(WK + "atlas_hat_clean.png"); I_HATN = img_load(WK + "atlas_hat_normal_fill.png", True)
 M_SB = mat_tex("MG1_src_body", I_BODY); M_SH = mat_tex("MG1_src_hat", I_HAT, I_HATN)
-mb, mh = REG == 1, (REG >= 2) & (REG <= 4)
+mb, mh = REG == 1, (REG >= 2) & (REG <= 4); mhp, mst = (REG == 2) | (REG == 4), REG == 3
 HB = new_mesh("HIGH_body", Vc, Fc[mb], uvl[mb], [M_SB]); HH = new_mesh("HIGH_hat", Vc, Fc[mh], uvl[mh], [M_SH])
 for o in (HB, HH): o.data.polygons.foreach_set("use_smooth", np.ones(len(o.data.polygons), bool)); o.data.update()
 del uvl
 # welded copies for decimation (positions are shared per voxel -> exact weld)
 uq, wid = np.unique(np.round(Vc, 7), axis=0, return_inverse=True); wid = wid.ravel(); Fw = wid[Fc]
-used_b = np.zeros(len(uq), bool); used_b[Fw[mb].ravel()] = True; used_h = np.zeros(len(uq), bool); used_h[Fw[mh].ravel()] = True
-seam = used_b & used_h; INFO["seam_verts"] = int(seam.sum())
+cntp = np.zeros(len(uq), np.int8)
+for mk in (mb, mhp, mst):
+    us_ = np.zeros(len(uq), bool); us_[Fw[mk].ravel()] = True; cntp += us_
+seam = cntp >= 2; INFO["seam_verts"] = int(seam.sum())
+KD_SEAM = KDTree(int(seam.sum()))
+for i_, v_ in enumerate(uq[seam]): KD_SEAM.insert(Vector(v_), i_)
+KD_SEAM.balance()
 def lowpart(name, fmask, target):
     Ff = Fw[fmask]; u, inv = np.unique(Ff, return_inverse=True); Fn = inv.reshape(-1, 3)
     o = new_mesh(name + "_hi_w", uq[u], Fn); vg = o.vertex_groups.new(name="dec"); w = np.where(seam[u], 0.0, 1.0)
@@ -82,16 +103,28 @@ def lowpart(name, fmask, target):
         if ids: vg.add(ids, val, "REPLACE")
     mod = o.modifiers.new("dec", "DECIMATE"); mod.decimate_type = "COLLAPSE"; mod.ratio = min(1.0, target / len(Fn)); mod.use_collapse_triangulate = True
     mod.vertex_group = "dec"; mod.vertex_group_factor = 1000.0
-    dg = bpy.context.evaluated_depsgraph_get(); m = bpy.data.meshes.new_from_object(o.evaluated_get(dg)); m.name = name
-    lo = bpy.data.objects.new(name, m); sc.collection.objects.link(lo); bpy.data.objects.remove(o, do_unlink=True)
+    for it_ in range(4):
+        dg = bpy.context.evaluated_depsgraph_get(); m = bpy.data.meshes.new_from_object(o.evaluated_get(dg)); nfac = len(m.polygons)
+        if nfac <= target * 1.12 or it_ == 3: break
+        o.modifiers.remove(mod); old = o.data; o.data = m; bpy.data.meshes.remove(old)
+        if "dec" not in o.vertex_groups: o.vertex_groups.new(name="dec")
+        vgx = o.vertex_groups["dec"]; Vx_ = mesh_np(o); wx = np.ones(len(Vx_))
+        for i_, v_ in enumerate(Vx_):
+            if KD_SEAM.find(Vector(v_))[2] < 1e-6: wx[i_] = 0.0
+        for val in (0.0, 1.0):
+            ids = np.where(wx == val)[0].tolist()
+            if ids: vgx.add(ids, val, "REPLACE")
+        mod = o.modifiers.new("dec", "DECIMATE"); mod.decimate_type = "COLLAPSE"; mod.ratio = min(1.0, target / nfac); mod.use_collapse_triangulate = True
+        mod.vertex_group = "dec"; mod.vertex_group_factor = 1000.0; log("decimate pass", name, it_ + 1, nfac)
+    m.name = name; lo = bpy.data.objects.new(name, m); sc.collection.objects.link(lo); bpy.data.objects.remove(o, do_unlink=True)
     m.polygons.foreach_set("use_smooth", np.ones(len(m.polygons), bool)); m.update(); return lo
-LB = lowpart("MG1_Body", mb, P["body_tris"]); LH = lowpart("MG1_Hat", mh, P["hat_tris"]); del Fw, wid
-INFO["tris"] = {"body": len(LB.data.polygons), "hat": len(LH.data.polygons)}; log("low meshes", INFO["tris"], "seam verts", INFO["seam_verts"])
+LB = lowpart("MG1_Body", mb, P["body_tris"]); LH = lowpart("MG1_Hat", mhp, P["hat_tris"]); LS = lowpart("MG1_HatStripe", mst, P["stripe_tris"]); del Fw, wid
+INFO["tris"] = {"body": len(LB.data.polygons), "hat": len(LH.data.polygons), "stripe": len(LS.data.polygons)}; log("low meshes", INFO["tris"], "seam verts", INFO["seam_verts"])
 def unwrap(o, ang=66, margin=0.004):
     for x in sc.objects: x.select_set(False)
     bpy.context.view_layer.objects.active = o; o.select_set(True); bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT")
     bpy.ops.uv.smart_project(angle_limit=math.radians(ang), island_margin=margin); bpy.ops.object.mode_set(mode="OBJECT"); o.select_set(False)
-unwrap(LB); unwrap(LH); log("uv done")
+unwrap(LB); unwrap(LH); unwrap(LS); log("uv done")
 # ------------------------------------------------------------------ 2. groom (bake only) on the exposed body
 dg = bpy.context.evaluated_depsgraph_get(); bvh_hat = BVHTree.FromObject(LH, dg)
 bv = mesh_np(LB); bf = faces_np(LB); A0, B0, C0 = bv[bf[:, 0]], bv[bf[:, 1]], bv[bf[:, 2]]
@@ -149,21 +182,37 @@ if P["do_bake"]:
     IHN = bake(LH, [HH], "NORMAL", TEXN, "MG1_Hat_normal", True, 0.015, 0.03)
     IHA = bake(LH, [HH], "DIFFUSE", TEXN, "MG1_Hat_albedo", False, 0.015, 0.03, 1, {"COLOR"})
     IHO = bake(LH, [HH], "AO", 1024, "MG1_Hat_ao", True, 0.015, 0.03, 16)
+    bake_target(LS, "MG1_stripe_bake")
+    ISN = bake(LS, [HH], "NORMAL", 1024, "MG1_HatStripe_normal", True, 0.015, 0.03)
+    ISA = bake(LS, [HH], "DIFFUSE", 1024, "MG1_HatStripe_albedo", False, 0.015, 0.03, 1, {"COLOR"})
+    ISO = bake(LS, [HH], "AO", 512, "MG1_HatStripe_ao", True, 0.015, 0.03, 16)
+    def recolour(im, tgt, lo_c, hi_c):
+        a = img_np(im); L_ = a[..., :3].mean(-1); valid = L_ > 0.02; med = float(np.median(L_[valid])) if valid.any() else 1.0
+        rel = np.clip((L_ / max(med, 1e-3)) ** 0.9, lo_c, hi_c); a[..., :3] = np.clip(np.asarray(tgt, float)[None, None, :] / 255 * rel[..., None], 0, 1); img_set(im, a)
+        return {"median_src": round(med * 255, 1), "target_srgb": tgt}
+    INFO["recolour"] = {"hat": recolour(IHA, P["hat_srgb"], 0.45, 1.3), "stripe": recolour(ISA, P["stripe_srgb"], 0.62, 1.08)}
+    a = img_np(ISO); a[..., :3] = 0.6 + 0.4 * a[..., :3]; img_set(ISO, a)
     # body normal: low contrast plush grain (lerp toward flat), hat AO: never below 0.55 (no black grooves on mobile)
     a = img_np(IBN); nv_ = a[..., :3] * 2 - 1; k = P["body_nrm_keep"]; nv_ = nrm(np.array([0, 0, 1.0]) * (1 - k) + nv_ * k); a[..., :3] = nv_ * 0.5 + 0.5; img_set(IBN, a)
     a = img_np(IHO); a[..., :3] = 0.55 + 0.45 * a[..., :3]; img_set(IHO, a)
-    for im, fnm in ((IBN, "MG1_Body_normal"), (IBA, "MG1_Body_albedo"), (IHN, "MG1_Hat_normal"), (IHA, "MG1_Hat_albedo"), (IHO, "MG1_Hat_ao")): save_png(im, AS + fnm + ".png")
-    INFO["body_albedo_mean_srgb"] = (l2s(img_np(IBA)[..., :3].reshape(-1, 3).mean(0)) * 255).round(1).tolist()
+    for im, fnm in ((IBN, "MG1_Body_normal"), (IBA, "MG1_Body_albedo"), (IHN, "MG1_Hat_normal"), (IHA, "MG1_Hat_albedo"), (IHO, "MG1_Hat_ao"), (ISN, "MG1_HatStripe_normal"), (ISA, "MG1_HatStripe_albedo"), (ISO, "MG1_HatStripe_ao")): save_png(im, AS + fnm + ".png")
+    INFO["body_albedo_mean_srgb"] = (img_np(IBA)[..., :3].reshape(-1, 3).mean(0) * 255).round(1).tolist()
     log("textures saved", INFO["body_albedo_mean_srgb"])
 else:
     IBN = img_load(AS + "MG1_Body_normal.png", True); IBA = img_load(AS + "MG1_Body_albedo.png"); IHN = img_load(AS + "MG1_Hat_normal.png", True)
     IHA = img_load(AS + "MG1_Hat_albedo.png"); IHO = img_load(AS + "MG1_Hat_ao.png", True)
+    ISN = img_load(AS + "MG1_HatStripe_normal.png", True); ISA = img_load(AS + "MG1_HatStripe_albedo.png"); ISO = img_load(AS + "MG1_HatStripe_ao.png", True)
 bpy.data.objects.remove(GR, do_unlink=True)
 M_BODY = mat_tex("VRM_MG1_Body", IBA, IBN, 0.85, 0.2); M_HAT = mat_tex("VRM_MG1_Hat", IHA, IHN, 0.9, 0.15)
 nth = M_HAT.node_tree; bsh = next(n for n in nth.nodes if n.type == "BSDF_PRINCIPLED"); tal = next(n for n in nth.nodes if n.type == "TEX_IMAGE" and n.image == IHA)
 tao = nth.nodes.new("ShaderNodeTexImage"); tao.image = IHO; mix = nth.nodes.new("ShaderNodeMix"); mix.data_type = "RGBA"; mix.blend_type = "MULTIPLY"; mix.inputs[0].default_value = 1.0
-nth.links.new(tal.outputs["Color"], mix.inputs[6]); nth.links.new(tao.outputs["Color"], mix.inputs[7]); nth.links.new(mix.outputs[2], bsh.inputs["Base Color"])
-LB.data.materials.clear(); LB.data.materials.append(M_BODY); LH.data.materials.clear(); LH.data.materials.append(M_HAT)
+nth.links.new(tal.outputs["Color"], sock(mix, "A_Color")); nth.links.new(tao.outputs["Color"], sock(mix, "B_Color")); nth.links.new(sock(mix, "Result_Color", True), bsh.inputs["Base Color"])
+def add_ao(mt, ialb, iao):
+    ntx = mt.node_tree; bsx = next(n for n in ntx.nodes if n.type == "BSDF_PRINCIPLED"); tlx = next(n for n in ntx.nodes if n.type == "TEX_IMAGE" and n.image == ialb)
+    tox = ntx.nodes.new("ShaderNodeTexImage"); tox.image = iao; mx_ = ntx.nodes.new("ShaderNodeMix"); mx_.data_type = "RGBA"; mx_.blend_type = "MULTIPLY"; mx_.inputs[0].default_value = 1.0
+    ntx.links.new(tlx.outputs["Color"], sock(mx_, "A_Color")); ntx.links.new(tox.outputs["Color"], sock(mx_, "B_Color")); ntx.links.new(sock(mx_, "Result_Color", True), bsx.inputs["Base Color"])
+M_STR = mat_tex("VRM_MG1_HatStripe", ISA, ISN, 0.9, 0.15); add_ao(M_STR, ISA, ISO)
+LB.data.materials.clear(); LB.data.materials.append(M_BODY); LH.data.materials.clear(); LH.data.materials.append(M_HAT); LS.data.materials.clear(); LS.data.materials.append(M_STR)
 # ------------------------------------------------------------------ 4. fur atlas (1024, RGBA): body strand clusters (row 0), pom tufts (row 1), pom core (u .75-1)
 AT = 1024; atl = np.zeros((AT, AT, 4), np.float32)          # row 0 = bottom (Blender pixel order), v up
 def strands(cw, ch, nstr, fan, conv, wid, lenr, seed):
@@ -177,12 +226,12 @@ def strands(cw, ch, nstr, fan, conv, wid, lenr, seed):
         cx = x0 + (x1 - x0) * tt + bend * 4 * tt * (1 - tt); ww = wr * (1 - 0.75 * np.clip(tt, 0, 1)) + 0.35
         aa = np.exp(-((xx - cx) / ww) ** 2) * np.clip(1 - np.clip(tt, 0, 1) ** 2.2, 0, 1) * m_
         upd = aa > cell[..., 3]; cell[..., 3] = np.maximum(cell[..., 3], aa)
-        val = br * (0.9 + 0.1 * np.clip(tt, 0, 1)); cell[..., :3] = np.where(upd[..., None], val, cell[..., :3])
+        val = br * (0.9 + 0.1 * np.clip(tt, 0, 1)); cell[..., :3] = np.where(upd[..., None], val[..., None], cell[..., :3])
     cell[..., :3] = np.where(cell[..., 3:4] > 0.01, cell[..., :3], 0.9); return cell
 CW, CH = 256, 512; cells = {}
 for ci in range(3):
-    atl[0:CH, ci * CW:(ci + 1) * CW] = strands(CW, CH, 34, 0.10, 0.0, (1.3, 2.3), (0.55, 1.0), 100 + ci)
-    atl[CH:2 * CH, ci * CW:(ci + 1) * CW] = strands(CW, CH, 30, 0.08, 0.55, (1.6, 2.8), (0.6, 1.0), 200 + ci)
+    atl[0:CH, ci * CW:(ci + 1) * CW] = strands(CW, CH, 24, 0.10, 0.0, (2.5, 4.5), (0.55, 1.0), 100 + ci)
+    atl[CH:2 * CH, ci * CW:(ci + 1) * CW] = strands(CW, CH, 22, 0.08, 0.55, (3.0, 5.5), (0.6, 1.0), 200 + ci)
 # pom core: radial streaks from the pole (v = 0 at the pole -> 1 past the equator), u = azimuth; opaque
 r_ = np.random.default_rng(7); cu = np.zeros((AT, 256), np.float32) + 0.62; yy, xx = np.mgrid[0:AT, 0:256].astype(np.float32)
 for i in range(900):
@@ -191,6 +240,7 @@ for i in range(900):
     tt = np.clip((yy - y0) / ln, 0, 1); cu = np.where(m_ & (dx < 3 * wd), np.maximum(cu, 0.45 + 0.6 * g * np.exp(-(dx / wd) ** 2) * (0.55 + 0.45 * tt)), cu)
 cu = np.clip(cu, 0.3, 1.25) / 1.25
 atl[:, 768:1024, :3] = cu[..., None]; atl[:, 768:1024, 3] = 1.0
+np.save(WK + "fur_atlas.npy", atl)
 I_AT = bpy.data.images.new("MG1_Fur_atlas", AT, AT, alpha=True, float_buffer=False); img_set(I_AT, atl); save_png(I_AT, AS + "MG1_Fur_atlas.png")
 UVC = {"body": [(ci * 0.25, 0.0, (ci + 1) * 0.25, 0.5) for ci in range(3)], "tuft": [(ci * 0.25, 0.5, (ci + 1) * 0.25, 1.0) for ci in range(3)], "core": (0.75, 0.0, 1.0, 1.0)}
 def mat_card(name):
@@ -198,7 +248,7 @@ def mat_card(name):
     t = nt.nodes.new("ShaderNodeTexImage"); t.image = I_AT; t.interpolation = "Linear"
     va = nt.nodes.new("ShaderNodeVertexColor"); va.layer_name = "Col"
     mu = nt.nodes.new("ShaderNodeMix"); mu.data_type = "RGBA"; mu.blend_type = "MULTIPLY"; mu.inputs[0].default_value = 1.0
-    nt.links.new(t.outputs["Color"], mu.inputs[6]); nt.links.new(va.outputs["Color"], mu.inputs[7]); nt.links.new(mu.outputs[2], bs.inputs["Base Color"])
+    nt.links.new(t.outputs["Color"], sock(mu, "A_Color")); nt.links.new(va.outputs["Color"], sock(mu, "B_Color")); nt.links.new(sock(mu, "Result_Color", True), bs.inputs["Base Color"])
     gt = nt.nodes.new("ShaderNodeMath"); gt.operation = "GREATER_THAN"; gt.inputs[1].default_value = P["card_clip"]
     nt.links.new(t.outputs["Alpha"], gt.inputs[0]); nt.links.new(gt.outputs[0], bs.inputs["Alpha"])
     bs.inputs["Roughness"].default_value = 1.0
@@ -243,8 +293,8 @@ vuv_ = np.zeros((len(bv), 2)); vuv_[faces_np(LB).ravel()] = uvL
 ALB = img_np(IBA)[..., :3]; hA, wA = ALB.shape[:2]
 idx = np.array([kd.find(Vector(q))[1] for q in p]); uvp = vuv_[idx]
 croot = ALB[np.clip((uvp[:, 1] * hA).astype(int), 0, hA - 1), np.clip((uvp[:, 0] * wA).astype(int), 0, wA - 1)]   # linear (image is sRGB -> pixels are linear floats)
-croot_s = l2s(croot); ctip_s = np.clip(croot_s * P["fur_tip_gain"], 0, 1)
-FUR = card_mesh("MG1_BodyFur", root, dirs, wdir, Lc, Wc, n, croot_s, ctip_s, UVC["body"])
+croot_s = croot; ctip_s = np.clip(croot_s * P["fur_tip_gain"], 0, 1)     # image pixels of a byte sRGB image = sRGB values
+FUR = card_mesh("MG1_BodyFur", root, dirs, wdir, Lc, Wc, n, s2l01(croot_s), s2l01(ctip_s), UVC["body"])
 INFO["body_fur"] = {"cards": nc, "len_m": P["fur_len"], "w_m": P["fur_w"], "lift": P["fur_lift"], "silhouette_weight": P["fur_sil_w"]}; log("body fur cards", nc)
 # ------------------------------------------------------------------ 6. pom: core + radial tufts at the Meshy pom place / size
 ps = CT["pom_split_fix"]; cPm = np.array(ps["centre_model"]); cPc = T[:3, :3] @ cPm + T[:3, 3]
@@ -265,7 +315,7 @@ PF_ = np.array(PF_)
 core = new_mesh("MG1_PomCore", PV, PF_); Lp = faces_np(core).ravel(); core.data.uv_layers.new(name="UVMap").data.foreach_set("uv", PUV[Lp].astype(np.float32).ravel())
 alongc = np.clip(0.35 + 0.4 * (th_[np.repeat(np.arange(NV + 1), NU + 1)] / np.pi), 0, 1)
 core.data.uv_layers.new(name="UVAlong").data.foreach_set("uv", np.stack([np.zeros(len(Lp)), alongc[Lp]], 1).astype(np.float32).ravel())
-ccol = np.tile(np.asarray(P["pom_core_srgb"], float) / 255, (len(PV), 1)); ca = core.data.color_attributes.new("Col", "FLOAT_COLOR", "POINT"); ca.data.foreach_set("color", np.c_[ccol, np.ones(len(ccol))].astype(np.float32).ravel())
+ccol = np.tile(s2l01(np.asarray(P["pom_core_srgb"], float) / 255), (len(PV), 1)); ca = core.data.color_attributes.new("Col", "FLOAT_COLOR", "POINT"); ca.data.foreach_set("color", np.c_[ccol, np.ones(len(ccol))].astype(np.float32).ravel())
 core.data.polygons.foreach_set("use_smooth", np.ones(len(PF_), bool)); core.data.materials.append(M_CARD); core.data.update()
 # tufts: Fibonacci roots on the core, radial with jitter, random roll around the radial axis
 npc = P["pom_cards"]; gi = np.arange(npc) + 0.5; zz = 1 - 2 * gi / npc; rr = np.sqrt(1 - zz ** 2); phi = np.pi * (1 + 5 ** 0.5) * gi
@@ -275,7 +325,7 @@ proot = cPc + U_ * (rc - 0.006); Lp_ = rng.uniform(*P["pom_len"], npc); Wp = rng
 wdir = nrm(np.cross(dirs, rng.normal(size=dirs.shape)))
 gain = rng.uniform(0.85, 1.15, npc)[:, None]; facing_p = (U_ @ pole)
 proot_c = np.clip(np.asarray(P["pom_root"], float) / 255 * gain, 0, 1); ptip_c = np.clip(np.asarray(P["pom_tip"], float) / 255 * gain * (0.92 + 0.08 * np.clip(1 - facing_p, 0, 1))[:, None], 0, 1)
-POMC = card_mesh("MG1_PomFur", proot, dirs, wdir, Lp_, Wp, U_, proot_c, ptip_c, UVC["tuft"])
+POMC = card_mesh("MG1_PomFur", proot, dirs, wdir, Lp_, Wp, U_, s2l01(proot_c), s2l01(ptip_c), UVC["tuft"])
 INFO["pom"] = {"centre_cam": cPc.round(5).tolist(), "centre_px": proj(cPc)[0].round(1).tolist(), "meshy_r_m": [round(r05, 4), round(r50, 4), round(r95, 4)], "core_r_m": round(rc, 4),
                "cards": npc, "len_m": P["pom_len"], "outer_r_m": round(rc + P["pom_len"][1] * 0.9, 4), "outer_r_px": round(float((rc + P["pom_len"][1] * 0.9) * W0 * FX / -cPc[2]), 1)}
 log("pom", INFO["pom"])
@@ -285,7 +335,7 @@ core.select_set(True); POMC.select_set(True); bpy.context.view_layer.objects.act
 for x in (HB, HH): bpy.data.objects.remove(x, do_unlink=True)
 for m in list(bpy.data.meshes):
     if m.users == 0: bpy.data.meshes.remove(m)
-INFO["tris_parts"] = {o.name: len(o.data.polygons) for o in (LB, FUR, LH, POM)}; INFO["tris_total"] = sum(INFO["tris_parts"].values()); log("tris", INFO["tris_parts"], INFO["tris_total"])
+INFO["tris_parts"] = {o.name: len(o.data.polygons) for o in (LB, FUR, LH, LS, POM)}; INFO["tris_total"] = sum(INFO["tris_parts"].values()); log("tris", INFO["tris_parts"], INFO["tris_total"])
 # ------------------------------------------------------------------ 7. previews (Eevee): locked camera 2x RGBA + HIS standalone view
 cd = bpy.data.cameras.new("LockedCam"); cd.type = "PERSP"; cd.sensor_fit = "HORIZONTAL"; cd.sensor_width = 36.0
 cd.lens = FX * 36.0; cd.shift_y = -(0.5 - CY) * H0 / W0; cd.clip_start = 0.01; cd.clip_end = 100
@@ -337,7 +387,8 @@ if P["do_export"]:
     MX = np.array(V4["blender"]["fit_matrix_world_model_to_cam"]); MXi = np.linalg.inv(MX); piv4 = {p_["name"]: p_["pivot_model"] for p_ in V4["parts"]}
     MAP = [("O3_Body", LB, "O3_Body", "body", "VRM_MG1_Body (URP Lit): MG1_Body_albedo.png + MG1_Body_normal.png. Arms, both feet and the tail are part of this mesh."),
            ("O3_BodyFur", FUR, "O3_Body", "body", "VRM_MG1_FurCard (BWK/VRFibreCard): MG1_Fur_atlas.png x vertex colour Col (sRGB), uv2 = along the fibre, alpha clip 0.4, Cull Off, no shadow casting"),
-           ("O3_Hat", LH, "O3_Hat", "hat (or head)", "VRM_MG1_Hat (URP Lit): MG1_Hat_albedo.png + MG1_Hat_normal.png + MG1_Hat_ao.png"),
+           ("O3_Hat", LH, "O3_Hat", "hat (or head)", "VRM_MG1_Hat (URP Lit): MG1_Hat_albedo.png + MG1_Hat_normal.png + MG1_Hat_ao.png (crown + cuff purple)"),
+           ("O3_HatStripe", LS, "O3_Hat", "hat (or head) - same bone as O3_Hat", "VRM_MG1_HatStripe (URP Lit): MG1_HatStripe_albedo.png + MG1_HatStripe_normal.png + MG1_HatStripe_ao.png (white-lavender stripe, own material, shares its edge vertices with O3_Hat)"),
            ("O3_Pom", POM, "O3_Pom", "hat (or hat_tip / pompom)", "VRM_MG1_FurCard (same as body fur): core = opaque radial streak region (u .75-1), tufts = soft tuft region (v .5-1)")]
     parts_json = []
     for pn, o, pv, bone, matn in MAP:
