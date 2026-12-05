@@ -431,7 +431,9 @@ Pq = (pos[..., :3] / 0.2 - np.array([2.0, 2.0, 4.0], np.float32)).reshape(-1, 3)
 qq = proj(Pq); zz = (-Pq[:, 2]).astype(np.float32); del Pq
 ixq = np.clip(np.round(qq[:, 0]).astype(int), 0, W0 - 1); iyq = np.clip(np.round(qq[:, 1]).astype(int), 0, H0 - 1); pix = iyq * W0 + ixq
 zb = np.full(H0 * W0, np.inf, np.float32); np.minimum.at(zb, pix, zz); CBp = P["cuff_band"]; visq = zz <= zb[pix] + CBp["ztol"]; del zb, pix, ixq, iyq
-xr = (qq[:, 0] >= xd.min()) & (qq[:, 0] <= xd.max()); dd_ = np.full(len(qq), np.nan); dd_[xr] = qq[xr, 1] - f_cb(qq[xr, 0])
+xr = (qq[:, 0] >= xd.min()) & (qq[:, 0] <= xd.max()); xs_ = np.arange(xd.min(), xd.max() + 1); kz_ = np.exp(-0.5 * (np.arange(-40, 41) / P["cuff_band"].get("cb_sigma", 0.01)) ** 2); kz_ /= kz_.sum()
+ys_ = np.convolve(np.pad(f_cb(xs_), 40, mode="edge"), kz_, mode="valid")   # r2: smoothed cuff curve (no steps in the shadow)
+dd_ = np.full(len(qq), np.nan); dd_[xr] = qq[xr, 1] - np.interp(qq[xr, 0], xs_, ys_)
 A1 = ALB.reshape(-1, 3); bins = np.arange(int(xd.min()), int(xd.max()) + 9, 8); bi = np.clip(np.digitize(qq[:, 0], bins) - 1, 0, len(bins) - 2)
 refm = visq & xr & (dd_ >= CBp["ref"][0]) & (dd_ <= CBp["ref"][1]); refc = np.full((len(bins) - 1, 3), np.nan)
 for b_ in range(len(bins) - 1):
@@ -455,8 +457,9 @@ for sidx in range(9):   # A: 9 fine tapered strands per card (soft fringes: body
     wav = 0.004 * np.sin(Vq * rng.uniform(5, 9) + rng.uniform(0, 6)); dd = np.abs(Uq - uc - wav)
     al_ = np.clip(1 - dd / wv, 0, 1) * (Vq < lenf) * (Uq < 0.29)
     atl[..., 3] = np.maximum(atl[..., 3], al_); atl[..., :3] = np.maximum(atl[..., :3], (al_ > 0)[..., None] * (0.88 + 0.12 * Vq)[..., None])
-for sidx in range(7):   # B: soft tuft = 7 strands fused at the root, separating into soft pointed tips, brighter fibre centres (pom clumps)
-    uc = 0.31 + sidx * 0.0283 + rng.uniform(-0.003, 0.003); lenf = rng.uniform(0.8, 1.0); wv = P["tuftB_w"] * np.clip(1 - Vq / lenf, 0, 1) ** P["tuftB_pow"] + 0.0015
+nB_ = int(P.get("tuftB_n", 7))
+for sidx in range(nB_):   # B: soft tuft = 7 strands fused at the root, separating into soft pointed tips, brighter fibre centres (pom clumps)
+    uc = 0.31 + sidx * (0.17 / (nB_ - 1)) + rng.uniform(-0.003, 0.003); lenf = rng.uniform(0.8, 1.0); wv = P["tuftB_w"] * np.clip(1 - Vq / lenf, 0, 1) ** P["tuftB_pow"] + 0.0015
     wav = 0.003 * np.sin(Vq * rng.uniform(4, 7) + rng.uniform(0, 6)); dd = np.abs(Uq - uc - wav); cc_ = np.clip(1 - dd / wv, 0, 1)
     al_ = cc_ * (Vq < lenf) * (Uq >= 0.30) * (Uq < 0.49); up_ = al_ > atl[..., 3]
     atl[..., :3] = np.where(up_[..., None], ((P["tuftB_lo"] + (1 - P["tuftB_lo"]) * cc_) * (P["tuftB_edge"] + (1 - P["tuftB_edge"]) * (1 - (2 * (Uq - 0.30) / 0.19 - 1) ** 2)) * (al_ > 0))[..., None], atl[..., :3]); atl[..., 3] = np.maximum(atl[..., 3], al_)

@@ -36,8 +36,8 @@
   {
    "name": "O3_BodyFur",
    "file": "Assets/BubbleWashKingdom/Art/VideoRebuild_S1/Mascot_MU2/O3_BodyFur.fbx",
-   "tris": 20000,
-   "verts": 40000,
+   "tris": 28000,
+   "verts": 56000,
    "bone": "body",
    "pivot_model": [
     0.004920558462640013,
@@ -45,16 +45,16 @@
     -0.19728663602110377
    ],
    "box_px_locked_projected": [
-    361,
+    359,
     417,
-    841,
-    743
+    842,
+    746
    ],
    "box_px_visible": [
-    361,
+    359,
     417,
-    841,
-    743
+    842,
+    746
    ],
    "material": "VRM_MU2_FurCard: MU2_Fur_atlas.png x vertex colour Col (sRGB), alpha clip, no specular, no shadow casting"
   },
@@ -86,8 +86,8 @@
   {
    "name": "O3_Pom",
    "file": "Assets/BubbleWashKingdom/Art/VideoRebuild_S1/Mascot_MU2/O3_Pom.fbx",
-   "tris": 34304,
-   "verts": 49225,
+   "tris": 44304,
+   "verts": 65225,
    "bone": "hat (or hat_tip / pompom)",
    "pivot_model": [
     -0.15210177307969852,
@@ -95,16 +95,16 @@
     0.5450359730957945
    ],
    "box_px_locked_projected": [
-    344,
-    205,
-    551,
-    404
+    342,
+    201,
+    554,
+    406
    ],
    "box_px_visible": [
-    344,
-    205,
-    551,
-    404
+    342,
+    201,
+    554,
+    406
    ],
    "material": "VRM_MU2_FurCard (same as body fur): solid tuft cones use the opaque streak region, stray fibres the strand region"
   },
@@ -120,16 +120,16 @@
     -0.5907897925612544
    ],
    "box_px_locked_projected": [
-    504,
-    635,
-    576,
-    709
+    507,
+    638,
+    573,
+    705
    ],
    "box_px_visible": [
-    504,
-    635,
-    576,
-    709
+    507,
+    638,
+    573,
+    705
    ],
    "material": "VRM_MU2_FurCard: solid core (u .95) + short fringe cards"
   },
@@ -145,16 +145,16 @@
     -0.7530807652694476
    ],
    "box_px_locked_projected": [
-    692,
-    646,
-    760,
-    726
+    695,
+    649,
+    758,
+    722
    ],
    "box_px_visible": [
-    692,
-    646,
-    760,
-    726
+    695,
+    649,
+    758,
+    722
    ],
    "material": "VRM_MU2_FurCard: solid core (u .95) + short fringe cards"
   }
@@ -207,9 +207,9 @@
    "mean_lin_after": [
     0.7343999743461609,
     0.15649999678134918,
-    0.3391000032424927
+    0.33899998664855957
    ],
-   "lift_texels": 440503
+   "lift_texels": 437149
   },
   "arm": {
    "verts_w>.5": 2326,
@@ -406,15 +406,15 @@
    ]
   },
   "cuff_band": {
-   "texels": 486933,
+   "texels": 487959,
    "ref_bins_ok": 43,
    "bins": 43
   },
   "body_fur": {
-   "rim_cards": 10000,
+   "rim_cards": 14000,
    "len_m": [
-    0.01,
-    0.02
+    0.012,
+    0.024
    ],
    "lift": 0.55
   },
@@ -425,12 +425,12 @@
    ],
    "depth": 2.04,
    "R_m": 0.18551250000000002,
-   "tufts": 4000,
+   "tufts": 5000,
    "apex_px": [
     556.6,
     299.9
    ],
-   "tris": 34304
+   "tris": 44304
   },
   "MU2_Tail": {
    "centre_px": [
@@ -459,14 +459,14 @@
    "cards": 1000
   },
   "final_iou": {
-   "body": 0.9457,
-   "hat_outside_pom": 0.9569,
-   "pom": 0.883,
-   "all": 0.968
+   "body": 0.9465,
+   "hat_outside_pom": 0.956,
+   "pom": 0.864,
+   "all": 0.9651
   },
   "band_iou": {
-   "pom": 0.8775,
-   "crown": 0.8529,
+   "pom": 0.8442,
+   "crown": 0.8491,
    "stripe": 0.8089,
    "cuff": 0.8814,
    "stripe_rows_x_mine_his": [
@@ -636,6 +636,6 @@
     ]
    ]
   },
-  "tris_total": 111344
+  "tris_total": 129344
  }
 }
