@@ -81,12 +81,24 @@ def his_sa():
     lb, n = ndi.label(M); M = lb == (np.argmax(np.bincount(lb.ravel())[1:]) + 1)
     purple = M & (h >= 245) & (h < 300) & (s_ >= 0.25); pale = M & (s_ < 0.30) & (mx > 0.70)
     purple = ndi.binary_opening(purple, iterations=2); pale = ndi.binary_opening(pale, iterations=2)
-    P = np.zeros(M.shape, np.uint8); P[M] = 1; P[purple] = 6; P[pale & ~purple] = 3
-    # pom circle: outer silhouette points in the top part of the purple region, left of its top point
-    ys, xs = np.nonzero(purple); ytop = ys.min(); yb = ytop + 0.30 * (ys.max() - ytop)
-    edge = M & ~ndi.binary_erosion(M); ey, ex = np.nonzero(edge & purple); sel = ey < yb
-    ey, ex = ey[sel].astype(float), ex[sel].astype(float)
-    Am = np.c_[2 * ex, 2 * ey, np.ones(len(ex))]; sol = np.linalg.lstsq(Am, ex ** 2 + ey ** 2, rcond=None)[0]; cx, cy = sol[:2]; rr = float(np.sqrt(sol[2] + cx * cx + cy * cy))
+    # stripe = every non-purple mascot pixel with purple close above AND below in its column (the pale knit band between crown and cuff;
+    # pink in its grooves included, pale fuzzy fur fringe elsewhere stays body)
+    Hh, Ww = M.shape; rows = np.arange(Hh)[:, None].astype(float)
+    last_above = np.maximum.accumulate(np.where(purple, rows, -1e9), axis=0)
+    next_below = np.minimum.accumulate(np.where(purple, rows, 1e9)[::-1], axis=0)[::-1]
+    da = rows - last_above; db = next_below - rows
+    band = M & ~purple & (da < 140) & (db < 140) & (da + db < 200)
+    P = np.zeros(M.shape, np.uint8); P[M] = 1; P[purple] = 6; P[band] = 3
+    # pom circle: arc fit on the outer silhouette from the top point over the upper-left side (the pom is the top-left ball), refined
+    ys, xs = np.nonzero(purple); ytop = ys.min(); xtop = float(np.median(xs[ys == ytop])); Hp = ys.max() - ytop
+    edge = M & ~ndi.binary_erosion(M); ey, ex = np.nonzero(edge); ey = ey.astype(float); ex = ex.astype(float)
+    sel = (ex <= xtop) & (ey <= ytop + 0.20 * Hp)
+    def fit(sel_):
+        Am = np.c_[2 * ex[sel_], 2 * ey[sel_], np.ones(int(sel_.sum()))]; sol = np.linalg.lstsq(Am, ex[sel_] ** 2 + ey[sel_] ** 2, rcond=None)[0]
+        return sol[0], sol[1], float(np.sqrt(sol[2] + sol[0] ** 2 + sol[1] ** 2))
+    cx, cy, rr = fit(sel)
+    for _ in range(3):
+        dd = np.hypot(ex - cx, ey - cy); sel = (np.abs(dd - rr) < 0.06 * rr) & (ey < cy + 0.45 * rr) & (ex < cx + 0.5 * rr); cx, cy, rr = fit(sel)
     yy, xx = np.mgrid[0:M.shape[0], 0:M.shape[1]]; inside = (xx - cx) ** 2 + (yy - cy) ** 2 < (1.0 * rr) ** 2
     P[inside & (P == 6)] = 5
     return M, P, {"pom_circle": [round(float(cx), 1), round(float(cy), 1), round(rr, 1)]}

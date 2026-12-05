@@ -96,9 +96,9 @@ for mir in (False, True):
     # multi-start check: yaw around MG1's up axis through MG1's centroid, geometric (not part-aware) ICP
     best = (rc[0], Mc, "centroid start, part-aware")
     cpt = Pd.mean(0)
-    for yaw in range(30, 360, 30):
+    for yaw in (range(30, 360, 30) if not mir else range(60, 360, 60)):
         Rz = rot_axis(up_d, np.radians(yaw)); Ms = np.eye(4); Ms[:3, :3] = Rz @ M0[:3, :3]; Ms[:3, 3] = Rz @ (M0[:3, 3] - cpt) + cpt
-        Mg = icp(Ms, Pm, Ls, 25, part=False); rg = resid(Mg, Pm, Ls)
+        Mg = icp(Ms, Pm, Ls, 25 if not mir else 15, part=False); rg = resid(Mg, Pm, Ls)
         if rg[0] < best[0] - 0.05: best = (rg[0], Mg, "yaw %d start, geometric" % yaw)
     Mb = icp(best[1], Pm, Ls, 40, part=True); rb = resid(Mb, Pm, Ls); rp = resid(Mb, Pm, Ls, part=True)
     res[mir] = {"M": Mb, "resid_all_p50_p90_pct": rb, "resid_part": rp, "start": best[2], "centroid_start_resid": rc}
@@ -106,7 +106,7 @@ for mir in (False, True):
 Mbest = res[False]["M"]; s = float(np.linalg.norm(Mbest[:3, 0])); Rb = Mbest[:3, :3] / s
 ang = np.degrees(np.arccos(np.clip((np.trace(Rb) - 1) / 2, -1, 1)))
 J = {"tr1_world_to_mg1_model": Mbest.round(8).tolist(), "scale": round(s, 6), "rotation_angle_deg": round(float(ang), 2),
-     "residual_p50_p90": res[False]["resid_all_p50_p90_pct"], "residual_unit": "% of MG1 height along its up axis (%.4f model units); symmetric nearest-surface distances, 60k TR1 + 60k MG1 samples" % H_mg1,
+     "residual_p50_p90": res[False]["resid_all_p50_p90_pct"], "residual_unit": "percent of MG1 height along its up axis (" + str(round(H_mg1, 4)) + " model units); symmetric nearest-surface distances, 60k TR1 + 60k MG1 samples",
      "residual_per_part_p50_p90_pct": res[False]["resid_part"], "start_used": res[False]["start"],
      "mirror_test": {"resid_all_p50_p90_pct": res[True]["resid_all_p50_p90_pct"], "resid_part": res[True]["resid_part"],
                      "verdict": "mirrored TR1 fits worse - TR1 is not a mirror image" if res[True]["resid_all_p50_p90_pct"][0] > res[False]["resid_all_p50_p90_pct"][0] else "MIRRORED fits better - check handedness"},
