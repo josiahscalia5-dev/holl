@@ -1,0 +1,264 @@
+{
+ "label": "MG1 (blender:mg1-build 2026-12-05): HIS Meshy GLB finished in Blender - Meshy body / hat kept (decimated), clean body texture, baked knit, soft strand-cluster body fur cards, radial tuft pom",
+ "created_by": "Tools/Blender/scripts/vr_s1/mascot_mg1/mg1_d_build.py (+ mg1_a_analyse.py, mg1_c_texture.py, mg1_c2_pomfix.py)",
+ "units": "g03 model space (metres as authored, Blender Z up); FBX exported with bake_space_transform + axis_forward -Z / axis_up Y + FBX_SCALE_ALL = Unity Y up, no root rotation; mesh vertices relative to pivot_model; the O3 root (model origin) maps to the locked compare camera space by fit_matrix_world_model_to_cam (camera at origin, looking down -Z, +Y up; x_px = 1536 (0.5 + fx X / -Z), y_px = 864 (cy - fy Y / -Z))",
+ "source": "Captures/meshy_1205/src/Meshy_AI_Bubble_Wash_Mascot_Fixed_Stripe_20261205_texture.glb (read only)",
+ "work_files": [
+  "Tools/Blender/work/mascot_mg1/mg1_build.blend"
+ ],
+ "replaces": "Mascot_O3v4 O3_Body (+ O3_Arm, O3_Tail, O3_Foot: all part of O3_Body here), O3_Hat, O3_Pom; O3_BodyFur = new soft fur cards",
+ "parts": [
+  {
+   "name": "O3_Body",
+   "file": "Assets/BubbleWashKingdom/Art/VideoRebuild_S1/Mascot_MG1/O3_Body.fbx",
+   "tris": 20000,
+   "verts": 10683,
+   "bone": "body",
+   "pivot_model": [
+    0.004920558462640013,
+    -0.06369948308728252,
+    -0.19728663602110377
+   ],
+   "box_px_locked_projected": [
+    388,
+    407,
+    812,
+    743
+   ],
+   "box_px_visible": [
+    388,
+    407,
+    812,
+    743
+   ],
+   "material": "VRM_MG1_Body (URP Lit): MG1_Body_albedo.png + MG1_Body_normal.png. Arms, both feet and the tail are part of this mesh."
+  },
+  {
+   "name": "O3_BodyFur",
+   "file": "Assets/BubbleWashKingdom/Art/VideoRebuild_S1/Mascot_MG1/O3_BodyFur.fbx",
+   "tris": 24000,
+   "verts": 48000,
+   "bone": "body",
+   "pivot_model": [
+    0.004920558462640013,
+    -0.06369948308728252,
+    -0.19728663602110377
+   ],
+   "box_px_locked_projected": [
+    382,
+    407,
+    816,
+    749
+   ],
+   "box_px_visible": [
+    382,
+    407,
+    816,
+    749
+   ],
+   "material": "VRM_MG1_FurCard (BWK/VRFibreCard): MG1_Fur_atlas.png x vertex colour Col (sRGB), uv2 = along the fibre, alpha clip 0.4, Cull Off, no shadow casting"
+  },
+  {
+   "name": "O3_Hat",
+   "file": "Assets/BubbleWashKingdom/Art/VideoRebuild_S1/Mascot_MG1/O3_Hat.fbx",
+   "tris": 57354,
+   "verts": 30257,
+   "bone": "hat (or head)",
+   "pivot_model": [
+    0.0274491339403081,
+    0.1957437825379211,
+    -0.48331445086179836
+   ],
+   "box_px_locked_projected": [
+    352,
+    212,
+    727,
+    599
+   ],
+   "box_px_visible": [
+    352,
+    212,
+    727,
+    599
+   ],
+   "material": "VRM_MG1_Hat (URP Lit): MG1_Hat_albedo.png + MG1_Hat_normal.png + MG1_Hat_ao.png (crown + cuff purple)"
+  },
+  {
+   "name": "O3_HatStripe",
+   "file": "Assets/BubbleWashKingdom/Art/VideoRebuild_S1/Mascot_MG1/O3_HatStripe.fbx",
+   "tris": 15192,
+   "verts": 9419,
+   "bone": "hat (or head) - same bone as O3_Hat",
+   "pivot_model": [
+    0.0274491339403081,
+    0.1957437825379211,
+    -0.48331445086179836
+   ],
+   "box_px_locked_projected": [
+    352,
+    321,
+    688,
+    523
+   ],
+   "box_px_visible": [
+    352,
+    321,
+    688,
+    523
+   ],
+   "material": "VRM_MG1_HatStripe (URP Lit): MG1_HatStripe_albedo.png + MG1_HatStripe_normal.png + MG1_HatStripe_ao.png (white-lavender stripe, own material, shares its edge vertices with O3_Hat)"
+  },
+  {
+   "name": "O3_Pom",
+   "file": "Assets/BubbleWashKingdom/Art/VideoRebuild_S1/Mascot_MG1/O3_Pom.fbx",
+   "tris": 10704,
+   "verts": 18025,
+   "bone": "hat (or hat_tip / pompom)",
+   "pivot_model": [
+    -0.15210177307969852,
+    0.4149824691232331,
+    0.5450359730957945
+   ],
+   "box_px_locked_projected": [
+    340,
+    202,
+    561,
+    413
+   ],
+   "box_px_visible": [
+    340,
+    202,
+    561,
+    413
+   ],
+   "material": "VRM_MG1_FurCard (same as body fur): core = opaque radial streak region (u .75-1), tufts = soft tuft region (v .5-1)"
+  }
+ ],
+ "blender": {
+  "camera": {
+   "fx": 0.6944444444444444,
+   "fy": 1.2345679012345678,
+   "cy": 0.37,
+   "w": 1536,
+   "h": 864
+  },
+  "fit_matrix_world_model_to_cam": [
+   [
+    -0.3191188873489445,
+    -0.41664102995868785,
+    0.022451843719465018,
+    -0.4211054097610938
+   ],
+   [
+    0.023721004506515,
+    0.01010394204147928,
+    0.5246579092081737,
+    -0.30084387887821207
+   ],
+   [
+    -0.4165706987734992,
+    0.3197481194697696,
+    0.012676372240211184,
+    -2.1464687245805316
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  ],
+  "note": "no hat_fit block: rib_smooth / lip_pull must stay OFF; no fur shells on any MG1 part"
+ },
+ "mg1": {
+  "params": "C:/Users/josia/thanksgiving/Captures/meshy_1205/mg1/blender/mg1_params.json",
+  "stripe_relabel": {
+   "changed": 28705,
+   "stripe_faces": 111925,
+   "band_m_model": [
+    0.13
+   ]
+  },
+  "seam_verts": 6248,
+  "tris": {
+   "body": 20000,
+   "hat": 57354,
+   "stripe": 15192
+  },
+  "groom": {
+   "strands": 120000,
+   "len_m": [
+    0.006,
+    0.012
+   ]
+  },
+  "recolour": {
+   "hat": {
+    "median_src": 99.0,
+    "target_srgb": [
+     120,
+     42,
+     172
+    ]
+   },
+   "stripe": {
+    "median_src": 218.3,
+    "target_srgb": [
+     238,
+     190,
+     228
+    ]
+   }
+  },
+  "body_albedo_mean_srgb": [
+   196.89999389648438,
+   72.19999694824219,
+   120.0999984741211
+  ],
+  "body_fur": {
+   "cards": 12000,
+   "len_m": [
+    0.009,
+    0.015
+   ],
+   "w_m": [
+    0.008,
+    0.012
+   ],
+   "lift": 0.75,
+   "silhouette_weight": 0.65
+  },
+  "pom": {
+   "centre_cam": [
+    -0.59811,
+    0.02256,
+    -2.03549
+   ],
+   "centre_px": [
+    454.6,
+    307.9
+   ],
+   "meshy_r_m": [
+    0.1704,
+    0.1855,
+    0.1963
+   ],
+   "core_r_m": 0.1596,
+   "cards": 4200,
+   "len_m": [
+    0.032,
+    0.048
+   ],
+   "outer_r_m": 0.2028,
+   "outer_r_px": 106.3
+  },
+  "tris_parts": {
+   "MG1_Body": 20000,
+   "MG1_BodyFur": 24000,
+   "MG1_Hat": 57354,
+   "MG1_HatStripe": 15192,
+   "MG1_Pom": 10704
+  },
+  "tris_total": 127250
+ }
+}
