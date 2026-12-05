@@ -78,48 +78,45 @@ namespace BubbleWash.Tests
             var summary = new StringBuilder();
             summary.AppendLine("scene=" + scenePath + "\nvariant=" + (useSprite ? "SPRITE (his approved standalone art, VRSpriteMascot)" : "3D (existing it422 mascot)"));
 
-            // ---- 1. opening: compare camera (locked, = his approved frame) + portrait gameplay still, while the runner waits at the spot
+            // ---- 1. the opening moment (runner waiting at the opening spot, opening pose; the intro crane is running):
+            //         the locked compare camera VR_CompareCam_0s = his approved frame. From here on the game advances in fixed 1/30 s steps,
+            //         so the intro and the run play exactly as in the game and no render ever skips game time.
+            Time.captureFramerate = 30;
+            var cam = Camera.main;
+            int w = (int)EnvF("BWK_SH_W", 1080f), h = (int)EnvF("BWK_SH_H", 1920f);   // owner: a continuous recording at MOBILE resolution
+            cam.aspect = (float)w / h;
+            foreach (var r in Object.FindObjectsByType<RunnerCameraRig>(FindObjectsInactive.Include, FindObjectsSortMode.None)) r.aspectOverride = (float)w / h;
+            foreach (var canvas in Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None))
+            {
+                canvas.renderMode = RenderMode.ScreenSpaceCamera; canvas.worldCamera = cam; canvas.planeDistance = 0.5f;
+            }
             runner.TeleportTo(start, lat0);
-            for (int i = 0; i < 12; i++) yield return null;   // particles / splash / pose settle in real Play Mode
+            for (int i = 0; i < 8; i++) yield return null;   // particles / splash / pose settle in real Play Mode
             runner.TeleportTo(start, lat0);
             yield return null;
             var cmpGo = GameObject.Find("VR_CompareCam_0s");
             Assert.IsNotNull(cmpGo, "VR_CompareCam_0s missing");
             var cmp = cmpGo.GetComponent<Camera>();
+            sm.calibrationCamera = cmp;
             summary.AppendLine("opening state=" + runner.State + " s=" + runner.Distance.ToString("F2", inv) + " lateral=" + runner.Lateral.ToString("F2", inv));
             cmp.aspect = 1920f / 1080f; sm.Apply(cmp, 0f);
             Shot(cmp, 1920, 1080, Path.Combine(outDir, name + "_compare_1920x1080.png"));
             cmp.aspect = 3840f / 2160f; sm.Apply(cmp, 0f);
             Shot(cmp, 3840, 2160, Path.Combine(outDir, name + "_compare_3840x2160.png"));
             summary.AppendLine("compare: sprite shown=" + sm.ShowingSprite + " viewYaw=" + sm.ViewYaw.ToString("F1", inv) + " delta=" + sm.ViewYawDelta.ToString("F1", inv) + " roll=" + sm.AppliedRoll.ToString("F2", inv));
-
-            float t0 = Time.realtimeSinceStartup;
-            while (!gm.RunStarted && Time.realtimeSinceStartup - t0 < 60f) yield return null;
-            Assert.IsTrue(gm.RunStarted, "intro did not hand over to gameplay");
-            runner.TeleportTo(start);
-            var rig = Object.FindFirstObjectByType<RunnerCameraRig>();
-            if (rig) rig.Snap();
-            yield return null;
-            if (rig) rig.Snap();
-            var cam = Camera.main;
-            foreach (var canvas in Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None))
-            {
-                canvas.renderMode = RenderMode.ScreenSpaceCamera; canvas.worldCamera = cam; canvas.planeDistance = 0.5f;
-            }
-            int w = (int)EnvF("BWK_SH_W", 1080f), h = (int)EnvF("BWK_SH_H", 1920f);   // owner: a continuous recording at MOBILE resolution
-            cam.aspect = (float)w / h;
-            foreach (var r in Object.FindObjectsByType<RunnerCameraRig>(FindObjectsInactive.Include, FindObjectsSortMode.None)) r.aspectOverride = (float)w / h;
+            runner.TeleportTo(start, 0f);   // back to the lane the game starts in (no artificial sideways slide at the start)
             yield return null;
             Shot(cam, 1080, 1920, Path.Combine(outDir, name + "_gameplay_opening_1080x1920.png"));
+            summary.AppendLine("gameplay camera first view of him: baseline yaw " + sm.BaselineYaw(cam).ToString("F1", inv) + " deg (art drawn at " + sm.refViewYaw.ToString("F1", inv) + " deg in the compare view)");
 
-            // ---- 2. the opening segment in motion
+            // ---- 2. ONE continuous recording: the rest of the intro crane, the hand-over to gameplay and the opening segment (no cuts, no teleports)
             var rt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32) { antiAliasing = 2 };
             var tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
-            Time.captureFramerate = 30;
 #if UNITY_EDITOR
             var attrs = new VideoTrackAttributes { frameRate = new MediaRational(30), width = (uint)w, height = (uint)h, includeAlpha = false, bitRateMode = UnityEditor.VideoBitrateMode.High };
             var encoder = new MediaEncoder(Path.Combine(outDir, name + "_9x16.mp4"), attrs);
 #endif
+            int introFrames = 0;
             var jumpAt = new System.Collections.Generic.List<float>();
             foreach (var tok in Env("BWK_SH_JUMPS", "13.5,31,52").Split(','))
                 if (float.TryParse(tok.Trim(), System.Globalization.NumberStyles.Float, inv, out var js)) jumpAt.Add(js);
@@ -143,9 +140,10 @@ namespace BubbleWash.Tests
             var draw = new System.Collections.Generic.List<long>(); var batch = new System.Collections.Generic.List<long>(); var setp = new System.Collections.Generic.List<long>();
             var tris = new System.Collections.Generic.List<long>(); var verts = new System.Collections.Generic.List<long>(); var mainMs = new System.Collections.Generic.List<double>();
             float realStart = Time.realtimeSinceStartup;
-            while (runner.Distance < end && !gm.Celebrating && frames < 30 * 40)
+            while ((!gm.RunStarted || runner.Distance < end) && !gm.Celebrating && frames < 30 * 60)
             {
-                if (jumpIdx < jumpAt.Count && runner.Distance >= jumpAt[jumpIdx]) { if (runner.Grounded) runner.Jump(); jumpIdx++; }
+                if (!gm.RunStarted) introFrames++;
+                if (gm.RunStarted && jumpIdx < jumpAt.Count && runner.Distance >= jumpAt[jumpIdx]) { if (runner.Grounded) runner.Jump(); jumpIdx++; }
                 yield return null;
                 if (!runner.Grounded) maxJumpH = Mathf.Max(maxJumpH, runner.Height);
                 if (recDraw.Valid) draw.Add(recDraw.LastValue);
@@ -177,7 +175,7 @@ namespace BubbleWash.Tests
 #endif
                 if (frames % 15 == 0 && stills < 80)
                     File.WriteAllBytes(Path.Combine(outDir, string.Format(inv, "{0}_{1:00}_d{2:000.0}.jpg", name, stills++, runner.Distance)), tex.EncodeToJPG(92));
-                if (stillIdx < stillAt.Count && runner.Distance >= stillAt[stillIdx])
+                if (gm.RunStarted && stillIdx < stillAt.Count && runner.Distance >= stillAt[stillIdx])
                 {
                     Shot(cam, 1080, 1920, Path.Combine(outDir, string.Format(inv, "{0}_hi_s{1:00.0}_h{2:F2}_lat{3:F2}.png", name, runner.Distance, runner.Height, runner.Lateral)));
                     stillIdx++;
@@ -198,6 +196,7 @@ namespace BubbleWash.Tests
                 frames, frames / 30f, start, runner.Distance, gm.items.Coins - coins0, gm.items.Gems - gems0, jumpAt.Count, jumps, landings, maxJumpH, laneChanges, bumps, rearChecks, rearViolations));
             summary.AppendLine(string.Format(inv, "spriteFrames={0}\nfallbackTo3DFrames={1}\nviewYawDelta range={2:F1}..{3:F1} deg (fallback beyond +-{4:F0})\nappliedRoll range={5:F1}..{6:F1} deg",
                 spriteFrames, fallbackFrames, minYawDelta, maxYawDelta, sm.maxViewYawDelta, minRoll == float.MaxValue ? 0f : minRoll, maxRoll == float.MinValue ? 0f : maxRoll));
+            summary.AppendLine("introFrames=" + introFrames + " (intro crane + hand-over to gameplay, recorded before the run starts)");
             summary.AppendLine("render counters per frame (median, p90; editor batch, includes the capture render): drawCalls=" + Med(draw) + " batches=" + Med(batch) + " setPass=" + Med(setp) + " triangles=" + Med(tris) + " vertices=" + Med(verts));
             summary.AppendLine("mainThread=" + MedD(mainMs) + "; editorCaptureFps=" + (realSeconds > 0f ? frames / realSeconds : 0f).ToString("F1", inv) + " (Intel N150 iGPU, editor batch with MP4 capture - NOT a device measurement)");
             File.WriteAllText(Path.Combine(outDir, name + "_summary.txt"), summary.ToString());

@@ -54,6 +54,10 @@ namespace BubbleWash
         public float rollFollow = 1f;
         [Tooltip("Horizontal angle between the model's forward and the camera's view of it at calibration (degrees).")]
         public float refViewYaw;
+        [Tooltip("The camera the calibration was made with (its baseline is refViewYaw); every other camera's baseline is its own first " +
+                 "view of him, so the fallback measures how far a camera ORBITS around him (what exposes a flat card), not the fixed " +
+                 "difference between the art's three-quarter angle and a camera that sits straight behind him.")]
+        public Camera calibrationCamera;
 
         [Header("Breathing (restrained)")]
         public float breatheAmp = 0.012f;
@@ -78,6 +82,9 @@ namespace BubbleWash
         public Vector3 BottomWorld { get; private set; }
 
         float clock;
+        readonly System.Collections.Generic.Dictionary<int, float> baseYaw = new System.Collections.Generic.Dictionary<int, float>();
+        /// <summary>The first view this camera had of him (the fallback's reference), NaN if it never looked.</summary>
+        public float BaselineYaw(Camera cam) => cam != null && baseYaw.TryGetValue(cam.GetInstanceID(), out var b) ? b : float.NaN;
         bool shownState = true, firstApply = true;
         MaterialPropertyBlock shadowBlock;
         static readonly int FadeId = Shader.PropertyToID("_Fade");
@@ -121,7 +128,13 @@ namespace BubbleWash
             ray.Normalize();
             Vector3 mFwd = model != null ? model.forward : (runner != null ? runner.transform.forward : Vector3.forward);
             ViewYaw = HorizontalViewYaw(mFwd, ray, up);
-            ViewYawDelta = Mathf.DeltaAngle(refViewYaw, ViewYaw);
+            int cid = cam.GetInstanceID();
+            if (!baseYaw.TryGetValue(cid, out float baseline))
+            {
+                baseline = (calibrationCamera != null && cam == calibrationCamera) ? refViewYaw : ViewYaw;
+                baseYaw[cid] = baseline;
+            }
+            ViewYawDelta = Mathf.DeltaAngle(baseline, ViewYaw);
             bool turning = runner != null && runner.FinishTurning;
             bool show = useSprite && !(autoFallback && (Mathf.Abs(ViewYawDelta) > maxViewYawDelta || turning));
             SetShown(show, firstApply);
