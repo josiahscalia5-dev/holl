@@ -152,7 +152,7 @@ namespace BubbleWash
             float bobV = (bob - lastBob) / dt; lastBob = bob;
             float bobA = (bobV - lastBobV) / dt; lastBobV = bobV;
             hatVel += (hatStiffness * (bodyAng * hatFollow - hatAng) - hatDamping * hatVel) * dt;
-            hatAng += hatVel * dt;
+            hatAng = Mathf.Clamp(hatAng + hatVel * dt, bodyAng - 4f, bodyAng + 4f);
             float drive = -0.012f * bodyAngVel * pomGain + 0.0009f * bobA * pomGain;
             pomVel += (-pomStiffness * pomAng - pomDamping * pomVel + drive * 60f) * dt;
             pomAng = Mathf.Clamp(pomAng + pomVel * dt, -22f, 22f);
@@ -226,7 +226,7 @@ namespace BubbleWash
                         deg = bodyAng; psx = sx; psy = sy; mv = new Vector2(shift, bob + air * 10f); break;
                     case "hat":   // the hat never deforms: it cancels the body's squash / stretch and only lags, bobs and tilts
                         deg = hatAng - bodyAng; psx = 1f / sx; psy = 1f / sy;
-                        mv = new Vector2(0f, -0.35f * bob * (1f - air) + air * 6f - Mathf.Max(0f, -squash) * 40f); break;
+                        mv = new Vector2(0f, Mathf.Min(1.5f, -0.35f * bob * (1f - air) + air * 1.5f) - Mathf.Max(0f, -squash) * 40f); break;
                     case "pom":
                         deg = pomAng; psy = 1f + 0.35f * Mathf.Max(0f, -squash) * -1f + 0.25f * Mathf.Max(0f, squash); break;
                     // doggy paddle: the arms alternate (right up while left down); in a lane change the outside arm rises for balance;
@@ -266,12 +266,10 @@ namespace BubbleWash
                         float spx = Mathf.Lerp(p.boxPx.x, p.boxPx.z, u), spy = Mathf.Lerp(p.boxPx.w, p.boxPx.y, v);
                         Vector2 q = aff[i].Mul(Up(new Vector2(spx, spy)));
                         var lp = new Vector3(q.x / W - 0.5f, q.y / H, 0f);
-                        float dz = p.depthM;
-                        if (p.name == "body")
-                        {
-                            float nx = (spx - ex.x) / ex.z, ny = (spy - ex.y) / ex.w;
-                            dz -= bodyPillowM * Mathf.Sqrt(Mathf.Max(0f, 1f - nx * nx - ny * ny));
-                        }
+                        // every part rides on the body's rounded surface (taken at its rest position) plus its own layer offset, so the
+                        // parts in front (tail, hat, pom) always stay in front of the bulging body and the ones behind (arms, feet) behind it
+                        float nx = (spx - ex.x) / ex.z, ny = (spy - ex.y) / ex.w;
+                        float dz = p.depthM - bodyPillowM * Mathf.Sqrt(Mathf.Max(0f, 1f - nx * nx - ny * ny));
                         Vector3 wp = qt.TransformPoint(lp);
                         if (Mathf.Abs(dz) > 1e-5f)
                         {
