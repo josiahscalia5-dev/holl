@@ -599,7 +599,7 @@ Wd = nrm(np.cross(Drd, tng)); r0_ = Rp * rng.uniform(*P["pom_tuft_r0"], NCL); Ll
 rtip = np.minimum(r0_ + Ll * math.sin(math.radians(P["pom_tuft_lift_deg"])), Rp * P["pom_rmax"] * 0.985)
 gain = rng.uniform(*P["pom_gain"], NCL); fcam = np.clip(cosv, 0, 1) ** 2 * P["pom_face_dark"]
 tipc = (Tcol[None] * (1 - fcam[:, None]) + Mcol[None] * fcam[:, None]) * gain[:, None]
-NSEG = 3; Vt, Ct, Nt, UVt = [], [], [], []; flip = rng.random(NCL) < 0.5; uA, uB = P["pom_tuft_uv"]
+NSEG = 3; Vt, Ct, Nt, UVt = [], [], [], []; flip = rng.random(NCL) < 0.5; isA_ = rng.random(NCL) < P.get("pom_tuft_fracA", 0.0); uA = np.where(isA_, 0.0, P["pom_tuft_uv"][0]); uB = np.where(isA_, 0.29, P["pom_tuft_uv"][1])   # r2: some clumps of fine strands (atlas A) soften the tuft edges
 for f_ in np.linspace(0, 1, NSEG + 1):
     ang = (Ll * f_) / r0_; dirf = nrm(Drd * np.cos(ang)[:, None] + tng * np.sin(ang)[:, None]); rad = r0_ + (rtip - r0_) * f_
     ctr = pc + dirf * rad[:, None]; half = (Wl / 2) * float(np.interp(f_, [0, 1 / 3, 2 / 3, 1], P["pom_tuft_prof"]))   # spindle: narrow root, no straight root edge
@@ -645,7 +645,7 @@ def plush_ball(name, px, py, rx_px, ry_px, sink, core, col_srgb, ncards, clen=(0
     o = pbuild(prt, name); INFO[name] = {"centre_px": proj(c)[0].round(1).tolist(), "radii_m": [rx, ry, rz], "hit_body": bool(hit), "cards": len(dd)}; log(name, INFO[name]); return o
 tpx, tpy, tpr = P["tail_px"]; TAIL = plush_ball("MU2_Tail", tpx, tpy, tpr, tpr, P["tail_sink"], P["tail_core"], P["tail_srgb"], P["tail_cards"], P["tail_card_len"])
 fpx, fpy, frx, fry = P["foot_px"]; FOOT = plush_ball("MU2_Foot", fpx, fpy, frx, fry, P["foot_sink"], P["foot_core"], P["foot_srgb"], P["foot_cards"], P["foot_card_len"])
-for o in (FUR, POM, TAIL, FOOT, HAT):   # r1: the hat casts no shadow (Unity it435 shows none; the contact shadow is painted into the body albedo)
+for o in (FUR, POM, TAIL, FOOT, HAT) + ((LB,) if P.get("body_no_shadow") else ()):   # r2: optional no body self-shadow (its hard edge made the dark block under the cuff); r1: the hat casts no shadow (Unity it435 shows none; the contact shadow is painted into the body albedo)
     try: o.visible_shadow = False
     except Exception: pass
 bpy.ops.wm.save_as_mainfile(filepath=BL + "mu2_build.blend", compress=True); log("saved blend")
@@ -745,4 +745,11 @@ PJ = {"label": "MU2 (blender:mu2-build 2026-12-04): clone step 2 of HIS approved
       "note": "no hat_fit block on purpose: the v4 lip_pull / rib_smooth hat options must stay OFF for MU2"}, "mu2": INFO}
 json.dump(PJ, open(AS + "O3_PARTS.json", "w"), indent=1, default=float); json.dump(INFO, open(OD + "mu2_build_info.json", "w"), indent=1, default=float)
 bpy.ops.wm.save_as_mainfile(filepath=BL + "mu2_build.blend", compress=True)
+if P.get("debug_tex_render"):   # r2 diagnosis: body albedo / normal map seen flat from the locked camera
+    try:
+        nts = LB.data.materials[0].node_tree
+        for nm_, fn_ in (("MU2_Body_albedo", "MU2_debug_albedo.png"), ("MU2_Body_normal", "MU2_debug_normal.png")):
+            nts.nodes.active = next(n for n in nts.nodes if n.type == "TEX_IMAGE" and n.image and n.image.name == nm_); mask_render([(LB, None)], REN + fn_, ctype="TEXTURE")
+        log("debug tex renders")
+    except Exception as ex: log("debug tex render failed", ex)
 print("DONE mu2_build tris", INFO["tris_total"], "iou", INFO.get("final_iou"), "%.0fs" % (time.time() - t0))
