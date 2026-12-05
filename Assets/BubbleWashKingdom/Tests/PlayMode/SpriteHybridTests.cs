@@ -74,7 +74,7 @@ namespace BubbleWash.Tests
             var sm = Object.FindFirstObjectByType<VRSpriteMascot>();
             Assert.IsNotNull(sm, "VRSpriteMascot rig missing in " + scenePath);
             sm.useSprite = useSprite;
-            gm.autopilot.enabled = true;
+            gm.autopilot.enabled = Env("BWK_SH_AUTOPILOT", "1") != "0";   // 0 = only the forced jumps / lane changes below steer him
             var summary = new StringBuilder();
             summary.AppendLine("scene=" + scenePath + "\nvariant=" + (useSprite ? "SPRITE (his approved standalone art, VRSpriteMascot)" : "3D (existing it422 mascot)"));
 
@@ -117,6 +117,15 @@ namespace BubbleWash.Tests
             var encoder = new MediaEncoder(Path.Combine(outDir, name + "_9x16.mp4"), attrs);
 #endif
             int introFrames = 0;
+            // forced lane changes "s:delta,..." (BWK_SH_LANES, e.g. 18:-1,23:1,28:1,34:-1) = the same swipes a player makes
+            var laneAt = new System.Collections.Generic.List<Vector2>();
+            foreach (var tok in Env("BWK_SH_LANES", "").Split(','))
+            {
+                var kv = tok.Split(':');
+                if (kv.Length == 2 && float.TryParse(kv[0].Trim(), System.Globalization.NumberStyles.Float, inv, out var ls) && int.TryParse(kv[1].Trim(), out var ld)) laneAt.Add(new Vector2(ls, ld));
+            }
+            laneAt.Sort((p1, p2) => p1.x.CompareTo(p2.x));
+            int laneIdx = 0;
             var jumpAt = new System.Collections.Generic.List<float>();
             foreach (var tok in Env("BWK_SH_JUMPS", "13.5,31,52").Split(','))
                 if (float.TryParse(tok.Trim(), System.Globalization.NumberStyles.Float, inv, out var js)) jumpAt.Add(js);
@@ -144,6 +153,7 @@ namespace BubbleWash.Tests
             {
                 if (!gm.RunStarted) introFrames++;
                 if (gm.RunStarted && jumpIdx < jumpAt.Count && runner.Distance >= jumpAt[jumpIdx]) { if (runner.Grounded) runner.Jump(); jumpIdx++; }
+                if (gm.RunStarted && laneIdx < laneAt.Count && runner.Distance >= laneAt[laneIdx].x) { runner.ChangeLane((int)laneAt[laneIdx].y); laneIdx++; }
                 yield return null;
                 if (!runner.Grounded) maxJumpH = Mathf.Max(maxJumpH, runner.Height);
                 if (recDraw.Valid) draw.Add(recDraw.LastValue);
