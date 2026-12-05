@@ -74,9 +74,12 @@ namespace BubbleWash.Tests
             var sm = Object.FindFirstObjectByType<VRSpriteMascot>();
             Assert.IsNotNull(sm, "VRSpriteMascot rig missing in " + scenePath);
             sm.useSprite = useSprite;
+            var rigc = sm.GetComponent<VRSpriteRig>();
+            bool useRig = Env("BWK_SH_RIG", "1") != "0";
+            if (rigc != null) rigc.enabled = useSprite && useRig;
             gm.autopilot.enabled = Env("BWK_SH_AUTOPILOT", "1") != "0";   // 0 = only the forced jumps / lane changes below steer him
             var summary = new StringBuilder();
-            summary.AppendLine("scene=" + scenePath + "\nvariant=" + (useSprite ? "SPRITE (his approved standalone art, VRSpriteMascot)" : "3D (existing it422 mascot)"));
+            summary.AppendLine("scene=" + scenePath + "\nvariant=" + (useSprite ? (rigc != null && rigc.enabled ? "SPRITE RIG (his art in 8 articulated layers, VRSpriteRig)" : "SPRITE (his approved standalone art, one image)") : "3D (existing it422 mascot)"));
 
             // ---- 1. the opening moment (runner waiting at the opening spot, opening pose; the intro crane is running):
             //         the locked compare camera VR_CompareCam_0s = his approved frame. From here on the game advances in fixed 1/30 s steps,
@@ -99,9 +102,9 @@ namespace BubbleWash.Tests
             var cmp = cmpGo.GetComponent<Camera>();
             sm.calibrationCamera = cmp;
             summary.AppendLine("opening state=" + runner.State + " s=" + runner.Distance.ToString("F2", inv) + " lateral=" + runner.Lateral.ToString("F2", inv));
-            cmp.aspect = 1920f / 1080f; sm.Apply(cmp, 0f);
+            cmp.aspect = 1920f / 1080f; sm.Apply(cmp, 0f); if (rigc != null && rigc.enabled) rigc.BuildFor(cmp);
             Shot(cmp, 1920, 1080, Path.Combine(outDir, name + "_compare_1920x1080.png"));
-            cmp.aspect = 3840f / 2160f; sm.Apply(cmp, 0f);
+            cmp.aspect = 3840f / 2160f; sm.Apply(cmp, 0f); if (rigc != null && rigc.enabled) rigc.BuildFor(cmp);
             Shot(cmp, 3840, 2160, Path.Combine(outDir, name + "_compare_3840x2160.png"));
             summary.AppendLine("compare: sprite shown=" + sm.ShowingSprite + " viewYaw=" + sm.ViewYaw.ToString("F1", inv) + " delta=" + sm.ViewYawDelta.ToString("F1", inv) + " roll=" + sm.AppliedRoll.ToString("F2", inv));
             runner.TeleportTo(start, 0f);   // back to the lane the game starts in (no artificial sideways slide at the start)

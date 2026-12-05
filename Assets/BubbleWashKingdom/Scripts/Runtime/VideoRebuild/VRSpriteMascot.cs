@@ -59,6 +59,14 @@ namespace BubbleWash
                  "difference between the art's three-quarter angle and a camera that sits straight behind him.")]
         public Camera calibrationCamera;
 
+        [Header("Seat in the water")]
+        [Tooltip("Lowers him into the water along the slide's up direction (m), so the water hides his lower body like a swimmer.")]
+        public float sinkM = 0f;
+        [Tooltip("In the outer lanes his VISUAL moves this far toward the slide centre (m) so he never seems to ride on the pink rail; gameplay unchanged.")]
+        public float railInwardM = 0f;
+        [Tooltip("|Lateral| (m) where the inward shift starts; full at a lane centre (0.9 m).")]
+        public float railInwardFrom = 0.45f;
+
         [Header("Breathing (restrained)")]
         public float breatheAmp = 0.012f;
         public float breatheHz = 0.33f;
@@ -123,6 +131,12 @@ namespace BubbleWash
             Vector3 up = runner != null ? runner.transform.up : Vector3.up;
             var aRef = anchorRef != null ? anchorRef : model;
             Vector3 anchor = aRef != null ? aRef.TransformPoint(anchorInModel) : transform.position;
+            anchor -= up * sinkM;
+            if (runner != null && railInwardM != 0f)
+            {
+                float lat = runner.Lateral, k = Mathf.Clamp01((Mathf.Abs(lat) - railInwardFrom) / Mathf.Max(0.05f, 0.9f - railInwardFrom));
+                anchor -= runner.transform.right * (Mathf.Sign(lat) * railInwardM * k);
+            }
             Vector3 ray = anchor - cam.transform.position;
             if (ray.sqrMagnitude < 1e-6f) return;
             ray.Normalize();
