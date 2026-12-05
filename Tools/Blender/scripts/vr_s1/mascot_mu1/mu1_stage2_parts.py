@@ -98,9 +98,9 @@ def mat_tex(name, alb, nor, ao=None, rough=0.85, nstr=1.0, sheen=0.0):
     try: bs.inputs["Sheen Weight"].default_value = sheen
     except Exception: pass
     return m
-LB.data.materials.clear(); LB.data.materials.append(mat_tex("MU1_Body", OUT + "MU1_Body_albedo.png", OUT + "MU1_Body_normal.png", rough=0.9, nstr=1.0, sheen=0.5))
-LH.data.materials.clear(); LH.data.materials.append(mat_tex("MU1_Hat", OUT + "MU1_Hat_albedo.png", OUT + "MU1_Hat_normal.png", OUT + "MU1_Hat_ao.png", rough=0.88, nstr=1.2, sheen=0.3))
-MC_B = mat_card("MU1_FurCard_body", OUT + "MU1_FurCard_body.png", sheen=0.5); MC_P = mat_card("MU1_FurCard_pom", OUT + "MU1_FurCard_pom.png", sheen=0.3)
+LB.data.materials.clear(); LB.data.materials.append(mat_tex("MU1_Body", OUT + "MU1_Body_albedo.png", OUT + "MU1_Body_normal.png", rough=0.9, nstr=1.0, sheen=0.0))
+LH.data.materials.clear(); LH.data.materials.append(mat_tex("MU1_Hat", OUT + "MU1_Hat_albedo.png", OUT + "MU1_Hat_normal.png", OUT + "MU1_Hat_ao.png", rough=0.88, nstr=1.2, sheen=0.0))
+MC_B = mat_card("MU1_FurCard_body", OUT + "MU1_FurCard_body.png", sheen=0.0); MC_P = mat_card("MU1_FurCard_pom", OUT + "MU1_FurCard_pom.png", sheen=0.0)
 dark, light, mid = s2l(TG["his_pink_body_dark_p10_30"]), s2l(TG["his_pink_body_light_p75_95"]), s2l(TG["his_pink_body_median"])
 # --- 2. body fur cards (silhouette): area-weighted roots on the exposed body (not under / inside the hat)
 mb = LB.data; bv = mesh_np(LB); bf = np.array([p.vertices[:] for p in mb.polygons])
@@ -120,13 +120,13 @@ def comb(p, n, swirl=0.25):
 NB = int(P_("body_cards", 3600)); p, n = sample(int(NB * 1.5)); ok = exposed(p, n); p, n = p[ok][:NB], n[ok][:NB]; nb = len(p)
 t = comb(p, n); d = nrm(n * P_("card_lift", 0.55) + t * 0.8 + rng.normal(size=t.shape) * 0.22)
 bb = nrm(np.cross(n, d)); rot = rng.uniform(-1.0, 1.0, nb)[:, None]; cc = nrm(np.cross(d, bb)); B = nrm(bb * np.cos(rot) + cc * np.sin(rot))
-Lc = rng.uniform(*P_("body_card_len", [0.024, 0.038]), nb); wc = rng.uniform(0.018, 0.026, nb); g = rng.uniform(0.9, 1.1, nb)[:, None]
-fur = Part(); fur.cards(p - n * 0.005, d, B, Lc, wc, np.clip(dark * 0.85 * g, 0, 1), np.clip(light * 1.08 * g, 0, 1), n)
+Lc = rng.uniform(*P_("body_card_len", [0.024, 0.038]), nb); wc = rng.uniform(0.014, 0.022, nb); g = rng.uniform(0.9, 1.1, nb)[:, None]
+fur = Part(); fur.cards(p - n * 0.005, d, B, Lc, wc, np.clip(dark * 0.95 * g, 0, 1), np.clip(light * 1.0 * g, 0, 1), n)
 FU = fur.build("MU1_BodyFur", MC_B); INFO["body_fur"] = {"cards": nb, "len_m": P_("body_card_len", [0.024, 0.038])}; log("body cards", nb)
 # --- 3. pom: dense soft radial fibre cards around a dark-violet core at HIS position / size
 pc_raw = np.array(S1["pom_raw"]["centre_cam"]); q = proj(pc_raw)[0]; tgt = P_("pom_centre_px", [483, 314])
 pcen = shift_px(pc_raw, tgt[0] - q[0], tgt[1] - q[1]); depth = -pcen[2]; Rp = px2len(P_("pom_radius_px", 96), depth)
-pom = Part(); pom.ball(pcen, [Rp * 0.5] * 3, s2l([70, 24, 116]))
+pom = Part(); pom.ball(pcen, [Rp * 0.52] * 3, s2l([80, 28, 135]))
 NCL, PER = P_("pom_clumps", 520), P_("pom_per_clump", 7)
 gi = np.arange(NCL) + 0.5; phi = np.arccos(1 - 2 * gi / NCL); th = math.pi * (1 + 5 ** 0.5) * gi
 CD = np.c_[np.cos(th) * np.sin(phi), np.sin(th) * np.sin(phi), np.cos(phi)] + rng.normal(size=(NCL, 3)) * 0.08; CD = nrm(CD)
@@ -141,13 +141,19 @@ def on_body(px, py):
     return (np.array(hit[0][:]), np.array(hit[1][:])) if hit[0] is not None else (None, None)
 def puff(name, px, py, rpx, sink, ncards, clen, cr, ct, axes_scale=(1, 1, 1)):
     hp, hn = on_body(px, py)
-    if hp is None: log("WARN no body hit", name); return None
-    if hn @ hp > 0: hn = -hn
-    Rr = px2len(rpx, -hp[2]); c = hp + hn * Rr * (1 - sink) * 0.6; prt = Part(); prt.ball(c, np.array(axes_scale) * Rr * 0.62, cr * 1.05)
+    if hp is None:   # run 4: no surface under his pixel (the foot hangs below the body edge) -> ray point nearest to the body
+        best = None
+        for z in np.arange(1.5, 2.8, 0.01):
+            q_ = ray_px(px, py) * z / -ray_px(px, py)[2]; nr = bvh_body.find_nearest(Vector(q_))
+            if nr[0] is not None and (best is None or nr[3] < best[0]): best = (nr[3], q_, q_ - np.array(nr[0][:]))
+        if best is None: log("WARN no body", name); return None
+        hp, hn = best[1], best[2] / (np.linalg.norm(best[2]) + 1e-9); sink = 1.0; log("fallback anchor", name, round(best[0], 3))
+    elif hn @ hp > 0: hn = -hn
+    Rr = px2len(rpx, -hp[2]); c = hp + hn * Rr * (1 - sink) * 0.75; prt = Part(); prt.ball(c, np.array(axes_scale) * Rr * 0.7, cr * 1.05)
     Dd = nrm(rng.normal(size=(ncards, 3))); Dd = nrm(Dd + hn * 0.35); rt = c + Dd * Rr * 0.5
     prt.cards(rt, Dd, perp(Dd), Rr * rng.uniform(*clen, ncards), Rr * rng.uniform(0.3, 0.42, ncards), np.tile(cr, (ncards, 1)), np.tile(ct, (ncards, 1)), Dd)
     o = prt.build(name, MC_B); INFO[name] = {"centre_cam": c.tolist(), "centre_px": proj(c)[0].tolist(), "R_m": Rr, "cards": ncards}; return o
-TA = puff("MU1_Tail", *P_("tail_px", [538, 675]), P_("tail_r_px", 25), 0.35, 260, (0.45, 0.6), dark * 0.95, light * 1.1)
+TA = puff("MU1_Tail", *P_("tail_px", [538, 675]), P_("tail_r_px", 25), 0.35, 420, (0.4, 0.55), mid * 0.95, light * 1.08)
 FO = puff("MU1_Foot", *P_("foot_px", [716, 690]), P_("foot_r_px", 26), 0.45, 120, (0.25, 0.38), dark * 0.95, mid * 1.05, (1.0, 0.85, 1.0))
 log("tail / foot", INFO.get("MU1_Tail"), INFO.get("MU1_Foot"))
 PARTS = [o for o in (LB, FU, LH, PO, TA, FO) if o is not None]

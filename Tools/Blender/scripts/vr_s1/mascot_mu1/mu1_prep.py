@@ -45,6 +45,6 @@ def card(n, wmin, wmax, lmin, lmax, wav, W=256, H=512, name="card"):
     a[:, SW:] = 0; c[:, SW:] = 0; a[:, int(W * 0.9):] = 1; c[:, int(W * 0.9):] = 1
     rgba = np.dstack([c, c, c, a]); im = Image.fromarray((np.flipud(rgba) * 255).astype(np.uint8), "RGBA")
     im.save(OUT + name); return a.mean()
-print("body card coverage", card(11, 7, 12, 0.72, 1.0, 1.0, name="MU1_FurCard_body.png"))
-print("pom card coverage", card(18, 4, 7, 0.6, 1.0, 1.4, name="MU1_FurCard_pom.png"))
+print("body card coverage", card(15, 7, 11, 0.72, 1.0, 1.0, name="MU1_FurCard_body.png"))
+print("pom card coverage", card(30, 5, 8, 0.62, 1.0, 1.3, name="MU1_FurCard_pom.png"))
 print("DONE prep")

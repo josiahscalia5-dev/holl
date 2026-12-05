@@ -38,11 +38,31 @@ pid = np.where(purple)[0]; top = pid[hh[pid] >= np.percentile(hh[pid], 75)]; c0 
 r0 = float(np.percentile(np.linalg.norm(Fc[top] - c0, axis=1), 85))
 for _ in range(3):
     near = pid[np.linalg.norm(Fc[pid] - c0, axis=1) < 1.1 * r0]; c0 = Fc[near].mean(0); r0 = float(np.percentile(np.linalg.norm(Fc[near] - c0, axis=1), 85))
-pom = purple & (np.linalg.norm(Fc - c0, axis=1) < 1.12 * r0) & (hh > c0 @ up - 0.55 * r0)
+# run 3: the radial spikes make the pom a sphere -> algebraic sphere fit (the run-1 cut left the lower-left spikes on the crown)
+def sfit(Pts):
+    A_ = np.c_[2 * Pts, np.ones(len(Pts))]; b_ = (Pts ** 2).sum(1); x_ = np.linalg.lstsq(A_, b_, rcond=None)[0]; c_ = x_[:3]; return c_, math.sqrt(max(x_[3] + c_ @ c_, 1e-9))
+cs, rs = sfit(Fc[top])
+for _ in range(3):
+    near = pid[np.linalg.norm(Fc[pid] - cs, axis=1) < 1.3 * rs]; cs, rs = sfit(Fc[near])
+Rcut = 1.03 * float(np.percentile(np.linalg.norm(Fc[top] - cs, axis=1), 99))
+pom = purple & (np.linalg.norm(Fc - cs, axis=1) < Rcut); c0, r0 = cs, Rcut
 hat = (purple & ~pom) | pale
+# cap the crown hole left by the pom: fan from the hole's boundary edges to a slightly domed centre vertex
+hf = np.where(hat)[0]; Fh = F[hf]; NV = len(Vc)
+ea = np.concatenate([Fh[:, k] for k in range(3)]).astype(np.int64); eb = np.concatenate([Fh[:, (k + 1) % 3] for k in range(3)]).astype(np.int64)
+ua = np.concatenate([UV[hf, k] for k in range(3)]); ub = np.concatenate([UV[hf, (k + 1) % 3] for k in range(3)])
+key = np.minimum(ea, eb) * NV + np.maximum(ea, eb); _, inv, cnt = np.unique(key, return_inverse=True, return_counts=True); bd = cnt[inv] == 1
+mid = (Vc[ea] + Vc[eb]) / 2; bd &= np.linalg.norm(mid - cs, axis=1) < 1.4 * Rcut
+bvs = np.unique(np.r_[ea[bd], eb[bd]]); cen = Vc[bvs].mean(0); ax = cs - Fc[hf].mean(0); ax /= np.linalg.norm(ax)
+cen = cen + ax * 0.25 * float(np.linalg.norm(Vc[bvs] - cen, axis=1).mean())
+Vc = np.vstack([Vc, cen]); ic = len(Vc) - 1; ncap = int(bd.sum())
+F = np.vstack([F, np.c_[eb[bd], ea[bd], np.full(ncap, ic)].astype(F.dtype)]); UV = np.concatenate([UV, np.stack([ub[bd], ua[bd], ua[bd]], 1).astype(UV.dtype)])
+pink = np.r_[pink, np.zeros(ncap, bool)]; hat = np.r_[hat, np.ones(ncap, bool)]; purple = np.r_[purple, np.zeros(ncap, bool)]; pale = np.r_[pale, np.zeros(ncap, bool)]
+INFO["pom_cut"] = {"sphere_centre_cam": cs.tolist(), "sphere_r_fit": rs, "R_cut": Rcut, "cap_tris": ncap, "cap_boundary_verts": int(len(bvs))}
+del ea, eb, ua, ub, key, inv, cnt, bd, mid
 def proj(Pc): Pc = np.atleast_2d(Pc); z = -Pc[:, 2]; cam = json.load(open(R + "Captures/step1_1130/build/vr2_config.json", encoding="utf-8"))["neon_stars"]["cam"]; return np.stack([1536 * (0.5 + cam["fx"] * Pc[:, 0] / z), 864 * (cam["cy"] - cam["fy"] * Pc[:, 1] / z)], 1)
 INFO["faces"] = {"pink": int(pink.sum()), "purple": int(purple.sum()), "pale": int(pale.sum()), "pom": int(pom.sum()), "hat": int(hat.sum())}
-INFO["pom_raw"] = {"centre_cam": c0.tolist(), "r_cam": r0, "centre_px": proj(c0)[0].tolist()}
+INFO["pom_raw"] = {"centre_cam": cs.tolist(), "r_cam": Rcut, "centre_px": proj(cs)[0].tolist()}
 INFO["up_cam"] = up.tolist(); log("classes", INFO["faces"], "pom", INFO["pom_raw"])
 # --- body: flatten the foot bulbs (radial residual vs a smooth cubic radius field over direction)
 pf = np.where(pink)[0]; pv = np.unique(F[pf]); Vp = Vc[pv].copy()
@@ -62,7 +82,7 @@ for cl in clusters:
     CL.append({"n": int(len(cl)), "dir": uc.tolist(), "ang90": float(np.percentile(ang, 90)), "height": float((Vp[cl] @ up).mean() - cB @ up),
                "px": proj(Vp[cl].mean(0))[0].tolist(), "max_res": float(res[cl].max())})
 CL.sort(key=lambda c: c["height"]); INFO["nubs"] = CL; log("nubs", [(c["n"], [round(x) for x in c["px"]], round(c["height"], 3)) for c in CL])
-feet = CL[:2] if len(CL) >= 3 else []
+feet = [c for c in CL if c["height"] < -0.03]   # run 3: the left foot bulb split into 2 clusters
 for c in feet:
     uc = np.array(c["dir"]); th = math.radians(c["ang90"]) + 0.12; mg = 0.3
     ang = np.arccos(np.clip(U @ uc, -1, 1)); w = np.clip((th + mg - ang) / mg, 0, 1); w = w * w * (3 - 2 * w)
@@ -78,7 +98,7 @@ def sub_mesh(name, mask, mat):
     m.materials.append(mat); o = bpy.data.objects.new(name, m); sc.collection.objects.link(o); return o
 pinkL = s2l(TG["his_pink_body_median"])
 mbh = bpy.data.materials.new("MU1_bodyHigh_bake"); mbh.use_nodes = True; b2 = next(n for n in mbh.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
-b2.inputs["Base Color"].default_value = (*(pinkL * 0.55), 1)
+b2.inputs["Base Color"].default_value = (*(s2l(TG["his_pink_body_dark_p10_30"]) * 0.9), 1)
 HP = sub_mesh("HIGH_pink", pink, mbh); HH = sub_mesh("HIGH_hat", hat, smat)
 bpy.data.objects.remove(src, do_unlink=True); bpy.data.meshes.remove(me); del F, UV, Fc, P, hh
 log("sub meshes", len(HP.data.polygons), len(HH.data.polygons))
@@ -129,7 +149,7 @@ root = p - n * 0.0012; SV = np.concatenate([root - bb * w[:, None] / 2, root + b
 SF = np.stack([np.arange(ns), np.arange(ns) + ns, np.arange(ns) + 2 * ns], 1)
 gain = rng.uniform(0.85, 1.12, ns)[:, None]
 dark, light = s2l(TG["his_pink_body_dark_p10_30"]), s2l(TG["his_pink_body_light_p75_95"])
-SC = np.concatenate([np.clip(dark * 0.8 * gain, 0, 1)] * 2 + [np.clip(light * gain * 1.05, 0, 1)])
+SC = np.concatenate([np.clip(dark * 1.0 * gain, 0, 1)] * 2 + [np.clip(light * gain * 1.0, 0, 1)])
 ms = bpy.data.meshes.new("MU1_BodyGroom"); ms.from_pydata(SV.tolist(), [], SF.tolist()); ms.update()
 ca = ms.color_attributes.new("Col", "FLOAT_COLOR", "POINT"); ca.data.foreach_set("color", np.c_[SC, np.ones(len(SC))].astype(np.float32).ravel())
 mg_ = bpy.data.materials.new("MU1_groom_bake"); mg_.use_nodes = True; b3 = next(x for x in mg_.node_tree.nodes if x.type == "BSDF_PRINCIPLED")
@@ -167,10 +187,10 @@ except Exception as ex: log("AO bake failed", ex)
 px = np.empty(TEX * TEX * 4, np.float32); imH.pixels.foreach_get(px); px = px.reshape(TEX, TEX, 4); Pq = px[..., :3].astype(np.float64)
 mx2, mn2 = Pq.max(-1), Pq.min(-1); s2 = (mx2 - mn2) / (mx2 + 1e-6); paleT = (s2 < 0.3) & (mx2 > 0.55); valid = mx2 > 0.02
 cuff, crown, stripe = np.array(TG["his_cuff_median"]) / 255, np.array(TG["his_crown_median"]) / 255, np.array(TG["his_stripe_median"]) / 255
-tgt_p = (cuff * 0.6 + crown * 0.4) * 1.05; tgt_s = stripe * 0.97
+tgt_p = (cuff * 0.85 + crown * 0.15) * 0.97; tgt_s = stripe * 0.85   # run 3: deeper purple, softer lavender
 out = Pq.copy()
 for m_, tg in ((valid & ~paleT, tgt_p), (valid & paleT, tgt_s)):
-    Lm = Pq[m_].mean(1); rel = (Lm / max(Lm.mean(), 1e-6)) ** 0.9; out[m_] = np.clip(tg[None, :] * rel[:, None], 0, 1)
+    Lm = Pq[m_].mean(1); rel = (Lm / max(Lm.mean(), 1e-6)) ** 0.75; out[m_] = np.clip(tg[None, :] * rel[:, None], 0, 1)
     INFO.setdefault("hat_recolour", []).append({"texels": int(m_.sum()), "src_mean_srgb": (Pq[m_].mean(0) * 255).round().tolist(), "target_srgb": (tg * 255).round().tolist()})
 px[..., :3] = out; imA = bpy.data.images.new("MU1_Hat_albedo", TEX, TEX, alpha=False); imA.pixels.foreach_set(px.ravel())
 imA.filepath_raw = OUT + "MU1_Hat_albedo.png"; imA.file_format = "PNG"; imA.save(); log("hat recolour", INFO["hat_recolour"])
