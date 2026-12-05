@@ -98,7 +98,7 @@ def mat_tex(name, alb, nor, ao=None, rough=0.85, nstr=1.0, sheen=0.0):
     try: bs.inputs["Sheen Weight"].default_value = sheen
     except Exception: pass
     return m
-LB.data.materials.clear(); LB.data.materials.append(mat_tex("MU1_Body", OUT + "MU1_Body_albedo.png", OUT + "MU1_Body_normal.png", rough=0.9, nstr=1.0, sheen=0.0))
+LB.data.materials.clear(); LB.data.materials.append(mat_tex("MU1_Body", OUT + "MU1_Body_albedo.png", OUT + "MU1_Body_normal.png", rough=0.9, nstr=P_("body_normal_strength", 0.4), sheen=0.0))
 LH.data.materials.clear(); LH.data.materials.append(mat_tex("MU1_Hat", OUT + "MU1_Hat_albedo.png", OUT + "MU1_Hat_normal.png", OUT + "MU1_Hat_ao.png", rough=0.88, nstr=1.2, sheen=0.0))
 MC_B = mat_card("MU1_FurCard_body", OUT + "MU1_FurCard_body.png", sheen=0.0); MC_P = mat_card("MU1_FurCard_pom", OUT + "MU1_FurCard_pom.png", sheen=0.0)
 dark, light, mid = s2l(TG["his_pink_body_dark_p10_30"]), s2l(TG["his_pink_body_light_p75_95"]), s2l(TG["his_pink_body_median"])
@@ -121,7 +121,7 @@ NB = int(P_("body_cards", 3600)); p, n = sample(int(NB * 1.5)); ok = exposed(p, 
 t = comb(p, n); d = nrm(n * P_("card_lift", 0.55) + t * 0.8 + rng.normal(size=t.shape) * 0.22)
 bb = nrm(np.cross(n, d)); rot = rng.uniform(-1.0, 1.0, nb)[:, None]; cc = nrm(np.cross(d, bb)); B = nrm(bb * np.cos(rot) + cc * np.sin(rot))
 Lc = rng.uniform(*P_("body_card_len", [0.024, 0.038]), nb); wc = rng.uniform(0.014, 0.022, nb); g = rng.uniform(0.9, 1.1, nb)[:, None]
-fur = Part(); fur.cards(p - n * 0.005, d, B, Lc, wc, np.clip(dark * 0.95 * g, 0, 1), np.clip(light * 1.0 * g, 0, 1), n)
+fur = Part(); fur.cards(p - n * 0.005, d, B, Lc, wc, np.clip(mid * 0.95 * g, 0, 1), np.clip(light * 1.05 * g, 0, 1), n)
 FU = fur.build("MU1_BodyFur", MC_B); INFO["body_fur"] = {"cards": nb, "len_m": P_("body_card_len", [0.024, 0.038])}; log("body cards", nb)
 # --- 3. pom: dense soft radial fibre cards around a dark-violet core at HIS position / size
 pc_raw = np.array(S1["pom_raw"]["centre_cam"]); q = proj(pc_raw)[0]; tgt = P_("pom_centre_px", [483, 314])
@@ -131,9 +131,11 @@ NCL, PER = P_("pom_clumps", 520), P_("pom_per_clump", 7)
 gi = np.arange(NCL) + 0.5; phi = np.arccos(1 - 2 * gi / NCL); th = math.pi * (1 + 5 ** 0.5) * gi
 CD = np.c_[np.cos(th) * np.sin(phi), np.sin(th) * np.sin(phi), np.cos(phi)] + rng.normal(size=(NCL, 3)) * 0.08; CD = nrm(CD)
 D = nrm(np.repeat(CD, PER, 0) + rng.normal(size=(NCL * PER, 3)) * 0.13); npc = len(D)
-root = pcen + D * Rp * 0.4; Lp = Rp * rng.uniform(0.5, 0.64, npc); wp = Rp * rng.uniform(0.15, 0.22, npc); gp = rng.uniform(0.85, 1.12, npc)[:, None]
+root = pcen + D * Rp * 0.4; Lp = Rp * rng.uniform(0.5, 0.64, npc); wp = Rp * rng.uniform(0.22, 0.30, npc); gp = rng.uniform(0.85, 1.12, npc)[:, None]
 pr, pt = s2l(P_("pom_root_srgb", [78, 26, 128])), s2l(P_("pom_tip_srgb", [184, 104, 232]))
 pom.cards(root, D, perp(D), Lp, wp, np.clip(pr * gp, 0, 1), np.clip(pt * gp, 0, 1), D)
+# run 4: inner short layer for density (his pom reads opaque with bright tips)
+D2 = nrm(rng.normal(size=(npc // 2, 3))); pom.cards(pcen + D2 * Rp * 0.42, D2, perp(D2), Rp * rng.uniform(0.3, 0.42, len(D2)), Rp * rng.uniform(0.25, 0.32, len(D2)), np.tile(pr * 1.1, (len(D2), 1)), np.tile((pr + pt) * 0.55, (len(D2), 1)), D2)
 PO = pom.build("MU1_Pom", MC_P); INFO["pom"] = {"centre_cam": pcen.tolist(), "centre_px": proj(pcen)[0].tolist(), "R_m": Rp, "cards": npc}; log("pom", INFO["pom"])
 # --- 4. tail puff + foot at HIS positions (ray from the camera onto the Meshy body, ball sunk half into it)
 def on_body(px, py):
@@ -157,6 +159,10 @@ TA = puff("MU1_Tail", *P_("tail_px", [538, 675]), P_("tail_r_px", 25), 0.35, 420
 FO = puff("MU1_Foot", *P_("foot_px", [716, 690]), P_("foot_r_px", 26), 0.45, 120, (0.25, 0.38), dark * 0.95, mid * 1.05, (1.0, 0.85, 1.0))
 log("tail / foot", INFO.get("MU1_Tail"), INFO.get("MU1_Foot"))
 PARTS = [o for o in (LB, FU, LH, PO, TA, FO) if o is not None]
+for o in (FU, PO, TA, FO):   # run 4: alpha cards cast no shadows (run 3 self-shadowing turned the pom + fur grey); same rule for Unity
+    if o is not None:
+        try: o.visible_shadow = False
+        except Exception: pass
 bpy.ops.wm.save_as_mainfile(filepath=BL + "mu1_build.blend", compress=True); log("saved build blend")
 # --- 5. renders: locked camera 2x RGBA (border = mascot box) + turnaround
 for e in ("BLENDER_EEVEE", "BLENDER_EEVEE_NEXT"):

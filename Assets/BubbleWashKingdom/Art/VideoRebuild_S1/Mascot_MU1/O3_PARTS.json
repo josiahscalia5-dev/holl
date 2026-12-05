@@ -13,7 +13,7 @@
    "name": "O3_Body",
    "file": "Assets/BubbleWashKingdom/Art/VideoRebuild_S1/Mascot_MU1/O3_Body.fbx",
    "tris": 24000,
-   "verts": 20819,
+   "verts": 20887,
    "bone": "body",
    "pivot_model": [
     0.004920558462640013,
@@ -24,21 +24,21 @@
     357,
     230,
     812,
-    738
+    736
    ],
    "box_px_visible": [
     357,
     230,
     812,
-    738
+    736
    ],
    "material": "MU1_Body: albedo MU1_Body_albedo.png (groom-baked) + normal MU1_Body_normal.png; opaque"
   },
   {
    "name": "O3_BodyFur",
    "file": "Assets/BubbleWashKingdom/Art/VideoRebuild_S1/Mascot_MU1/O3_BodyFur.fbx",
-   "tris": 7200,
-   "verts": 14400,
+   "tris": 10400,
+   "verts": 20800,
    "bone": "body",
    "pivot_model": [
     0.004920558462640013,
@@ -46,16 +46,16 @@
     -0.19728663602110377
    ],
    "box_px_locked_projected": [
-    388,
-    419,
-    824,
-    753
+    392,
+    415,
+    818,
+    744
    ],
    "box_px_visible": [
-    388,
-    419,
-    824,
-    753
+    392,
+    415,
+    818,
+    744
    ],
    "material": "MU1_FurCard_body.png alpha-clip / dithered fur cards x vertex colour Col (root dark -> tip light); normals = body normals"
   },
@@ -63,7 +63,7 @@
    "name": "O3_Hat",
    "file": "Assets/BubbleWashKingdom/Art/VideoRebuild_S1/Mascot_MU1/O3_Hat.fbx",
    "tris": 26000,
-   "verts": 33664,
+   "verts": 24579,
    "bone": "hat (or head)",
    "pivot_model": [
     0.0274491339403081,
@@ -71,24 +71,24 @@
     -0.48331445086179836
    ],
    "box_px_locked_projected": [
-    324,
-    237,
-    735,
-    641
+    359,
+    214,
+    731,
+    592
    ],
    "box_px_visible": [
-    324,
-    237,
-    735,
-    641
+    359,
+    214,
+    731,
+    592
    ],
    "material": "MU1_Hat_albedo.png + MU1_Hat_normal.png + MU1_Hat_ao.png (occlusion); opaque knit"
   },
   {
    "name": "O3_Pom",
    "file": "Assets/BubbleWashKingdom/Art/VideoRebuild_S1/Mascot_MU1/O3_Pom.fbx",
-   "tris": 7600,
-   "verts": 14722,
+   "tris": 15440,
+   "verts": 30402,
    "bone": "hat (or hat_tip / pompom)",
    "pivot_model": [
     -0.15210177307969852,
@@ -96,24 +96,24 @@
     0.5450359730957945
    ],
    "box_px_locked_projected": [
-    377,
-    214,
-    583,
-    413
+    353,
+    201,
+    558,
+    397
    ],
    "box_px_visible": [
-    377,
-    214,
-    583,
-    413
+    353,
+    201,
+    558,
+    397
    ],
    "material": "MU1_FurCard_pom.png alpha-clip / dithered radial fibre cards x vertex colour Col; core ball uses the solid strip u .9-1"
   },
   {
    "name": "O3_Tail",
    "file": "Assets/BubbleWashKingdom/Art/VideoRebuild_S1/Mascot_MU1/O3_Tail.fbx",
-   "tris": 840,
-   "verts": 1202,
+   "tris": 1160,
+   "verts": 1842,
    "bone": "tail",
    "pivot_model": [
     -0.481512788675428,
@@ -121,16 +121,41 @@
     -0.5907897925612544
    ],
    "box_px_locked_projected": [
-    515,
-    641,
-    570,
-    697
+    500,
+    650,
+    567,
+    719
    ],
    "box_px_visible": [
-    515,
-    641,
-    570,
-    697
+    500,
+    650,
+    567,
+    719
+   ],
+   "material": "MU1_FurCard_body.png cards x Col + solid core"
+  },
+  {
+   "name": "O3_Foot",
+   "file": "Assets/BubbleWashKingdom/Art/VideoRebuild_S1/Mascot_MU1/O3_Foot.fbx",
+   "tris": 560,
+   "verts": 642,
+   "bone": "foot (screen-right)",
+   "pivot_model": [
+    -0.42327251275888456,
+    -0.4331538946662197,
+    -0.7530807652694476
+   ],
+   "box_px_locked_projected": [
+    688,
+    660,
+    744,
+    720
+   ],
+   "box_px_visible": [
+    688,
+    660,
+    744,
+    720
    ],
    "material": "MU1_FurCard_body.png cards x Col + solid core"
   }
@@ -172,51 +197,101 @@
   "note": "no hat_fit block on purpose: the v4 lip_pull / rib_smooth hat options are fitted to the v4 hat and must stay OFF for MU1"
  },
  "mu1": {
-  "params": {},
+  "params": {
+   "_why": "run 4: hat unchanged (raw stripe already on his stripe: x 420-580 484/467/463/446/426 vs his 489/472/458/449/422); his pom disc top ~207 -> centre (458, 300) r 92; pom colours = v4-measured radial profile of his pom (core 131,53,193 -> rim 223-232,145-157,218-244); cards: no shadows, body cards mid -> light pink; body normal strength .4",
+   "hat_scale": 1.0,
+   "hat_shift_px": [
+    0,
+    0
+   ],
+   "pom_centre_px": [
+    458,
+    300
+   ],
+   "pom_radius_px": 94,
+   "pom_clumps": 720,
+   "pom_per_clump": 7,
+   "pom_root_srgb": [
+    104,
+    38,
+    170
+   ],
+   "pom_tip_srgb": [
+    228,
+    152,
+    242
+   ],
+   "body_cards": 5200,
+   "body_card_len": [
+    0.016,
+    0.027
+   ],
+   "card_lift": 0.42,
+   "body_normal_strength": 0.4,
+   "tail_r_px": 31,
+   "foot_px": [
+    716,
+    690
+   ],
+   "foot_r_px": 33
+  },
   "hat": {
-   "scale": 1.057057057057057,
+   "scale": 1.0,
    "shift_px": [
-    -10,
-    32
+    0,
+    0
    ],
    "centre_cam": [
-    -0.5732914153914749,
-    -0.18706866663148136,
-    -2.079899346158475
+    -0.4539862374513171,
+    -0.22095444425089641,
+    -2.1357972533937883
    ]
   },
   "body_fur": {
-   "cards": 3600,
+   "cards": 5200,
    "len_m": [
-    0.024,
-    0.038
+    0.016,
+    0.027
    ]
   },
   "pom": {
    "centre_cam": [
-    -0.5620555107631797,
-    0.011201667723280212,
-    -2.103599572446988
+    -0.6044399719584674,
+    0.03837218918755685,
+    -2.0797934519001027
    ],
    "centre_px": [
-    483.0,
-    314.0
+    458.0,
+    300.00000000000006
    ],
-   "R_m": 0.18932396152022893,
-   "cards": 3640
+   "R_m": 0.18328179794869656,
+   "cards": 5040
   },
   "MU1_Tail": {
    "centre_cam": [
-    -0.3822285011487169,
-    -0.5954280088208975,
-    -1.8146457131692506
+    -0.39848786071916875,
+    -0.6217189501372402,
+    -1.8172568837693643
    ],
    "centre_px": [
-    543.3223131840771,
-    669.6784623994314
+    534.1014676038548,
+    684.6074277452977
    ],
-   "R_m": 0.04268279112875462,
-   "cards": 260
+   "R_m": 0.053533883951604376,
+   "cards": 420
+  },
+  "MU1_Foot": {
+   "centre_cam": [
+    -0.10140000000000009,
+    -0.7221240000000003,
+    -2.0800000000000005
+   ],
+   "centre_px": [
+    716.0,
+    690.0
+   ],
+   "R_m": 0.06435000000000002,
+   "cards": 120
   },
   "fit_det": 0.1449439284362928
  }
