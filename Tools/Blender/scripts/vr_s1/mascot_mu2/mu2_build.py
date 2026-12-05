@@ -44,7 +44,8 @@ DEF = {
  "rib_shape_pow": 0.35, "groove_u_tex": 0.8, "groove_dark_band": {"cuff": 0.60, "stripe": 0.74, "crown": 0.60}, "hat_crown_csmooth": 2.5,
  "rim_uv": [0.0, 0.29], "rim_taper": 0.8, "puff_uv": [0.0, 0.29], "puff_taper": 0.8,
  "pom_tuft_cards": 1500, "pom_tuft_r0": [0.74, 0.88], "pom_tuft_len": [0.30, 0.46], "pom_tuft_w": [0.16, 0.26], "pom_tuft_lift_deg": 7,
- "pom_rmax": 0.99, "pom_rim_rmax": 1.03, "pom_tuft_uv": [0.30, 0.49], "arm_push": 0.035, "arm_push_pow": 0.7
+ "pom_rmax": 0.99, "pom_rim_rmax": 1.03, "pom_tuft_uv": [0.30, 0.49], "arm_push": 0.035, "arm_push_pow": 0.7,
+ "pom_tuft_prof": [0.3, 1.0, 0.8, 0.4], "pom_tuft_round": 0.5, "pom_rim_uv": [0.30, 0.49], "tuftB_w": 0.034, "tuftB_pow": 0.6, "tuftB_lo": 0.9
 }
 PF = OD + "mu2_params.json"; P = dict(DEF)
 if os.path.exists(PF): P.update(json.load(open(PF)))
@@ -455,10 +456,10 @@ for sidx in range(9):   # A: 9 fine tapered strands per card (soft fringes: body
     al_ = np.clip(1 - dd / wv, 0, 1) * (Vq < lenf) * (Uq < 0.29)
     atl[..., 3] = np.maximum(atl[..., 3], al_); atl[..., :3] = np.maximum(atl[..., :3], (al_ > 0)[..., None] * (0.88 + 0.12 * Vq)[..., None])
 for sidx in range(7):   # B: soft tuft = 7 strands fused at the root, separating into soft pointed tips, brighter fibre centres (pom clumps)
-    uc = 0.31 + sidx * 0.0283 + rng.uniform(-0.003, 0.003); lenf = rng.uniform(0.8, 1.0); wv = 0.0275 * np.clip(1 - Vq / lenf, 0, 1) ** 0.9 + 0.0015
+    uc = 0.31 + sidx * 0.0283 + rng.uniform(-0.003, 0.003); lenf = rng.uniform(0.8, 1.0); wv = P["tuftB_w"] * np.clip(1 - Vq / lenf, 0, 1) ** P["tuftB_pow"] + 0.0015
     wav = 0.003 * np.sin(Vq * rng.uniform(4, 7) + rng.uniform(0, 6)); dd = np.abs(Uq - uc - wav); cc_ = np.clip(1 - dd / wv, 0, 1)
     al_ = cc_ * (Vq < lenf) * (Uq >= 0.30) * (Uq < 0.49); up_ = al_ > atl[..., 3]
-    atl[..., :3] = np.where(up_[..., None], ((0.80 + 0.20 * cc_) * (al_ > 0))[..., None], atl[..., :3]); atl[..., 3] = np.maximum(atl[..., 3], al_)
+    atl[..., :3] = np.where(up_[..., None], ((P["tuftB_lo"] + (1 - P["tuftB_lo"]) * cc_) * (al_ > 0))[..., None], atl[..., :3]); atl[..., 3] = np.maximum(atl[..., 3], al_)
 strk = gblur(rng.standard_normal((AT, AT)).astype(np.float32), 0.5); strk = np.repeat(strk[:1], AT, 0) * 0.7 + gblur(rng.standard_normal((AT, AT)).astype(np.float32), 3.0) * 0.3
 strk = (strk - strk.min()) / (strk.max() - strk.min() + 1e-6); reg = (Uq >= 0.50) & (Uq < 0.86)
 atl[reg, :3] = (P["streak_lo"] + (1 - P["streak_lo"]) * strk[reg])[:, None]; atl[reg, 3] = 1; sol = Uq >= 0.90; atl[sol, :3] = 1; atl[sol, 3] = 1
@@ -571,10 +572,10 @@ tipc = (Tcol[None] * (1 - fcam[:, None]) + Mcol[None] * fcam[:, None]) * gain[:,
 NSEG = 3; Vt, Ct, Nt, UVt = [], [], [], []; flip = rng.random(NCL) < 0.5; uA, uB = P["pom_tuft_uv"]
 for f_ in np.linspace(0, 1, NSEG + 1):
     ang = (Ll * f_) / r0_; dirf = nrm(Drd * np.cos(ang)[:, None] + tng * np.sin(ang)[:, None]); rad = r0_ + (rtip - r0_) * f_
-    ctr = pc + dirf * rad[:, None]; half = (Wl / 2) * (1 - 0.3 * f_)
+    ctr = pc + dirf * rad[:, None]; half = (Wl / 2) * float(np.interp(f_, [0, 1 / 3, 2 / 3, 1], P["pom_tuft_prof"]))   # spindle: narrow root, no straight root edge
     Vt += [ctr - Wd * half[:, None], ctr + Wd * half[:, None]]
     col_f = (Rcol[None] * max(0.0, 1 - 2 * f_) + Mcol[None] * (1 - abs(2 * f_ - 1))) * gain[:, None] + tipc * max(0.0, 2 * f_ - 1)
-    Ct += [col_f, col_f]; nn_ = nrm(dirf + vpc[None] * 0.15); Nt += [nn_, nn_]
+    Ct += [col_f, col_f]; Nt += [nrm(dirf - Wd * P["pom_tuft_round"] + vpc[None] * 0.15), nrm(dirf + Wd * P["pom_tuft_round"] + vpc[None] * 0.15)]   # rounded tuft shading
     UVt += [np.c_[np.where(flip, uB, uA), np.full(NCL, f_)], np.c_[np.where(flip, uA, uB), np.full(NCL, f_)]]
 Vt = np.stack(Vt, 1); dv_ = Vt - pc; rn_ = np.linalg.norm(dv_, axis=2, keepdims=True); Vt = pc + dv_ * np.minimum(1.0, Rp * P["pom_rmax"] / rn_)
 Ct, Nt, UVt = np.stack(Ct, 1), np.stack(Nt, 1), np.stack(UVt, 1); K_ = 2 * (NSEG + 1)
@@ -585,7 +586,7 @@ if P["pom_rim_cards"]:   # soft halo: fine strands lying along the outline, clam
     rr0 = pc + Dr * (Rp * rng.uniform(*P["pom_rim_r"], len(Dr)))[:, None]
     ta_ = nrm(-(vpc[None] - (Dr @ vpc)[:, None] * Dr) + 1e-9); bt_ = np.radians(P["pom_rim_tilt_deg"]); Drc = nrm(np.cos(bt_) * Dr + np.sin(bt_) * ta_ + rng.normal(size=Dr.shape) * 0.10)
     pom.cards(rr0, Drc, perp(Drc), Rp * rng.uniform(*P["pom_rim_len"], len(Dr)), Rp * rng.uniform(*P["pom_rim_w"], len(Dr)),
-              np.tile(Mcol, (len(Dr), 1)), np.tile(Tcol, (len(Dr), 1)), nrm(Dr + vpc[None] * 0.3), *P["rim_uv"], P["rim_taper"])
+              np.tile(Mcol, (len(Dr), 1)), np.tile(Tcol, (len(Dr), 1)), nrm(Dr + vpc[None] * 0.3), *P["pom_rim_uv"], P["rim_taper"])
     dv_ = pom.V[-1] - pc; rn_ = np.linalg.norm(dv_, axis=1, keepdims=True); pom.V[-1] = pc + dv_ * np.minimum(1.0, Rp * P["pom_rim_rmax"] / rn_)
 POM = pbuild(pom, "MU2_Pom"); INFO["pom"] = {"centre_px": proj(pc)[0].round(1).tolist(), "depth": pdep, "R_m": Rp, "tufts": NTF, "apex_px": proj(apex)[0].round(1).tolist(), "tris": sum(len(f.vertices) - 2 for f in POM.data.polygons)}
 log("pom", INFO["pom"])
@@ -610,7 +611,7 @@ def plush_ball(name, px, py, rx_px, ry_px, sink, core, col_srgb, ncards, clen=(0
     o = pbuild(prt, name); INFO[name] = {"centre_px": proj(c)[0].round(1).tolist(), "radii_m": [rx, ry, rz], "hit_body": bool(hit), "cards": len(dd)}; log(name, INFO[name]); return o
 tpx, tpy, tpr = P["tail_px"]; TAIL = plush_ball("MU2_Tail", tpx, tpy, tpr, tpr, P["tail_sink"], P["tail_core"], P["tail_srgb"], P["tail_cards"], P["tail_card_len"])
 fpx, fpy, frx, fry = P["foot_px"]; FOOT = plush_ball("MU2_Foot", fpx, fpy, frx, fry, P["foot_sink"], P["foot_core"], P["foot_srgb"], P["foot_cards"], P["foot_card_len"])
-for o in (FUR, POM, TAIL, FOOT):
+for o in (FUR, POM, TAIL, FOOT, HAT):   # r1: the hat casts no shadow (Unity it435 shows none; the contact shadow is painted into the body albedo)
     try: o.visible_shadow = False
     except Exception: pass
 bpy.ops.wm.save_as_mainfile(filepath=BL + "mu2_build.blend", compress=True); log("saved blend")

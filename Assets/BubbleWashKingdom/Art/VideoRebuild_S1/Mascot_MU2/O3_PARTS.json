@@ -36,8 +36,8 @@
   {
    "name": "O3_BodyFur",
    "file": "Assets/BubbleWashKingdom/Art/VideoRebuild_S1/Mascot_MU2/O3_BodyFur.fbx",
-   "tris": 12000,
-   "verts": 24000,
+   "tris": 18000,
+   "verts": 36000,
    "bone": "body",
    "pivot_model": [
     0.004920558462640013,
@@ -45,16 +45,16 @@
     -0.19728663602110377
    ],
    "box_px_locked_projected": [
-    364,
+    365,
     417,
-    839,
-    743
+    836,
+    740
    ],
    "box_px_visible": [
-    364,
+    365,
     417,
-    839,
-    743
+    836,
+    740
    ],
    "material": "VRM_MU2_FurCard: MU2_Fur_atlas.png x vertex colour Col (sRGB), alpha clip, no specular, no shadow casting"
   },
@@ -70,24 +70,24 @@
     -0.48331445086179836
    ],
    "box_px_locked_projected": [
-    339,
+    340,
     298,
-    730,
-    582
+    729,
+    581
    ],
    "box_px_visible": [
-    339,
+    340,
     298,
-    730,
-    582
+    729,
+    581
    ],
    "material": "VRM_MU2_Hat (URP Lit): MU2_Hat_albedo.png + MU2_Hat_normal.png + MU2_Hat_ao.png, no tiling"
   },
   {
    "name": "O3_Pom",
    "file": "Assets/BubbleWashKingdom/Art/VideoRebuild_S1/Mascot_MU2/O3_Pom.fbx",
-   "tris": 11904,
-   "verts": 16825,
+   "tris": 18704,
+   "verts": 25225,
    "bone": "hat (or hat_tip / pompom)",
    "pivot_model": [
     -0.15210177307969852,
@@ -95,24 +95,24 @@
     0.5450359730957945
    ],
    "box_px_locked_projected": [
-    326,
-    199,
-    539,
-    395
+    344,
+    205,
+    548,
+    401
    ],
    "box_px_visible": [
-    326,
-    199,
-    539,
-    395
+    344,
+    205,
+    548,
+    401
    ],
    "material": "VRM_MU2_FurCard (same as body fur): solid tuft cones use the opaque streak region, stray fibres the strand region"
   },
   {
    "name": "O3_Tail",
    "file": "Assets/BubbleWashKingdom/Art/VideoRebuild_S1/Mascot_MU2/O3_Tail.fbx",
-   "tris": 2120,
-   "verts": 3762,
+   "tris": 2520,
+   "verts": 4562,
    "bone": "tail",
    "pivot_model": [
     -0.481512788675428,
@@ -120,24 +120,24 @@
     -0.5907897925612544
    ],
    "box_px_locked_projected": [
-    513,
-    645,
-    568,
-    702
+    506,
+    636,
+    575,
+    707
    ],
    "box_px_visible": [
-    513,
-    645,
-    568,
-    702
+    506,
+    636,
+    575,
+    707
    ],
    "material": "VRM_MU2_FurCard: solid core (u .95) + short fringe cards"
   },
   {
    "name": "O3_Foot",
    "file": "Assets/BubbleWashKingdom/Art/VideoRebuild_S1/Mascot_MU2/O3_Foot.fbx",
-   "tris": 1520,
-   "verts": 2562,
+   "tris": 1720,
+   "verts": 2962,
    "bone": "foot (screen-right)",
    "pivot_model": [
     -0.42327251275888456,
@@ -145,16 +145,16 @@
     -0.7530807652694476
    ],
    "box_px_locked_projected": [
-    697,
-    632,
-    756,
-    720
+    694,
+    644,
+    759,
+    718
    ],
    "box_px_visible": [
-    697,
-    632,
-    756,
-    720
+    694,
+    644,
+    759,
+    718
    ],
    "material": "VRM_MU2_FurCard: solid core (u .95) + short fringe cards"
   }
@@ -205,11 +205,11 @@
     0.30070000886917114
    ],
    "mean_lin_after": [
-    0.7028999924659729,
-    0.15629999339580536,
-    0.33880001306533813
+    0.7347000241279602,
+    0.15649999678134918,
+    0.3391999900341034
    ],
-   "lift_texels": 433987
+   "lift_texels": 433278
   },
   "arm": {
    "verts_w>.5": 2326,
@@ -294,6 +294,10 @@
     "hat_mean_px": 2.8
    }
   ],
+  "arm_push": {
+   "verts_moved": 1351,
+   "max_m": 0.03496791835969781
+  },
   "bands": {
    "visible_cols": {
     "cb": 139,
@@ -327,6 +331,12 @@
    "ribs": 80,
    "rib_px_front": 16.7,
    "columns": 320
+  },
+  "stitch": {
+   "h_m": 0.013216267997910614,
+   "T0": -0.09354553076937203,
+   "TSP": 0.8802724530414289,
+   "rows_total": 66.60522116989402
   },
   "hat": {
    "verts": 13804,
@@ -379,86 +389,91 @@
     0.985
    ],
    "box_px": [
-    339,
+    340,
     298,
-    730,
-    582
+    729,
+    581
    ]
   },
   "hat_tex": {
    "size": 2048,
    "ribs": 80,
-   "rows_stitch": [
-    12,
-    6,
-    18
-   ],
+   "stitch_h_m": 0.013216267997910614,
    "albedo_mean_lin": [
-    0.1765,
-    0.053,
-    0.3108
+    0.157,
+    0.0375,
+    0.3028
    ]
   },
+  "cuff_band": {
+   "texels": 178859,
+   "ref_bins_ok": 43,
+   "bins": 43
+  },
   "body_fur": {
-   "rim_cards": 6000,
+   "rim_cards": 9000,
    "len_m": [
-    0.008,
-    0.02
+    0.007,
+    0.014
    ],
-   "lift": 0.5
+   "lift": 0.45
   },
   "pom": {
    "centre_px": [
-    437.0,
-    298.0
+    451.0,
+    305.0
    ],
    "depth": 2.04,
-   "R_m": 0.18742500000000004,
-   "tufts": 1800,
-   "tris": 11904
+   "R_m": 0.18551250000000002,
+   "tufts": 2200,
+   "apex_px": [
+    556.6,
+    299.9
+   ],
+   "tris": 18704
   },
   "MU2_Tail": {
    "centre_px": [
     541.0,
-    674.0
+    672.0
    ],
    "radii_m": [
-    0.03745092707499862,
-    0.03745092707499862,
-    0.03370583436749876
+    0.04808530164957047,
+    0.04808530164957047,
+    0.043276771484613424
    ],
    "hit_body": true,
-   "cards": 900
+   "cards": 1100
   },
   "MU2_Foot": {
    "centre_px": [
     727.0,
-    676.0
+    681.0
    ],
    "radii_m": [
-    0.04593206250000001,
-    0.07144987500000001,
-    0.05282187187500001
+    0.05492812500000002,
+    0.060243750000000026,
+    0.051827343750000025
    ],
    "hit_body": false,
-   "cards": 600
+   "cards": 700
   },
   "final_iou": {
-   "body": 0.951,
-   "hat_outside_pom": 0.9607,
-   "pom": 0.8676,
-   "all": 0.9555
+   "body": 0.9469,
+   "hat_outside_pom": 0.9577,
+   "pom": 0.887,
+   "all": 0.9698
   },
   "band_iou": {
-   "pom": 0.8438,
-   "crown": 0.8477,
-   "stripe": 0.804,
-   "cuff": 0.8834,
+   "pom": 0.8971,
+   "crown": 0.8626,
+   "stripe": 0.8156,
+   "cuff": 0.8804,
    "stripe_rows_x_mine_his": [
     [
      360,
      [
-      466,
+      467,
       496
      ],
      [
@@ -480,7 +495,7 @@
     [
      440,
      [
-      458,
+      456,
       495
      ],
      [
@@ -491,7 +506,7 @@
     [
      480,
      [
-      442,
+      443,
       486
      ],
      [
@@ -502,7 +517,7 @@
     [
      520,
      [
-      426,
+      427,
       474
      ],
      [
@@ -514,7 +529,7 @@
      560,
      [
       407,
-      459
+      458
      ],
      [
       409,
@@ -522,14 +537,36 @@
      ]
     ],
     [
+     590,
+     [
+      392,
+      441
+     ],
+     [
+      391,
+      443
+     ]
+    ],
+    [
      600,
      [
-      386,
-      437
+      385,
+      436
      ],
      [
       385,
       437
+     ]
+    ],
+    [
+     620,
+     [
+      372,
+      422
+     ],
+     [
+      372,
+      424
      ]
     ],
     [
@@ -544,10 +581,21 @@
      ]
     ],
     [
+     650,
+     [
+      349,
+      402
+     ],
+     [
+      350,
+      403
+     ]
+    ],
+    [
      680,
      [
-      345,
-      386
+      346,
+      387
      ],
      [
       348,
@@ -558,7 +606,7 @@
    "cuff_bottom_x_mine_his": [
     [
      400,
-     580,
+     579,
      580
     ],
     [
@@ -568,7 +616,7 @@
     ],
     [
      520,
-     564,
+     562,
      565
     ],
     [
@@ -578,16 +626,16 @@
     ],
     [
      640,
-     507,
+     506,
      509
     ],
     [
      700,
-     461,
+     459,
      462
     ]
    ]
   },
-  "tris_total": 78744
+  "tris_total": 92144
  }
 }
