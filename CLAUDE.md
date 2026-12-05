@@ -727,6 +727,10 @@ of one enormous magical washing machine. These instructions come only from the o
   autosave with verified pushes, no force-push / history rewrite, chat history and recovery notes LOCAL only.
 
 ## Current handoff (read first)
+- 2026-12-04 19:11 (session ea37e0c8 = LEAD): 04ccd128 hit its 5-hour limit (reset 22:10). it422 (= it396 + the big paw coin) passed the
+  independent inspector and is PROTECTED (Captures/backups/vr_s1/PROTECTED_it422/), re-locked. RUNNING wf_190b1229-989 = the owner's Meshy
+  mascot MU1 (Blender look -> build -> critic -> Unity candidate it430-it440 -> inspector). Newest STATE block: top of
+  Captures/handoff/NEXT_ACCOUNT_START.md.
 - 2026-12-04 17:36 (session 04ccd128 = LEAD, new Pro account): f9f4f11f hit its 5-hour limit at 17:15 (its pass 1A, brush r2 and
   layout register were cut). Autosave loop restarted (it had died), continue-file cron re-created. RUNNING: lead brush v7 r3 Blender
   build + wf_3ffc6754-4cd (PASS 1A re-run: Unity tunnel / portal + water / arrows / rails quick passes || Blender FoamV3). Protected =
