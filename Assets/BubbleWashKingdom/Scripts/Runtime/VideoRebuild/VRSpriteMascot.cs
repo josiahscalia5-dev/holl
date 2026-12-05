@@ -21,8 +21,11 @@ namespace BubbleWash
     public class VRSpriteMascot : MonoBehaviour
     {
         public RunnerController runner;
-        [Tooltip("The 3D mascot model whose motion the sprite follows (runner Visual child).")]
+        [Tooltip("The 3D mascot model whose ROTATION the sprite follows (lean, sway, opening roll / yaw): runner Visual child SK_Mascot.")]
         public Transform model;
+        [Tooltip("Where the sprite's anchor rides (the hidden 3D body's own holder, e.g. VR_O3_O3_Body_shift, which carries the Play Mode " +
+                 "recentre + tunnel shift); null = model. anchorInModel is in this transform's space.")]
+        public Transform anchorRef;
         [Tooltip("The visible 3D mascot renderers (hidden while the sprite shows).")]
         public Renderer[] mascotRenderers = new Renderer[0];
         public MeshRenderer spriteRenderer;
@@ -107,7 +110,8 @@ namespace BubbleWash
         {
             clock += dt;
             Vector3 up = runner != null ? runner.transform.up : Vector3.up;
-            Vector3 anchor = model != null ? model.TransformPoint(anchorInModel) : transform.position;
+            var aRef = anchorRef != null ? anchorRef : model;
+            Vector3 anchor = aRef != null ? aRef.TransformPoint(anchorInModel) : transform.position;
             Vector3 ray = anchor - cam.transform.position;
             if (ray.sqrMagnitude < 1e-6f) return;
             ray.Normalize();
