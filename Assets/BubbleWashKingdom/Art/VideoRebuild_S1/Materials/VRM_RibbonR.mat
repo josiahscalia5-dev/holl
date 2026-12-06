@@ -27,7 +27,7 @@ Material:
     m_Floats:
     - _FlowSpeed: 1.5
     - _Gain: 1
-    - _HiAmount: 1.2
+    - _HiAmount: 0.8
     - _HiSharp: 4
     - _HueMix: 0
     - _Reflect: 0.03
@@ -41,26 +41,26 @@ Material:
     - _StripePos: 0.45
     - _StripeRep: 1
     - _StripeWidth: 0.16
-    - _WarmAmount: 0.9
+    - _WarmAmount: 1.5
     - _WarmPos: 0.32
     - _WarmS0: -100000
     - _WarmS1: -99999
-    - _WarmWidth: 0.14
+    - _WarmWidth: 0.2
     - _Warp: 0.07
     m_Colors:
     - _C0: {r: 0.95, g: 0.55, b: 0.85, a: 1}
     - _C1: {r: 0.94, g: 0.5, b: 0.83, a: 1}
-    - _C2: {r: 0.94, g: 0.56, b: 0.84, a: 1}
-    - _C3: {r: 0.94, g: 0.58, b: 0.85, a: 1}
-    - _C4: {r: 0.95, g: 0.6, b: 0.86, a: 1}
-    - _C5: {r: 0.96, g: 0.7, b: 0.89, a: 1}
-    - _C6: {r: 0.97, g: 0.85, b: 0.94, a: 1}
-    - _C7: {r: 0.98, g: 0.93, b: 0.96, a: 1}
+    - _C2: {r: 0.96, g: 0.52, b: 0.84, a: 1}
+    - _C3: {r: 0.96, g: 0.54, b: 0.85, a: 1}
+    - _C4: {r: 0.96, g: 0.56, b: 0.86, a: 1}
+    - _C5: {r: 0.97, g: 0.6, b: 0.88, a: 1}
+    - _C6: {r: 0.97, g: 0.7, b: 0.9, a: 1}
+    - _C7: {r: 0.97, g: 0.8, b: 0.93, a: 1}
     - _HiColor: {r: 1, g: 0.96999997, b: 1, a: 1}
     - _HueColor: {r: 0.95, g: 0.42, b: 0.85, a: 1}
     - _PosA: {r: 0, g: 0.1, b: 0.22, a: 0.36}
     - _PosB: {r: 0.5, g: 0.64, b: 0.82, a: 1}
     - _RimColor: {r: 1, g: 0.9, b: 1, a: 1}
-    - _WarmColor: {r: 1, g: 0.8, b: 0.52, a: 1}
+    - _WarmColor: {r: 1, g: 0.78, b: 0.42, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
