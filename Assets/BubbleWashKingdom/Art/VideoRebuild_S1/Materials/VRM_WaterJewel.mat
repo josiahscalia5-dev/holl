@@ -41,11 +41,11 @@ Material:
     - _CrestMix: 0.35
     - _CrestPow: 3
     - _EdgeAmount: 0.75
-    - _EdgeWidth: 0.1
+    - _EdgeWidth: 0.08
     - _FadeEnd: 20
     - _FadeStart: 7
     - _FlowSpeed: 1.6
-    - _Gain: 1.04
+    - _Gain: 1.12
     - _GlintAmount: 0
     - _HaloAmount: 0.15
     - _Layer2: 0
@@ -64,9 +64,9 @@ Material:
     - _SparkleFreq: 9
     - _SparkleSize: 3.2
     - _Squiggle: 0.012
-    - _StreakAll: 0.16
+    - _StreakAll: 0.4
     - _StreakAmount: 0.9
-    - _StreakBreak: 1
+    - _StreakBreak: 0.6
     - _StreakBreakFreq: 2
     - _SwAmount: 0.6
     - _SwFar: 0.4
@@ -79,11 +79,11 @@ Material:
     - _SwStretch: 2.5
     - _SwThresh: 0.94
     - _SwTrough: 0.3
-    - _SwWeb: 0.3
+    - _SwWeb: 0.15
     - _SwWobble: 1.2
     - _TimeOverride: -1
     - _Trough: 0.05
-    - _W3Amount: 0.3
+    - _W3Amount: 0.22
     - _W3ClAniso: 0.6
     - _W3ClFreq: 1.1
     - _W3ClHi: 0.92
@@ -102,14 +102,14 @@ Material:
     - _Warp: 0.5
     - _Wave: 0.008
     m_Colors:
-    - _BodyColor: {r: 0.04, g: 0.74, b: 1, a: 1}
-    - _DeepColor: {r: 0, g: 0.48, b: 0.98, a: 1}
-    - _EdgeColor: {r: 0.45, g: 0.9, b: 1, a: 1}
+    - _BodyColor: {r: 0.12, g: 0.7, b: 1, a: 1}
+    - _DeepColor: {r: 0.02, g: 0.42, b: 0.98, a: 1}
+    - _EdgeColor: {r: 0.58, g: 0.95, b: 1, a: 1}
     - _EdgeColor2: {r: 0.74, g: 0.45, b: 0.98, a: 1}
-    - _FarColor: {r: 0.15, g: 0.72, b: 1, a: 1}
-    - _LightColor: {r: 0.4, g: 0.95, b: 1, a: 1}
+    - _FarColor: {r: 0.2, g: 0.68, b: 1, a: 1}
+    - _LightColor: {r: 0.5, g: 0.88, b: 1, a: 1}
     - _LineColor: {r: 0.9, g: 1, b: 1, a: 1}
-    - _SwTroughColor: {r: 0.02, g: 0.5, b: 0.97, a: 1}
-    - _W3TroughColor: {r: 0.02, g: 0.54, b: 0.98, a: 1}
+    - _SwTroughColor: {r: 0.03, g: 0.44, b: 0.98, a: 1}
+    - _W3TroughColor: {r: 0.04, g: 0.46, b: 0.98, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
