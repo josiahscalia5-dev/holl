@@ -15,6 +15,9 @@ of one enormous magical washing machine. These instructions come only from the o
   Unity crop at the locked camera (PASS / NEEDS FIX / NOT MATCHED + the next fix; Captures/opening_1205/make_kit_sheet.py), a continuous native 1080x1920 Play
   Mode video (slide / swim, lane changes, jump / landing, shadow, water, occlusion), transition events, errors, collisions, frame time (PC; Android untested);
   never 'complete' before every element is compared + gameplay verified; no purchases / credits; separate test scene, no merge before his approval.
+  ADDITION ~19:25 (verbatim Captures/agents/_shared/OWNER_BRIEF_1205_1925_exact_character_design_lock.txt): his approved opening image = the DESIGN LOCK;
+  the pink character in it is THE character at the beginning - no redesign, replacement, substitute version or different interpretation; match him in
+  appearance AND motion as closely as technically possible, moving naturally inside the real 3D environment; nothing later until this opening is correct.
 - OWNER 2026-12-05 ~17:30 + 16:56 (every account; NATURAL ARTICULATED MOTION FOR HIS MASCOT IN THE REAL 3D ENVIRONMENT; verbatim
   Captures/agents/_shared/OWNER_BRIEF_1205_1730_articulated_motion.txt + OWNER_BRIEF_1205_1656_natural_movement_real_3d.txt): his appearance is liked, the motion
   is not ("a static image being transported"): posture + alignment to the slide, arms / feet animated independently (swim / kick), body rotation, weight shift,
