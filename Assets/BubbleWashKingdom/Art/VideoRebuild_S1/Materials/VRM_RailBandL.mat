@@ -8,7 +8,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: VRM_RailBandL
-  m_Shader: {fileID: 4800000, guid: 1386a0cfbcfb2814dafe5ed910e67371, type: 3}
+  m_Shader: {fileID: 4800000, guid: ebad0e801b4b43e49b9b485c14675c19, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
@@ -64,7 +64,7 @@ Material:
     - _MilkSoft: 0
     - _MilkWet: 0
     - _Mode: 1
-    - _ReflectBoost: 0.7
+    - _ReflectBoost: 0.35
     - _RimPower: 3
     - _RimStrength: 0.3
     - _SX: 0

@@ -8,7 +8,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: VRM_PT1_RimLip
-  m_Shader: {fileID: 4800000, guid: 1386a0cfbcfb2814dafe5ed910e67371, type: 3}
+  m_Shader: {fileID: 4800000, guid: 0d985f7b7b5ab0946a7c296afbe794f5, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
@@ -42,7 +42,7 @@ Material:
     - _CUy: 1
     - _CUz: 0
     - _Cull: 0
-    - _Gain: 1.1
+    - _Gain: 1.12
     - _KX: 1.3888888
     - _KY: 2.4691358
     - _MaskXMin: 0
