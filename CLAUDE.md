@@ -5,6 +5,14 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-12-06 ~08:15 NEWEST STANDING RULE (EVERY ACCOUNT AND AI SPECIALIST; WHOLE SCREEN IN 3 STAGES, EFFICIENT RESOURCES; verbatim
+  Captures/agents/_shared/OWNER_BRIEF_1206_0815_distribute_stages_efficiency.txt; keeps 06:50 credits / 06:40 whole scene / 07:05 brush PAUSED / rows 113-122):
+  specialists spread across the WHOLE 122-row screen at the same time where practical, never hours, reasoning or credits on one object; Stage 1 = the
+  major visible improvements across the screen -> Stage 2 = colour / texture / size / shape / position / angle / light -> Stage 3 = small details + the full
+  122-row check (never stuck in Stage 3 while Stage 1 is open); a slow or repeatedly failing item: save its progress, better approach, move on; existing
+  assets first, Meshy / Tripo only for new models existing assets / Blender cannot give (never for colour, light, position, material), credits logged per
+  asset, a visually failed generation never repeated the same way; technical results are never presented as visual ones; >= 8.5 (prefer 9+) by eye; proof =
+  genuine Unity approved | previous | corrected across MANY areas; mascot: only a brief 3D-vs-layered check (no project); never restart productive work.
 - OWNER 2026-12-06 ~06:50 NEWEST STANDING RULE (EVERY ACCOUNT AND AI SPECIALIST; SUPERSEDES the 05:50 / 06:35 / table-file credit restrictions for
   existing Meshy + Tripo credits; verbatim Captures/agents/_shared/OWNER_BRIEF_1206_0650_meshy_tripo_full_authorization.txt; MASTER CHECKLIST = his 112-row table Captures/agents/_shared/OWNER_MASTER_TABLE_1206_0650_112rows.txt + rows 113-122
   Captures/agents/_shared/OWNER_MASTER_TABLE_ADDENDUM_1206_0715.txt (07:15: arrows, slide edges, rails, coin face phase, gems, foam, bubbles, machine, splash, upper star)):
@@ -906,6 +914,9 @@ of one enormous magical washing machine. These instructions come only from the o
   autosave with verified pushes, no force-push / history rewrite, chat history and recovery notes LOCAL only.
 
 ## Current handoff (read first)
+- 2026-12-06 08:14 (session 253fa86e = LEAD, owner's other account): 61d50895 hit its 5-hour limit 07:38 (wave 1 wf_0857832c-781 CUT; character rig
+  + it489-it491 kept on disk). vr2_config restored to it422. RUNNING wf_dcd6b769-06e (wave 1b: scenery || foam -> towels -> integrate + Play Mode w1_final ->
+  inspector). Newest STATE block: top of Captures/handoff/NEXT_ACCOUNT_START.md.
 - 2026-12-05 19:10 (session ff434e3d = LEAD, owner's other account): 5576d2e7 hit its 5-hour limit 18:34 (its rig inspection wf_5189dac5-ee2 died
   at once; re-run as wf_27ba3c78-10f). OWNER 18:50 / 18:55 = finish the exact approved opening tonight with the 12-crop kit; RUNNING wf_229ae1d5-0f2 (brush ||
   scenery -> final + Play Mode -> verify). C: 91 MB -> 2.0 GB free (git lfs prune of already-pushed copies). Newest STATE block: top of
