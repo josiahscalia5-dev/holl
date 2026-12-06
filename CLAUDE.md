@@ -5,6 +5,28 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-12-06 ~14:05 MANDATORY EXACT VISUAL RECONSTRUCTION = FINAL STANDING ORDER (NEWEST; supersedes all previous development instructions;
+  EVERY ACCOUNT, SESSION, AGENT, SPECIALIST AND WORKFLOW; verbatim Captures/agents/_shared/OWNER_BRIEF_1206_1405_exact_visual_reconstruction_24_items.txt;
+  the 13:45 PAUSE + STOP RULE below stays in force): the ONLY target = the ENTIRE approved opening screen as a virtually 100 % identical, genuinely
+  playable visual twin (no interpretation / redesign / simplified recreation); nothing else of the game. His 24 mandatory corrections: 1 water
+  (irregular ripples, reflections, sparkles, white froth, depth; never just a recolour) 2 arrows (trace his chevron silhouettes, soft luminous
+  edges) 3 rails (rounded glossy candy pink, gradients, white highlights, gold reflections; both sides independently) 4 golden arch (one smooth
+  sculpted bevelled arch with embedded warm bulbs, not stacked rings) 5 tunnel interior (purple / violet / magenta / electric-blue sections, warm
+  gold light rings, winding passage, endpoint not over-bright) 6 vent slots 7 pink ceiling symbol + yellow / cyan neon stars 8 brush (thousands of
+  fine soft bristles, blended colours, cylindrical fluffy silhouette; KEEP the existing brush until an accurate method is authorized; no credits)
+  9 brush axle + hub + lavender connector 10 foam (whipped overlapping clouds, lavender shadows, his arrangements) 11 iridescent bubbles
+  12 splashes / droplets (thin arcs; verified in real Play Mode) 13 coins 14 gems 15 left pink machinery 16 shirt display + buttons 17 gold pipes
+  18 cyan background pipes 19 towels 20 right purple machinery 21 background walls (no empty flat areas) 22 HIS layered character kept (never a 3D
+  stand-in) 23 whole composition 24 the real portrait opening with the same richness (never claim Android device verification from PC renders).
+  METHOD: his artwork = precise blueprint - trace silhouettes, measure proportions, sample colours (accounting for light), compare shapes, match
+  materials / textures, RECONSTRUCT inaccurate geometry instead of repeatedly adjusting lighting (lighting alone is NOT sufficient), aligned
+  overlays + close-ups; never 'corrected' because a script ran. ZERO paid generation credits without his permission, minimal usage, no unnecessary
+  agents / workflows, no repetitive experiments, no lengthy reports / research, no restarts, preserve every checkpoint, nothing installed or
+  purchased. PROOF: approved | previous Unity | corrected Unity + matching close-ups + real Play Mode with his character; no mockups, no inflated
+  scores. Stay PAUSED until he explicitly authorizes the next work; never resume the same unsuccessful approach without demonstrating a
+  substantially better method; his quality unreachable within his resources -> stop, preserve, tell him directly. 14:06: the ONE authorized
+  lighting / material test (it520 = it514 + light / gloss / reflections / bloom only) gave NO substantial improvement -> stopped, not kept; never
+  repeat lighting-only passes.
 - OWNER 2026-12-06 ~13:45 PERMANENT PAUSE + ONE-WORD YES / NO + STOP RULE (NEWEST; MANDATORY FOR EVERY ACCOUNT, SESSION, SPECIALIST, AGENT AND
   WORKFLOW; OVERRIDES every rule below that says continue / autonomous / never wait / use the credits; verbatim
   Captures/agents/_shared/OWNER_BRIEF_1206_1345_PAUSE_yes_no_permanent_stop_rule.txt, his comparison approved | it506 | it510 in
