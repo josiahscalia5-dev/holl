@@ -17,7 +17,7 @@ B9FBX = ROOT + "/Assets/BubbleWashKingdom/Art/VideoRebuild_S1/RollerV3/VR_Roller
 GLB = os.environ.get("G1_GLB", "B9")
 TAG = os.environ.get("G1_TAG", "g1")
 LONG = os.environ.get("G1_LONG", "auto")
-FLIP = os.environ.get("G1_FLIP", "0") == "1"
+FLIP = os.environ.get("G1_FLIP", "auto") == "1"
 ROT = math.radians(float(os.environ.get("G1_ROT", "0")))
 TS, TE = float(os.environ.get("G1_T0", "0.24")), float(os.environ.get("G1_T1", "1.72"))
 R0, R1 = float(os.environ.get("G1_R0", "0.55")), float(os.environ.get("G1_R1", "0.65"))
@@ -68,6 +68,26 @@ if GLB != "B9":
     o1, o2 = [i for i in range(3) if i != L]
     ctr = 0.5 * (lo + hi)
     s = (p[:, L] - lo[L]) / ext[L]
+    rad = np.hypot(p[:, o1] - ctr[o1], p[:, o2] - ctr[o2]); rq = np.percentile(rad, 99)
+    # axle stub = thin core poking out of one end -> that end is the hub; trim it (faces whose verts are all thin + near an end)
+    thin = rad < 0.22 * rq
+    end0 = int((thin & (s < 0.06)).sum()); end1 = int((thin & (s > 0.94)).sum())
+    log["stub_votes"] = [end0, end1]
+    if os.environ.get("G1_FLIP", "auto") == "auto":
+        FLIP = end1 > end0
+    stub = thin & ((s < 0.10) | (s > 0.90))
+    if stub.sum() > 0:
+        import bmesh
+        bm = bmesh.new(); bm.from_mesh(me); bm.verts.ensure_lookup_table()
+        kill = [f for f in bm.faces if all(stub[v.index] for v in f.verts)]
+        bmesh.ops.delete(bm, geom=kill, context='FACES')
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS')
+        bm.to_mesh(me); bm.free(); me.update()
+        log["stub_faces_removed"] = len(kill)
+        n = len(me.vertices); co = np.empty(n * 3, np.float32); me.vertices.foreach_get("co", co); p = co.reshape(-1, 3).astype(float)
+        lo, hi = p.min(0), p.max(0); ext = hi - lo; ctr = 0.5 * (lo + hi)
+        s = (p[:, L] - lo[L]) / ext[L]
+    log["flip"] = bool(FLIP)
     if FLIP: s = 1 - s
     a1 = p[:, o1] - ctr[o1]; a2 = p[:, o2] - ctr[o2]
     if FLIP: a2 = -a2
@@ -162,6 +182,9 @@ if side @ (C - Hh) < 0: side = -side
 p3 = Hh + Aa * 0.95 + side * 3.2 + UP * 0.6
 c3.location = B(p3); c3.rotation_euler = (B(Hh + Aa * 0.95) - B(p3)).to_track_quat('-Z', 'Y').to_euler()
 render(W + "/%s_side.png" % TAG, 960, 540, c3)
+p4 = Hh + Aa * 0.95 - side * 3.2 + UP * 0.6          # the far (back) side, never seen by the compare camera but seen while spinning
+c3.location = B(p4); c3.rotation_euler = (B(Hh + Aa * 0.95) - B(p4)).to_track_quat('-Z', 'Y').to_euler()
+render(W + "/%s_back.png" % TAG, 960, 540, c3)
 
 if DO_EXPORT and cand is not None:
     os.makedirs(OUT, exist_ok=True)
