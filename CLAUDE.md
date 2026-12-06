@@ -5,6 +5,16 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-12-06 ~06:40 MANDATORY MASTER DIRECTIVE (NEWEST, EVERY ACCOUNT AND EVERY AI SPECIALIST; WHOLE-SCENE VISUAL MATCH; verbatim
+  Captures/agents/_shared/OWNER_BRIEF_1206_0640_whole_scene_master_directive.txt; keeps 06:35 credit control + 05:50): the ENTIRE approved opening matched visually as ONE scene (>= 8.5/10 VISUAL similarity),
+  never one asset in isolation; strict item-by-item verification of the FULL screen against his original - approved | current Unity | corrected,
+  PASS / PARTIAL MATCH / FAIL / NOT TESTED, small details included, no lenient or false approvals (present / generated / working != matching).
+  One whole-scene correction plan ordered by visible impact: character rear + water contact, brush, foam clouds, towel stacks, entrance ring + tunnel
+  mouth, tunnel wall light + stars / neon, water lane + chevrons, rails, bubbles, console, pipes, then coins / gems - re-checking the whole image each
+  time. Proof = real Unity screenshots WITH his character (never placeholder / mockups): approved | previous | corrected + close-up + full scene;
+  failures called FAIL plainly. Credits: reuse paid models first, 5-point proposal + his yes before any spend, no automatic retries. No visual
+  regressions, no technical / process talk unless it changes the screen; HE decides completion. Present the full comparison + remaining
+  corrections for his approval before any additional work.
 - OWNER 2026-12-06 ~06:35 PERMANENT STANDING RULE (NEWEST, EVERY ACCOUNT; INDIVIDUAL VISUAL VERIFICATION + CREDIT CONTROL; verbatim
   Captures/agents/_shared/OWNER_BRIEF_1206_0635_individual_visual_verification_credit_control.txt): target >= 8.5/10 VISUAL similarity (side by side nearly identical, not pixel-perfect). Per item verify colour, shape, size,
   proportions, texture, softness, material, reflections, brightness, position, quality; generated / imported / technically passing != passed - if it
