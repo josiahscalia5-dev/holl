@@ -5,6 +5,10 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-12-06 ~08:18 NEWEST (every account + specialist; verbatim Captures/agents/_shared/OWNER_BRIEF_1206_0818_keep_layered_character.txt): KEEP the
+  current LAYERED pink character (closer to his original than his 3D model); only the necessary posture / swimming / turning / water-contact improvements,
+  no credits on rebuilding the mascot; most specialist effort on substantial scenery improvements across the whole opening (all 122 rows), brush paused,
+  no single task delays the rest; continue productive work; proof = actual corrected Unity screens across the entire opening.
 - OWNER 2026-12-06 ~08:15 NEWEST STANDING RULE (EVERY ACCOUNT AND AI SPECIALIST; WHOLE SCREEN IN 3 STAGES, EFFICIENT RESOURCES; verbatim
   Captures/agents/_shared/OWNER_BRIEF_1206_0815_distribute_stages_efficiency.txt; keeps 06:50 credits / 06:40 whole scene / 07:05 brush PAUSED / rows 113-122):
   specialists spread across the WHOLE 122-row screen at the same time where practical, never hours, reasoning or credits on one object; Stage 1 = the

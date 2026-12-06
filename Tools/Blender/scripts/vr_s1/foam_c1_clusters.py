@@ -18,7 +18,7 @@ ROOT = "C:/Users/josia/thanksgiving"
 W = ROOT + "/Captures/full_1206/foam"
 OUT = ROOT + "/Assets/BubbleWashKingdom/Art/Projected/Gen1206/Foam"
 TAG = os.environ.get("C1_TAG", "c1")
-TRIS = int(os.environ.get("C1_TRIS", "3200"))
+TRIS = int(os.environ.get("C1_TRIS", "1700"))   # decimate counts quads: ~2x this in triangles
 DO_EXPORT = os.environ.get("C1_EXPORT", "0") == "1"
 PLACE = os.environ.get("C1_PLACE", "")
 EXTRA = [p for p in os.environ.get("C1_EXTRA", "").split(",") if p]
@@ -29,12 +29,12 @@ sc = bpy.context.scene
 
 # variant: (name, seed, n_spheres, footprint ax, ay, r_big, r_small, n_base, height_cap)
 VARS = [
-    ("A", 11, 26, 1.00, 0.70, 0.26, 0.06, 4, 0.62),   # broad bank piece
-    ("B", 23, 30, 0.85, 0.75, 0.25, 0.055, 4, 0.80),  # taller cumulus
-    ("C", 37, 16, 0.70, 0.55, 0.22, 0.06, 3, 0.55),   # compact cluster
-    ("D", 41, 22, 1.00, 0.42, 0.21, 0.055, 4, 0.48),  # long low ridge
-    ("E", 59, 34, 0.80, 0.80, 0.20, 0.045, 3, 0.66),  # cauliflower dome, many small puffs
-    ("F", 67, 20, 1.00, 0.85, 0.24, 0.07, 5, 0.40),   # flat skirt of medium puffs
+    ("A", 11, 12, 1.00, 0.70, 0.30, 0.13, 4, 0.62),   # broad bank piece
+    ("B", 23, 14, 0.85, 0.75, 0.28, 0.12, 4, 0.82),   # taller cumulus
+    ("C", 37, 9, 0.70, 0.55, 0.28, 0.14, 3, 0.62),    # compact cluster
+    ("D", 41, 10, 1.00, 0.42, 0.24, 0.12, 4, 0.46),   # long low ridge
+    ("E", 59, 16, 0.80, 0.80, 0.26, 0.11, 3, 0.70),   # dome of medium puffs
+    ("F", 67, 10, 1.00, 0.85, 0.30, 0.14, 5, 0.42),   # low skirt of big puffs
 ]
 
 
@@ -130,13 +130,13 @@ def bake_ao(ob):
             dd = d if d.dot(n) > 0 else -d
             dd = (dd + n * 0.6).normalized()
             N += 1
-            h = bvh.ray_cast(o, dd, 0.22)
-            if h[0] is not None: hits += 1.0 - h[3] / 0.22 * 0.5
+            h = bvh.ray_cast(o, dd, 0.14)
+            if h[0] is not None: hits += 1.0 - h[3] / 0.14 * 0.4
             elif (dd.z < 0 and v.co.z + dd.z * 0.22 < 0): hits += 0.5      # floor
         occ = hits / N
-        crease = max(0.0, occ - 0.12) * 1.25
+        crease = max(0.0, occ - 0.08) * 1.6
         under = max(0.0, -n.z) * 0.25 + (0.18 * (1 - v.co.z / 0.05) if v.co.z < 0.05 else 0.0)
-        ao.append(min(1.0, max(0.35, 1.0 - crease - under)))
+        ao.append(min(1.0, max(0.25, 1.0 - crease - under)))
     lay = bm.loops.layers.color.new("Col")
     for f in bm.faces:
         for l in f.loops:
@@ -157,7 +157,7 @@ for var in VARS:
 KEYV = Vector((-0.5, 0.62, 0.6)).normalized()
 
 
-def foam_mat(cam_obj, colA=(1.25, 1.23, 1.30), shadow=(0.66, 0.58, 0.98), keyw=0.85, skyw=0.45, bias=-0.2, gamma=1.2):
+def foam_mat(cam_obj, colA=(1.25, 1.23, 1.30), shadow=(0.66, 0.58, 0.98), keyw=0.85, skyw=0.45, bias=-0.35, gamma=1.6):
     m = bpy.data.materials.new("pv_foam"); m.use_nodes = True
     nt = m.node_tree; N = nt.nodes; L = nt.links
     for x in list(N): N.remove(x)
@@ -184,8 +184,10 @@ def foam_mat(cam_obj, colA=(1.25, 1.23, 1.30), shadow=(0.66, 0.58, 0.98), keyw=0
     L.new(attr.outputs["Color"], sep.inputs[0])
     f = math_('MULTIPLY', f, sep.outputs[0])
     mix = N.new("ShaderNodeMix"); mix.data_type = 'RGBA'
-    L.new(f, mix.inputs["Factor"]); mix.inputs["A"].default_value = (*shadow, 1); mix.inputs["B"].default_value = (*colA, 1)
-    L.new(mix.outputs["Result"], em.inputs["Color"]); L.new(em.outputs[0], out.inputs[0])
+    ia = next(x for x in mix.inputs if x.identifier == "A_Color"); ib = next(x for x in mix.inputs if x.identifier == "B_Color")
+    oc = next(x for x in mix.outputs if x.identifier == "Result_Color")
+    L.new(f, mix.inputs["Factor"]); ia.default_value = (*shadow, 1); ib.default_value = (*colA, 1)
+    L.new(oc, em.inputs["Color"]); L.new(em.outputs[0], out.inputs[0])
     return m
 
 
@@ -209,8 +211,13 @@ cam.location = (2.5 + 0.0, -6.2, 2.4); cam.rotation_euler = (math.radians(70), 0
 extras = []
 for p in EXTRA:
     pre = set(bpy.data.objects)
-    bpy.ops.import_scene.gltf(filepath=p)
+    try:
+        bpy.ops.import_scene.gltf(filepath=p)
+    except Exception as ex:
+        print("CHECK extra import failed", os.path.basename(p), str(ex)[:200]); continue
     ms = [o for o in bpy.data.objects if o not in pre and o.type == 'MESH']
+    if not ms:
+        print("CHECK extra has no mesh", os.path.basename(p)); continue
     for o in bpy.data.objects: o.select_set(o in ms)
     bpy.context.view_layer.objects.active = ms[0]
     if len(ms) > 1: bpy.ops.object.join()
@@ -227,8 +234,8 @@ for p in EXTRA:
     extras.append(e)
 row = objs + extras
 for i, o in enumerate(row):
-    o.location = ((i % 4) * 1.35, (i // 4) * 1.1, 0)
-cam.location = (2.0, -5.2 + 0.0, 2.6)
+    o.location = ((i % 4) * 1.15, (i // 4) * 1.3, 0)
+cam.location = (1.72, -4.4, 3.3); cam.rotation_euler = (math.radians(60), 0, 0); cam.data.lens = 30
 mat = foam_mat(cam)
 for o in row:
     o.data.materials.clear(); o.data.materials.append(mat)
@@ -256,7 +263,7 @@ if PLACE and os.path.exists(PLACE):
         d = bpy.data.objects.new("PL%03d" % k, src.data); sc.collection.objects.link(d)
         d.data.materials.clear(); d.data.materials.append(mat2)
         d.location = B(pl["pos"]); d.rotation_euler = (0, 0, math.radians(-pl["yaw"]))
-        d.scale = (pl["sxz"], pl["sxz"], pl["h"] / max(log[pl["v"]]["height"], 0.05))
+        d.scale = (pl["sxz"], pl["sxz"], pl["sy"])
     sc.render.film_transparent = True
     sc.render.image_settings.file_format = 'PNG'; sc.render.image_settings.color_mode = 'RGBA'
     sc.camera = cc; sc.render.resolution_x, sc.render.resolution_y = 1536, 864
