@@ -25,20 +25,21 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _Alpha: 0.2
+    - _Alpha: 0.14
     - _Bubble: 1
-    - _FilmFloor: 0.4
-    - _FilmStrength: 3
+    - _FilmFloor: 0.35
+    - _FilmStrength: 2
     - _FresnelPower: 3
     - _Glow: 0.5
     - _Iridescence: 1
     - _IridescenceScale: 1
+    - _Milk: 0.45
     - _PaletteMix: 1
     - _Reflectivity: 0.8
     - _RimWidth: 4
     - _Smoothness: 0.96
-    - _WindowStrength: 1.8
+    - _WindowStrength: 1.5
     m_Colors:
-    - _Tint: {r: 1, g: 0.92, b: 1, a: 1}
+    - _Tint: {r: 1, g: 0.9, b: 1, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

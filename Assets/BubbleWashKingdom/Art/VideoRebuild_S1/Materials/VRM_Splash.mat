@@ -112,6 +112,7 @@ Material:
     - _DstBlend: 0
     - _DstBlendAlpha: 0
     - _EnvironmentReflections: 1
+    - _FilmFloor: 0.06
     - _FilmStrength: 1
     - _FresnelPower: 3
     - _GlossMapScale: 0
@@ -121,6 +122,7 @@ Material:
     - _Iridescence: 0.05
     - _IridescenceScale: 1.6
     - _Metallic: 0
+    - _Milk: 0
     - _OcclusionStrength: 1
     - _Parallax: 0.005
     - _QueueOffset: 0
