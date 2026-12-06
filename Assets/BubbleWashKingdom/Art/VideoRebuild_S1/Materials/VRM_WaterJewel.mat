@@ -37,7 +37,7 @@ Material:
     - _CausticAmount: 0
     - _CausticPower: 20
     - _CausticScale: 7
-    - _Contrast: 0.08
+    - _Contrast: 0.12
     - _CrestMix: 0.35
     - _CrestPow: 3
     - _EdgeAmount: 0.75
@@ -53,7 +53,7 @@ Material:
     - _LineCell: 0.06
     - _LineMinPx: 1.1
     - _Morph: 0.9
-    - _Mottle: 0.45
+    - _Mottle: 0.6
     - _NodeAmount: 0
     - _NodeSharp: 9
     - _Reflect: 0
@@ -65,7 +65,7 @@ Material:
     - _SparkleSize: 3.2
     - _Squiggle: 0.012
     - _StreakAll: 1
-    - _StreakAmount: 1.6
+    - _StreakAmount: 1.45
     - _StreakBreak: 0.15
     - _StreakBreakFreq: 2
     - _SwAmount: 0
@@ -102,8 +102,8 @@ Material:
     - _Warp: 0.5
     - _Wave: 0.008
     m_Colors:
-    - _BodyColor: {r: 0.25, g: 0.74, b: 1, a: 1}
-    - _DeepColor: {r: 0.05, g: 0.52, b: 1, a: 1}
+    - _BodyColor: {r: 0.22, g: 0.7, b: 1, a: 1}
+    - _DeepColor: {r: 0.02, g: 0.44, b: 1, a: 1}
     - _EdgeColor: {r: 0.58, g: 0.95, b: 1, a: 1}
     - _EdgeColor2: {r: 1, g: 0.55, b: 0.9, a: 1}
     - _FarColor: {r: 0.3, g: 0.76, b: 1, a: 1}

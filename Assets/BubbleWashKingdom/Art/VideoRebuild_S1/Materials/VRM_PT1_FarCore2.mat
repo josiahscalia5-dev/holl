@@ -25,7 +25,7 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _Core: 2
+    - _Core: 3
     - _DstBlend: 1
     - _FarFade: 0
     - _Mode: 1
@@ -38,8 +38,8 @@ Material:
     - _StarInner: 0.45
     - _StarR: 0.625
     - _StarTube: 0.05
-    - _Strength: 1.2
+    - _Strength: 0.7
     m_Colors:
-    - _Color: {r: 0.9, g: 0.8, b: 1, a: 1}
+    - _Color: {r: 0.82, g: 0.82, b: 1, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
