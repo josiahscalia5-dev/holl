@@ -5,6 +5,17 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-12-06 ~06:35 PERMANENT STANDING RULE (NEWEST, EVERY ACCOUNT; INDIVIDUAL VISUAL VERIFICATION + CREDIT CONTROL; verbatim
+  Captures/agents/_shared/OWNER_BRIEF_1206_0635_individual_visual_verification_credit_control.txt): target >= 8.5/10 VISUAL similarity (side by side nearly identical, not pixel-perfect). Per item verify colour, shape, size,
+  proportions, texture, softness, material, reflections, brightness, position, quality; generated / imported / technically passing != passed - if it
+  LOOKS different it failed. BEFORE ANY TRIPO CREDIT on an asset show him (1) the object in his original (2) the same object in current Unity (3) the
+  visible differences (4) the proposed resource / method (5) expected credit cost + why it beats earlier failed attempts, then WAIT for his yes. Every
+  authorized correction = 3 real images (approved | previous Unity | corrected Unity) + an enlarged close-up of the object + the whole opening. A failed
+  generation: stop, show it, explain the visible problem, ask again (never auto-retry). Reuse existing / already generated models before spending.
+  Applies individually to: character, knitted hat, pom-pom, brush, gold mount, golden entrance, visible tunnel, neon stars, water, chevrons, rails,
+  splashes, foam, bubbles, console, shirt display, buttons, towels, cyan pipes, gold fittings, right machine, paw coins, gems, lighting, shadows,
+  every other visible detail; his 05:15 full checklist = master reference, no item skipped or called correct without shown evidence. No correction,
+  workflow, research or generation without his explicit approval.
 - OWNER 2026-12-06 ~05:50 (NEWEST, every account; VISUAL SIMILARITY ONLY + NO NEW WORK WITHOUT HIS OK; verbatim
   Captures/agents/_shared/OWNER_BRIEF_1206_0550_visual_only_no_new_work.txt): his >= 8.5 target = what he SEES beside his approved original, never
   measurements / statistics / gameplay scores; start NO workflow, experiment, generation, research or new task and spend NO Tripo credits without his
