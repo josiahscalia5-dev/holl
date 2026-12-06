@@ -82,7 +82,7 @@ for k, a in enumerate((0, 90, 180, 270, 35)):
     render(W + "/%s_tt%d.png" % (TAG, k), 420, 420)
 # compare-camera composite
 if PLACE:
-    for f, nm in (("VR_DoorV3/VR_DoorV3.fbx", "door"), ("DrumV2/VR_DrumV2_Door.fbx", "casing"), ("../VideoRebuild_S1/PortalTunnelV1/VR_PT1_PortalBulbs.fbx", "bulbs")):
+    for f, nm in (("DoorV3/VR_DoorV3.fbx", "door"), ("DrumV2/VR_DrumV2_Door.fbx", "casing"), ("PortalTunnelV1/VR_PT1_PortalBulbs.fbx", "bulbs")):
         pre = set(bpy.data.objects)
         bpy.ops.import_scene.fbx(filepath=ROOT + "/Assets/BubbleWashKingdom/Art/VideoRebuild_S1/" + f)
         for o in [o for o in bpy.data.objects if o not in pre]:
@@ -100,19 +100,22 @@ if PLACE:
     for P in PLACE:
         x0, x1, y0, y1 = P["box"]; yaw = P["yaw"]; ux, uz = P["anchor"]; sc_ = P.get("s0", 0.8); uy = P.get("y0", 2.8)
         pos = np.array([ux, uy, uz])
+        sy_ = sc_
         for it in range(40):
-            Wp = (Vl * sc_) @ Ry(yaw).T + pos; px, py, z = proj(Wp)
-            wpx = px.max() - px.min(); hpx = py.max() - py.min()
-            sc_ *= ((x1 - x0) / wpx) ** 0.5 * ((y1 - y0) / hpx) ** 0.5 if P.get("fit", "both") == "both" else (x1 - x0) / wpx
-            Wp = (Vl * sc_) @ Ry(yaw).T + pos; px, py, z = proj(Wp); zm = float(np.median(z))
+            S = np.array([sc_, sy_, sc_])
+            Wp = (Vl * S) @ Ry(yaw).T + pos; px, py, z = proj(Wp)
+            sc_ *= (x1 - x0) / (px.max() - px.min()); sy_ *= (y1 - y0) / (py.max() - py.min())
+            S = np.array([sc_, sy_, sc_])
+            Wp = (Vl * S) @ Ry(yaw).T + pos; px, py, z = proj(Wp); zm = float(np.median(z))
             pos = pos + RIGHT * ((x0 + x1) / 2 - (px.max() + px.min()) / 2) / (25 / 36 * 1536) * zm
             pos[1] += (py.max() - y1) / (25 / 20.25 * 864) * zm
-        Wp = (Vl * sc_) @ Ry(yaw).T + pos; px, py, z = proj(Wp)
-        rec = dict(name=P["name"], pos=[round(float(v), 4) for v in pos], yaw=yaw, scale=round(float(sc_), 4),
+        S = np.array([sc_, sy_, sc_])
+        Wp = (Vl * S) @ Ry(yaw).T + pos; px, py, z = proj(Wp)
+        rec = dict(name=P["name"], pos=[round(float(v), 4) for v in pos], yaw=yaw, scale=[round(float(v), 4) for v in S],
                    px=[int(px.min()), int(px.max())], py=[int(py.min()), int(py.max())])
         log["place"].append(rec)
         o2 = ob.copy(); sc.collection.objects.link(o2); o2.name = "PV_" + P["name"]
-        M = Bm @ Ry(yaw) @ (np.eye(3) * sc_) @ Bm.T; t = Bm @ pos
+        M = Bm @ Ry(yaw) @ np.diag(S) @ Bm.T; t = Bm @ pos
         o2.matrix_world = Matrix(((M[0, 0], M[0, 1], M[0, 2], t[0]), (M[1, 0], M[1, 1], M[1, 2], t[1]), (M[2, 0], M[2, 1], M[2, 2], t[2]), (0, 0, 0, 1)))
     ob.hide_render = True
     sc.camera = cc; render(W + "/%s_cam.png" % TAG, 1536, 864)

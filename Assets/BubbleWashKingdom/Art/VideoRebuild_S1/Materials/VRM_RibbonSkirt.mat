@@ -26,15 +26,15 @@ Material:
     m_Ints: []
     m_Floats:
     - _FlowSpeed: 1.5
-    - _Gain: 1.15
-    - _HiAmount: 0.3
-    - _HiSharp: 12
+    - _Gain: 1.05
+    - _HiAmount: 0.7
+    - _HiSharp: 6
     - _HueMix: 0
     - _Reflect: 0.03
     - _RimStrength: 0
-    - _Sat: 1.4
-    - _Shade: 0.1
-    - _StreakAmount: 0.15
+    - _Sat: 1.3
+    - _Shade: 0.3
+    - _StreakAmount: 0.35
     - _StreakU: 16
     - _StreakV: 0.42
     - _StripeAmount: 0
@@ -48,14 +48,14 @@ Material:
     - _WarmWidth: 0.1
     - _Warp: 0.07
     m_Colors:
-    - _C0: {r: 0.99, g: 0.82, b: 0.85, a: 1}
-    - _C1: {r: 0.98, g: 0.72, b: 0.82, a: 1}
-    - _C2: {r: 0.97, g: 0.64, b: 0.79, a: 1}
-    - _C3: {r: 0.96, g: 0.58, b: 0.77, a: 1}
-    - _C4: {r: 0.95, g: 0.54, b: 0.76, a: 1}
-    - _C5: {r: 0.93, g: 0.5, b: 0.75, a: 1}
-    - _C6: {r: 0.9, g: 0.48, b: 0.75, a: 1}
-    - _C7: {r: 0.88, g: 0.46, b: 0.75, a: 1}
+    - _C0: {r: 0.96, g: 0.46, b: 0.84, a: 1}
+    - _C1: {r: 0.92, g: 0.38, b: 0.82, a: 1}
+    - _C2: {r: 0.86, g: 0.32, b: 0.8, a: 1}
+    - _C3: {r: 0.78, g: 0.28, b: 0.78, a: 1}
+    - _C4: {r: 0.7, g: 0.25, b: 0.76, a: 1}
+    - _C5: {r: 0.62, g: 0.22, b: 0.74, a: 1}
+    - _C6: {r: 0.54, g: 0.2, b: 0.72, a: 1}
+    - _C7: {r: 0.46, g: 0.18, b: 0.68, a: 1}
     - _HiColor: {r: 1, g: 0.96999997, b: 1, a: 1}
     - _HueColor: {r: 0.72, g: 0.45, b: 1, a: 1}
     - _PosA: {r: 0, g: 0.1, b: 0.25, a: 0.4}
