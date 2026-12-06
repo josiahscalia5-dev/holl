@@ -14,7 +14,7 @@ def trs(a):
     ry = math.radians(r[1]); M = np.array([[math.cos(ry), 0, math.sin(ry)], [0, 1, 0], [-math.sin(ry), 0, math.cos(ry)]])
     return M, float(s), p
 out = {}
-for nm in ("VR_TowelStacks", "VR_DrumV2_Door"):
+for nm in ("VR_ConsoleV3",):
     a = [x for x in cfg["assets"] if x.get("name") == nm][0]
     pre = set(bpy.data.objects); bpy.ops.import_scene.fbx(filepath=ROOT + "/" + a["fbx"]); bpy.context.view_layer.update()
     M, s, p = trs(a)
@@ -25,5 +25,5 @@ for nm in ("VR_TowelStacks", "VR_DrumV2_Door"):
         px, py, z = proj(Uw)
         out[o.name] = dict(hidden=o.name.split(".")[0] in HE, n=n, umin=[round(float(v), 3) for v in Uw.min(0)], umax=[round(float(v), 3) for v in Uw.max(0)],
                            px=[int(px.min()), int(px.max())], py=[int(py.min()), int(py.max())])
-json.dump(out, open(ROOT + "/Captures/full_1206/towels/bounds.json", "w"), indent=1)
+json.dump(out, open(ROOT + "/Captures/full_1206/towels/bounds_console.json", "w"), indent=1)
 for k, v in out.items(): print("BOUNDS", k, v)

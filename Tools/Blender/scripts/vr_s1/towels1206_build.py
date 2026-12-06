@@ -82,14 +82,23 @@ for k, a in enumerate((0, 90, 180, 270, 35)):
     render(W + "/%s_tt%d.png" % (TAG, k), 420, 420)
 # compare-camera composite
 if PLACE:
-    for f, nm in (("DoorV3/VR_DoorV3.fbx", "door"), ("DrumV2/VR_DrumV2_Door.fbx", "casing"), ("PortalTunnelV1/VR_PT1_PortalBulbs.fbx", "bulbs")):
+    for f, nm in (("DoorV3/VR_DoorV3.fbx", "door"), (os.environ.get("TW_CASING", "DrumV2/VR_DrumV2_Door.fbx"), "casing"), ("PortalTunnelV1/VR_PT1_PortalBulbs.fbx", "bulbs")):
         pre = set(bpy.data.objects)
-        bpy.ops.import_scene.fbx(filepath=ROOT + "/Assets/BubbleWashKingdom/Art/VideoRebuild_S1/" + f)
+        bpy.ops.import_scene.fbx(filepath=(f if ":" in f else ROOT + "/Assets/BubbleWashKingdom/Art/VideoRebuild_S1/" + f))
         for o in [o for o in bpy.data.objects if o not in pre]:
             if o.type != 'MESH': continue
             o.is_holdout = True
             if any(o.name.startswith(h) for h in ("VRD2_DoorRim", "VRD2_DoorBulbs", "VRD2_DoorLip", "VRDR3_Bulbs")): o.hide_render = True
             # FBX import: Blender coords of the FBX == B(unity) at identity transform (door assets are at identity)
+    # the console (with its assembler transform) as holdout; its own towels hidden (the patch hides them in Unity)
+    pre = set(bpy.data.objects)
+    bpy.ops.import_scene.fbx(filepath=ROOT + "/Assets/BubbleWashKingdom/Art/VideoRebuild_S1/ConsoleV3/VR_ConsoleV3.fbx"); bpy.context.view_layer.update()
+    Mc = Bm @ Ry(154.8085) @ (np.eye(3) * 0.37) @ Bm.T; tc = Bm @ np.array([2.2306, 0.0342, 7.8895])
+    Mc4 = Matrix(((Mc[0, 0], Mc[0, 1], Mc[0, 2], tc[0]), (Mc[1, 0], Mc[1, 1], Mc[1, 2], tc[1]), (Mc[2, 0], Mc[2, 1], Mc[2, 2], tc[2]), (0, 0, 0, 1)))
+    for o in [o for o in bpy.data.objects if o not in pre and o.parent is None]: o.matrix_world = Mc4 @ o.matrix_world
+    for o in [o for o in bpy.data.objects if o not in pre and o.type == 'MESH']:
+        o.is_holdout = True
+        if o.name.startswith("VRC3_Towel"): o.hide_render = True
     cam_d = bpy.data.cameras.new("cc"); cam_d.sensor_fit = 'HORIZONTAL'; cam_d.sensor_width = 36.0; cam_d.sensor_height = 20.25; cam_d.lens = 25.0
     cam_d.shift_y = -0.13 * 20.25 / 36.0; cam_d.clip_start, cam_d.clip_end = 0.05, 300.0
     cc = bpy.data.objects.new("cc", cam_d); sc.collection.objects.link(cc)
@@ -104,11 +113,17 @@ if PLACE:
         for it in range(40):
             S = np.array([sc_, sy_, sc_])
             Wp = (Vl * S) @ Ry(yaw).T + pos; px, py, z = proj(Wp)
-            sc_ *= (x1 - x0) / (px.max() - px.min()); sy_ *= (y1 - y0) / (py.max() - py.min())
+            sc_ *= (x1 - x0) / (px.max() - px.min())
+            if "base_y" not in P: sy_ *= (y1 - y0) / (py.max() - py.min())
             S = np.array([sc_, sy_, sc_])
             Wp = (Vl * S) @ Ry(yaw).T + pos; px, py, z = proj(Wp); zm = float(np.median(z))
             pos = pos + RIGHT * ((x0 + x1) / 2 - (px.max() + px.min()) / 2) / (25 / 36 * 1536) * zm
-            pos[1] += (py.max() - y1) / (25 / 20.25 * 864) * zm
+            if "base_y" in P:
+                pos[1] = P["base_y"]; sy_ *= (py.max() - y0) / max(py.max() - py.min(), 1) if False else 1.0
+                Wp = (Vl * np.array([sc_, sy_, sc_])) @ Ry(yaw).T + pos; px, py, z = proj(Wp)
+                sy_ *= (py.max() - y0) / max(py.max() - py.min(), 1)
+            else:
+                pos[1] += (py.max() - y1) / (25 / 20.25 * 864) * zm
         S = np.array([sc_, sy_, sc_])
         Wp = (Vl * S) @ Ry(yaw).T + pos; px, py, z = proj(Wp)
         rec = dict(name=P["name"], pos=[round(float(v), 4) for v in pos], yaw=yaw, scale=[round(float(v), 4) for v in S],
@@ -119,6 +134,26 @@ if PLACE:
         o2.matrix_world = Matrix(((M[0, 0], M[0, 1], M[0, 2], t[0]), (M[1, 0], M[1, 1], M[1, 2], t[1]), (M[2, 0], M[2, 1], M[2, 2], t[2]), (0, 0, 0, 1)))
     ob.hide_render = True
     sc.camera = cc; render(W + "/%s_cam.png" % TAG, 1536, 864)
+    if os.environ.get("TW_MASKS", "0") == "1":
+        em = bpy.data.materials.new("mask_white"); em.use_nodes = True; ntm = em.node_tree
+        for nd in list(ntm.nodes): ntm.nodes.remove(nd)
+        e = ntm.nodes.new("ShaderNodeEmission"); e.inputs[1].default_value = 1.0; o_ = ntm.nodes.new("ShaderNodeOutputMaterial"); ntm.links.new(e.outputs[0], o_.inputs[0])
+        pre = set(bpy.data.objects)
+        bpy.ops.import_scene.fbx(filepath=ROOT + "/Assets/BubbleWashKingdom/Art/VideoRebuild_S1/DrumV2/VR_DrumV2_Door.fbx")
+        oldc = [o for o in bpy.data.objects if o not in pre and o.type == 'MESH']
+        for o in oldc:
+            if not o.name.startswith("VRD2_DoorCasing"): o.hide_render = True
+        oldc = [o for o in oldc if o.name.startswith("VRD2_DoorCasing")]
+        newc = [o for o in bpy.data.objects if o.type == 'MESH' and o.name.startswith("VR_DoorCasingG1")]
+        sc.render.engine = sc.render.engine
+        sc.view_settings.view_transform = 'Standard'
+        for o in [o for o in bpy.data.objects if o.name.startswith("PV_")]: o.hide_render = True
+        for grp, tagm in ((oldc, "mask_old"), (newc, "mask_new")):
+            for o in oldc + newc:
+                o.hide_render = o not in grp
+                if o in grp:
+                    o.is_holdout = False; o.data.materials.clear(); o.data.materials.append(em)
+            render(W + "/%s_%s.png" % (TAG, tagm), 1536, 864)
     ob.hide_render = False
 if EXPORT:
     os.makedirs(OUTD, exist_ok=True)

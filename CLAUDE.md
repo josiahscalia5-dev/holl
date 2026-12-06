@@ -5,6 +5,13 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-12-06 ~08:42 NEWEST MANDATORY STANDING INSTRUCTION (EVERY ACCOUNT AND SPECIALIST; verbatim Captures/agents/_shared/OWNER_BRIEF_1206_0842_level1_blueprint_video.txt; permanent references
+  Reference/level1_blueprint_1206/ = his approved video 26720.mp4 + approved opening + character front views + video sheet 7.5-15 s, README.md there): his
+  approved Google Flow video + approved images = the FINAL VISUAL BLUEPRINT for ALL of Level One (no redesign / reinterpretation / 'inspired by'), brought to
+  life as a genuine playable mobile game; CURRENT SCOPE = the VERY BEGINNING of Level One only (no later sections yet); the real portrait mobile opening and
+  the landscape comparison BOTH >= 8.5 by eye; keep the layered character, only necessary movement corrections (swim, steer, turn, jump, water contact), no
+  credits on him; specialists spread over the whole opening, brush paused, all 122 rows, Meshy / Tripo / Blender / Unity used intelligently; evidence =
+  genuine Unity screenshots + gameplay recordings beside his references, nothing called correct without it; Unity comparison images = progress, not design.
 - OWNER 2026-12-06 ~08:25 NEWEST MANDATORY STANDING RULE (EVERY ACCOUNT AND AI SPECIALIST; verbatim Captures/agents/_shared/OWNER_BRIEF_1206_0825_mobile_opening_also_85.txt): the >= 8.5/10
   VISUAL target applies to BOTH the landscape opening comparison AND the ACTUAL PLAYABLE MOBILE (portrait) opening (never 8.5 landscape with a 5/10 phone
   screen); his approved image + video = the references; adapt the composition to portrait without losing his design; fix the empty purple background,

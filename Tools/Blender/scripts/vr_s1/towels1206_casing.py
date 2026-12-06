@@ -20,18 +20,16 @@ bpy.ops.object.select_all(action='DESELECT'); ob.select_set(True); bpy.context.v
 bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
 me = ob.data; n = len(me.vertices); V = np.empty(n * 3); me.vertices.foreach_get("co", V); V = V.reshape(-1, 3)
 Uw = np.stack([-V[:, 0], V[:, 2], -V[:, 1]], 1)
-def top_after(H):
-    Y = np.minimum(Uw[:, 1], H); P = Uw.copy(); P[:, 1] = Y; px, py, z = proj(P)
-    m = (px > 1080) & (px < 1220) & (z > 0.1)
-    return float(py[m].min())
-lo, hi = 2.0, float(Uw[:, 1].max())
-for _ in range(50):
-    H = (lo + hi) / 2
-    if top_after(H) > TOP: lo = H
-    else: hi = H
-H = (lo + hi) / 2
-moved = int((Uw[:, 1] > H).sum())
-Uw[:, 1] = np.minimum(Uw[:, 1], H)
+# his housing top edge (1536x864, read off the approved original): lower on the left where it follows the rim, ~36 px in the middle
+CURVE = json.loads(os.environ.get("TW_CURVE", "[[900,105],[960,92],[1000,80],[1030,70],[1060,60],[1100,46],[1150,38],[1200,36],[1250,40],[1300,46],[1400,60],[1500,80]]"))
+cx = np.array([c[0] for c in CURVE], float); cy = np.array([c[1] for c in CURVE], float)
+px0, py0, z0 = proj(Uw)
+pyt = np.interp(px0, cx, cy)
+ymax = C[1] + (0.37 - pyt / 864) / (25 / 20.25) * z0          # FWD is horizontal: depth and px do not depend on y
+sel = (Uw[:, 1] > ymax) & (z0 > 0.1) & (px0 > 880) & (px0 < 1536)
+moved = int(sel.sum()); H = float(ymax[sel].min()) if moved else -1
+Uw[sel, 1] = ymax[sel]
+def top_after(H): return float(proj(Uw)[1][(proj(Uw)[0] > 1080) & (proj(Uw)[0] < 1220)].min())
 Vb = np.stack([-Uw[:, 0], -Uw[:, 2], Uw[:, 1]], 1)
 me.vertices.foreach_set("co", Vb.ravel()); me.update()
 px, py, z = proj(Uw)
