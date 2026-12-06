@@ -8,6 +8,14 @@
 LOCK="C:/Users/josia/thanksgiving/Logs/heavy.lock"
 PRIO="C:/Users/josia/thanksgiving/Logs/heavy.priority"
 LABEL="${1:-run}"; shift
+# OWNER 2026-12-06 13:45 PERMANENT PAUSE (verbatim Captures/agents/_shared/OWNER_BRIEF_1206_1345_PAUSE_yes_no_permanent_stop_rule.txt; CLAUDE.md top rule):
+# while Captures/agents/OWNER_PAUSE_ALL_DEVELOPMENT.txt exists, NO Unity / Blender run may start (every account, session, specialist, agent, workflow).
+# Only the owner lifts the pause, in chat; the lead then deletes that file and quotes his authorization in a STATE block.
+PAUSE_FLAG="C:/Users/josia/thanksgiving/Captures/agents/OWNER_PAUSE_ALL_DEVELOPMENT.txt"
+if [ -f "$PAUSE_FLAG" ]; then
+  echo "[heavy-lock] REFUSED '$LABEL': OWNER PAUSE - all development is paused until the owner explicitly authorizes it in chat ($PAUSE_FLAG). Save, stop, report; do not retry." >&2
+  exit 75
+fi
 mkdir -p "$(dirname "$LOCK")"
 lead=0; case "$LABEL" in *lead*) lead=1; echo $$ > "$PRIO";; esac
 yield() {   # true while a different, live lead run is waiting

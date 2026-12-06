@@ -5,6 +5,21 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-12-06 ~13:45 PERMANENT PAUSE + ONE-WORD YES / NO + STOP RULE (NEWEST; MANDATORY FOR EVERY ACCOUNT, SESSION, SPECIALIST, AGENT AND
+  WORKFLOW; OVERRIDES every rule below that says continue / autonomous / never wait / use the credits; verbatim
+  Captures/agents/_shared/OWNER_BRIEF_1206_1345_PAUSE_yes_no_permanent_stop_rule.txt, his comparison approved | it506 | it510 in
+  Captures/owner_uploads_1206/pause_1345/): ALL DEVELOPMENT IS PAUSED until HE explicitly authorizes it in chat - no workflow, specialist, Unity /
+  Blender run, generation, session cron or wake-up (flag Captures/agents/OWNER_PAUSE_ALL_DEVELOPMENT.txt; Tools/heavy_lock.sh refuses every Unity /
+  Blender run while it exists; only the lead removes it, after quoting his written authorization in a STATE block); the ONE autosave loop keeps
+  saving (no credits). His question - can we deliver his EXACT approved opening as a virtually 100 % identical, genuinely playable Unity twin
+  within his resources? - was answered NO by the lead (12-06 ~13:50). If he authorizes work: ONLY the very beginning shown in his approved image
+  (no other part of the game, no later Level One sections); no switching between tasks or development directions; no credits on insignificant
+  improvements or repetitive experiments; never rebuild or destroy completed work; NO generation credits (Meshy / Tripo / any) without his explicit
+  permission (supersedes the 06:50 full authorization); never make him repeat instructions; never lower his visual expectations; never inaccurate
+  previews or exaggerated progress. PERMANENT STOP RULE: the moment ANY session / specialist realizes his requested visual quality cannot be
+  achieved -> stop development immediately, save progress safely, tell him plainly; no further experiments, never consume the rest of his credits
+  on unsuccessful methods, never wait until the allowance runs out before admitting the problem. Yes / no questions get the one word he asks for
+  (no wishy-washy answers, excuses or lengthy explanations). He will stop using Claude for this project if these rules are disregarded again.
 - OWNER 2026-12-06 ~12:30 NEWEST PRIORITY PASS (EVERY ACCOUNT AND SPECIALIST; verbatim Captures/agents/_shared/OWNER_BRIEF_1206_1230_opening_priority_pass.txt;
   keeps the 10:00 scope lock + 09:45 / 09:40 / 09:05): opening scene ONLY; compare his approved original | current render + phone start | close-up
   sheets | current Play Mode, then fix IN ORDER: 1 WATER (glowing turquoise / cyan, not flat blue, NO grid look, luminous flow) 2 TUNNEL mouth /
