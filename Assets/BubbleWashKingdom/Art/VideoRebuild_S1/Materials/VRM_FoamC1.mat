@@ -27,24 +27,24 @@ Material:
     m_Floats:
     - _AOStrength: 1
     - _BumpScale: 5
-    - _BumpStrength: 0.07
-    - _FormBias: -0.42
-    - _FormGamma: 1.6
+    - _BumpStrength: 0.12
+    - _FormBias: -0.45
+    - _FormGamma: 2
     - _GlintAmount: 0.12
     - _Glow: 0
-    - _HotAmount: 0.12
+    - _HotAmount: 0.18
     - _HotPow: 8
-    - _KeyWeight: 0.9
+    - _KeyWeight: 1.1
     - _RimPower: 3
     - _RimStrength: 0.12
     - _SceneLight: 0.06
-    - _SkyWeight: 0.5
+    - _SkyWeight: 0.35
     - _SpecPow: 9
     - _SpecStrength: 0.14
     m_Colors:
-    - _ColorA: {r: 1.32, g: 1.3, b: 1.34, a: 1}
+    - _ColorA: {r: 1.28, g: 1.26, b: 1.32, a: 1}
     - _KeyDir: {r: -0.5, g: 0.62, b: 0.6, a: 0}
     - _RimColor: {r: 1.05, g: 1.03, b: 1.12, a: 1}
-    - _ShadowColor: {r: 0.6, g: 0.54, b: 0.94, a: 1}
+    - _ShadowColor: {r: 0.56, g: 0.49, b: 0.9, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
