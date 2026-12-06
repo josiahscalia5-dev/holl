@@ -5,6 +5,15 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-12-06 ~12:30 NEWEST PRIORITY PASS (EVERY ACCOUNT AND SPECIALIST; verbatim Captures/agents/_shared/OWNER_BRIEF_1206_1230_opening_priority_pass.txt;
+  keeps the 10:00 scope lock + 09:45 / 09:40 / 09:05): opening scene ONLY; compare his approved original | current render + phone start | close-up
+  sheets | current Play Mode, then fix IN ORDER: 1 WATER (glowing turquoise / cyan, not flat blue, NO grid look, luminous flow) 2 TUNNEL mouth /
+  interior (lit slot / vent rows, neon ceiling-symbol feeling, richer / deeper / brighter) 3 FOAM (soft whipped cloud foam, not round lumpy blobs; white
+  + soft lavender shading) 4 PORTAL RIM (keep the amber, reduce the thickness, his shape) 5 PHONE START VIEW (major failure: not simplified / blocky /
+  empty / flat / off-model); no coin / gem / rail / polish work first; start from the latest best, keep closer changes, revert worse ones, a method
+  failing twice -> switch methods; character previews ONLY his real layered character in real Play Mode, else scenery-only; no questions, no
+  filler. OUTPUT: landscape comparison, phone start comparison, close-up sheet, real Play Mode opening frames, blunt verdict (landscape score,
+  phone score, improved, still wrong). STOP RULE: no real visible improvement in the top 5 -> stop experimental passes and say so clearly.
 - OWNER 2026-12-06 ~10:00 NEWEST SCOPE LOCK (EVERY ACCOUNT AND SPECIALIST; verbatim Captures/agents/_shared/OWNER_BRIEF_1206_1000_scope_exact_opening_only.txt;
   he re-sent his approved opening image): the ONLY development target is the EXACT approved opening image - every specialist reconstructs only the elements
   VISIBLE in it (landscape framing) and the actual mobile opening (the phone start view of that same scene); NO development time or generation credits on later
