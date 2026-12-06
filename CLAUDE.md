@@ -5,6 +5,13 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-12-06 ~06:50 NEWEST STANDING RULE (EVERY ACCOUNT AND AI SPECIALIST; SUPERSEDES the 05:50 / 06:35 / table-file credit restrictions for
+  existing Meshy + Tripo credits; verbatim Captures/agents/_shared/OWNER_BRIEF_1206_0650_meshy_tripo_full_authorization.txt; MASTER CHECKLIST = his 112-row table Captures/agents/_shared/OWNER_MASTER_TABLE_1206_0650_112rows.txt):
+  full authorization to use ALL existing Meshy and Tripo credits without asking per generation (never buy credits / subscriptions); highest-quality
+  models + strongest specialists; Meshy AND Tripo compared, keep the closer VISUAL match; specialists assigned to different portions so the WHOLE
+  screen improves; >= 8.5 (prefer 9+) visual similarity; every one of the 112 rows followed, nothing skipped; intelligent use (fix the reason a method
+  failed before repeating it; keep only real visual gains); proceed with the full reconstruction; protect it422 + gameplay; proof = genuine Unity
+  approved | previous | corrected (his character on the rig) + close-ups; log actual credits per attempt. The 06:40 whole-scene + 06:35 evidence rules stay.
 - OWNER 2026-12-06 ~06:40 MANDATORY MASTER DIRECTIVE (NEWEST, EVERY ACCOUNT AND EVERY AI SPECIALIST; WHOLE-SCENE VISUAL MATCH; verbatim
   Captures/agents/_shared/OWNER_BRIEF_1206_0640_whole_scene_master_directive.txt; keeps 06:35 credit control + 05:50): the ENTIRE approved opening matched visually as ONE scene (>= 8.5/10 VISUAL similarity),
   never one asset in isolation; strict item-by-item verification of the FULL screen against his original - approved | current Unity | corrected,
