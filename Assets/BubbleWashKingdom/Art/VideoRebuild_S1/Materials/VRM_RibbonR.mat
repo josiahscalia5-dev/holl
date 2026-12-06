@@ -37,10 +37,10 @@ Material:
     - _StreakAmount: 0.3
     - _StreakU: 24
     - _StreakV: 0.6
-    - _StripeAmount: 0.75
+    - _StripeAmount: 0.35
     - _StripePos: 0.45
     - _StripeRep: 1
-    - _StripeWidth: 0.1
+    - _StripeWidth: 0.16
     - _WarmAmount: 0.45
     - _WarmPos: 0.62
     - _WarmS0: 13.5
@@ -48,8 +48,8 @@ Material:
     - _WarmWidth: 0.12
     - _Warp: 0.07
     m_Colors:
-    - _C0: {r: 0.3764706, g: 0.4392157, b: 0.9607843, a: 1}
-    - _C1: {r: 0.69803923, g: 0.5019608, b: 0.98039216, a: 1}
+    - _C0: {r: 0.58, g: 0.45, b: 0.98, a: 1}
+    - _C1: {r: 0.88, g: 0.42, b: 0.94, a: 1}
     - _C2: {r: 0.95, g: 0.34, b: 0.9, a: 1}
     - _C3: {r: 0.95, g: 0.34, b: 0.9, a: 1}
     - _C4: {r: 0.95, g: 0.34, b: 0.9, a: 1}

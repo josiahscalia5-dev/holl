@@ -28,7 +28,7 @@ Material:
     - _FlowSpeed: 1.5
     - _Gain: 1.12
     - _HiAmount: 1.4
-    - _HiSharp: 14
+    - _HiSharp: 6
     - _HueMix: 0
     - _Reflect: 0.03
     - _RimStrength: 0
@@ -37,7 +37,7 @@ Material:
     - _StreakAmount: 0.4
     - _StreakU: 24
     - _StreakV: 0.6
-    - _StripeAmount: 0.8
+    - _StripeAmount: 0.35
     - _StripePos: 0.5
     - _StripeRep: 1
     - _StripeWidth: 0.06

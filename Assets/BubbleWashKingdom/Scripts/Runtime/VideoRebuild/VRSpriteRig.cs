@@ -68,6 +68,8 @@ namespace BubbleWash
         [Header("Secondary motion")]
         public float hatStiffness = 95f, hatDamping = 9f, hatFollow = 1.15f;
         public float pomStiffness = 55f, pomDamping = 5.5f, pomGain = 0.9f;
+        [Tooltip("Pom spring kicks (deg/s) on take-off / landing (were 3.5 / 4.5: about 1 deg, invisible).")]
+        public float pomJumpKick = 3.5f, pomLandKick = 4.5f;
 
         [Header("Water line (character specialist 2026-12-06)")]
         [Tooltip("Height (m) of the soft water line above the runner's water surface; the setup measures it from the opening pose. Follows the water, so in jumps nothing is clipped.")]
@@ -122,8 +124,8 @@ namespace BubbleWash
             if (!on && subscribed) { sm.runner.Jumped -= OnJump; sm.runner.Landed -= OnLand; subscribed = false; }
         }
 
-        void OnJump() { squashVel += takeoffStretch; pomVel += 3.5f; }
-        void OnLand() { squashVel -= landingSquash; pomVel -= 4.5f; hatVel -= 1.2f; }
+        void OnJump() { squashVel += takeoffStretch; pomVel += pomJumpKick; }
+        void OnLand() { squashVel -= landingSquash; pomVel -= pomLandKick; hatVel -= 1.2f; }
 
         void LateUpdate()
         {

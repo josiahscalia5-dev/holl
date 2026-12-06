@@ -37,10 +37,10 @@ Material:
     - _StreakAmount: 0.25
     - _StreakU: 24
     - _StreakV: 0.6
-    - _StripeAmount: 0.8
+    - _StripeAmount: 0.4
     - _StripePos: 0.47
     - _StripeRep: 1
-    - _StripeWidth: 0.06
+    - _StripeWidth: 0.12
     - _WarmAmount: 0.1
     - _WarmPos: 0.38
     - _WarmS0: -100000
