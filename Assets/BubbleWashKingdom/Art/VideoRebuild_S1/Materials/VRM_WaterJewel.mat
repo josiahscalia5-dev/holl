@@ -45,7 +45,7 @@ Material:
     - _FadeEnd: 20
     - _FadeStart: 7
     - _FlowSpeed: 1.6
-    - _Gain: 1
+    - _Gain: 1.04
     - _GlintAmount: 0
     - _HaloAmount: 0.15
     - _Layer2: 0
@@ -83,7 +83,7 @@ Material:
     - _SwWobble: 1.2
     - _TimeOverride: -1
     - _Trough: 0.05
-    - _W3Amount: 0.4
+    - _W3Amount: 0.3
     - _W3ClAniso: 0.6
     - _W3ClFreq: 1.1
     - _W3ClHi: 0.92
@@ -102,14 +102,14 @@ Material:
     - _Warp: 0.5
     - _Wave: 0.008
     m_Colors:
-    - _BodyColor: {r: 0, g: 0.66, b: 1, a: 1}
-    - _DeepColor: {r: 0, g: 0.34, b: 0.92, a: 1}
+    - _BodyColor: {r: 0.04, g: 0.74, b: 1, a: 1}
+    - _DeepColor: {r: 0, g: 0.48, b: 0.98, a: 1}
     - _EdgeColor: {r: 0.45, g: 0.9, b: 1, a: 1}
     - _EdgeColor2: {r: 0.74, g: 0.45, b: 0.98, a: 1}
     - _FarColor: {r: 0.15, g: 0.72, b: 1, a: 1}
     - _LightColor: {r: 0.4, g: 0.95, b: 1, a: 1}
     - _LineColor: {r: 0.9, g: 1, b: 1, a: 1}
-    - _SwTroughColor: {r: 0.02, g: 0.42, b: 0.95, a: 1}
-    - _W3TroughColor: {r: 0.02, g: 0.46, b: 0.96, a: 1}
+    - _SwTroughColor: {r: 0.02, g: 0.5, b: 0.97, a: 1}
+    - _W3TroughColor: {r: 0.02, g: 0.54, b: 0.98, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

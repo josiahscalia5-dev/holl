@@ -28,7 +28,7 @@ Material:
     - _Alpha: 0.08
     - _Bubble: 1
     - _FilmFloor: 0.15
-    - _FilmStrength: 2.2
+    - _FilmStrength: 2.7
     - _FresnelPower: 3
     - _Glow: 0.5
     - _Iridescence: 1
@@ -36,7 +36,7 @@ Material:
     - _Milk: 0.08
     - _PaletteMix: 1
     - _Reflectivity: 0.8
-    - _RimWidth: 3
+    - _RimWidth: 2.5
     - _Smoothness: 0.96
     - _WindowStrength: 2.2
     m_Colors:
