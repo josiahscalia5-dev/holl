@@ -5,6 +5,13 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-12-06 ~08:25 NEWEST MANDATORY STANDING RULE (EVERY ACCOUNT AND AI SPECIALIST; verbatim Captures/agents/_shared/OWNER_BRIEF_1206_0825_mobile_opening_also_85.txt): the >= 8.5/10
+  VISUAL target applies to BOTH the landscape opening comparison AND the ACTUAL PLAYABLE MOBILE (portrait) opening (never 8.5 landscape with a 5/10 phone
+  screen); his approved image + video = the references; adapt the composition to portrait without losing his design; fix the empty purple background,
+  unfinished walls, hard-edged white foam slabs, exposed flat pink floor and every other unfinished area the phone camera sees so they read as natural
+  extensions of his scenery; his character moves naturally (swimming, turning, posture, water contact); all 122 rows applied to the playable opening;
+  proof = his original | corrected landscape | actual portrait mobile opening | real gameplay footage, landscape and mobile scored SEPARATELY (both >= 8.5);
+  very beginning of the game only; brush paused; no single object / repeated experiment eats the time.
 - OWNER 2026-12-06 ~08:18 NEWEST (every account + specialist; verbatim Captures/agents/_shared/OWNER_BRIEF_1206_0818_keep_layered_character.txt): KEEP the
   current LAYERED pink character (closer to his original than his 3D model); only the necessary posture / swimming / turning / water-contact improvements,
   no credits on rebuilding the mascot; most specialist effort on substantial scenery improvements across the whole opening (all 122 rows), brush paused,

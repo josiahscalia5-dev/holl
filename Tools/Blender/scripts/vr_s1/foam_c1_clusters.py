@@ -157,7 +157,7 @@ for var in VARS:
 KEYV = Vector((-0.5, 0.62, 0.6)).normalized()
 
 
-def foam_mat(cam_obj, colA=(1.25, 1.23, 1.30), shadow=(0.66, 0.58, 0.98), keyw=0.85, skyw=0.45, bias=-0.35, gamma=1.6):
+def foam_mat(cam_obj, colA=(1.26, 1.24, 1.30), shadow=(0.66, 0.6, 0.96), keyw=0.85, skyw=0.45, bias=-0.4, gamma=1.6):
     m = bpy.data.materials.new("pv_foam"); m.use_nodes = True
     nt = m.node_tree; N = nt.nodes; L = nt.links
     for x in list(N): N.remove(x)
@@ -232,7 +232,7 @@ for p in EXTRA:
     log["extra_" + os.path.basename(p)] = {"tris": len(e.data.polygons)}
     bake_ao(e)
     extras.append(e)
-row = objs + extras
+row = extras + objs
 for i, o in enumerate(row):
     o.location = ((i % 4) * 1.15, (i // 4) * 1.3, 0)
 cam.location = (1.72, -4.4, 3.3); cam.rotation_euler = (math.radians(60), 0, 0); cam.data.lens = 30
@@ -269,6 +269,21 @@ if PLACE and os.path.exists(PLACE):
     sc.camera = cc; sc.render.resolution_x, sc.render.resolution_y = 1536, 864
     sc.render.filepath = W + "/%s_cam.png" % TAG
     bpy.ops.render.render(write_still=True); print("PREVIEW", sc.render.filepath)
+    if os.environ.get("C1_OLDBANK", "0") == "1":   # emulator calibration: the CURRENT in-game bank with ITS material values
+        for o in sc.objects:
+            if o.name.startswith("PL"): o.hide_render = True
+        pre = set(bpy.data.objects)
+        bpy.ops.import_scene.fbx(filepath=ROOT + "/Assets/BubbleWashKingdom/Art/VideoRebuild_S1/FoamV2/VR_FoamV2_right.fbx")
+        ob_old = [o for o in bpy.data.objects if o not in pre and o.type == 'MESH']
+        mo = foam_mat(cc, colA=(1.24, 1.21, 1.42), shadow=(0.56, 0.5, 0.95), keyw=0.9, skyw=0.5, bias=-0.45, gamma=1.7)
+        for o in ob_old:
+            o.matrix_world = Matrix.Translation(B((2.7369, 0.034, 10.3614))) @ o.matrix_world
+            o.data.materials.clear(); o.data.materials.append(mo)
+        sc.render.filepath = W + "/%s_old_cam.png" % TAG
+        bpy.ops.render.render(write_still=True); print("PREVIEW", sc.render.filepath)
+        for o in ob_old: o.hide_render = True
+        for o in sc.objects:
+            if o.name.startswith("PL"): o.hide_render = False
     # a high 3/4 look from behind-right (phone-like elevation) at the same placements
     c2 = bpy.data.objects.new("PV_High", bpy.data.cameras.new("PV_High")); sc.collection.objects.link(c2)
     eye = C - FWD * 2.0 + UP * 2.4 + RIGHT * 0.3; tgt = np.array([2.6, 0.2, 12.0])
@@ -294,7 +309,7 @@ if DO_EXPORT:
         path = OUT + "/" + o.name + ".fbx"
         bpy.ops.export_scene.fbx(filepath=path, use_selection=True, object_types={'MESH'}, apply_unit_scale=True, apply_scale_options='FBX_SCALE_ALL',
                                  axis_forward='-Z', axis_up='Y', bake_space_transform=False, use_mesh_modifiers=True, mesh_smooth_type='FACE',
-                                 use_tspace=False, add_leaf_bones=False, bake_anim=False, path_mode='AUTO', embed_textures=False, colors_type='SRGB')
+                                 use_tspace=False, add_leaf_bones=False, bake_anim=False, path_mode='AUTO', embed_textures=False, colors_type='LINEAR')   # AO bytes = the baked values (Unity reads vertex colours raw)
         print("EXPORTED", path)
 log["secs"] = round(time.time() - T0, 1)
 json.dump(log, open(W + "/%s_log.json" % TAG, "w"), indent=1)
