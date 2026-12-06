@@ -5,6 +5,25 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-12-06 ~09:45 NEWEST MANDATORY AUTONOMOUS EXECUTION RULE (EVERY ACCOUNT AND SPECIALIST; verbatim
+  Captures/agents/_shared/OWNER_BRIEF_1206_0945_autonomous_execution_rule.txt; keeps 09:40 / 09:05 / 08:42 / 08:25): WE are responsible for independently
+  completing the visual reconstruction of the VERY BEGINNING; his approved screen + Google Flow video = final authority. Continuous loop: examine his original
+  -> compare with the actual Unity result -> identify every significant mismatch -> correct -> render -> inspect again; a technically successful change that
+  still looks wrong is NOT done - keep correcting without asking him what to improve (references + all 122 rows are ours to use). >= 8.5 for BOTH landscape and
+  the playable portrait opening. Biggest differences first across the whole opening (scenery, water, lighting, reflections, textures, foam, bubbles,
+  machinery, tunnel, colours, proportions, composition); strongest specialists on separate portions; an INDEPENDENT visual inspector checks the actual Unity
+  results. No routine approval between successful passes; never stop productive work to wait for him; keep sending real visual progress + continuation
+  files automatically. Never repeat failing methods, no purchases, no experiments without visible gain; a method failing repeatedly -> change approach and
+  move to other areas; overall progress stalls -> save everything and report the blocker before spending more. Layered character kept (natural movement fixes
+  only), brush paused, working game protected; completion only when genuine Unity screenshots + gameplay footage show the standard; he approves.
+- OWNER 2026-12-06 ~09:40 NEWEST MANDATORY (EVERY ACCOUNT AND SPECIALIST; verbatim Captures/agents/_shared/OWNER_BRIEF_1206_0940_autonomous_visual_inspection_stop_rule.txt;
+  keeps 09:05 / 08:42 / 08:25): use OUR OWN visual analysis - never rely on him to point out obvious differences; make the RIGHT visual changes, inspect the
+  actual Unity result, recognise what is still wrong, correct it efficiently; after the integration: the BIGGEST differences across the whole opening
+  (actual mobile scenery, water, natural splashes, lighting, tunnel, foam, bubbles, overall richness), SEVERAL areas corrected together per grouped pass,
+  no usage on minor single details; the strongest visual inspection specialist compares the actual Unity screenshots with his approved Google Flow video +
+  original artwork, we reject inferior results ourselves and keep genuine gains; >= 8.5 landscape AND mobile, no inflated scores, no early completion, he
+  approves. Autonomous within a controlled budget, existing assets first, no purchases, no unnecessary generations. STOP RULE: two consecutive grouped
+  correction passes without a meaningful visual improvement -> stop experimenting, keep the best results and name what needs a fundamentally different approach.
 - OWNER 2026-12-06 ~09:05 NEWEST STRICT MASTER CONTINUATION + EXECUTION ORDER (EVERY ACCOUNT AND SPECIALIST; SUPERSEDES ALL EARLIER CONTINUATION PROMPTS;
   verbatim Captures/agents/_shared/OWNER_BRIEF_1206_0905_strict_master_continuation.md; keeps 08:42 / 08:25 / 08:18 / 08:15 / 06:50): the first deliverable is the
   INTEGRATED playable opening, not a plan - resume the saved it495 (= it493 + foam + towels) quick pass run_fast 495 -> run_sh_chain 495 -> run_rig ->

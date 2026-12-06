@@ -111,6 +111,16 @@ namespace BubbleWash.Tests
             yield return null;
             Shot(cam, 1080, 1920, Path.Combine(outDir, name + "_gameplay_opening_1080x1920.png"));
             summary.AppendLine("gameplay camera first view of him: baseline yaw " + sm.BaselineYaw(cam).ToString("F1", inv) + " deg (art drawn at " + sm.refViewYaw.ToString("F1", inv) + " deg in the compare view)");
+            {   // lead 04c7e289 12-06: exact phone start + compare camera poses, so the quick pass can render the real phone start view (fast_keep view)
+                var ct = cam.transform; var p = ct.position; var f = ct.forward; var u = ct.up;
+                summary.AppendLine("phone start camera: pos=" + p.x.ToString("F4", inv) + "," + p.y.ToString("F4", inv) + "," + p.z.ToString("F4", inv)
+                    + " fwd=" + f.x.ToString("F4", inv) + "," + f.y.ToString("F4", inv) + "," + f.z.ToString("F4", inv)
+                    + " up=" + u.x.ToString("F4", inv) + "," + u.y.ToString("F4", inv) + "," + u.z.ToString("F4", inv)
+                    + " vfov=" + cam.fieldOfView.ToString("F3", inv) + " aspect=" + cam.aspect.ToString("F4", inv));
+                var cp = cmp.transform.position; var cf = cmp.transform.forward;
+                summary.AppendLine("compare camera: pos=" + cp.x.ToString("F4", inv) + "," + cp.y.ToString("F4", inv) + "," + cp.z.ToString("F4", inv)
+                    + " fwd=" + cf.x.ToString("F4", inv) + "," + cf.y.ToString("F4", inv) + "," + cf.z.ToString("F4", inv) + " vfov=" + cmp.fieldOfView.ToString("F3", inv));
+            }
 
             // ---- 2. ONE continuous recording: the rest of the intro crane, the hand-over to gameplay and the opening segment (no cuts, no teleports)
             var rt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32) { antiAliasing = 2 };
