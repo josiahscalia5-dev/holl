@@ -5,6 +5,15 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-12-06 ~05:15 (NEWEST, every account; FULL OPENING RECONSTRUCTION + MASTER VERIFICATION TABLE; verbatim
+  Captures/agents/_shared/OWNER_BRIEF_1206_0515_full_opening_prompt.txt; keeps 20:20 Tripo authorization): his approved opening = the only design authority;
+  every item compared + corrected (character + hat incl. rig artefacts, composition, brush + gold mount, golden entrance, visible tunnel, water, chevrons,
+  rails, splash, foam, bubbles, console, towels, cyan pipes, gold fittings, right machine, coins, gems, stars, lighting); per mismatch choose existing
+  asset / Tripo (his credits, verify the account, never buy, fix the underlying cause before regenerating, multi-angle check) / Blender / material /
+  shader / particles / placement and actually integrate it in the Unity TEST scene; specialists concurrent, ONE Unity integrator; after each major
+  correction approved | previous Unity | corrected Unity Play Mode + close-ups (labelled; never mockups / Blender-only); MASTER TABLE per item (approved
+  crop, current, corrected, mismatch, severity, fix, tool, status PASS / PARTIAL MATCH / FAIL / NOT TESTED); real Play Mode footage + measured perf
+  (Android untested); subjective /10 kept apart from measurements; save work, protect the last working version, no merge before his approval.
 - OWNER 2026-12-05 ~20:20 (NEWEST, every account; TRIPO CREDITS AUTHORIZED FOR THE OPENING SCENERY + HIS ASSET PACK; verbatim
   Captures/agents/_shared/OWNER_BRIEF_1205_2020_tripo_scenery_completion.txt, pack Captures/owner_uploads_1205/asset_pack_2022/ (00_READ_FIRST_Claudia.txt,
   03_asset_manifest.json, comparison_cards/, approved_crops/)): lifts the 13:00 no-credits rule for SCENERY - use his Tripo Studio credits without asking per
