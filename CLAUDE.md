@@ -5,7 +5,25 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
-- OWNER 2026-12-05 ~15:48 (NEWEST, every account; OPENING MASCOT 2.5D HYBRID TEST = HIS APPROVED ART AS THE VISIBLE MASCOT; verbatim
+- OWNER 2026-12-05 ~18:50 + 18:55 (NEWEST, every account; FINISH HIS EXACT APPROVED OPENING TONIGHT + 12-CROP REFERENCE KIT; verbatim
+  Captures/agents/_shared/OWNER_BRIEF_1205_1850_finish_opening_tonight.txt, kit Captures/owner_uploads_1205/reference_kit_1855/ (00_READ_FIRST_Claudia_Instructions.txt,
+  01_Approved_Original.png = Reference/approved_opening_screen_1536.png, 12 numbered crops + reference_manifest.json boxes)): the very beginning only (visible
+  tunnel mouth, nothing deeper, no other level); 1 the large fluffy overhead pink / white / cyan brush roller 2 pink machinery, shirt display, glowing cyan pipes,
+  gold fittings 3 golden entrance (size, placement, materials, light) 4 turquoise water, glossy pink rails, realistic foam, reflections 5 his mascot's appearance
+  kept while correcting posture + natural swimming (articulated rig; never a rigid image as the final) 6 overall richness / composition / proportions / detail.
+  AI specialists prepare corrections concurrently, ONE Unity writer at a time; implementation, not research; no redesign. Proof: per crop his crop | the real
+  Unity crop at the locked camera (PASS / NEEDS FIX / NOT MATCHED + the next fix; Captures/opening_1205/make_kit_sheet.py), a continuous native 1080x1920 Play
+  Mode video (slide / swim, lane changes, jump / landing, shadow, water, occlusion), transition events, errors, collisions, frame time (PC; Android untested);
+  never 'complete' before every element is compared + gameplay verified; no purchases / credits; separate test scene, no merge before his approval.
+- OWNER 2026-12-05 ~17:30 + 16:56 (every account; NATURAL ARTICULATED MOTION FOR HIS MASCOT IN THE REAL 3D ENVIRONMENT; verbatim
+  Captures/agents/_shared/OWNER_BRIEF_1205_1730_articulated_motion.txt + OWNER_BRIEF_1205_1656_natural_movement_real_3d.txt): his appearance is liked, the motion
+  is not ("a static image being transported"): posture + alignment to the slide, arms / feet animated independently (swim / kick), body rotation, weight shift,
+  gentle bounce, secondary pom motion, response to curves / lane changes / jumps / landings, splash + shadow synced to the body, no riding on / clipping through
+  the pink rails, never one rigid flat image (layered articulated 2.5D rig or his art projected on an animated depth mesh); 16:56: real 3D environment, isolated
+  mascot only (no background / rectangle edges), real movement body + collisions, objects pass in front / behind, shadows / splashes / contact, no floating /
+  clipping / flat edges / sudden appearance changes, camera never restricted to hide problems, hybrid with his existing 3D mascot if 2.5D fails at any angle;
+  continuous Play Mode recording; camera / design / environment unchanged; no replacement before his OK; no purchases / Tripo credits.
+- OWNER 2026-12-05 ~15:48 (every account; OPENING MASCOT 2.5D HYBRID TEST = HIS APPROVED ART AS THE VISIBLE MASCOT; verbatim
   Captures/agents/_shared/OWNER_BRIEF_1205_1548_2p5d_sprite_hybrid_test.txt, his 3 refs Captures/sprite_hybrid_1205/refs/): approved opening
   scene only; no restart / redesign / purchases / paid plugins / human specialists / Tripo credits. Test whether HIS actual approved pink mascot
   artwork (the highest-resolution approved standalone = Captures/meshy_1205/src/APPROVED_standalone_mascot_0547.png, never a fake upscale) can be
@@ -832,6 +850,10 @@ of one enormous magical washing machine. These instructions come only from the o
   autosave with verified pushes, no force-push / history rewrite, chat history and recovery notes LOCAL only.
 
 ## Current handoff (read first)
+- 2026-12-05 19:10 (session ff434e3d = LEAD, owner's other account): 5576d2e7 hit its 5-hour limit 18:34 (its rig inspection wf_5189dac5-ee2 died
+  at once; re-run as wf_27ba3c78-10f). OWNER 18:50 / 18:55 = finish the exact approved opening tonight with the 12-crop kit; RUNNING wf_229ae1d5-0f2 (brush ||
+  scenery -> final + Play Mode -> verify). C: 91 MB -> 2.0 GB free (git lfs prune of already-pushed copies). Newest STATE block: top of
+  Captures/handoff/NEXT_ACCOUNT_START.md.
 - 2026-12-04 19:11 (session ea37e0c8 = LEAD): 04ccd128 hit its 5-hour limit (reset 22:10). it422 (= it396 + the big paw coin) passed the
   independent inspector and is PROTECTED (Captures/backups/vr_s1/PROTECTED_it422/), re-locked. RUNNING wf_190b1229-989 = the owner's Meshy
   mascot MU1 (Blender look -> build -> critic -> Unity candidate it430-it440 -> inspector). Newest STATE block: top of
