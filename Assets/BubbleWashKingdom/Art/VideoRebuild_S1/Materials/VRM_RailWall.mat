@@ -43,11 +43,11 @@ Material:
     - _MilkSoft: 0
     - _MilkWet: 0
     - _Mode: 1
-    - _ReflectBoost: 0
+    - _ReflectBoost: 0.7
     - _RimPower: 3
-    - _RimStrength: 0.35
+    - _RimStrength: 0.3
     - _Smoothness: 0.7
-    - _SpecStrength: 1
+    - _SpecStrength: 1.4
     - _SrcBlend: 1
     - _StitchU: 64
     - _StitchV: 26

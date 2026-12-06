@@ -45,9 +45,9 @@ Material:
     - _Mode: 5
     - _ReflectBoost: 0
     - _RimPower: 3
-    - _RimStrength: 0.25
+    - _RimStrength: 0.45
     - _Smoothness: 0.35
-    - _SpecStrength: 0.6
+    - _SpecStrength: 0.8
     - _SrcBlend: 1
     - _StitchU: 64
     - _StitchV: 26

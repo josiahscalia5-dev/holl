@@ -36,10 +36,10 @@ Material:
     - _GlintStrength: 1.4
     - _HighlightSize: 9
     - _LightInfluence: 0.35
-    - _Sparkle: 0
+    - _Sparkle: 0.6
     - _SparkleScale: 18
     - _SpecPower: 64
-    - _SpecStrength: 2.4
+    - _SpecStrength: 3
     - _StreakHeight: 0.6
     - _StreakStrength: 0
     - _ViewGradient: 0

@@ -25,7 +25,7 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _AOStrength: 1
+    - _AOStrength: 1.3
     - _BumpScale: 5
     - _BumpStrength: 0.14
     - _FormBias: -0.25
@@ -36,11 +36,11 @@ Material:
     - _HotPow: 8
     - _KeyWeight: 0.95
     - _RimPower: 2.2
-    - _RimStrength: 0.14
-    - _SceneLight: 0.06
+    - _RimStrength: 0.45
+    - _SceneLight: 0.5
     - _SkyWeight: 0.42
     - _SpecPow: 6
-    - _SpecStrength: 0.16
+    - _SpecStrength: 0.35
     m_Colors:
     - _ColorA: {r: 1.28, g: 1.24, b: 1.42, a: 1}
     - _KeyDir: {r: -0.5, g: 0.62, b: 0.6, a: 0}

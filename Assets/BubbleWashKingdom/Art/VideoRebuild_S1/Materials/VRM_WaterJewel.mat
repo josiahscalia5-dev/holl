@@ -56,10 +56,10 @@ Material:
     - _Mottle: 0.6
     - _NodeAmount: 0
     - _NodeSharp: 9
-    - _Reflect: 0
+    - _Reflect: 0.35
     - _Ripple: 0.6
-    - _SparkleAmount: 4.2
-    - _SparkleDensity: 0.3
+    - _SparkleAmount: 5.5
+    - _SparkleDensity: 0.55
     - _SparkleFar: 14
     - _SparkleFreq: 9
     - _SparkleSize: 3.2
