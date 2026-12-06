@@ -37,7 +37,7 @@ Material:
     - _CausticAmount: 0
     - _CausticPower: 20
     - _CausticScale: 7
-    - _Contrast: 0.32
+    - _Contrast: 0.08
     - _CrestMix: 0.35
     - _CrestPow: 3
     - _EdgeAmount: 0.75
@@ -45,30 +45,30 @@ Material:
     - _FadeEnd: 20
     - _FadeStart: 7
     - _FlowSpeed: 1.6
-    - _Gain: 1.2
+    - _Gain: 1.24
     - _GlintAmount: 0
-    - _HaloAmount: 0.15
+    - _HaloAmount: 0.04
     - _Layer2: 0
     - _LineBase: 0.55
     - _LineCell: 0.06
     - _LineMinPx: 1.1
     - _Morph: 0.9
-    - _Mottle: 0.5
+    - _Mottle: 0.3
     - _NodeAmount: 0
     - _NodeSharp: 9
     - _Reflect: 0
     - _Ripple: 0.6
     - _SparkleAmount: 4.2
-    - _SparkleDensity: 0.34
+    - _SparkleDensity: 0.4
     - _SparkleFar: 14
     - _SparkleFreq: 9
     - _SparkleSize: 3.2
     - _Squiggle: 0.012
-    - _StreakAll: 0.62
-    - _StreakAmount: 1.25
-    - _StreakBreak: 0.45
+    - _StreakAll: 1
+    - _StreakAmount: 1.7
+    - _StreakBreak: 0.3
     - _StreakBreakFreq: 2
-    - _SwAmount: 0.6
+    - _SwAmount: 0
     - _SwFar: 0.4
     - _SwFreq: 3.4
     - _SwGain: 0.3
@@ -82,8 +82,8 @@ Material:
     - _SwWeb: 0.15
     - _SwWobble: 1.2
     - _TimeOverride: -1
-    - _Trough: 0.05
-    - _W3Amount: 0.22
+    - _Trough: 0
+    - _W3Amount: 0
     - _W3ClAniso: 0.6
     - _W3ClFreq: 1.1
     - _W3ClHi: 0.92
@@ -102,12 +102,12 @@ Material:
     - _Warp: 0.5
     - _Wave: 0.008
     m_Colors:
-    - _BodyColor: {r: 0.18, g: 0.66, b: 1, a: 1}
-    - _DeepColor: {r: 0.02, g: 0.42, b: 0.98, a: 1}
+    - _BodyColor: {r: 0.3, g: 0.8, b: 1, a: 1}
+    - _DeepColor: {r: 0.08, g: 0.6, b: 1, a: 1}
     - _EdgeColor: {r: 0.58, g: 0.95, b: 1, a: 1}
     - _EdgeColor2: {r: 1, g: 0.55, b: 0.9, a: 1}
-    - _FarColor: {r: 0.2, g: 0.68, b: 1, a: 1}
-    - _LightColor: {r: 0.62, g: 0.86, b: 1, a: 1}
+    - _FarColor: {r: 0.36, g: 0.82, b: 1, a: 1}
+    - _LightColor: {r: 0.75, g: 0.95, b: 1, a: 1}
     - _LineColor: {r: 0.9, g: 1, b: 1, a: 1}
     - _SwTroughColor: {r: 0.03, g: 0.44, b: 0.98, a: 1}
     - _W3TroughColor: {r: 0.04, g: 0.46, b: 0.98, a: 1}
