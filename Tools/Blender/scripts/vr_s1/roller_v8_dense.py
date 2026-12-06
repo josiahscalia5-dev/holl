@@ -197,7 +197,7 @@ def _c(*v):
 # reproduces both). b8: the palette below = the wanted SCREEN colours (approved medians), baked light applied in screen space, then
 # enc() inverts the Unity chain (pow 2.2 x _Gain VC_GAIN -> URP post) per vertex and writes the sRGB-encoded number the FBX must
 # hold; attribute "PV" = predicted Unity screen colour (linear) for the Blender preview only (removed before the export).
-_PK = {"root": _c(*json.loads(os.environ.get("RV8_PR", "[200, 90, 156]"))), "mid": _c(240, 126, 192), "tip": _c(252, 188, 232), "under": _c(*json.loads(os.environ.get("RV8_PU", "[205, 96, 160]")))}   # v8: his crop 02 root (185,94,159) / mid (240,131,198) / tip (250,186,234)
+_PK = {"root": _c(*json.loads(os.environ.get("RV8_PR", "[210, 80, 152]"))), "mid": _c(250, 112, 190), "tip": _c(255, 182, 232), "under": _c(*json.loads(os.environ.get("RV8_PU", "[205, 96, 160]")))}   # v8: his crop 02 root (185,94,159) / mid (240,131,198) / tip (250,186,234)
 _PK_b9 = {"root": _c(214, 92, 160), "mid": _c(244, 124, 190), "tip": _c(250, 164, 214), "under": _c(226, 104, 172)}   # b9 (approved 243,129,195)   # b8 final (b8a tips read pale on the face)
 _WH = {"root": _c(222, 184, 220), "mid": _c(246, 222, 246), "tip": _c(254, 244, 254), "under": _c(206, 166, 206)}   # v8: his W root (230,193,225) mid (246,219,244) tip (252,241,253)   # b9 creamy (approved 249,223,248)
 _CY = {"root": _c(64, 140, 190), "mid": _c(110, 182, 224), "tip": _c(170, 232, 250), "under": _c(56, 124, 176)}   # v8: his C root (88,159,199) mid (121,186,223) tip (174,235,249)   # b9 (approved 115,191,227 S .49)   # b8 final (b8a cyan median 137,190,225 = too pale)
