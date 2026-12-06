@@ -19,6 +19,8 @@ Shader "BWK/Glass"
         _FilmStrength ("Bubble Film Strength", Range(0,2)) = 1
         _WindowStrength ("Bubble Window Highlights", Range(0,3)) = 1.2
         _RimWidth ("Bubble Rim Sharpness", Float) = 5
+        _Milk ("it486 milky pearly body (0 = old)", Range(0,1)) = 0
+        _FilmFloor ("it486 film reflectance floor (0.06 = old)", Range(0,1)) = 0.06
     }
     SubShader
     {
@@ -28,7 +30,7 @@ Shader "BWK/Glass"
         CBUFFER_START(UnityPerMaterial)
             half4 _Tint;
             half _Alpha, _FresnelPower, _Reflectivity, _Smoothness, _Iridescence, _IridescenceScale, _Glow;
-            half _Bubble, _FilmStrength, _WindowStrength, _RimWidth;
+            half _Bubble, _FilmStrength, _WindowStrength, _RimWidth, _Milk, _FilmFloor;
         CBUFFER_END
         ENDHLSL
         Pass
@@ -103,7 +105,7 @@ Shader "BWK/Glass"
                     // warm pink-gold glow low in the film + a faint cyan sheen in the middle (crop 19)
                     half warmSpot = smoothstep(0.26, 0.08, length((nv.xy - half2(0.08, -0.7)) * half2(0.8, 1.6))) * step(0.0, nv.z);
                     half cyanSpot = smoothstep(0.3, 0.05, length(nv.xy - half2(0.12, 0.06))) * step(0.0, nv.z);
-                    half haze = (1.0 - rim) * 0.1;                                        // faint milky body
+                    half haze = (1.0 - rim) * (0.1 + _Milk * 0.6);                                      // faint milky body
                     // S2 pass 9 (owner 06:58 "transparent iridescent bubbles"; crop 19 + f_03.00s upper-right bubble: saturated
                     // pink / cyan / yellow / violet thin-film swirls, strongest in the outer ring, a clear violet-tinted centre and
                     // a bright pink-white rim; p8a/p9a = grey glass discs with a faint rainbow fringe): real thin-film
@@ -112,7 +114,7 @@ Shader "BWK/Glass"
                     half edge = 1.0 - ndv;
                     float opd = thick * 1.5 + edge * 0.85 + 0.2;    // p1: 2.4 / 1.15 read as concentric contour stripes
                     half3 irid = saturate(0.5 + 0.62 * cos(6.2832 * (opd + float3(0.0, 0.36, 0.68))));
-                    half filmR = 0.06 + 0.94 * edge * edge;
+                    half filmR = _FilmFloor + (1.0 - _FilmFloor) * edge * edge;
                     half patchy = 0.3 + 0.7 * smoothstep(0.25, 0.7, BWK_ValueNoise3(fp * 1.1 + 7.3));
                     half3 filmC = irid * filmR * patchy * 1.3 * _FilmStrength;
                     // p4 (p3: rim faint vs the reference's bright pink-white ring): a brighter PINK-WHITE rim band
