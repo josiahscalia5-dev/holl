@@ -23,6 +23,7 @@ Shader "BWK/VRBubbleFilm"
         _RimWidth ("Bubble Rim Sharpness", Float) = 5
         _PaletteMix ("it250 pink / cyan / violet film palette", Range(0,1)) = 1
         _FilmFloor ("it261 film reflectance at the centre (0.06 = before)", Range(0,1)) = 0.06
+        _Milk ("it489 soft pearly body (0 = before)", Range(0,1)) = 0
     }
     SubShader
     {
@@ -32,7 +33,7 @@ Shader "BWK/VRBubbleFilm"
         CBUFFER_START(UnityPerMaterial)
             half4 _Tint;
             half _Alpha, _FresnelPower, _Reflectivity, _Smoothness, _Iridescence, _IridescenceScale, _Glow;
-            half _Bubble, _FilmStrength, _WindowStrength, _RimWidth, _PaletteMix, _FilmFloor;
+            half _Bubble, _FilmStrength, _WindowStrength, _RimWidth, _PaletteMix, _FilmFloor, _Milk;
         CBUFFER_END
         ENDHLSL
         Pass
@@ -107,7 +108,7 @@ Shader "BWK/VRBubbleFilm"
                     // warm pink-gold glow low in the film + a faint cyan sheen in the middle (crop 19)
                     half warmSpot = smoothstep(0.26, 0.08, length((nv.xy - half2(0.08, -0.7)) * half2(0.8, 1.6))) * step(0.0, nv.z);
                     half cyanSpot = smoothstep(0.3, 0.05, length(nv.xy - half2(0.12, 0.06))) * step(0.0, nv.z);
-                    half haze = (1.0 - rim) * 0.1;                                        // faint milky body
+                    half haze = (1.0 - rim) * (0.1 + _Milk * 0.6);                                        // faint milky body
                     // S2 pass 9 (owner 06:58 "transparent iridescent bubbles"; crop 19 + f_03.00s upper-right bubble: saturated
                     // pink / cyan / yellow / violet thin-film swirls, strongest in the outer ring, a clear violet-tinted centre and
                     // a bright pink-white rim; p8a/p9a = grey glass discs with a faint rainbow fringe): real thin-film

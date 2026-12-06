@@ -6,7 +6,8 @@ of one enormous magical washing machine. These instructions come only from the o
 
 ## Owner standing rules (2026-11-27, follow in every session)
 - OWNER 2026-12-06 ~06:50 NEWEST STANDING RULE (EVERY ACCOUNT AND AI SPECIALIST; SUPERSEDES the 05:50 / 06:35 / table-file credit restrictions for
-  existing Meshy + Tripo credits; verbatim Captures/agents/_shared/OWNER_BRIEF_1206_0650_meshy_tripo_full_authorization.txt; MASTER CHECKLIST = his 112-row table Captures/agents/_shared/OWNER_MASTER_TABLE_1206_0650_112rows.txt):
+  existing Meshy + Tripo credits; verbatim Captures/agents/_shared/OWNER_BRIEF_1206_0650_meshy_tripo_full_authorization.txt; MASTER CHECKLIST = his 112-row table Captures/agents/_shared/OWNER_MASTER_TABLE_1206_0650_112rows.txt + rows 113-122
+  Captures/agents/_shared/OWNER_MASTER_TABLE_ADDENDUM_1206_0715.txt (07:15: arrows, slide edges, rails, coin face phase, gems, foam, bubbles, machine, splash, upper star)):
   full authorization to use ALL existing Meshy and Tripo credits without asking per generation (never buy credits / subscriptions); highest-quality
   models + strongest specialists; Meshy AND Tripo compared, keep the closer VISUAL match; specialists assigned to different portions so the WHOLE
   screen improves; >= 8.5 (prefer 9+) visual similarity; every one of the 112 rows followed, nothing skipped; intelligent use (fix the reason a method
