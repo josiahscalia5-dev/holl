@@ -60,15 +60,15 @@ FIT_PATH = os.environ.get("RV3_FIT", CAP_IN + "/tools/fit_p0.json")
 # no dark gaps, per-ring longitudinal value streaks (fibre texture without extra strands), whites reachable at _Gain 1.8, hub +
 # lavender collar radii x .75 (pink face fan shows from further in); clearance cut + it155 radius cap UNCHANGED.
 # SW / FM / CONV / SPLAY / SPT below are b5 leftovers (unused by the b6 locks; b5 = work_roller_v3_b5_backup.py).
-N_FACE = int(os.environ.get("RV3_FACE", "4000"))
+N_FACE = int(os.environ.get("RV3_FACE", "5000"))
 N_SIDE = int(os.environ.get("RV3_SIDE", "15000"))
-N_FAR = int(os.environ.get("RV3_FAR", "1200"))
+N_FAR = int(os.environ.get("RV3_FAR", "800"))
 SPT = 1
 SW = float(os.environ.get("RV3_SW", "0.0135"))            # strand ring radius (b4 0.0108-0.0112)
 FM = float(os.environ.get("RV3_FM", "0.70"))              # widest ring at FM of the length (b4 0.40-0.42)
 CONV = tuple(json.loads(os.environ.get("RV3_CONV", "[0.82, 1.0]")))   # tip offset / root offset (b4 0.60-0.90 = cones)
 SPLAY = float(os.environ.get("RV3_SPLAY", "0.0"))          # stray splay strands (b4 0.06)
-UND = float(os.environ.get("RV3_UND", "0.84"))   # v8: opaque undercoat up -> no see-through gaps between bands   # b9: opaque undercoat close under the tips
+UND = float(os.environ.get("RV3_UND", "0.77"))   # v8: opaque undercoat up -> no see-through gaps between bands   # b9: opaque undercoat close under the tips
 RC = float(os.environ.get("RV3_RC", "0.58"))     # b9: shorter bristles (roots further out)
 TIPS = float(os.environ.get("RV3_TIP", "0.995"))   # b8: 1.025 -> .995 so no fibre reaches lower over the path than the it155 roller
 nrng = np.random.default_rng(1202)
@@ -131,7 +131,7 @@ EDG = np.array(P_["edges"], float)        # band edges along the axis from the h
 # b5: the approved shows NARROW white rings and a broad cyan band (b5a cyan top W>C .502 .. C>W .531 vs approved P>C .498 .. C>W
 # .545, bottom .471 .. .494 vs .453 .. .504) -> near pink -0.02, near white 0.070 -> 0.045 m, cyan +0.115 m, far white 0.083 -> 0.063 m
 # (b4 = fit + [0, 0, 0, .10, .08, 0]); whites less proud (1.17 / 1.16 -> 1.10 / 1.10), cyan a little fuller (1.03 -> 1.06)
-EDG = np.array(json.loads(os.environ.get("RV3_EDGES", json.dumps([EDG[0], 0.50, 0.56, 0.92, 1.02, EDG[5]]))), float)   # b9: face pink .19 / pink .21 / cyan .30 / white .33 / far pink .36 m (approved centre line: cyan t ~.69-1.03, b9/band_probe.py)   # b8: near white .08 / cyan .50 / far white .125 m (b7 .046 / .596 / .063)
+EDG = np.array(json.loads(os.environ.get("RV3_EDGES", json.dumps([EDG[0], 0.505, 0.55, 0.93, 1.00, EDG[5]]))), float)   # b9: face pink .19 / pink .21 / cyan .30 / white .33 / far pink .36 m (approved centre line: cyan t ~.69-1.03, b9/band_probe.py)   # b8: near white .08 / cyan .50 / far white .125 m (b7 .046 / .596 / .063)
 RK = np.array(P_["R"], float) * np.array(json.loads(os.environ.get("RV3_BSCALE", "[1.0, 1.10, 0.98, 1.18, 0.94]")), float)
 MM, MF = P_["m"], P_["mf"]
 MM = float(os.environ.get("RV3_MM", "0.955"))   # v8: shallow notches = bands touch   # b9: a little more notch = distinct rounded disc rings   # b8: shallower notches between the band discs (b7 fit .862) = fuller rounded cylinder
@@ -197,9 +197,10 @@ def _c(*v):
 # reproduces both). b8: the palette below = the wanted SCREEN colours (approved medians), baked light applied in screen space, then
 # enc() inverts the Unity chain (pow 2.2 x _Gain VC_GAIN -> URP post) per vertex and writes the sRGB-encoded number the FBX must
 # hold; attribute "PV" = predicted Unity screen colour (linear) for the Blender preview only (removed before the export).
-_PK = {"root": _c(214, 92, 160), "mid": _c(244, 124, 190), "tip": _c(250, 164, 214), "under": _c(226, 104, 172)}   # b9 (approved 243,129,195)   # b8 final (b8a tips read pale on the face)
-_WH = {"root": _c(238, 216, 242), "mid": _c(252, 234, 250), "tip": _c(255, 246, 254), "under": _c(242, 222, 244)}   # b9 creamy (approved 249,223,248)
-_CY = {"root": _c(62, 152, 206), "mid": _c(92, 182, 228), "tip": _c(128, 202, 238), "under": _c(76, 166, 216)}   # b9 (approved 115,191,227 S .49)   # b8 final (b8a cyan median 137,190,225 = too pale)
+_PK = {"root": _c(*json.loads(os.environ.get("RV8_PR", "[200, 90, 156]"))), "mid": _c(240, 126, 192), "tip": _c(252, 188, 232), "under": _c(*json.loads(os.environ.get("RV8_PU", "[205, 96, 160]")))}   # v8: his crop 02 root (185,94,159) / mid (240,131,198) / tip (250,186,234)
+_PK_b9 = {"root": _c(214, 92, 160), "mid": _c(244, 124, 190), "tip": _c(250, 164, 214), "under": _c(226, 104, 172)}   # b9 (approved 243,129,195)   # b8 final (b8a tips read pale on the face)
+_WH = {"root": _c(222, 184, 220), "mid": _c(246, 222, 246), "tip": _c(254, 244, 254), "under": _c(206, 166, 206)}   # v8: his W root (230,193,225) mid (246,219,244) tip (252,241,253)   # b9 creamy (approved 249,223,248)
+_CY = {"root": _c(64, 140, 190), "mid": _c(110, 182, 224), "tip": _c(170, 232, 250), "under": _c(56, 124, 176)}   # v8: his C root (88,159,199) mid (121,186,223) tip (174,235,249)   # b9 (approved 115,191,227 S .49)   # b8 final (b8a cyan median 137,190,225 = too pale)
 BCOL = [_PK, _WH, _CY, _WH, _PK]
 VC_GAIN = float(os.environ.get("RV3_GAIN", "1.8"))   # b9: whites cap 243 at 1.8 (236 at 1.5, b9/gain_cap.py)      # Unity VRM_RollerV3Fibre _Gain for b8 (Neutral tonemap caps 1.0 at 217/255)
 POST = dict(exposure=-0.15, contrast=22.0, saturation=12.0)   # cfg['post'] it155
@@ -508,7 +509,12 @@ def under_cols(me):
         tt_ = float((uw - H) @ A)
         rel_ = uw - H - A * tt_
         nn_ = -A if tt_ < TB + UPLATE + 0.02 else (nrm(rel_) if np.linalg.norm(rel_) > 1e-4 else A)
-        col = srgb2lin(enc(bake_light(np.array([BCOL[band_of(tt_)]["under"]]), np.array([nn_]))))[0]   # exporter (SRGB) re-encodes -> FBX holds enc()
+        if tt_ < TB + UPLATE + 0.02:                                   # v8c: face plate = dark root at the hub -> mid at the rim (his face)
+            _fr = float(_smooth(np.array([np.linalg.norm(rel_) / RK[0]]), 0.22, 0.72)[0])
+            _uc0 = np.array(BCOL[0]["root"]) * 0.92 * (1 - _fr) + np.array(BCOL[0]["mid"]) * 0.90 * _fr
+        else:
+            _uc0 = np.array(BCOL[band_of(tt_)]["under"])
+        col = srgb2lin(enc(bake_light(_uc0[None], np.array([nn_]))))[0]   # exporter (SRGB) re-encodes -> FBX holds enc()
         for li in p.loop_indices:
             out[li, :3] = col
     return out.ravel()
@@ -528,7 +534,7 @@ LS = np.array(json.loads(os.environ.get("RV3_LS", "[0.40, 0.88]")), float)   # b
 LR = np.array(json.loads(os.environ.get("RV3_LR", "[1.00, 0.50]")), float)   # v8: softer tapered tips   # b9: blunt rounded dome tip     # ring radius factors (rounded tip)
 LW = float(os.environ.get("RV3_LW", "0.0205"))            # side lock radius at the widest ring (m)
 LWW = float(os.environ.get("RV3_LWW", "0.0175"))          # white-band lock radius (narrow rings stay clean)
-LWF = float(os.environ.get("RV3_LWF", "0.0150"))          # near-face lock radius (flattened across the face, RV3_FFLAT)
+LWF = float(os.environ.get("RV3_LWF", "0.0165"))          # near-face lock radius (flattened across the face, RV3_FFLAT)
 FFLAT = float(os.environ.get("RV3_FFLAT", "0.75"))
 CURL = tuple(json.loads(os.environ.get("RV3_CURL", "[0.0, 0.015]")))   # tip curl offset / lock length
 PNB = float(os.environ.get("RV3_PNB", "1.0"))           # proxy-normal weight (rest = the lock's own ring normal)
@@ -817,7 +823,33 @@ def ring_mix(s):
     return (0, (s / SMID) ** 0.7) if s <= SMID else (1, (s - SMID) / (1 - SMID))
 
 
-def build_locks(name, d, noroot=False):
+AO_MIN = float(os.environ.get("RV8_AOMIN", "0.80"))     # v8: occlusion at the fibre roots (his roots V .73, b9 .94)
+CREV = float(os.environ.get("RV8_CREV", "0.10"))        # v8: extra darkening in the crevice between two bands
+AO_LO = float(os.environ.get("RV8_AOLO", "0.80"))
+AO_W = float(os.environ.get("RV8_AOW", "0.5"))
+AO_FACE = json.loads(os.environ.get("RV8_AOFACE", "[0.20, 0.70, 0.85]"))   # v8b: face fan occlusion lo / hi ratio + its minimum       # v8: ratio (radius / band profile) where the occlusion starts to lift
+
+
+def _smooth(x, a, b):
+    x = np.clip((x - a) / max(b - a, 1e-6), 0, 1)
+    return x * x * (3 - 2 * x)
+
+
+def ao_factor(P, face=False):
+    """v8: baked volume shading per vertex - dark roots deep in the band, bright soft tips, darker crevices between bands"""
+    rel = P - H[None]; t = rel @ A; r = np.linalg.norm(rel - A[None] * t[:, None], axis=1)
+    if face:
+        sv = _smooth(r / RK[0], AO_FACE[0], AO_FACE[1])
+        return AO_FACE[2] + (1 - AO_FACE[2]) * sv
+    else:
+        prof = profile(np.clip(t, EDG[0], EDG[5] - 1e-4))[0]
+        sv = _smooth(r / np.maximum(prof, 1e-3), min(UND, AO_LO) - 0.06, 0.985)
+    ao = AO_MIN + (1 - AO_MIN) * sv
+    de = np.min(np.abs(t[:, None] - EDG[None, 1:5]), axis=1)
+    return ao * (1 - CREV * np.exp(-(de / 0.028) ** 2) * (1 - 0.7 * sv))
+
+
+def build_locks(name, d, noroot=False, face=False):
     """vectorized soft locks -> one mesh (Unity-space CCW-outward faces reversed for the reflecting B())"""
     root, tip, w, q, cu, flat = d["root"], d["tip"], d["w"], d["q"], d["curl"], d["flat"]
     n = len(root); NR = len(LS)
@@ -852,6 +884,10 @@ def build_locks(name, d, noroot=False):
     V[:, -1] = tip + q * cu[:, None]
     NV[:, -1] = pn if PNB >= 1.0 else nrm_rows(0.6 * pn + 0.4 * dirv)
     VC[:, -1] = cm + (ct - cm) * TIP_MIX
+    _ao = ao_factor(V.reshape(-1, 3), face).reshape(n, NVL)
+    _wl = np.array([BAND_CLS[b] == "W" for b in d["band"].astype(int)])
+    _ao[_wl] = 1 - (1 - _ao[_wl]) * AO_W                                             # v8b: whites keep their light
+    VC = np.clip(VC * _ao[:, :, None], 0, 1)   # v8: volume / occlusion
     _bk = bake_light(VC.reshape(-1, 3), NV.reshape(-1, 3))
     _isw = np.repeat(np.array([BAND_CLS[b] == "W" for b in d["band"].astype(int)]), NVL)
     _bk[_isw] = 0.45 * _bk[_isw] + 0.55 * np.clip(VC.reshape(-1, 3)[_isw] * 1.02, 0, 1)   # b9: creamy whites keep their light (approved 249,223,248)
@@ -932,7 +968,7 @@ for key, nm in (("Body", "VR_RollerV3_Brush_FibresBody"), ("Face", "VR_RollerV3_
     per = int(math.ceil(nlk / nsp))
     for i in range(nsp):
         sub = {k: v[i * per:(i + 1) * per] for k, v in d.items()}
-        fib_objs.append(build_locks(nm + ("" if i == 0 else "_%d" % (i + 1)), sub, noroot=(key == "Body")))
+        fib_objs.append(build_locks(nm + ("" if i == 0 else "_%d" % (i + 1)), sub, noroot=(key == "Body"), face=(key == "Face")))
     fib_count += nlk
 
 # envelope check (side locks): every lock vertex radius / band profile radius at its axial position
@@ -1254,7 +1290,7 @@ def render(path, w, h, cam_obj, samples=48):
     except Exception:
         pass
     scene.render.image_settings.file_format = 'PNG'
-    scene.render.image_settings.color_mode = 'RGB'
+    scene.render.image_settings.color_mode = 'RGBA' if scene.render.film_transparent else 'RGB'
     scene.render.filepath = path
     bpy.ops.render.render(write_still=True)
     print("PREVIEW", path, round(time.time() - T0, 1), "s")
@@ -1264,7 +1300,11 @@ marker.hide_render = True; root_e.hide_render = True
 preview_look()
 bg.inputs["Color"].default_value = (*srgb2lin((0.16, 0.10, 0.24)), 1)
 bg.inputs["Strength"].default_value = 1.0
+scene.render.film_transparent = True
+scene.render.image_settings.color_mode = 'RGBA'
+_cm = scene.render.image_settings
 render(WORK + "/%s_preview.png" % TAG, 1536, 864, cam)
+scene.render.film_transparent = False
 
 if DO_3Q:
     # second angle (3D proof): from camera-left / front, a little above, looking at the hub face, disc, arm and the tufts

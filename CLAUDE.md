@@ -5,6 +5,16 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-12-05 ~20:20 (NEWEST, every account; TRIPO CREDITS AUTHORIZED FOR THE OPENING SCENERY + HIS ASSET PACK; verbatim
+  Captures/agents/_shared/OWNER_BRIEF_1205_2020_tripo_scenery_completion.txt, pack Captures/owner_uploads_1205/asset_pack_2022/ (00_READ_FIRST_Claudia.txt,
+  03_asset_manifest.json, comparison_cards/, approved_crops/)): lifts the 13:00 no-credits rule for SCENERY - use his Tripo Studio credits without asking per
+  generation, never buy credits / subscriptions; his approved crops as image-to-3D inputs (one isolated object per image, never the comparison card, never
+  the whole opening as one mesh); HD textured models first, optimized for mobile after matching. Order: A brush roller (isolated roller, keep the gold
+  bracket, rotation + pivot) B golden entrance (keep passage + colliders; bevel rim, bigger warm bulbs, emissive, reflection probe) C foam clumps (Tripo /
+  metaballs) + Fresnel bubbles + Unity water / particle splashes reacting to his motion D console, shirt display, cyan pipes, gold, rails, stars, gems,
+  coins. Specialists prepare concurrently, ONE Unity integrator; after each major correction approved | real Unity opening (matching camera) + close-ups +
+  remaining differences; never Blender-only / mockups as proof; deliver saved, usable progress tonight (separate test scene, it422 protected, no merge
+  before his OK); preserve his pink character, its articulated rig, gameplay, collisions, camera; opening only.
 - OWNER 2026-12-05 ~18:50 + 18:55 (NEWEST, every account; FINISH HIS EXACT APPROVED OPENING TONIGHT + 12-CROP REFERENCE KIT; verbatim
   Captures/agents/_shared/OWNER_BRIEF_1205_1850_finish_opening_tonight.txt, kit Captures/owner_uploads_1205/reference_kit_1855/ (00_READ_FIRST_Claudia_Instructions.txt,
   01_Approved_Original.png = Reference/approved_opening_screen_1536.png, 12 numbered crops + reference_manifest.json boxes)): the very beginning only (visible
