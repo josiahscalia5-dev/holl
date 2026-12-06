@@ -21,6 +21,7 @@ Shader "BWK/VRBubbleFilm2"
         _Reflectivity ("Probe reflection", Range(0,2)) = 0.35
         _Saturate ("Film saturation boost", Range(0,2)) = 1.25
         _Gold ("Gold share in the palette", Range(0,1)) = 0.5
+        _PalShift ("Palette phase shift (0 = pink first)", Range(0,1)) = 0
     }
     SubShader
     {
@@ -30,7 +31,7 @@ Shader "BWK/VRBubbleFilm2"
         CBUFFER_START(UnityPerMaterial)
             half4 _Tint;
             half _Alpha, _FilmStrength, _FilmCover, _FilmFloor, _FilmPower, _Swirl, _SwirlScale, _RimWidth, _RimStrength;
-            half _WindowStrength, _Reflectivity, _Saturate, _Gold;
+            half _WindowStrength, _Reflectivity, _Saturate, _Gold, _PalShift;
         CBUFFER_END
         ENDHLSL
         Pass
@@ -84,7 +85,7 @@ Shader "BWK/VRBubbleFilm2"
                 float3 fp = i.positionOS * _SwirlScale + float3(0.0, _Time.y * 0.1, _Time.y * 0.04);
                 float3 wq = float3(BWK_ValueNoise3(fp * 0.7 + 1.3), BWK_ValueNoise3(fp * 0.7 + 5.1), BWK_ValueNoise3(fp * 0.7 + 9.7));
                 float thick = BWK_ValueNoise3(fp + wq * _Swirl) * 0.85 + BWK_ValueNoise3(fp * 2.3 + wq * _Swirl + 3.3) * 0.3;
-                half3 pal = FilmPalette(thick * 1.3 + edge * 0.9);
+                half3 pal = FilmPalette(thick * 1.3 + edge * 0.9 + _PalShift);
                 half grey = dot(pal, half3(0.3h, 0.5h, 0.2h));
                 pal = max(0.0h, lerp(grey.xxx, pal, _Saturate));
                 // film reflectance: low in the centre, strong toward the edge (Fresnel-like), patchy where the film drains

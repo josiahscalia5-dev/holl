@@ -26,15 +26,15 @@ Material:
     m_Ints: []
     m_Floats:
     - _Cull: 0
-    - _Gain: 1
+    - _Gain: 1.08
     - _GlowAdd: 0.5
     - _GlowD0: 50
     - _GlowD1: 105
     - _GlowMul: 5.5
     - _Pale: 0
     - _Reflect: 0.28
-    - _RimPower: 2.2
-    - _RimStrength: 0.45
+    - _RimPower: 1.6
+    - _RimStrength: 1
     - _Saturation: 1.55
     - _SpecPower: 28
     - _SpecStrength: 2.6
@@ -43,7 +43,7 @@ Material:
     - _FillDir: {r: 0.6, g: 0.35, b: 0.7, a: 0}
     - _GlowColor: {r: 0.7, g: 0.62, b: 1, a: 1}
     - _KeyDir: {r: -0.5, g: 0.7, b: 0.5, a: 0}
-    - _RimColor: {r: 0.5, g: 0.62, b: 1, a: 1}
+    - _RimColor: {r: 0.72, g: 0.68, b: 1, a: 1}
     - _SpecColor2: {r: 0.8, g: 0.78, b: 1, a: 1}
     - _Tint: {r: 0.84, g: 0.84, b: 1.16, a: 1}
   m_BuildTextureStacks: []

@@ -33,8 +33,8 @@ Material:
     - _GlowMul: 5
     - _Pale: 0
     - _Reflect: 0.28
-    - _RimPower: 2.2
-    - _RimStrength: 0.45
+    - _RimPower: 1.6
+    - _RimStrength: 1
     - _Saturation: 1.35
     - _SpecPower: 26
     - _SpecStrength: 0.7
@@ -43,7 +43,7 @@ Material:
     - _FillDir: {r: 0.6, g: 0.35, b: 0.7, a: 0}
     - _GlowColor: {r: 0.5, g: 0.56, b: 1, a: 1}
     - _KeyDir: {r: -0.5, g: 0.7, b: 0.5, a: 0}
-    - _RimColor: {r: 0.5, g: 0.62, b: 1, a: 1}
+    - _RimColor: {r: 0.72, g: 0.68, b: 1, a: 1}
     - _SpecColor2: {r: 0.85, g: 0.7, b: 1, a: 1}
     - _Tint: {r: 0.82, g: 0.86, b: 1.14, a: 1}
   m_BuildTextureStacks: []
