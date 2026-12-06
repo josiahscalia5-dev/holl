@@ -58,20 +58,20 @@ Material:
     - _NodeSharp: 9
     - _Reflect: 0
     - _Ripple: 0.6
-    - _SparkleAmount: 2.5
-    - _SparkleDensity: 0.15
+    - _SparkleAmount: 3.6
+    - _SparkleDensity: 0.2
     - _SparkleFar: 14
     - _SparkleFreq: 9
     - _SparkleSize: 3.2
     - _Squiggle: 0.012
-    - _StreakAll: 0.45
-    - _StreakAmount: 1.7
+    - _StreakAll: 0.28
+    - _StreakAmount: 1.3
     - _StreakBreak: 1
     - _StreakBreakFreq: 2
     - _SwAmount: 0.6
     - _SwFar: 0.4
     - _SwFreq: 3.4
-    - _SwGain: 0.6
+    - _SwGain: 0.45
     - _SwHalo: 0.15
     - _SwLatFreq: 3.3
     - _SwLatWarp: 0.3

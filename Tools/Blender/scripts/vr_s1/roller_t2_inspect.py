@@ -14,7 +14,7 @@ log["pca_sv"] = (s / s[0]).round(3).tolist(); log["pca_axes"] = vt.round(3).toli
 log["mats"] = [(m.name, [n.image.size[:] for n in m.node_tree.nodes if n.type == 'TEX_IMAGE' and n.image]) for o in ms for m in o.data.materials]
 print("CHECK", json.dumps(log))
 sc = bpy.context.scene
-sc.render.engine = 'BLENDER_WORKBENCH'; sc.display.shading.light = 'FLAT'; sc.display.shading.color_type = 'TEXTURE'
+sc.render.engine = 'BLENDER_WORKBENCH'; lit = os.environ.get('T2_LIT','0')=='1'; sc.display.shading.light = 'STUDIO' if lit else 'FLAT'; sc.display.shading.color_type = 'SINGLE' if lit else 'TEXTURE'; sc.display.shading.single_color = (0.95,0.6,0.8); sc.display.shading.show_cavity = lit
 sc.render.film_transparent = False
 sc.world = bpy.data.worlds.new("w"); sc.world.color = (0.5, 0.5, 0.55)
 sc.view_settings.view_transform = 'Standard'
@@ -22,7 +22,7 @@ ctr = Vector(co.mean(0)); R = float(np.linalg.norm(co.max(0) - co.min(0))) * 0.6
 def cam(name, d):
     cd = bpy.data.cameras.new(name); cd.lens = 50
     co_ = bpy.data.objects.new(name, cd); sc.collection.objects.link(co_)
-    d = Vector(d).normalized(); co_.location = ctr + d * R * 2.6
+    d = Vector(d).normalized(); co_.location = ctr + d * R * float(os.environ.get("T2_DIST","2.6"))
     co_.rotation_euler = (ctr - co_.location).to_track_quat('-Z', 'Y').to_euler(); return co_
 ax = Vector(vt[0]); 
 views = {"x": (1, 0, 0), "y": (0, 1, 0), "z": (0, 0, 1), "d1": (1, 1, 0.8), "d2": (-1, 0.7, -0.6)}

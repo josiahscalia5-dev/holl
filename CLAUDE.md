@@ -5,6 +5,11 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-12-06 ~05:50 (NEWEST, every account; VISUAL SIMILARITY ONLY + NO NEW WORK WITHOUT HIS OK; verbatim
+  Captures/agents/_shared/OWNER_BRIEF_1206_0550_visual_only_no_new_work.txt): his >= 8.5 target = what he SEES beside his approved original, never
+  measurements / statistics / gameplay scores; start NO workflow, experiment, generation, research or new task and spend NO Tripo credits without his
+  explicit approval; never interrupt running work, save + protect progress, but launch nothing afterwards; show him his original beside the actual
+  current Unity opening WITH his pink character (rig test scene) and let HIM decide the next work; no unnecessary reports.
 - OWNER 2026-12-06 ~05:15 (NEWEST, every account; FULL OPENING RECONSTRUCTION + MASTER VERIFICATION TABLE; verbatim
   Captures/agents/_shared/OWNER_BRIEF_1206_0515_full_opening_prompt.txt; keeps 20:20 Tripo authorization): his approved opening = the only design authority;
   every item compared + corrected (character + hat incl. rig artefacts, composition, brush + gold mount, golden entrance, visible tunnel, water, chevrons,
