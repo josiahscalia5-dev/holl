@@ -37,7 +37,7 @@ Material:
     - _CausticAmount: 0
     - _CausticPower: 20
     - _CausticScale: 7
-    - _Contrast: 0.5
+    - _Contrast: 0.32
     - _CrestMix: 0.35
     - _CrestPow: 3
     - _EdgeAmount: 0.75
@@ -45,7 +45,7 @@ Material:
     - _FadeEnd: 20
     - _FadeStart: 7
     - _FlowSpeed: 1.6
-    - _Gain: 1.15
+    - _Gain: 1.2
     - _GlintAmount: 0
     - _HaloAmount: 0.15
     - _Layer2: 0
