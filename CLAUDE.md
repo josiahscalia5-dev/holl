@@ -5,6 +5,12 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-12-06 ~10:00 NEWEST SCOPE LOCK (EVERY ACCOUNT AND SPECIALIST; verbatim Captures/agents/_shared/OWNER_BRIEF_1206_1000_scope_exact_opening_only.txt;
+  he re-sent his approved opening image): the ONLY development target is the EXACT approved opening image - every specialist reconstructs only the elements
+  VISIBLE in it (landscape framing) and the actual mobile opening (the phone start view of that same scene); NO development time or generation credits on later
+  tunnel sections or other parts of Level One (driving / testing movement through them is allowed); compare -> correct -> verify the WHOLE opening until
+  landscape AND mobile >= 8.5; substantial corrections first, completed improvements preserved, productive opening work never interrupted; nothing beyond
+  the opening until HE approves it.
 - OWNER 2026-12-06 ~09:45 NEWEST MANDATORY AUTONOMOUS EXECUTION RULE (EVERY ACCOUNT AND SPECIALIST; verbatim
   Captures/agents/_shared/OWNER_BRIEF_1206_0945_autonomous_execution_rule.txt; keeps 09:40 / 09:05 / 08:42 / 08:25): WE are responsible for independently
   completing the visual reconstruction of the VERY BEGINNING; his approved screen + Google Flow video = final authority. Continuous loop: examine his original
