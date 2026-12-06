@@ -36,11 +36,11 @@ Material:
     - _HotPow: 300
     - _KeyWeight: 0.9
     - _RimPower: 2.5
-    - _RimStrength: 0.45
-    - _SceneLight: 0.5
+    - _RimStrength: 0.25
+    - _SceneLight: 0.1
     - _SkyWeight: 0.35
     - _SpecPow: 24
-    - _SpecStrength: 0.35
+    - _SpecStrength: 0.6
     m_Colors:
     - _ColorA: {r: 1.38, g: 1.4, b: 1.45, a: 1}
     - _KeyDir: {r: -0.5, g: 0.62, b: 0.6, a: 0}

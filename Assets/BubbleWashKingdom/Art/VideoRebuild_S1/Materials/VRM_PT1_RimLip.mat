@@ -8,7 +8,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: VRM_PT1_RimLip
-  m_Shader: {fileID: 4800000, guid: 0d985f7b7b5ab0946a7c296afbe794f5, type: 3}
+  m_Shader: {fileID: 4800000, guid: 1386a0cfbcfb2814dafe5ed910e67371, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
@@ -22,19 +22,42 @@ Material:
   m_LockedProperties: 
   m_SavedProperties:
     serializedVersion: 3
-    m_TexEnvs: []
+    m_TexEnvs:
+    - _ProjTex:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _CFx: -0.4256044
+    - _CFy: 0
+    - _CFz: 0.9049093
+    - _CPx: 2.2306
+    - _CPy: 1.0332
+    - _CPz: 7.8895
+    - _CRx: 0.9049093
+    - _CRy: 0
+    - _CRz: 0.4256044
+    - _CUx: 0
+    - _CUy: 1
+    - _CUz: 0
     - _Cull: 0
-    - _Gain: 1.12
+    - _Gain: 1.1
+    - _KX: 1.3888888
+    - _KY: 2.4691358
+    - _MaskXMin: 0
+    - _MaskYMax: 1
     - _Reflect: 0.06
     - _RimPower: 3
     - _RimStrength: 0
+    - _SX: 0
+    - _SY: -0.26
     - _Saturation: 1.1
     - _SpecPower: 26
     - _SpecStrength: 0.5
     - _VCSRGB: 0
     m_Colors:
+    - _FallbackColor: {r: 0.95, g: 0.68, b: 0.3, a: 1}
     - _FillDir: {r: 0.6, g: 0.35, b: 0.7, a: 0}
     - _KeyDir: {r: -0.5, g: 0.7, b: 0.5, a: 0}
     - _RimColor: {r: 1, g: 0.8, b: 1, a: 1}
