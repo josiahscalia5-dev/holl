@@ -81,6 +81,8 @@ namespace BubbleWash
         public float shadowDepth = 0.55f;
         public float shadowLift = 0.012f;
         public float shadowAlpha = 0.35f;
+        [Tooltip("How much the contact shadow fades at 1.2 m jump height (0.7 = the original; lower keeps it visible in jumps).")]
+        public float airShadowFade = 0.7f;
 
         public float ViewYaw { get; private set; }
         public float ViewYawDelta { get; private set; }
@@ -184,7 +186,7 @@ namespace BubbleWash
                 st.localScale = new Vector3(shadowWidth * k / Mathf.Max(1e-5f, Mathf.Abs(ps.x)), 1f, shadowDepth * k / Mathf.Max(1e-5f, Mathf.Abs(ps.z)));
                 if (shadowBlock == null) shadowBlock = new MaterialPropertyBlock();
                 shadowRenderer.GetPropertyBlock(shadowBlock);
-                shadowBlock.SetFloat(FadeId, shadowAlpha * (1f - 0.7f * Mathf.Clamp01(runner.Height / 1.2f)));
+                shadowBlock.SetFloat(FadeId, shadowAlpha * (1f - airShadowFade * Mathf.Clamp01(runner.Height / 1.2f)));
                 shadowRenderer.SetPropertyBlock(shadowBlock);
             }
         }

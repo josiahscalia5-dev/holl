@@ -69,6 +69,13 @@ namespace BubbleWash
         public float hatStiffness = 95f, hatDamping = 9f, hatFollow = 1.15f;
         public float pomStiffness = 55f, pomDamping = 5.5f, pomGain = 0.9f;
 
+        [Header("Water line (character specialist 2026-12-06)")]
+        [Tooltip("Height (m) of the soft water line above the runner's water surface; the setup measures it from the opening pose. Follows the water, so in jumps nothing is clipped.")]
+        public float waterLiftM = 0f;
+        public float waterClipFrac = 0.035f, waterFeatherM = 0.035f;
+        [Tooltip("The thin water stream crossing the tail (row 11): wobble, and it collapses while airborne.")]
+        public float streamWobbleDeg = 7f;
+
         public float SquashNow => squash;
         public float PomAngleNow => pomAng;
 
@@ -85,6 +92,8 @@ namespace BubbleWash
         float lastBodyAng, lastBobV, lastBob;
         float airBlend, steerSm, curveSm;
         bool subscribed;
+        MaterialPropertyBlock mpb;
+        static readonly int WaterPointId = Shader.PropertyToID("_WaterPoint"), WaterNormalId = Shader.PropertyToID("_WaterNormal");
 
         void OnEnable()
         {
@@ -237,6 +246,13 @@ namespace BubbleWash
                     case "arm_L":
                         deg = armLSwingDeg * Mathf.Sin(strokePh) * (1f - air) - steerSm * steerArmRaiseDeg * 0.5f
                               - air * (airArmRaiseDeg * 0.8f + 10f * Mathf.Sin(clock * 2f * Mathf.PI * 4f + 1f)); break;
+                    case "stream":   // HIS thin water stream at the tail: it flickers like running water and is gone in the air
+                    {
+                        float k = Mathf.Max(0.001f, 1f - air);
+                        deg = streamWobbleDeg * Mathf.Sin(clock * 2f * Mathf.PI * 3.1f) + 3f * Mathf.Sin(clock * 2f * Mathf.PI * 7.3f);
+                        psx = k * (1f + 0.06f * Mathf.Sin(clock * 2f * Mathf.PI * 5.2f)); psy = k * (1f + 0.10f * Mathf.Sin(clock * 2f * Mathf.PI * 4.1f + 1f));
+                        break;
+                    }
                     case "tail":   // a round puff: it wiggles (moves), it does not spin its fur texture
                         mv = new Vector2(tailWagDeg * 0.7f * Mathf.Sin(clock * 2f * Mathf.PI * 2.2f), 2.5f * Mathf.Sin(clock * 2f * Mathf.PI * 4.4f)); break;
                     case "foot_L":
@@ -292,6 +308,17 @@ namespace BubbleWash
             mesh.SetVertices(verts); mesh.SetUVs(0, uvs); mesh.SetTriangles(tris, 0, false);
             mesh.RecalculateNormals();
             mesh.bounds = new Bounds(new Vector3(0f, 0.5f, 0f), new Vector3(2.5f, 2.5f, 4f));
+            // soft water line: a world plane on the runner's water surface (+ waterLiftM)
+            if (sm.runner != null)
+            {
+                Vector3 up = sm.runner.transform.up;
+                Vector3 ground = sm.runner.transform.position - up * sm.runner.Height;
+                if (mpb == null) mpb = new MaterialPropertyBlock();
+                sm.spriteRenderer.GetPropertyBlock(mpb);
+                mpb.SetVector(WaterPointId, ground + up * waterLiftM);
+                mpb.SetVector(WaterNormalId, up);
+                sm.spriteRenderer.SetPropertyBlock(mpb);
+            }
             builtFor = Time.frameCount;
         }
     }

@@ -14,6 +14,9 @@ namespace BubbleWash
         public float pulseSpeed = 9f;      // rad / s
         public float sway = 0.04f;         // sideways breathing (fraction)
         public float collapseSpeed = 8f;   // presence change per second (airborne <-> grounded)
+        [Tooltip("character specialist 2026-12-06 (sprite hybrid test scene): while airborne the splash stays ON THE WATER (it no longer rises with the mascot).")]
+        public bool pinToWater = false;
+        Vector3 baseLocalPos;
 
         Vector3 baseScale;
         float presence = 1f;
@@ -23,6 +26,7 @@ namespace BubbleWash
         {
             if (captured) return;
             baseScale = transform.localScale;
+            baseLocalPos = transform.localPosition;
             captured = true;
         }
 
@@ -38,6 +42,11 @@ namespace BubbleWash
             float sx = 1f + Mathf.Sin(t * 0.7f + 0.5f) * sway;
             float p = Mathf.Max(0.001f, presence);
             transform.localScale = new Vector3(baseScale.x * sx * p, baseScale.y * sy * p, baseScale.z * p);
+            if (pinToWater && runner != null && Application.isPlaying)
+            {
+                transform.localPosition = baseLocalPos;
+                transform.position -= runner.transform.up * runner.Height;
+            }
         }
     }
 }

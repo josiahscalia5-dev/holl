@@ -2,6 +2,8 @@
 // UNLIT on purpose: the artwork already carries its own (baked) shading, so no scene light is added on top (no double lighting).
 // Pass 1 (SRPDefaultUnlit, drawn first): depth only where the art is solid (alpha >= _DepthClip), so transparent scenery BEHIND the
 // mascot (water surface, bubbles, foam drawn later) is hidden behind his body, while anything IN FRONT (splash, foam) still covers it.
+// character specialist 2026-12-06: the ORDER is now colour FIRST (SRPDefaultUnlit), depth AFTER (UniversalForward) - the depth-before-colour
+// order made the rig's rear layers fail the depth test under the soft edge of the layers in front (cracks at the pom, cuff, arm, tail).
 // Pass 2 (UniversalForward): premultiplied-alpha colour with the soft fur fringe; ZWrite off. Fog like the rest of the scene.
 // Optional soft water line (_WaterClip): fades the art below a world plane (point _WaterPoint, normal _WaterNormal) over _WaterFeather m.
 // The same shader draws the soft contact shadow (_Exposure 0 -> black, alpha from its radial texture).
@@ -54,29 +56,8 @@ Shader "BWK/SpriteMascot"
 
         Pass
         {
-            Name "DepthPrepass"
-            Tags { "LightMode"="SRPDefaultUnlit" }
-            ZWrite On
-            ZTest LEqual
-            ColorMask 0
-            Cull Off
-            HLSLPROGRAM
-            #pragma vertex Vert
-            #pragma fragment FragDepth
-            half4 FragDepth(Varyings i) : SV_Target
-            {
-                half a = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, i.uv).a * _Fade * WaterMask(i.positionWS);
-                clip(a - max(_DepthClip, 0.001));
-                clip(_ZWritePrepass - 0.5);
-                return 0;
-            }
-            ENDHLSL
-        }
-
-        Pass
-        {
             Name "SpriteColor"
-            Tags { "LightMode"="UniversalForward" }
+            Tags { "LightMode"="SRPDefaultUnlit" }
             ZWrite Off
             ZTest LEqual
             Cull Off
@@ -94,6 +75,27 @@ Shader "BWK/SpriteMascot"
                 rgb = MixFog(rgb, i.fog);
                 half a = saturate(c.a * _Tint.a * _Fade * WaterMask(i.positionWS));
                 return half4(rgb * a, a);
+            }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "DepthPrepass"
+            Tags { "LightMode"="UniversalForward" }
+            ZWrite On
+            ZTest LEqual
+            ColorMask 0
+            Cull Off
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment FragDepth
+            half4 FragDepth(Varyings i) : SV_Target
+            {
+                half a = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, i.uv).a * _Fade * WaterMask(i.positionWS);
+                clip(a - max(_DepthClip, 0.001));
+                clip(_ZWritePrepass - 0.5);
+                return 0;
             }
             ENDHLSL
         }
