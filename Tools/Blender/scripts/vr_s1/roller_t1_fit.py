@@ -114,7 +114,7 @@ log["tris_final"] = len(me.polygons)
 
 # ---------------------------------------------------------------- corner colours from the texture (sRGB raw -> linear attribute)
 uvl = me.uv_layers.active
-uv = np.empty(len(me.loops) * 2, np.float32); uvl.data.foreach_get("vector", uv); uv = uv.reshape(-1, 2)
+uv = np.empty(len(me.loops) * 2, np.float32); uvl.uv.foreach_get("vector", uv); uv = uv.reshape(-1, 2)
 ui = np.clip((np.mod(uv[:, 0], 1.0) * (TEXN - 1)).round().astype(int), 0, TEXN - 1)
 vi = np.clip((np.mod(uv[:, 1], 1.0) * (TEXN - 1)).round().astype(int), 0, TEXN - 1)
 raw = px[vi, ui, :3]
