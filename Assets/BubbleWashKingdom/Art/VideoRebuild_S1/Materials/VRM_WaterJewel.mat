@@ -45,7 +45,7 @@ Material:
     - _FadeEnd: 20
     - _FadeStart: 7
     - _FlowSpeed: 1.6
-    - _Gain: 1.04
+    - _Gain: 0.96
     - _GlintAmount: 0
     - _HaloAmount: 0.15
     - _Layer2: 0
@@ -71,7 +71,7 @@ Material:
     - _SwAmount: 0.6
     - _SwFar: 0.4
     - _SwFreq: 3.4
-    - _SwGain: 0.45
+    - _SwGain: 0.3
     - _SwHalo: 0.15
     - _SwLatFreq: 3.3
     - _SwLatWarp: 0.3
@@ -91,13 +91,13 @@ Material:
     - _W3Crinkle: 0.012
     - _W3CrinkleFreq: 22
     - _W3Faint: 0
-    - _W3Halo: 0.35
+    - _W3Halo: 0.5
     - _W3InHi: 0.45
     - _W3InLo: 0.08
-    - _W3LineGain: 0.35
+    - _W3LineGain: 0.15
     - _W3LineW: 0.032
     - _W3Node: 1
-    - _W3Trough: 0.14
+    - _W3Trough: 0.3
     - _W3Web: 0
     - _Warp: 0.5
     - _Wave: 0.008
