@@ -5,6 +5,21 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-12-06 ~09:05 NEWEST STRICT MASTER CONTINUATION + EXECUTION ORDER (EVERY ACCOUNT AND SPECIALIST; SUPERSEDES ALL EARLIER CONTINUATION PROMPTS;
+  verbatim Captures/agents/_shared/OWNER_BRIEF_1206_0905_strict_master_continuation.md; keeps 08:42 / 08:25 / 08:18 / 08:15 / 06:50): the first deliverable is the
+  INTEGRATED playable opening, not a plan - resume the saved it495 (= it493 + foam + towels) quick pass run_fast 495 -> run_sh_chain 495 -> run_rig ->
+  run_play_rig w1_final (one integrator, ONE Unity writer; never restart the wave, regenerate foam / towels or reapply patches blindly); SEND the actual
+  integrated landscape + portrait screenshots with his character beside his approved original + the previous Unity version AS SOON AS they exist (never
+  withheld for a video / table / report), then real Play Mode footage; save assets, config, images + the exact next action at every milestone. Then the
+  BIGGEST visible differences across the whole opening (unfinished portrait walls / floor / background, water colour + reflection, arrow thickness, rail /
+  edge highlights, natural splashes, cloud foam placement, clear iridescent bubbles, tunnel depth + gold light, console, towels, stars, pipes, coins, gems);
+  small star / button / gem / trim tweaks only in a later grouped polish pass; a focused pass is compared ONCE and kept only if visibly closer; a failing
+  method is never repeated unchanged; a slow item -> save the best, mark the difference, move on; no generation credits for colour / light / position /
+  scale / material; Meshy / Tripo only for genuinely necessary new assets AFTER the integrated baseline (no purchases, no brush, no mascot rebuild), credits
+  logged per asset (estimates marked); check usage before heavy work. Acceptance = visual >= 8.5 for landscape AND portrait SEPARATELY (never averaged), all
+  122 rows PASS / PARTIAL MATCH / FAIL / NOT TESTED (paused brush rows honest), editor portrait preview != Android device test; protect it422 + gameplay,
+  isolated test scene Scenes/Private/BWK_Opening_SpriteHybridTest.unity, no merge without his approval; a missing file / patch -> name it exactly; short
+  factual updates; HE decides approval.
 - OWNER 2026-12-06 ~08:42 NEWEST MANDATORY STANDING INSTRUCTION (EVERY ACCOUNT AND SPECIALIST; verbatim Captures/agents/_shared/OWNER_BRIEF_1206_0842_level1_blueprint_video.txt; permanent references
   Reference/level1_blueprint_1206/ = his approved video 26720.mp4 + approved opening + character front views + video sheet 7.5-15 s, README.md there): his
   approved Google Flow video + approved images = the FINAL VISUAL BLUEPRINT for ALL of Level One (no redesign / reinterpretation / 'inspired by'), brought to
