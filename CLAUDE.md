@@ -5,6 +5,11 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-12-07 ~05:09 STOP EVERYTHING (NEWEST; EVERY ACCOUNT, SESSION, SPECIALIST AND WORKFLOW; his words "Stop everything. Don't waste my credits"): ALL Bubble Wash
+  Kingdom development is STOPPED again - no workflow, agent, Unity / Blender run, generation, session cron or wake-up (the 5-minute continue-file
+  cron included); pause flag Captures/agents/OWNER_PAUSE_ALL_DEVELOPMENT.txt SET (heavy_lock refuses runs); the cut best-of pass wf_f8a5173c-b60
+  (it570 / it571 quick passes on disk, no Play Mode proof) is NOT relaunched; only HE restarts work in chat (the lead then removes the flag and
+  quotes his words in a STATE block); the ONE local autosave loop keeps saving (no credits).
 - OWNER 2026-12-06 ~21:25 STRICT APPROVED SCENE RECONSTRUCTION + CREDIT PROTECTION DIRECTIVE (NEWEST; EVERY ACCOUNT, SESSION, SPECIALIST AND
   WORKFLOW; verbatim Captures/agents/_shared/OWNER_BRIEF_1206_2125_strict_reconstruction_credit_protection.txt, his comparison his | Unity Play Mode |
   phone start Captures/owner_uploads_1206/brief_2125/) = his WRITTEN AUTHORIZATION to resume opening development (the 13:45 pause is lifted for this
