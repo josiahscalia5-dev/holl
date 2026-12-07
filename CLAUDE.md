@@ -5,6 +5,12 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-12-07 ~15:30 HIS EXACT APPROVED SCREEN = VIDEO FRAME 80 (NEWEST; every account; verbatim Captures/agents/_shared/
+  OWNER_BRIEF_1207_1530_exact_approved_screen_frame80.txt): "I want them to look like my exact approved screen ... the original one ... make it look
+  exactly like that one" + his upload = Reference/approved_video_frames_1206/06_golden_tunnel_rear_b_f0080_t03.333s.png (frame 80, 3.333 s,
+  pixel-identical) -> the NEW BEGINNING's seam / first live frame targets FRAME 80 (not frame 68): his video 0 -> 3.333 s = the intro, live play
+  starts at frame 80, landscape AND phone matched to it. "use ... Blender or the other plugins or connectors ... do all of them if you have to" -
+  free tools first; paid generation / uploads of his art still only after his explicit yes on the exact job + cost. Build state: newest STATE block.
 - OWNER 2026-12-07 ~14:40 + 14:50 NEW START POINT = HIS CHOSEN NEW BEGINNING (14:50: "I want this to be my new beginning"; build waits for his go; NEWEST; every account; verbatim Captures/agents/_shared/
   OWNER_BRIEF_1207_1440_new_start_point_2p83s.txt): he is considering starting the PLAYABLE game at his approved video frame 68 (2.83 s, rear view
   at the golden door = Reference/approved_video_frames_1206/05_golden_tunnel_rear_a_f0068_t02.833s.png), with his Google Flow video as the
