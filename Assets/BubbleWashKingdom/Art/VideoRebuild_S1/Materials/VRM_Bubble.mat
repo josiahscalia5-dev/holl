@@ -25,12 +25,12 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _Alpha: 0.04
+    - _Alpha: 0.06
     - _Bubble: 1
     - _FilmCover: 1
     - _FilmFloor: 0.3
     - _FilmPower: 1
-    - _FilmStrength: 1.5
+    - _FilmStrength: 1.9
     - _FresnelPower: 3
     - _Glow: 0.5
     - _Gold: 0.35
@@ -40,7 +40,7 @@ Material:
     - _PalShift: 0.22
     - _PaletteMix: 1
     - _Reflectivity: 0.35
-    - _RimStrength: 1.5
+    - _RimStrength: 2
     - _RimWidth: 5
     - _Saturate: 1.25
     - _Smoothness: 0.96

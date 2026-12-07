@@ -46,14 +46,14 @@ Material:
     - _FadeStart: 7
     - _FlowSpeed: 1.6
     - _FrothAlong: 0.35
-    - _FrothAmount: 0
+    - _FrothAmount: 0.5
     - _FrothBreakFreq: 0.9
     - _FrothLat: 3.2
     - _FrothNear0: 6
     - _FrothNear1: 15
     - _FrothWidth: 0.06
     - _Gain: 1.22
-    - _GlintAmount: 0
+    - _GlintAmount: 0.8
     - _HaloAmount: 0.04
     - _Layer2: 0
     - _LineBase: 0.55
@@ -63,7 +63,7 @@ Material:
     - _Mottle: 0.9
     - _NodeAmount: 0
     - _NodeSharp: 9
-    - _Reflect: 0
+    - _Reflect: 0.2
     - _Ripple: 0.6
     - _SparkleAmount: 4.2
     - _SparkleDensity: 0.7
@@ -109,18 +109,18 @@ Material:
     - _Warp: 0.5
     - _Wave: 0.008
     - _WaveletAlong: 2.8
-    - _WaveletAmount: 0
+    - _WaveletAmount: 0.45
     - _WaveletLat: 1.6
     - _WaveletWidth: 0.09
     m_Colors:
-    - _BodyColor: {r: 0.14, g: 0.66, b: 0.9, a: 1}
-    - _DeepColor: {r: 0.04, g: 0.46, b: 0.84, a: 1}
-    - _EdgeColor: {r: 0.562, g: 0.578, b: 0.914, a: 1}
+    - _BodyColor: {r: 0.21, g: 0.54, b: 0.7, a: 1}
+    - _DeepColor: {r: 0.1, g: 0.36, b: 0.66, a: 1}
+    - _EdgeColor: {r: 0.6, g: 0.5, b: 0.88, a: 1}
     - _EdgeColor2: {r: 1, g: 0.333, b: 0.859, a: 1}
-    - _FarColor: {r: 0.154, g: 0.344, b: 0.833, a: 1}
+    - _FarColor: {r: 0.4, g: 0.42, b: 0.68, a: 1}
     - _FrothColor: {r: 1, g: 1, b: 1, a: 1}
-    - _LightColor: {r: 0.5, g: 0.86, b: 0.96, a: 1}
-    - _LineColor: {r: 0.548, g: 0.632, b: 0.877, a: 1}
+    - _LightColor: {r: 0.42, g: 0.68, b: 0.82, a: 1}
+    - _LineColor: {r: 0.8, g: 0.88, b: 0.98, a: 1}
     - _SwTroughColor: {r: 0.01, g: 0.267, b: 0.86, a: 1}
     - _W3TroughColor: {r: 0.014, g: 0.28, b: 0.86, a: 1}
   m_BuildTextureStacks: []

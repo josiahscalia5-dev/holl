@@ -28,7 +28,7 @@ Material:
     - _Cull: 2
     - _FormContrast: 1
     - _FormPivot: 1
-    - _Gain: 1.8
+    - _Gain: 1.55
     - _Reflect: 0.12
     - _RimPower: 3
     - _RimStrength: 0

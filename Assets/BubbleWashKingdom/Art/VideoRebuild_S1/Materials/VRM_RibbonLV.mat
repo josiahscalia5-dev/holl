@@ -26,7 +26,7 @@ Material:
     m_Ints: []
     m_Floats:
     - _FlowSpeed: 1.5
-    - _Gain: 1
+    - _Gain: 1.1
     - _HiAmount: 0.7
     - _HiSharp: 6
     - _HueMix: 0
