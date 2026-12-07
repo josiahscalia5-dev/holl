@@ -64,10 +64,16 @@ namespace BubbleWash.Tests
             var inv = System.Globalization.CultureInfo.InvariantCulture;
             GameManager.CaptureMode = true;
             RunnerCameraRig.ForcedAspect = 9f / 16f;
+            // NEW START S4 (2026-12-07): BWK_SH_INTRO=1 records his intro video -> frame-68 hand-over -> gameplay in ONE take.
+            // The intro is held (poster frame on screen) until the recording starts; unset = the test is unchanged.
+            bool introOn = Env("BWK_SH_INTRO", "0") == "1";
+            BWKIntroCinematic.DeferAutoPlay = introOn;
 #if UNITY_EDITOR
             yield return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(scenePath, new LoadSceneParameters(LoadSceneMode.Single));
 #endif
             yield return null;
+            var intro = introOn ? Object.FindFirstObjectByType<BWKIntroCinematic>() : null;
+            if (introOn) Assert.IsNotNull(intro, "BWK_SH_INTRO=1 but no BWKIntroCinematic in " + scenePath + " (run BWKIntroInstaller.InstallBatch)");
             var gm = Object.FindFirstObjectByType<GameManager>();
             Assert.IsNotNull(gm, "GameManager missing in " + scenePath);
             var runner = gm.runner;
@@ -91,6 +97,7 @@ namespace BubbleWash.Tests
             foreach (var r in Object.FindObjectsByType<RunnerCameraRig>(FindObjectsInactive.Include, FindObjectsSortMode.None)) r.aspectOverride = (float)w / h;
             foreach (var canvas in Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None))
             {
+                if (intro != null && canvas == intro.OverlayCanvas) continue;   // the intro overlay is composited by intro.CompositeInto (never through post FX)
                 canvas.renderMode = RenderMode.ScreenSpaceCamera; canvas.worldCamera = cam; canvas.planeDistance = 0.5f;
             }
             runner.TeleportTo(start, lat0);
@@ -162,6 +169,10 @@ namespace BubbleWash.Tests
             var draw = new System.Collections.Generic.List<long>(); var batch = new System.Collections.Generic.List<long>(); var setp = new System.Collections.Generic.List<long>();
             var tris = new System.Collections.Generic.List<long>(); var verts = new System.Collections.Generic.List<long>(); var mainMs = new System.Collections.Generic.List<double>();
             float realStart = Time.realtimeSinceStartup;
+            int handoverFrame = -1, dissolveFrames = 0, seamK = -1;
+            float seamBest = float.MaxValue; byte[] seamPng = null;
+            float glideEndS = -1f;
+            if (intro != null) { intro.Play(); summary.AppendLine("intro: " + (intro.IsPortrait ? "9:16" : "16:9") + " clip started with the recording"); }
             while ((!gm.RunStarted || runner.Distance < end) && !gm.Celebrating && frames < 30 * 60)
             {
                 if (!gm.RunStarted) introFrames++;
@@ -193,6 +204,42 @@ namespace BubbleWash.Tests
                     runner.Grounded ? 1 : 0, runner.Lane, sm.ShowingSprite ? 1 : 0, sm.ViewYaw, sm.ViewYawDelta, sm.AppliedRoll, bodyGap, camDot));
                 CaptureUtil.RenderHdr(cam, rt);
                 CaptureUtil.ReadBack(rt, tex);
+                if (intro != null)
+                {
+                    var ph = intro.State;
+                    if (handoverFrame < 0 && (ph == BWKIntroCinematic.Phase.Dissolving || ph == BWKIntroCinematic.Phase.Done))
+                        handoverFrame = frames;   // the hand-over happened since the last render
+                    // xcheck 2026-12-07: this coroutine renders BEFORE this frame's LateUpdate, i.e. with the camera pose the brain took
+                    // one (or, if the video event fires after LateUpdate, two) frames earlier, so the render right at the hand-over can
+                    // still be the pre-hand-over camera. Keep the first 4 live 3D renders (before the overlay blend) with the camera's
+                    // distance to the frame-68 camera; the closest one is written as _handover_first_live_3d.png = the seam proof.
+                    if (handoverFrame >= 0 && frames - handoverFrame < 4 && intro.handover != null)
+                    {
+                        int k = frames - handoverFrame;
+                        float gap68 = Vector3.Distance(cam.transform.position, intro.handover.camPosition);
+                        float ang68 = Vector3.Angle(cam.transform.forward, Quaternion.Euler(intro.handover.camPitchDeg, intro.handover.camYawDeg, 0f) * Vector3.forward);
+                        var png = tex.EncodeToPNG();
+                        File.WriteAllBytes(Path.Combine(outDir, string.Format(inv, "{0}_handover_live_k{1}.png", name, k)), png);
+                        summary.AppendLine(string.Format(inv, "handover live k{0}: frame {1} s={2:F3} lateral={3:F3} camPos={4} camFwd={5} vfov={6:F3} | vs frame-68 camera: {7:F3} m, {8:F2} deg",
+                            k, frames, runner.Distance, runner.Lateral, cam.transform.position.ToString("F4"), cam.transform.forward.ToString("F4"), cam.fieldOfView, gap68, ang68));
+                        if (gap68 + 0.02f * ang68 < seamBest) { seamBest = gap68 + 0.02f * ang68; seamK = k; seamPng = png; }
+                        if (k == 3 && seamPng != null)
+                        {
+                            File.WriteAllBytes(Path.Combine(outDir, name + "_handover_first_live_3d.png"), seamPng);
+                            summary.AppendLine(string.Format(inv, "handover seam frame = live k{0} (written as {1}_handover_first_live_3d.png; compare with his frame-68 window)", seamK, name));
+                            seamPng = null;
+                        }
+                    }
+                    if (ph == BWKIntroCinematic.Phase.Dissolving) dissolveFrames++;
+                    if (handoverFrame >= 0 && glideEndS < 0f && frames == handoverFrame + 45)   // 1.5 s at 30 fps: end of the camera glide
+                    {
+                        glideEndS = runner.Distance;
+                        Shot(cam, 1080, 1920, Path.Combine(outDir, string.Format(inv, "{0}_after_glide_s{1:00.0}.png", name, runner.Distance)));
+                    }
+                    bool comp = intro.CompositeInto(tex);
+                    if (comp && handoverFrame < 0 && frames % 6 == 0)
+                        File.WriteAllBytes(Path.Combine(outDir, string.Format(inv, "{0}_intro_{1:000}.jpg", name, frames)), tex.EncodeToJPG(90));
+                }
 #if UNITY_EDITOR
                 encoder.AddFrame(tex);
 #endif
@@ -220,6 +267,12 @@ namespace BubbleWash.Tests
             summary.AppendLine(string.Format(inv, "spriteFrames={0}\nfallbackTo3DFrames={1}\nviewYawDelta range={2:F1}..{3:F1} deg (fallback beyond +-{4:F0})\nappliedRoll range={5:F1}..{6:F1} deg",
                 spriteFrames, fallbackFrames, minYawDelta, maxYawDelta, sm.maxViewYawDelta, minRoll == float.MaxValue ? 0f : minRoll, maxRoll == float.MinValue ? 0f : maxRoll));
             summary.AppendLine("introFrames=" + introFrames + " (intro crane + hand-over to gameplay, recorded before the run starts)");
+            if (intro != null)
+            {
+                summary.AppendLine(string.Format(inv, "intro video: handoverFrame={0} (expected about 69 / 24 * 30 = 86 frames into the recording) dissolveFrames={1} glideEndS={2:F2} introState={3}",
+                    handoverFrame, dissolveFrames, glideEndS, intro.State));
+                BWKIntroCinematic.DeferAutoPlay = false;
+            }
             summary.AppendLine("render counters per frame (median, p90; editor batch, includes the capture render): drawCalls=" + Med(draw) + " batches=" + Med(batch) + " setPass=" + Med(setp) + " triangles=" + Med(tris) + " vertices=" + Med(verts));
             summary.AppendLine("mainThread=" + MedD(mainMs) + "; editorCaptureFps=" + (realSeconds > 0f ? frames / realSeconds : 0f).ToString("F1", inv) + " (Intel N150 iGPU, editor batch with MP4 capture - NOT a device measurement)");
             File.WriteAllText(Path.Combine(outDir, name + "_summary.txt"), summary.ToString());
