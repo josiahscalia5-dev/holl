@@ -18,6 +18,9 @@ Shader "BWK/VRBaked"
         _RimColor ("Rim colour", Color) = (1, 0.8, 1, 1)
         _RimStrength ("Rim", Range(0, 2)) = 0.08
         _RimPower ("Rim power", Range(0.5, 8)) = 3
+        _FormContrast ("Form contrast (I5 it586, 1 = off)", Range(0.5, 3)) = 1
+        _FormPivot ("Form contrast white level", Range(0.1, 4)) = 1
+        _ShadeTint ("Crevice tint (1 = off)", Color) = (1, 1, 1, 1)
         [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Cull", Float) = 2
     }
     SubShader
@@ -29,6 +32,7 @@ Shader "BWK/VRBaked"
         CBUFFER_START(UnityPerMaterial)
             half4 _Tint, _SpecColor2, _KeyDir, _FillDir, _RimColor;
             half _Gain, _VCSRGB, _Saturation, _SpecStrength, _SpecPower, _Reflect, _RimStrength, _RimPower, _Cull;
+            half4 _ShadeTint; half _FormContrast, _FormPivot;
         CBUFFER_END
         ENDHLSL
         Pass
@@ -61,6 +65,9 @@ Shader "BWK/VRBaked"
                 half3 col = i.color * _Tint.rgb * _Gain;
                 half lum = dot(col, half3(0.2126, 0.7152, 0.0722));
                 col = max(lerp(half3(lum, lum, lum), col, _Saturation), 0.0);
+                half fk = max(lum, 1e-3h) / _FormPivot;   // I5 it586: crisper lobe form + cool crevices; defaults = no change
+                col *= pow(fk, _FormContrast - 1.0h);
+                col = lerp(col * _ShadeTint.rgb, col, saturate(fk));
                 half3 nv = mul((float3x3)UNITY_MATRIX_V, n);
                 half3 h1 = normalize(normalize(_KeyDir.xyz) + half3(0, 0, 1));
                 half3 h2 = normalize(normalize(_FillDir.xyz) + half3(0, 0, 1));

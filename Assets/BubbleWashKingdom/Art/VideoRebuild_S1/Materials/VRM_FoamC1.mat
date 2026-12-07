@@ -42,9 +42,9 @@ Material:
     - _SpecPow: 9
     - _SpecStrength: 0.16
     m_Colors:
-    - _ColorA: {r: 1.28, g: 1.24, b: 1.42, a: 1}
+    - _ColorA: {r: 1.32, g: 1.31, b: 1.36, a: 1}
     - _KeyDir: {r: -0.5, g: 0.62, b: 0.6, a: 0}
     - _RimColor: {r: 1.05, g: 1.03, b: 1.12, a: 1}
-    - _ShadowColor: {r: 0.64, g: 0.54, b: 0.96, a: 1}
+    - _ShadowColor: {r: 0.7, g: 0.69, b: 0.92, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

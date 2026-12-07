@@ -31,6 +31,8 @@ Material:
     - _BumpStrength: 0.5
     - _Cull: 0
     - _DstBlend: 0
+    - _FormContrast: 1
+    - _FormPivot: 1
     - _FormShade: 0
     - _Gain: 1.52
     - _GlintAmount: 0.5
@@ -73,6 +75,7 @@ Material:
     - _KeyDir: {r: -0.5, g: 0.7, b: 0.5, a: 0}
     - _MilkThin: {r: 0.49, g: 0.75, b: 0.91, a: 1}
     - _RimColor: {r: 1, g: 0.8, b: 1, a: 1}
+    - _ShadeTint: {r: 1, g: 1, b: 1, a: 1}
     - _ShadowColor: {r: 0.62, g: 0.62, b: 0.95, a: 1}
     - _SpecColor2: {r: 1, g: 0.95, b: 1, a: 1}
     - _Tint: {r: 0.94, g: 1, b: 0.945, a: 1}
