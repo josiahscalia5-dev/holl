@@ -15,7 +15,7 @@ Usage (from the project root; the .sh wrapper picks a Python):
   bash Tools/connectors/verify_connectors.sh --hook   compact summary for the SessionStart hook (always exits 0)
 Reports: Captures/handoff/connectors/CONNECTORS_STATUS.md (full), STATUS_SHORT.md, status.json (private, gitignored).
 Exit code: 0 all fine, 1 something needs a sign-in / attention, 2 a configured connector is missing (restore with
-python Tools/connectors/restore_connectors.py --apply).
+uv run --quiet --python 3.12 python -I Tools/connectors/restore_connectors.py --apply).
 """
 import glob
 import json
@@ -245,8 +245,8 @@ def main():
         status, note = "OK", ""
         if not where:
             status, worst = "MISSING", max(worst, 2)
-            note = "not configured -> lead: python Tools/connectors/restore_connectors.py --apply"
-            lead.append("restore missing MCP entry '%s' (python Tools/connectors/restore_connectors.py --apply)" % name)
+            note = "not configured -> lead: uv run --quiet --python 3.12 python -I Tools/connectors/restore_connectors.py --apply"
+            lead.append("restore missing MCP entry '%s' (uv run --quiet --python 3.12 python -I Tools/connectors/restore_connectors.py --apply)" % name)
         else:
             active = scopes[where[0]][name]
             if endpoint(active) != endpoint(s["config"]):
@@ -378,7 +378,7 @@ def main():
     for k, v in want_env.items():
         ok = str(have_env.get(k, "")) != ""
         if not ok:
-            lead.append("set %s in ~/.claude/settings.json env (python Tools/connectors/restore_connectors.py --apply)" % k)
+            lead.append("set %s in ~/.claude/settings.json env (uv run --quiet --python 3.12 python -I Tools/connectors/restore_connectors.py --apply)" % k)
             worst = max(worst, 1)
         rows.append(("setting", "env " + k, "user", "OK" if ok else "MISSING", str(have_env.get(k, "")), "MCP server start-up timeout (ms)"))
     gh = man.get("github") or {}

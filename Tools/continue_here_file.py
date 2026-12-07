@@ -156,7 +156,7 @@ def main():
 
 ## Connectors (persistent on this PC for every Claude account - nothing to reinstall; owner 12-07 ~12:45)
 {connectors_status()}
-Sign-ins: only you, through /mcp -> <server> -> Authenticate. Restore a missing entry: python Tools/connectors/restore_connectors.py --apply. Details: CLAUDE.md 'Connectors'.
+Sign-ins: only you, through /mcp -> <server> -> Authenticate. Restore a missing entry: uv run --quiet --python 3.12 python -I Tools/connectors/restore_connectors.py --apply. Details: CLAUDE.md 'Connectors'.
 
 ## Newest lead STATE blocks (Captures/handoff/NEXT_ACCOUNT_START.md)
 {state_blocks(3)}

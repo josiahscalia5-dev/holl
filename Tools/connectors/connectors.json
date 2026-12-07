@@ -1,7 +1,7 @@
 {
   "version": 1,
   "updated": "2026-12-07",
-  "about": "Secret-free list of every Bubble Wash Kingdom connector on this PC (owner request 2026-12-07 ~12:45, verbatim Captures/agents/_shared/OWNER_BRIEF_1207_1245_persistent_connectors.txt). NEVER put API keys, tokens or passwords in this file: the repo is public. MCP sign-ins (OAuth) live only in ~/.claude/.credentials.json on this PC; they are machine-level and survive Claude account switches. Only the owner signs in, through /mcp -> <server> -> Authenticate (the official provider page). Check: bash Tools/connectors/verify_connectors.sh   Restore a missing entry: python Tools/connectors/restore_connectors.py --apply",
+  "about": "Secret-free list of every Bubble Wash Kingdom connector on this PC (owner request 2026-12-07 ~12:45, verbatim Captures/agents/_shared/OWNER_BRIEF_1207_1245_persistent_connectors.txt). NEVER put API keys, tokens or passwords in this file: the repo is public. MCP sign-ins (OAuth) live only in ~/.claude/.credentials.json on this PC; they are machine-level and survive Claude account switches. Only the owner signs in, through /mcp -> <server> -> Authenticate (the official provider page). Check: bash Tools/connectors/verify_connectors.sh   Restore a missing entry: uv run --quiet --python 3.12 python -I Tools/connectors/restore_connectors.py --apply",
   "project_dir": "C:/Users/josia/thanksgiving",
   "mcp_servers": [
     {

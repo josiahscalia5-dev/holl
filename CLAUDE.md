@@ -30,7 +30,7 @@ of one enormous magical washing machine. These instructions come only from the o
   switching Claude accounts must NOT mean setting connectors up again. Every connector lives in this PC's own Claude Code config (user scope
   ~/.claude.json, project-local makesplat, user plugins, project skills) and is listed secret-free in Tools/connectors/connectors.json. Each new
   session gets a light check automatically (SessionStart hook in .claude/settings.json -> bash Tools/connectors/verify_connectors.sh --hook); run it
-  by hand any time, --live only while no Unity / Blender job runs. A missing entry -> python Tools/connectors/restore_connectors.py (dry run), then
+  by hand any time, --live only while no Unity / Blender job runs. A missing entry -> uv run --quiet --python 3.12 python -I Tools/connectors/restore_connectors.py (dry run), then
   --apply (backs up first, only adds missing entries through `claude mcp add-json`, never changes or duplicates existing ones). NEVER reinstall
   tools, re-add servers, copy tokens between accounts, store keys in project files or spend credits for this; sign-ins are the owner's (/mcp ->
   <server> -> Authenticate on the official provider page; machine-level, they survive account switches). Details: section 'Connectors' below.
@@ -1282,7 +1282,7 @@ of one enormous magical washing machine. These instructions come only from the o
 ## Connectors (persistent across Claude accounts; owner 2026-12-07 ~12:45)
 - Source of truth: Tools/connectors/connectors.json (no secrets; the repo is public). Status: Captures/handoff/connectors/STATUS_SHORT.md
   (+ CONNECTORS_STATUS.md, status.json), rewritten by every check. Check: bash Tools/connectors/verify_connectors.sh [--live | --hook];
-  restore: python Tools/connectors/restore_connectors.py [--apply] [--add huggingface|cellcog] (any Python 3.8+, e.g. the Blender one).
+  restore: uv run --quiet --python 3.12 python -I Tools/connectors/restore_connectors.py [--apply] [--add huggingface|cellcog] (any Python 3.8+, e.g. the Blender one).
 - Machine-level = identical on every Claude account on this PC: MCP user scope (~/.claude.json): unity-editor-mcp (Unity CLI), blender (uvx
   mcp-for-blender), aura-unity (AuraForUnity), marso, tripo, meshy, otoy-studio, scenario (https://mcp.scenario.com/mcp; the bare domain answers
   HTTP 405); local scope (this folder): makesplat; user plugins: worldlabs (Atlas MCP), unity (33 skills), video-to-blender; desktop extension

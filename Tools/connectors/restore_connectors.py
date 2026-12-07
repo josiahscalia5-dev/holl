@@ -12,9 +12,9 @@ Safe by design:
 - installs nothing, opens nothing, spends nothing.
 
 Usage (project root):
-  python Tools/connectors/restore_connectors.py                 show what is missing (dry run)
-  python Tools/connectors/restore_connectors.py --apply         add the missing manifest entries + missing settings env
-  python Tools/connectors/restore_connectors.py --add huggingface --apply   also add an optional server from the manifest
+  uv run --quiet --python 3.12 python -I Tools/connectors/restore_connectors.py                 show what is missing (dry run)
+  uv run --quiet --python 3.12 python -I Tools/connectors/restore_connectors.py --apply         add the missing manifest entries + missing settings env
+  uv run --quiet --python 3.12 python -I Tools/connectors/restore_connectors.py --add huggingface --apply   also add an optional server from the manifest
 Any Python 3.8+ works, e.g. the Blender one: /c/Users/josia/Blender/blender-5.3.0-windows-x64/5.3/python/bin/python.exe -I ...
 """
 import glob
