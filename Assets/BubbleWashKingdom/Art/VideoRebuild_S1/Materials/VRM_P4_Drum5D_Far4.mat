@@ -25,26 +25,26 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _Cull: 2
-    - _Gain: 1
-    - _GlowAdd: 0
-    - _GlowD0: 45
-    - _GlowD1: 90
-    - _GlowMul: 8
+    - _Cull: 0
+    - _Gain: 0.74
+    - _GlowAdd: 0.03
+    - _GlowD0: 50
+    - _GlowD1: 105
+    - _GlowMul: 0.7
     - _Pale: 0
-    - _Reflect: 0.1
+    - _Reflect: 0.06
     - _RimPower: 3
-    - _RimStrength: 0.08
-    - _Saturation: 1
-    - _SpecPower: 40
-    - _SpecStrength: 0.35
-    - _VCSRGB: 1
+    - _RimStrength: 0
+    - _Saturation: 1.6
+    - _SpecPower: 26
+    - _SpecStrength: 2.3
+    - _VCSRGB: 0
     m_Colors:
     - _FillDir: {r: 0.6, g: 0.35, b: 0.7, a: 0}
-    - _GlowColor: {r: 1, g: 0.78, b: 1, a: 1}
+    - _GlowColor: {r: 0.42, g: 0.56, b: 1, a: 1}
     - _KeyDir: {r: -0.5, g: 0.7, b: 0.5, a: 0}
     - _RimColor: {r: 1, g: 0.8, b: 1, a: 1}
-    - _SpecColor2: {r: 1, g: 0.95, b: 1, a: 1}
-    - _Tint: {r: 1, g: 1, b: 1, a: 1}
+    - _SpecColor2: {r: 0.78, g: 0.7, b: 1, a: 1}
+    - _Tint: {r: 0.7, g: 0.73, b: 1, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
