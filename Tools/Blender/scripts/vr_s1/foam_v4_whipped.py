@@ -22,6 +22,9 @@ import geo  # noqa: E402  (compare-camera projection + track s / lateral -> worl
 OUT = W + "/foam"; ASSET = ROOT + "/Assets/BubbleWashKingdom/Art/VideoRebuild_S1/FoamV4"
 TAG = os.environ.get("FV4_TAG", "f4a"); DO_EXPORT = os.environ.get("FV4_EXPORT", "1") == "1"
 REGIONS = os.environ.get("FV4_REGIONS", "R,L,BL,D").split(",")
+QTARGET = {"R": [0.16, 0.44, 0.72, 0.94], "L": [0.10, 0.32, 0.60, 0.88], "BL": [0.08, 0.25, 0.5, 0.8], "D": [0.16, 0.44, 0.72, 0.94]}   # closed loop vs his tonal p5 / p50 / p95 (f4j)
+QTARGET.update(json.loads(os.environ.get("FV4_QT", "{}")))
+SPACE = float(os.environ.get("FV4_SPACE", "1.05"))   # min centre distance in lobe radii (f4k 0.62 = mashed duvet; >= 1 = distinct puffs)
 HMUL = json.loads(os.environ.get("FV4_HMUL", "{}"))            # per-region height multiplier (calibration pass)
 os.makedirs(OUT, exist_ok=True); os.makedirs(ASSET, exist_ok=True)
 rng = np.random.default_rng(1207)
@@ -95,7 +98,7 @@ def region_sources(R):
 
 
 RULE = {  # grid spacing (m), lateral clamp, natural height range (m), radius clamp (m), max height (m), sink (m), metaball resolution
-    "R": dict(sp=0.055, lat=(1.30, 9.0), rpx=(62, 135), rx=(0.06, 0.45), tower_z=3.4, nsurf=(1, 3), per_chunk=230, hmax=1.10, sink=0.04, occl=10, offscreen=True, split=[2.0, 3.6], res=[0.011, 0.02, 0.032]),
+    "R": dict(sp=0.055, lat=(1.30, 9.0), rpx=(62, 135), rx=(0.06, 0.45), tower_z=3.4, nsurf=(0, 3), per_chunk=230, hmax=1.10, sink=0.04, occl=10, offscreen=True, split=[2.0, 3.6], res=[0.011, 0.02, 0.032]),
     "L": dict(sp=0.08, lat=(-9.0, -2.55), rpx=(55, 115), rx=(0.07, 0.55), tower_z=3.0, nsurf=(0, 2), per_chunk=230, hmax=1.40, sink=0.06, occl=95, offscreen=True, split=[], res=[0.026]),
     "BL": dict(sp=0.04, lat=(-9.0, -0.92), rpx=(34, 90), rx=(0.025, 0.20), tower_z=1.5, nsurf=(2, 4), per_chunk=300, hmax=0.45, sink=0.03, occl=12, offscreen=True, split=[], res=[0.009]),
     "D": dict(sp=0.10, lat=(-2.6, -1.40), rpx=(14, 34), rx=(0.08, 0.34), tower_z=8.0, nsurf=(1, 3), per_chunk=420, hmax=0.70, sink=0.03, occl=18, offscreen=False, split=[], res=[0.026]),
@@ -171,7 +174,7 @@ def lobes_for(R):
                 h = h_t
         if h < 0.03: continue
         rx = rxa if h < 2.2 * rxa else float(np.clip(0.5 * h, *rule["rx"]))
-        if any(np.linalg.norm(P[[0, 2]] - q[0][[0, 2]]) < 0.62 * min(rx, q[1]) for q in kept[-900:]): continue
+        if any(np.linalg.norm(P[[0, 2]] - q[0][[0, 2]]) < SPACE * min(rx, q[1]) for q in kept[-900:]): continue
         kept.append((P, rx, h))
         tp = geo.proj(P + UPV * h)[0]
         if 0 <= tp[0] < 1536:
@@ -189,7 +192,7 @@ def lobes_for(R):
             rr2 = rx * rng.uniform(0.9, 1.25); els.append((P + UPV * yb + off, (rr2, ry * rng.uniform(0.8, 1.0), rr2), rng.uniform(0, 360), dP))
             yb -= ry * 1.2
         for _ in range(int(rng.integers(*RULE[R]['nsurf']))):
-            r2 = rx * rng.uniform(0.22, 0.5)
+            r2 = rx * rng.uniform(0.3, 0.6)
             th = rng.uniform(0, 2 * math.pi); ph = rng.uniform(0.25, 1.1)
             dvec = np.array([math.cos(th) * math.cos(ph), math.sin(ph), math.sin(th) * math.cos(ph)])
             dvec = dvec + 0.35 * toward; dvec /= np.linalg.norm(dvec)
@@ -301,7 +304,7 @@ for R in REGIONS:
         inf = vis & (prj[:, 2] > 0.3) & (prj[:, 0] >= 0) & (prj[:, 0] < 1536) & (prj[:, 1] >= 0) & (prj[:, 1] < 864)
         wv = np.where(inf, 1.0 / dz ** 2, 0.0) if inf.sum() > 50 else np.where(vis, 1.0, 0.0) + 1e-6   # ~ screen area of what the compare camera sees
         o_s = np.argsort(s_); cw = np.cumsum(wv[o_s]); cw /= cw[-1]
-        qs = np.interp([0.08, 0.25, 0.5, 0.8], cw, s_[o_s])
+        qs = np.interp(QTARGET.get(R, [0.08, 0.25, 0.5, 0.8]), cw, s_[o_s])
         col = deep[None] + (shd - deep)[None] * smooth(qs[0], qs[1], s_)[:, None]
         col = col + (mid[None] - col) * smooth(qs[1], qs[2], s_)[:, None]
         col = col + (top[None] - col) * smooth(qs[2], qs[3], s_)[:, None]
