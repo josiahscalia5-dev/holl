@@ -5,7 +5,26 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
-- OWNER 2026-12-07 ~13:16 MANDATORY ACCELERATED VISUAL IMPROVEMENT DIRECTIVE (NEWEST; EVERY account, agent and specialist; verbatim
+- OWNER 2026-12-07 ~13:30 NEW-ACCOUNT MASTER CONTINUATION + ACCELERATED VISUAL RECONSTRUCTION (NEWEST; MANDATORY STANDING RULE for EVERY account,
+  agent and specialist; verbatim Captures/agents/_shared/OWNER_BRIEF_1207_1330_new_account_master_continuation.txt; keeps 13:16 + 12:45 + 11:05):
+  continue exactly where the last account stopped (no restart, no repeated work, no reading of unnecessary history); FIRST recover the latest pass
+  result (never interrupt a productive job) and verify the newest scores instead of assuming them (pre-pass-4: ~6.6 landscape / ~5.5 portrait);
+  reuse the persistent connectors (no reinstall / duplicates, minimal usage; name exactly which connector needs his sign-in). NEXT = ONE coordinated
+  MAJOR correction pass over the ENTIRE opening with GENUINELY DIFFERENT methods where earlier ones failed (never a bigger workflow of old failed
+  experiments), aimed at the 3 root causes: INACCURATE SHAPES (geometry, silhouettes, proportions, positions), WASHED-OUT LOOK (per-object materials,
+  colours, textures, reflections, light toward his rich saturated luminous art - no global lighting passes), INCOMPLETE PORTRAIT SCENERY (empty walls,
+  missing background, composition - from his approved references). His approved screenshot + the relevant frames of his Google Flow video = final
+  authority; EVERY visible element counts (character + hat + posture + movement, golden entrance + bevels + bulbs, violet-blue tunnel + slots + gold
+  bands, turquoise water + wavelets + froth + splashes + reflections, both pink rails, brush, towels, pink / purple machinery, cyan pipes + gold fittings,
+  foam, bubbles, coins, gems, foreground + background, all materials / proportions / colours / light / depth, the complete portrait gameplay look).
+  The lead PRESENTS the pass, its genuinely different methods and a STRICT USAGE BUDGET and gets HIS AUTHORIZATION BEFORE it starts; milestones
+  7.5 -> 8 -> 8.5 landscape AND portrait, honest scores; a method that cannot give a substantial gain -> stop and name the technical limitation BEFORE
+  spending. Evidence: his original | previous Unity gameplay | new Unity gameplay, real portrait Play Mode screenshots, detailed comparisons, genuine
+  footage, separate landscape / portrait scores, remaining gaps + resources used (standalone renders, imports, technical success are NOT proof).
+  Protect his character, gameplay, controls, collisions, collectibles, camera, it422 and every successful version; no purchases, external generation
+  credits or uploads of his artwork without his OK; exactly ONE autosave loop; send the complete updated MD continuation file BEFORE the account nears
+  its usage limit. Scope: the ENTIRE very beginning only (no middle / end / other levels; no restart, redesign or replacement of his game).
+- OWNER 2026-12-07 ~13:16 MANDATORY ACCELERATED VISUAL IMPROVEMENT DIRECTIVE (EVERY account, agent and specialist; verbatim
   Captures/agents/_shared/OWNER_BRIEF_1207_1316_accelerated_visual_improvement.txt; keeps the 11:05 scope lock): ~6.6 after many passes is too slow: NO more passes that gain only 0.1-0.2 - the next milestone is a SUBSTANTIAL step toward 7.5 in BOTH landscape and portrait. Reuse the existing audits (no re-investigation), fix the ROOT CAUSES of the largest remaining differences, correct related scenery / geometry / materials / textures / effects TOGETHER in coordinated groups that visibly improve the WHOLE screen (character, tunnel, golden entrance, machinery, brush, water, foam, towels, rails, pipes, coins, gems, bubbles, background, light, reflections, colours, materials - never one or two objects only); a CLEARLY DIFFERENT method wherever earlier ones repeatedly failed; strongest tools / specialists per correction; no unnecessary research, long reports, redundant workflows or tests of insignificant changes; a STRICT USAGE BUDGET set BEFORE beginning (no speculative experiments). Proof: his original | previous | new Unity gameplay screens + genuine portrait gameplay footage, landscape and portrait assessed separately, no exaggerated scores. Method cannot give substantial progress -> STOP before consuming more credits and name the specific technical limitation. Scope: the ENTIRE very beginning only; preserve gameplay, his character, successful corrections, protected checkpoints; no restart / redesign / later sections; his authorization + resource protection rules stay (pause between passes, no credits without his OK).
 - OWNER 2026-12-07 ~12:45 PERSISTENT CONNECTORS (standing; every account; verbatim Captures/agents/_shared/OWNER_BRIEF_1207_1245_persistent_connectors.txt):
   switching Claude accounts must NOT mean setting connectors up again. Every connector lives in this PC's own Claude Code config (user scope
