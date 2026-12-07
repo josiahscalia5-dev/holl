@@ -95,8 +95,8 @@ def region_sources(R):
 
 
 RULE = {  # grid spacing (m), lateral clamp, natural height range (m), radius clamp (m), max height (m), sink (m), metaball resolution
-    "R": dict(sp=0.055, lat=(1.30, 9.0), rpx=(45, 110), rx=(0.045, 0.42), tower_z=3.4, nsurf=(1, 4), per_chunk=230, hmax=1.10, sink=0.04, occl=10, offscreen=True, split=[2.0, 3.6], res=[0.011, 0.02, 0.032]),
-    "L": dict(sp=0.08, lat=(-9.0, -2.55), rpx=(45, 100), rx=(0.06, 0.50), tower_z=3.0, nsurf=(1, 3), per_chunk=230, hmax=1.40, sink=0.06, occl=95, offscreen=True, split=[], res=[0.026]),
+    "R": dict(sp=0.055, lat=(1.30, 9.0), rpx=(62, 135), rx=(0.06, 0.45), tower_z=3.4, nsurf=(1, 3), per_chunk=230, hmax=1.10, sink=0.04, occl=10, offscreen=True, split=[2.0, 3.6], res=[0.011, 0.02, 0.032]),
+    "L": dict(sp=0.08, lat=(-9.0, -2.55), rpx=(55, 115), rx=(0.07, 0.55), tower_z=3.0, nsurf=(0, 2), per_chunk=230, hmax=1.40, sink=0.06, occl=95, offscreen=True, split=[], res=[0.026]),
     "BL": dict(sp=0.04, lat=(-9.0, -0.92), rpx=(34, 90), rx=(0.025, 0.20), tower_z=1.5, nsurf=(2, 4), per_chunk=300, hmax=0.45, sink=0.03, occl=12, offscreen=True, split=[], res=[0.009]),
     "D": dict(sp=0.10, lat=(-2.6, -1.40), rpx=(14, 34), rx=(0.08, 0.34), tower_z=8.0, nsurf=(1, 3), per_chunk=420, hmax=0.70, sink=0.03, occl=18, offscreen=False, split=[], res=[0.026]),
 }
@@ -156,13 +156,15 @@ def lobes_for(R):
         if vt is None:
             if onscreen or not rule["offscreen"]: continue          # visible ground without his foam -> no foam here
             zp = max(0.5, float(np.linalg.norm(P - PHONE)))         # off-frame (phone-only) foam: lobes sized for the phone camera
-            rxa = float(np.clip(rng.uniform(*rule["rpx"]) * zp / 1371.0, *rule["rx"])); h = rxa * rng.uniform(1.3, 1.9)
+            rp_ = rng.uniform(*rule["rpx"]); rxa = rp_ * zp / 1371.0
+            if z > 0.3: rxa = min(rxa, rp_ * z / 1066.7)                 # also never oversized at the compare camera
+            rxa = float(np.clip(rxa, *rule["rx"])); h = rxa * rng.uniform(1.75, 2.15)
         else:
             h_t = min(solve_h(P, vt) * hm, rule["hmax"])
             uu = int(np.clip(u, 0, 1535))
             rxa = float(np.clip(rng.uniform(*rule["rpx"]) * z / 1066.7, *rule["rx"]))   # his apparent lobe radius at this depth
             if cover[max(0, uu - 6):uu + 7].min() <= vt + 4 or v >= 864:   # column already filled by farther foam / ground below the frame -> natural height
-                h = min(h_t, rxa * rng.uniform(1.3, 1.9))
+                h = min(h_t, rxa * rng.uniform(1.75, 2.15))
             elif z < rule["tower_z"]:
                 h = min(h_t, rxa * rng.uniform(1.8, 2.4))               # near: never a tower (his near foam = single big lobes)
             else:
@@ -178,7 +180,7 @@ def lobes_for(R):
     toward = -geo.FWD
     els = []
     for P, rx, h in kept:
-        ry = min(0.5 * h, rx * 1.05) * rng.uniform(0.9, 1.1); cy = max(h - ry, ry * 0.35)
+        ry = min(0.5 * h, rx * 1.0) * rng.uniform(0.92, 1.05); cy = max(h - ry, ry * 0.35)
         dP = float((P - geo.C) @ geo.FWD)
         els.append((P + UPV * cy, (rx, ry, rx * rng.uniform(0.85, 1.15)), rng.uniform(0, 360), dP))
         yb = cy - ry * 0.9
@@ -244,7 +246,7 @@ except Exception as e:
 info = {"tag": TAG, "kmb": KMB, "regions": {}}
 chunk_objs = []
 import bmesh
-Lk = 0.75 * UPV - 0.45 * geo.RIGHT - 0.35 * geo.FWD; Lk /= np.linalg.norm(Lk)
+Lk = 0.60 * UPV - 0.62 * geo.RIGHT - 0.30 * geo.FWD; Lk /= np.linalg.norm(Lk)      # his key: upper-left, slightly from the camera side
 for R in REGIONS:
     names, kept, els = lobes_for(R)
     rule = RULE[R]; edges = [-1e9] + rule["split"] + [1e9]
@@ -289,13 +291,16 @@ for R in REGIONS:
                 if r[0] is not None: hit += 1 - 0.5 * r[3] / dist
                 elif d[1] < -0.05 and (ymin - Vu[i][1]) / d[1] < dist: hit += 0.8
             ao[i] = 1 - hit / NR
-        ndl = Nu @ Lk; key = smooth(-0.25, 0.8, ndl); sky = 0.5 + 0.5 * Nu[:, 1]
-        s_ = (0.72 * key + 0.28 * sky) * (0.12 + 0.88 * np.clip(ao, 0, 1) ** 1.6)
+        ndl = Nu @ Lk; key = smooth(-0.35, 0.85, ndl); sky = 0.5 + 0.5 * Nu[:, 1]
+        s_ = (0.78 * key + 0.22 * sky) * (0.12 + 0.88 * np.clip(ao, 0, 1) ** 1.6)
+        vis = ((geo.C[None] - Vu) * Nu).sum(1) > 0                       # quantiles over camera-facing vertices only (what the eye sees)
         hs = rinfo["colours"]; top, mid, shd = (np.array(hs[k]) / 255.0 for k in ("top", "mid", "shadow"))
         deep = shd * 0.9 + np.array([0.02, 0.0, 0.04])                  # crease floor slightly deeper lavender than his 20 % shadow mean
-        col = deep[None] + (shd - deep)[None] * smooth(0.02, 0.18, s_)[:, None]
-        col = col + (mid[None] - col) * smooth(0.14, 0.45, s_)[:, None]
-        col = col + (top[None] - col) * smooth(0.45, 0.80, s_)[:, None]
+        # quantile mapping to HIS tonal distribution of this region (his pixels: ~p8 deep crease, p25 shadow, p50 mid, p80+ white top)
+        qs = np.quantile(s_[vis] if vis.sum() > 50 else s_, [0.08, 0.25, 0.5, 0.8])
+        col = deep[None] + (shd - deep)[None] * smooth(qs[0], qs[1], s_)[:, None]
+        col = col + (mid[None] - col) * smooth(qs[1], qs[2], s_)[:, None]
+        col = col + (top[None] - col) * smooth(qs[2], qs[3], s_)[:, None]
         li = np.empty(len(me.loops), np.int32); me.loops.foreach_get("vertex_index", li)
         for nm, cv in (("Prev", lin(np.clip(col, 0, 1))), ("Col", np.clip(lin(np.clip(col, 0, 1)) * KT[None], 0, 1))):
             ca = np.ones((len(li), 4), np.float32); ca[:, :3] = cv[li]
