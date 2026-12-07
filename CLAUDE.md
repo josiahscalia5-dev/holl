@@ -5,6 +5,18 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-12-07 ~08:40 MARSO + AURA SETUP, AUTHORIZATION ORDER (NEWEST; verbatim Captures/agents/_shared/OWNER_BRIEF_1207_0840_marso_aura_setup.txt):
+  complete + verify Marso (OAuth: HE signs in via /mcp -> marso -> Authenticate and enters his API key on the official Marso page; verify only with
+  free get_account / get_credits / get_preferences) and AuraForUnity (Windows Unity build, NOT Unreal; aura-unity stdio MCP = Aura's Settings ->
+  MCP Configuration block; Unity side = his 'Install Aura plugin' click + Editor 'MCP For Unity' window, ONLY while no Unity job runs) WITHOUT
+  interrupting existing development, spending credits, uploading artwork, purchasing, or removing / disabling / reinstalling any integration
+  (Marso, Aura, UModeler X + skill, Unity CLI, Blender, Pixelmatch / OpenCV / scikit-image, Tripo, Meshy, Scenario, OTOY, MakeSplat, World Labs,
+  CellCog, GitHub plugins, custom connectors). Confirm authentication + connectivity BEFORE starting additional development; then, on his go,
+  continue from it584 (rebuild + verify the it584 test scene with his character in real Play Mode), biggest gains first: tunnel, turquoise water,
+  organic foam, materials, portrait scenery - never the rejected it582 / it583 upper machinery. 7.5 -> 8 -> 8.5 SEPARATELY for landscape and
+  portrait; his frame beside real Unity gameplay screenshots + genuine footage; opening only; pause + authorization rules stay. Aura tools that
+  spend credits / use Tripo (generate_images, edit_images, generate_model_from_text / _image, rig_model_from_mesh, generate_audio / music_clip):
+  never without his explicit OK.
 - OWNER 2026-12-07 ~06:30 RECONSTRUCTION PACKAGE (NEWEST execution directive; verbatim Captures/owner_uploads_1207/reconstruction_package/zip/
   00_SEND_TO_CLAUDIA.md + 02_TOOL_TASKS.md + annotated visuals/ A01-A12 and portrait 1-8): opening only, his approved frame = sole authority,
   >= 8.5 landscape AND portrait; keep ALL existing plugins / connectors; UModeler X for geometry, Marso only after his approval of one exact
