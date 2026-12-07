@@ -102,14 +102,14 @@ Material:
     - _Warp: 0.5
     - _Wave: 0.008
     m_Colors:
-    - _BodyColor: {r: 0.118, g: 0.463, b: 0.834, a: 1}
-    - _DeepColor: {r: 0.03, g: 0.306, b: 0.789, a: 1}
-    - _EdgeColor: {r: 0.562, g: 0.578, b: 0.914, a: 1}
-    - _EdgeColor2: {r: 1, g: 0.333, b: 0.859, a: 1}
-    - _FarColor: {r: 0.169, g: 0.475, b: 0.877, a: 1}
-    - _LightColor: {r: 0.358, g: 0.612, b: 0.816, a: 1}
-    - _LineColor: {r: 0.548, g: 0.632, b: 0.877, a: 1}
-    - _SwTroughColor: {r: 0.01, g: 0.267, b: 0.86, a: 1}
-    - _W3TroughColor: {r: 0.014, g: 0.28, b: 0.86, a: 1}
+    - _BodyColor: {r: 0.22, g: 0.74, b: 0.95, a: 1}
+    - _DeepColor: {r: 0.08, g: 0.5, b: 0.9, a: 1}
+    - _EdgeColor: {r: 0.58, g: 0.95, b: 1, a: 1}
+    - _EdgeColor2: {r: 1, g: 0.55, b: 0.9, a: 1}
+    - _FarColor: {r: 0.3, g: 0.76, b: 1, a: 1}
+    - _LightColor: {r: 0.6, g: 0.97, b: 0.93, a: 1}
+    - _LineColor: {r: 0.9, g: 1, b: 1, a: 1}
+    - _SwTroughColor: {r: 0.03, g: 0.44, b: 0.98, a: 1}
+    - _W3TroughColor: {r: 0.04, g: 0.46, b: 0.98, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
