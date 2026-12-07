@@ -115,8 +115,8 @@ Captures/handoff/NEXT_ACCOUNT_START.md (just below the AUTO-STATUS block), Captu
 Captures/handoff/BWK_CONTINUE_HERE_LATEST.md. Work ONLY on the approved opening screen. My newest orders are the top "OWNER" bullets in
 CLAUDE.md (big visible differences first; rebuild mismatched assets in Blender, render in Unity; after each major correction show my approved
 original beside the actual Unity opening). Do not interrupt or duplicate running workflows / Unity / Blender jobs; resume a cut workflow ONCE
-with its run ID (Captures/handoff/RUNS.json). Keep exactly ONE autosave loop (it rebuilds this file every 5 minutes on the PC). Send me this continue file and the ChatGPT zip in chat
-at milestones and before the usage limit - no 5-minute chat cron unless I ask (it uses Claude usage)."""
+with its run ID (Captures/handoff/RUNS.json). Keep exactly ONE autosave loop (it rebuilds this file every 5 minutes on the PC). Send me this continue file and the ChatGPT zip SEPARATELY in chat
+every 5 minutes (my 12-07 11:20 request: session cron "2-59/5 * * * *" running bash Captures/handoff/make_send_files.sh) without interrupting any specialist."""
 
 
 def main():

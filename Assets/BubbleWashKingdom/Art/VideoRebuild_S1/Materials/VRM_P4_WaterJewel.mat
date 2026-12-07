@@ -45,13 +45,13 @@ Material:
     - _FadeEnd: 20
     - _FadeStart: 7
     - _FlowSpeed: 1.6
-    - _FrothAlong: 0.32
-    - _FrothAmount: 0.9
+    - _FrothAlong: 0.3
+    - _FrothAmount: 1
     - _FrothBreakFreq: 0.8
-    - _FrothLat: 3.4
+    - _FrothLat: 4.6
     - _FrothNear0: 7
     - _FrothNear1: 16
-    - _FrothWidth: 0.05
+    - _FrothWidth: 0.026
     - _Gain: 1.22
     - _GlintAmount: 0
     - _HaloAmount: 0.04
@@ -108,10 +108,10 @@ Material:
     - _W3Web: 0
     - _Warp: 0.5
     - _Wave: 0.008
-    - _WaveletAlong: 2.6
-    - _WaveletAmount: 0.55
-    - _WaveletLat: 1.5
-    - _WaveletWidth: 0.08
+    - _WaveletAlong: 3.4
+    - _WaveletAmount: 0.8
+    - _WaveletLat: 2.2
+    - _WaveletWidth: 0.05
     m_Colors:
     - _BodyColor: {r: 0.14, g: 0.66, b: 0.9, a: 1}
     - _DeepColor: {r: 0.04, g: 0.46, b: 0.84, a: 1}
