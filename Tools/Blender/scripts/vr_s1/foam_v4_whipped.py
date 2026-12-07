@@ -297,7 +297,11 @@ for R in REGIONS:
         hs = rinfo["colours"]; top, mid, shd = (np.array(hs[k]) / 255.0 for k in ("top", "mid", "shadow"))
         deep = shd * 0.9 + np.array([0.02, 0.0, 0.04])                  # crease floor slightly deeper lavender than his 20 % shadow mean
         # quantile mapping to HIS tonal distribution of this region (his pixels: ~p8 deep crease, p25 shadow, p50 mid, p80+ white top)
-        qs = np.quantile(s_[vis] if vis.sum() > 50 else s_, [0.08, 0.25, 0.5, 0.8])
+        dz = np.maximum((Vu - geo.C) @ geo.FWD, 0.3); prj = geo.proj(Vu)
+        inf = vis & (prj[:, 2] > 0.3) & (prj[:, 0] >= 0) & (prj[:, 0] < 1536) & (prj[:, 1] >= 0) & (prj[:, 1] < 864)
+        wv = np.where(inf, 1.0 / dz ** 2, 0.0) if inf.sum() > 50 else np.where(vis, 1.0, 0.0) + 1e-6   # ~ screen area of what the compare camera sees
+        o_s = np.argsort(s_); cw = np.cumsum(wv[o_s]); cw /= cw[-1]
+        qs = np.interp([0.08, 0.25, 0.5, 0.8], cw, s_[o_s])
         col = deep[None] + (shd - deep)[None] * smooth(qs[0], qs[1], s_)[:, None]
         col = col + (mid[None] - col) * smooth(qs[1], qs[2], s_)[:, None]
         col = col + (top[None] - col) * smooth(qs[2], qs[3], s_)[:, None]
