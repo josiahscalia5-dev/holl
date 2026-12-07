@@ -26,7 +26,10 @@ K = int(os.environ.get("RV9_K", "4"))
 R_TIP = float(os.environ.get("RV9_RTIP", "0.52"))
 PITCH = float(os.environ.get("RV9_PITCH", "3.0"))
 EDGES = json.loads(os.environ.get("RV9_EDGES", "[0.281, 0.86, 0.97, 1.30, 1.49, 1.90]"))
-FB = float(os.environ.get("RV9_FACEBULGE", "0.06"))
+FB = float(os.environ.get("RV9_FACEBULGE", "0.03"))
+JIT = float(os.environ.get("RV9_JIT", "7"))          # v9b: +-7 deg (v9a 15 deg read shaggy)
+FACE_TILT = float(os.environ.get("RV9_FACETILT", "35"))   # v9b: face tufts = radial burst tilted 35 deg out of the face plane
+UV_VIOLET = float(os.environ.get("RV9_UVIOL", "0.42"))
 LBIAS = float(os.environ.get("RV9_FACERAD", "0.35"))
 DO_EXPORT = os.environ.get("RV9_EXPORT", "1") == "1"
 DO_PHONE = os.environ.get("RV9_PHONE", "1") == "1"
@@ -174,7 +177,7 @@ ht_, hr_ = tr_of(world_pts(objs["VR_RollerV3_Mount_Hub"]))
 print("CHECK disc t %.3f..%.3f r max %.3f | hub t %.3f..%.3f r max %.3f" % (dt_.min(), dt_.max(), dr_.max(), ht_.min(), ht_.max(), hr_.max()))
 
 # ------------------------------------------------------------------ 1. profile (t, r): domed face -> cushion side -> far cap
-RV = R_TIP - 0.150                       # valley body radius
+RV = R_TIP - 0.165                       # valley body radius
 RC = {"P": R_TIP - 0.110, "Q": R_TIP - 0.125, "C": R_TIP - 0.110, "L": R_TIP - 0.118, "F": R_TIP - 0.110}
 r_f0 = float(min(dr_.max() + 0.004, 0.30)); t_f0 = float(dt_.max() - 0.01)
 t_rim = EDGES[0] + 0.085
@@ -212,6 +215,7 @@ for _ in range(2):                                          # Chaikin, endpoints
     for i in range(len(PRF) - 1):
         Q += [0.75 * PRF[i] + 0.25 * PRF[i + 1], 0.25 * PRF[i] + 0.75 * PRF[i + 1]]
     Q.append(PRF[-1]); PRF = np.array(Q)
+PRF = PRF[np.unique(np.r_[np.arange(0, len(PRF), 3), len(PRF) - 1])]
 PT, PR = PRF[:, 0], PRF[:, 1]
 TG = nrm_rows(np.gradient(PRF, axis=0))
 NT, NR = -TG[:, 1], TG[:, 0]                                # outward normal in (t, r)
@@ -253,14 +257,14 @@ def cls_at(t, u_face):
     out = []
     for tt, uf in zip(t, u_face):
         if uf >= 0:
-            out.append("V" if uf < 0.30 + rng.normal(0, 0.05) else "P")
+            out.append("V" if uf < UV_VIOLET + rng.normal(0, 0.04) else "P")
         else:
-            out.append(BANDS[band_idx(tt + rng.normal(0, 0.012))])
+            out.append(BANDS[band_idx(tt + rng.normal(0, 0.006))])
     return np.array(out)
 
 
 # ------------------------------------------------------------------ 2. body (revolved profile)
-NA = 72
+NA = 60
 ang = np.linspace(0, 2 * math.pi, NA, endpoint=False)
 RAD = np.cos(ang)[:, None] * E1[None] + np.sin(ang)[:, None] * E2[None]           # NA x 3
 VB = (H[None, None] + A[None, None] * PT[:, None, None] + PR[:, None, None] * RAD[None]).reshape(-1, 3)
@@ -277,7 +281,7 @@ TB[flip] = TB[flip][:, [0, 2, 1]]
 pcls = []
 for k_ in range(M_):
     if k_ <= FACE_END:
-        uf = (PR[k_] - r_f0) / max(RC["P"] - r_f0, 1e-3); pcls.append("V" if uf < 0.32 else "P")
+        uf = (PR[k_] - r_f0) / max(RC["P"] - r_f0, 1e-3); pcls.append("V" if uf < UV_VIOLET else "P")
     else:
         pcls.append(BANDS[band_idx(PT[k_])])
 crest = np.clip((PR - RV) / 0.04, 0, 1)
@@ -296,7 +300,7 @@ si = np.clip(np.searchsorted(cw, u_, side='right') - 1, 0, M_ - 2)
 fr = (u_ - cw[si]) / np.maximum(cw[si + 1] - cw[si], 1e-9)
 tR = PT[si] + (PT[si + 1] - PT[si]) * fr; rR = PR[si] + (PR[si + 1] - PR[si]) * fr
 nt = NT[si] + (NT[si + 1] - NT[si]) * fr; nr = NR[si] + (NR[si + 1] - NR[si]) * fr
-tgt = TG[si] + (TG[si + 1] - TG[si]) * fr
+tgt = TG[si] + (TG[si + 1] - TG[si]) * fr[:, None]
 nn = np.sqrt(nt ** 2 + nr ** 2); nt /= nn; nr /= nn
 ph = rng.uniform(0, 2 * math.pi, NCL)
 radv = np.cos(ph)[:, None] * E1[None] + np.sin(ph)[:, None] * E2[None]
@@ -304,19 +308,23 @@ tanv = -np.sin(ph)[:, None] * E1[None] + np.cos(ph)[:, None] * E2[None]
 root = H[None] + A[None] * tR[:, None] + rR[:, None] * radv
 N3 = nt[:, None] * A[None] + nr[:, None] * radv
 T3 = nrm_rows(tgt[:, :1] * A[None] + tgt[:, 1:2] * radv)
-th = np.radians(rng.uniform(0, 15, NCL)); ps = rng.uniform(0, 2 * math.pi, NCL)
+th = np.radians(rng.uniform(0, JIT, NCL)); ps = rng.uniform(0, 2 * math.pi, NCL)
 D = nrm_rows(np.cos(th)[:, None] * N3 + np.sin(th)[:, None] * (np.cos(ps)[:, None] * T3 + np.sin(ps)[:, None] * tanv))
 onface = si < FACE_END
 uface = np.where(onface, (rR - r_f0) / max(RC["P"] - r_f0, 1e-3), -1.0)
-D[onface] = nrm_rows(D[onface] + LBIAS * radv[onface])               # face: a domed BURST (out of the face plane, not a flat fan)
+ft = math.radians(FACE_TILT)
+D[onface] = nrm_rows(math.cos(ft) * radv[onface] + math.sin(ft) * (-A[None]) + 0.12 * rng.normal(0, 1, (int(onface.sum()), 3)))   # face: radial BURST tilted out of the face plane (not a flat fan)
 radial_comp = np.maximum((D * radv).sum(1), 0.35)
 L = np.clip((R_TIP - rR) / radial_comp, 0.08, 0.13) * rng.uniform(0.90, 1.04, NCL)
-L = np.where(onface, rng.uniform(0.08, 0.12, NCL) * np.where(uface < 0.3, 0.7, 1.0), L)
+L = np.where(onface, rng.uniform(0.09, 0.13, NCL) * np.where(uface < UV_VIOLET, 0.72, 1.0), L)
 farcap = tR > t_cap - 0.03
 L = np.where(farcap, rng.uniform(0.08, 0.11, NCL), L)
 CLS = cls_at(tR, uface)
 val = np.clip(1 + rng.normal(0, 0.06, NCL), 0.9, 1.1)
 deepc = np.where(onface, 0.82, 0.70 + 0.30 * np.clip((rR - RV) / 0.04, 0, 1))
+bnd = np.array(EDGES[1:5])
+fringe = (~onface) & (np.abs(tR[:, None] - bnd[None]).min(1) < 0.035) & (rng.uniform(0, 1, NCL) < 0.7)
+fringe |= onface & (uface > 0.9)                                    # pale rim of the near face (his thin pale ring)
 # strands: K per clump; root ring (3), mid ring (3), tip (1)
 NS = NCL * K
 ci = np.repeat(np.arange(NCL), K)
@@ -329,11 +337,11 @@ Ls = L[ci] * rng.uniform(0.88, 1.05, NS)
 r0 = root[ci] + offs - N3[ci] * 0.004
 tip = root[ci] + D[ci] * Ls[:, None] + offs * (1 - pull)[:, None] + rng.normal(0, 0.006, (NS, 3))
 bend = rng.normal(0, 0.008, (NS, 3))
-mid = r0 + (tip - r0) * 0.55 + bend
+mid = r0 + N3[ci] * (Ls * 0.45)[:, None] * 0.6 + (tip - r0) * 0.55 * 0.4 + bend
 sd = nrm_rows(tip - r0)
 ref = np.where(np.abs(sd @ A)[:, None] < 0.9, A[None], E1[None])
 b1 = nrm_rows(np.cross(sd, ref)); b2 = np.cross(sd, b1)
-rr0 = rng.uniform(0.0060, 0.0090, NS); rr1 = rr0 * 0.55
+rr0 = rng.uniform(0.0050, 0.0075, NS); rr1 = rr0 * 0.55
 ca3 = np.array([0, 2 * math.pi / 3, 4 * math.pi / 3])
 ring = lambda c, rr: c[:, None, :] + rr[:, None, None] * (np.cos(ca3)[None, :, None] * b1[:, None, :] + np.sin(ca3)[None, :, None] * b2[:, None, :])
 VT = np.concatenate([ring(r0, rr0), ring(mid, rr1), tip[:, None, :]], 1)            # NS x 7 x 3
@@ -355,7 +363,9 @@ for cl in set(cls_s.tolist()):
     v_ = val[ci][m]; dp = deepc[ci][m]
     Cv[m, 0:3] = colour_for(cl, np.zeros(m.sum()), v_, dp)[:, None, :]
     Cv[m, 3:6] = colour_for(cl, np.full(m.sum(), 0.55) + rng.normal(0, 0.05, m.sum()), v_, np.ones(m.sum()))[:, None, :]
-    Cv[m, 6] = colour_for(cl, np.full(m.sum(), 0.97), v_, np.ones(m.sum()))
+    tq = rng.uniform(0.70, 0.86, m.sum())
+    tq = np.where(fringe[ci][m], rng.uniform(0.93, 1.0, m.sum()), tq)
+    Cv[m, 6] = colour_for(cl, tq, v_, np.ones(m.sum()))
 VTf = VT.reshape(-1, 3); Cf = Cv.reshape(-1, 3)
 # split into chunks of <= 60k verts, ordered along the axis (Unity 16-bit index friendly)
 order = np.argsort(tR[ci] + 0.0)
@@ -367,7 +377,7 @@ chunks = [sord[i0:i0 + per] for i0 in range(0, NS, per)]
 for c_i, ss in enumerate(chunks):
     vidx = (ss[:, None] * 7 + np.arange(7)[None]).ravel()
     remap = np.full(NS * 7, -1, np.int64); remap[vidx] = np.arange(len(vidx))
-    tsel = np.concatenate([np.stack([remap[TT[q_ * NS + ss]] for q_ in range(0)], 0)] if False else [TT.reshape(9, NS, 3)[:, ss].reshape(-1, 3)])
+    tsel = TT.reshape(9, NS, 3)[:, ss].reshape(-1, 3)
     tl = remap[tsel]
     me = mk_tris("VR_RollerV3_Brush_V9Tufts_%d" % c_i, VTf[vidx], tl)
     set_cols(me, "Prev", lin(Cf[vidx])); set_cols(me, "Col", lin(Cf[vidx]) * KT[None])
@@ -425,15 +435,12 @@ for f in ("DoorV3/VR_DoorV3.fbx", "PortalTunnelV1/VR_PT1_PortalBulbs.fbx", "Port
         dp = np.concatenate(pts)
         dp = dp[np.linalg.norm(dp - (H + A * 1.6)[None], axis=1) < 2.5]
         if len(dp):
-            from_tips = tip[tR[ci] > 1.2]
-            dm = 9.0
-            for i0 in range(0, len(dp), 4000):
-                dm = min(dm, float(np.linalg.norm(from_tips[:, None, :] - dp[None, i0:i0 + 4000], axis=-1).min()) if len(from_tips) < 9000 else
-                         float(np.linalg.norm(from_tips[::2, None, :] - dp[None, i0:i0 + 4000], axis=-1).min()))
-            b9far = b9_pts[(b9_pts - H[None]) @ A0 > 1.2][::4]
-            db = 9.0
-            for i0 in range(0, len(dp), 4000):
-                db = min(db, float(np.linalg.norm(b9far[:, None, :] - dp[None, i0:i0 + 4000], axis=-1).min()))
+            from_tips = tip[tR[ci] > 1.2]; from_tips = from_tips[::max(1, len(from_tips) // 1500)]
+            b9far = b9_pts[(b9_pts - H[None]) @ A0 > 1.2]; b9far = b9far[::max(1, len(b9far) // 1500)]
+            dm = db = 9.0
+            for i0 in range(0, len(dp), 2000):
+                dm = min(dm, float(np.linalg.norm(from_tips[:, None, :] - dp[None, i0:i0 + 2000], axis=-1).min()))
+                db = min(db, float(np.linalg.norm(b9far[:, None, :] - dp[None, i0:i0 + 2000], axis=-1).min()))
             door[f] = {"v9_min_m": round(dm, 3), "b9_min_m": round(db, 3), "n_pts": int(len(dp))}
     for o in new:
         bpy.data.objects.remove(o, do_unlink=True)
