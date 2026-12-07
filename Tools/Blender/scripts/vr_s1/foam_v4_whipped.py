@@ -95,10 +95,10 @@ def region_sources(R):
 
 
 RULE = {  # grid spacing (m), lateral clamp, natural height range (m), radius clamp (m), max height (m), sink (m), metaball resolution
-    "R": dict(sp=0.055, lat=(1.30, 9.0), rpx=(34, 95), rx=(0.035, 0.40), hmax=1.10, sink=0.04, occl=10, offscreen=True, split=[2.0, 3.6], res=[0.011, 0.02, 0.032]),
-    "L": dict(sp=0.08, lat=(-9.0, -2.55), rpx=(30, 80), rx=(0.06, 0.45), hmax=1.40, sink=0.06, occl=95, offscreen=True, split=[], res=[0.026]),
-    "BL": dict(sp=0.04, lat=(-9.0, -0.92), rpx=(34, 90), rx=(0.025, 0.20), hmax=0.45, sink=0.03, occl=12, offscreen=True, split=[], res=[0.009]),
-    "D": dict(sp=0.10, lat=(-2.6, -1.40), rpx=(14, 34), rx=(0.08, 0.34), hmax=0.70, sink=0.03, occl=18, offscreen=False, split=[], res=[0.026]),
+    "R": dict(sp=0.055, lat=(1.30, 9.0), rpx=(45, 110), rx=(0.045, 0.42), tower_z=3.4, nsurf=(1, 4), per_chunk=230, hmax=1.10, sink=0.04, occl=10, offscreen=True, split=[2.0, 3.6], res=[0.011, 0.02, 0.032]),
+    "L": dict(sp=0.08, lat=(-9.0, -2.55), rpx=(45, 100), rx=(0.06, 0.50), tower_z=3.0, nsurf=(1, 3), per_chunk=230, hmax=1.40, sink=0.06, occl=95, offscreen=True, split=[], res=[0.026]),
+    "BL": dict(sp=0.04, lat=(-9.0, -0.92), rpx=(34, 90), rx=(0.025, 0.20), tower_z=1.5, nsurf=(2, 4), per_chunk=300, hmax=0.45, sink=0.03, occl=12, offscreen=True, split=[], res=[0.009]),
+    "D": dict(sp=0.10, lat=(-2.6, -1.40), rpx=(14, 34), rx=(0.08, 0.34), tower_z=8.0, nsurf=(1, 3), per_chunk=420, hmax=0.70, sink=0.03, occl=18, offscreen=False, split=[], res=[0.026]),
 }
 
 
@@ -161,8 +161,10 @@ def lobes_for(R):
             h_t = min(solve_h(P, vt) * hm, rule["hmax"])
             uu = int(np.clip(u, 0, 1535))
             rxa = float(np.clip(rng.uniform(*rule["rpx"]) * z / 1066.7, *rule["rx"]))   # his apparent lobe radius at this depth
-            if cover[max(0, uu - 6):uu + 7].min() <= vt + 4:         # column already filled by farther foam -> natural height
+            if cover[max(0, uu - 6):uu + 7].min() <= vt + 4 or v >= 864:   # column already filled by farther foam / ground below the frame -> natural height
                 h = min(h_t, rxa * rng.uniform(1.3, 1.9))
+            elif z < rule["tower_z"]:
+                h = min(h_t, rxa * rng.uniform(1.8, 2.4))               # near: never a tower (his near foam = single big lobes)
             else:
                 h = h_t
         if h < 0.03: continue
@@ -184,7 +186,7 @@ def lobes_for(R):
             off = rng.normal(0, 0.25, 3) * rx; off[1] = 0
             rr2 = rx * rng.uniform(0.9, 1.25); els.append((P + UPV * yb + off, (rr2, ry * rng.uniform(0.8, 1.0), rr2), rng.uniform(0, 360), dP))
             yb -= ry * 1.2
-        for _ in range(int(rng.integers(2, 5))):
+        for _ in range(int(rng.integers(*RULE[R]['nsurf']))):
             r2 = rx * rng.uniform(0.22, 0.5)
             th = rng.uniform(0, 2 * math.pi); ph = rng.uniform(0.25, 1.1)
             dvec = np.array([math.cos(th) * math.cos(ph), math.sin(ph), math.sin(th) * math.cos(ph)])
@@ -247,11 +249,22 @@ for R in REGIONS:
     names, kept, els = lobes_for(R)
     rule = RULE[R]; edges = [-1e9] + rule["split"] + [1e9]
     rinfo = {"sources": names, "lobes": len(kept), "elements": len(els), "chunks": [], "colours": HIS["BL" if R == "BL" else R]}
+    subs = []
     for j in range(len(edges) - 1):
-        fam = [e for e in els if edges[j] <= e[3] < edges[j + 1]]
-        if len(fam) < 3: continue
-        me = to_mesh_from_mball("FoamV4%s%d" % (R, j), fam, rule["res"][j])
-        cname = "VR_FoamV4_%s%d" % (R, j)
+        famj = [e for e in els if edges[j] <= e[3] < edges[j + 1]]
+        if len(famj) < 3: continue
+        k = int(math.ceil(len(famj) / float(rule.get("per_chunk", 230))))      # spatial sub-families (k-means on x / z) -> <= ~7.6k tris each, lobes kept
+        X = np.array([[e[0][0], e[0][2]] for e in famj]); cen_ = X[np.linspace(0, len(X) - 1, k).astype(int)].copy()
+        for _ in range(12):
+            lab = np.argmin(((X[:, None] - cen_[None]) ** 2).sum(-1), 1)
+            for q in range(k):
+                if (lab == q).any(): cen_[q] = X[lab == q].mean(0)
+        for q in range(k):
+            f_ = [e for e, l_ in zip(famj, lab) if l_ == q]
+            if len(f_) >= 3: subs.append((j, f_))
+    for ci, (j, fam) in enumerate(subs):
+        me = to_mesh_from_mball("FoamV4%s%d" % (R, ci), fam, rule["res"][j])
+        cname = "VR_FoamV4_%s%d" % (R, ci)
         ob = bpy.data.objects.new(cname, me); sc.collection.objects.link(ob)
         ntri0 = sum(len(p.vertices) - 2 for p in me.polygons)
         if ntri0 > 7600:
