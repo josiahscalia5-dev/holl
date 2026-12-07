@@ -1,0 +1,10 @@
+{
+  "name": "bwk-qc",
+  "private": true,
+  "type": "module",
+  "description": "Bubble Wash Kingdom visual QC: pixelmatch difference maps (owner directive 2026-12-06 21:25)",
+  "dependencies": {
+    "pixelmatch": "^8.0.0",
+    "pngjs": "^7.0.0"
+  }
+}
