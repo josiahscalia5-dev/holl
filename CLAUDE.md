@@ -5,6 +5,13 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-12-07 ~08:50 MASTER PACKAGE Aura + Marso + UModeler X (NEWEST execution directive; read FIRST:
+  Captures/owner_uploads_1207/complete_aura_marso_umx_0850/zip_a/00_SEND_TO_CLAUDIA.md, then 01 Aura / 02 Marso / 03 tool routing + visuals 08-11):
+  opening only, his approved frame = sole authority, 7.5 -> 8 -> 8.5 separately landscape + portrait; one lead, one Unity writer; setup checks are
+  NOT permission to resume paused work, an authorized pass is finished safely (never interrupted / duplicated); Aura = read-only inspection first,
+  then only lead-assigned edits in the isolated scene (no Autopilot / premium subagents / generators); Marso = at most one quoted, owner-approved
+  material job, allowance 0; priorities tunnel -> water -> foam -> portrait (never the it582 / it583 header); one concise tool table; no
+  5-minute chat sending unless he asks; send the continue MD + ChatGPT zip separately before switching accounts.
 - OWNER 2026-12-07 ~08:40 MARSO + AURA SETUP, AUTHORIZATION ORDER (NEWEST; verbatim Captures/agents/_shared/OWNER_BRIEF_1207_0840_marso_aura_setup.txt):
   complete + verify Marso (OAuth: HE signs in via /mcp -> marso -> Authenticate and enters his API key on the official Marso page; verify only with
   free get_account / get_credits / get_preferences) and AuraForUnity (Windows Unity build, NOT Unreal; aura-unity stdio MCP = Aura's Settings ->
