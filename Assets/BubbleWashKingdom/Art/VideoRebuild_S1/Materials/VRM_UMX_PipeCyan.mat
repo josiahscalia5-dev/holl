@@ -30,7 +30,7 @@ Material:
     - _ChaseScale: 1.6
     - _ChaseSpeed: 1.5
     - _CorePower: 2
-    - _CoreWhite: 0.4
+    - _CoreWhite: 0.15
     - _EdgeSaturate: 0
     - _FogAmount: 0.35
     - _HaloBoost: 0
@@ -39,7 +39,7 @@ Material:
     - _PulseAmount: 0
     - _PulseSpeed: 1.2
     m_Colors:
-    - _Color: {r: 0.15, g: 0.78, b: 1, a: 1}
-    - _CoreColor: {r: 0.8, g: 1, b: 1, a: 1}
+    - _Color: {r: 0.05, g: 0.7, b: 1, a: 1}
+    - _CoreColor: {r: 0.55, g: 0.95, b: 1, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
