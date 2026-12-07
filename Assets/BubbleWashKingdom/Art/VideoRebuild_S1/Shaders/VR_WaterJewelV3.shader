@@ -96,6 +96,18 @@ Shader "BWK/VRWaterJewelV3"
         _W3Trough ("water3 deep blue mottled troughs", Range(0, 1)) = 0
         _W3TroughColor ("water3 trough colour", Color) = (0.0, 0.42, 0.86, 1)
         _TimeOverride ("C2b frozen time for audits (-1 = live)", Float) = -1
+        _FrothAmount ("p4 near white froth streaks along the flow (0 = off)", Range(0, 2)) = 0
+        _FrothColor ("p4 froth colour", Color) = (1, 1, 1, 1)
+        _FrothLat ("p4 froth lines across the flow (per m)", Float) = 3.2
+        _FrothAlong ("p4 froth stretch along the flow (per m)", Float) = 0.35
+        _FrothWidth ("p4 froth line width (noise units)", Range(0.005, 0.3)) = 0.06
+        _FrothBreakFreq ("p4 froth break-up along the flow (per m)", Float) = 0.9
+        _FrothNear0 ("p4 froth full until (m)", Float) = 6
+        _FrothNear1 ("p4 froth gone at (m)", Float) = 15
+        _WaveletAmount ("p4 near broken wavelet highlights (0 = off)", Range(0, 2)) = 0
+        _WaveletLat ("p4 wavelet frequency across (per m)", Float) = 1.6
+        _WaveletAlong ("p4 wavelet frequency along (per m)", Float) = 2.8
+        _WaveletWidth ("p4 wavelet crest width", Range(0.005, 0.4)) = 0.09
     }
     SubShader
     {
@@ -114,6 +126,8 @@ Shader "BWK/VRWaterJewelV3"
             float _TimeOverride;
             float _W3Amount, _W3Web, _W3Crinkle, _W3CrinkleFreq, _W3ClFreq, _W3ClAniso, _W3ClLo, _W3ClHi, _W3Faint, _W3LineW, _W3LineGain, _W3Node, _W3Halo, _W3InLo, _W3InHi, _W3Trough;
                     float _SwLatWarp, _SwLatFreq, _StreakBreak, _StreakBreakFreq;
+            half4 _FrothColor;
+            float _FrothAmount, _FrothLat, _FrothAlong, _FrothWidth, _FrothBreakFreq, _FrothNear0, _FrothNear1, _WaveletAmount, _WaveletLat, _WaveletAlong, _WaveletWidth;
         CBUFFER_END
         ENDHLSL
         Pass
@@ -277,6 +291,24 @@ Shader "BWK/VRWaterJewelV3"
                 float tw = saturate(0.35 + 0.65 * sin(t * (2.5 + gh2 * 6.0) + gh3 * 40.0));
                 float spk = (1.0 - smoothstep(_SparkleSize * 0.4, _SparkleSize, gr)) * step(gh, dens) * tw * (1.0 - e * 0.6);
                 col += _LineColor.rgb * (spk * _SparkleAmount);
+                // p4 (I6, owner pass 4 b): near-only white froth streaks stretched along the flow + broken wavelet highlights (0 = off = old look)
+                if (_FrothAmount > 0.001 || _WaveletAmount > 0.001)
+                {
+                    float nearK = 1.0 - smoothstep(_FrothNear0, _FrothNear1, dist);
+                    float2 fq = float2(q.x * _FrothLat + w2 * 0.6, q.y * _FrothAlong + 31.0);
+                    float fn = BWK_ValueNoise(fq) * 0.7 + BWK_ValueNoise(fq * float2(2.1, 1.7) + 9.0) * 0.3;
+                    float fr0 = abs(fn - 0.5);
+                    float fw = _FrothWidth + fwidth(fr0) * 0.8;
+                    float fl = 1.0 - smoothstep(fw * 0.35, fw, fr0);
+                    float fb = smoothstep(0.38, 0.66, BWK_ValueNoise(float2(q.x * 1.7 + 5.0, q.y * _FrothBreakFreq + 61.0)));
+                    col = lerp(col, _FrothColor.rgb, saturate(fl * fb * nearK * _FrothAmount * (1.0 - e * 0.5)));
+                    float2 wq = float2(q.x * _WaveletLat + 13.0, q.y * _WaveletAlong + w1 * 1.4);
+                    float wn = BWK_ValueNoise(wq) * 0.65 + BWK_ValueNoise(wq * 2.3 + 4.0) * 0.35;
+                    float wr = abs(wn - 0.55);
+                    float ww = _WaveletWidth + fwidth(wr) * 0.8;
+                    float wl = (1.0 - smoothstep(ww * 0.3, ww, wr)) * smoothstep(0.3, 0.7, BWK_ValueNoise(wq * 0.5 + 77.0));
+                    col += lerp(_LightColor.rgb, _LineColor.rgb, 0.5) * (wl * nearK * _WaveletAmount * (1.0 - e * 0.6));
+                }
                 float f1 = e1, f2 = e2;
                 // rippled reflection of the hall
                 half3 n = normalize(i.normalWS + float3(w1, 0, w2) * (_Ripple * 0.35) + float3(f1 - 0.5, 0, f2 - 0.5) * (_Ripple * 0.08));
