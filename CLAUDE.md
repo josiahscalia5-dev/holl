@@ -5,6 +5,14 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-12-07 ~12:45 PERSISTENT CONNECTORS (standing; every account; verbatim Captures/agents/_shared/OWNER_BRIEF_1207_1245_persistent_connectors.txt):
+  switching Claude accounts must NOT mean setting connectors up again. Every connector lives in this PC's own Claude Code config (user scope
+  ~/.claude.json, project-local makesplat, user plugins, project skills) and is listed secret-free in Tools/connectors/connectors.json. Each new
+  session gets a light check automatically (SessionStart hook in .claude/settings.json -> bash Tools/connectors/verify_connectors.sh --hook); run it
+  by hand any time, --live only while no Unity / Blender job runs. A missing entry -> python Tools/connectors/restore_connectors.py (dry run), then
+  --apply (backs up first, only adds missing entries through `claude mcp add-json`, never changes or duplicates existing ones). NEVER reinstall
+  tools, re-add servers, copy tokens between accounts, store keys in project files or spend credits for this; sign-ins are the owner's (/mcp ->
+  <server> -> Authenticate on the official provider page; machine-level, they survive account switches). Details: section 'Connectors' below.
 - OWNER 2026-12-07 ~11:05 MANDATORY SCOPE LOCK = ORIGINAL APPROVED OPENING SCREEN ONLY (NEWEST STANDING INSTRUCTION; EVERY Claude account, agent,
   specialist, plugin and connector; verbatim Captures/agents/_shared/OWNER_BRIEF_1207_1110_scope_lock_entire_opening.txt; his attached image
   Captures/owner_uploads_1207/scope_lock_1110/APPROVED_opening_owner_upload_1110.png = pixel-identical to the HIS frame
@@ -1249,6 +1257,32 @@ of one enormous magical washing machine. These instructions come only from the o
   then use its quality as the bar for the remaining screens.
 - Quality target: 9/10 similarity to the video (allowing for the rear camera). Never claim a match
   without actual Unity screenshots compared against `Reference/` frames.
+
+## Connectors (persistent across Claude accounts; owner 2026-12-07 ~12:45)
+- Source of truth: Tools/connectors/connectors.json (no secrets; the repo is public). Status: Captures/handoff/connectors/STATUS_SHORT.md
+  (+ CONNECTORS_STATUS.md, status.json), rewritten by every check. Check: bash Tools/connectors/verify_connectors.sh [--live | --hook];
+  restore: python Tools/connectors/restore_connectors.py [--apply] [--add huggingface|cellcog] (any Python 3.8+, e.g. the Blender one).
+- Machine-level = identical on every Claude account on this PC: MCP user scope (~/.claude.json): unity-editor-mcp (Unity CLI), blender (uvx
+  mcp-for-blender), aura-unity (AuraForUnity), marso, tripo, meshy, otoy-studio, scenario (https://mcp.scenario.com/mcp; the bare domain answers
+  HTTP 405); local scope (this folder): makesplat; user plugins: worldlabs (Atlas MCP), unity (33 skills), video-to-blender; desktop extension
+  Blender (needs the BLENDER_PATH user env var); Unity packages UModeler X / com.unity.pipeline / MCP For Unity / Aura; project skills
+  .claude/skills (+ .agents/skills/umodelerx), user skills tripo-studio-mcp + unity-pipeline; Pixelmatch (Tools/qc/node_modules), OpenCV +
+  scikit-image (uv cache); GitHub = git + Git Credential Manager (no gh CLI); ~/.claude/settings.json env MCP_TIMEOUT=120000 (slow stdio servers
+  get 2 min at start-up instead of 30 s, fewer manual reconnects on low RAM).
+- Per Claude account only (cloud side; cannot be copied without duplicates; the game work does not depend on them): claude.ai connectors (Claude
+  Docs, World Labs Atlas, 'assaaas' = the old Scenario custom connector, Context7, Hugging Face, ...) and account plugins (superpowers, context7,
+  playwright, parallax-threejs, ...). Claude Code hides a claude.ai connector whose URL equals a configured server (precedence local > project >
+  user > plugin > connector). 'assaaas' uses the bare Scenario domain, so after the owner signs in to 'scenario' he removes 'assaaas' on that
+  account (otherwise Scenario shows twice there).
+- Sign-ins (OAuth tokens in ~/.claude/.credentials.json, machine-level): only the owner, via /mcp -> <server> -> Authenticate. Open on 12-07
+  12:57: meshy, scenario (plugin:worldlabs:worldlabs only when World Labs is needed). Never copy tokens, never ask for keys in chat.
+- New session: read the hook's summary (or run the check); in the desktop app also call mcp__ccd_connectors__session_connectors_status once.
+  aura-unity / blender 'failed' at start-up = low RAM, not a config problem -> owner /mcp -> Reconnect (never reinstall). Aura's Unity bridge
+  works only while the Editor is open with Window -> MCP For Unity -> Stdio -> Start Session; the 'blender' server needs the Blender window with
+  its add-on. Unity CLI 1.3.0 is available (1.1.0 installed): update only on the owner's yes.
+- Backups of every config file before the 12-07 change: Captures/handoff/connectors/backups/20261207_125022/ (+ 20261207_125435/, and
+  ~/.claude.json.bak_connectors_*). There was no project .mcp.json and none was created: machine-specific paths stay out of the public repo, and
+  the same server in two scopes would only shadow itself.
 
 ## Toolchain
 - Unity 6000.3.29f1 (6.3 LTS), URP 17.3, Shader Graph 17.3, Cinemachine 3.1.8, Splines 2.9.2,
