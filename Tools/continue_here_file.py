@@ -110,9 +110,20 @@ def recent_chat():
         return f"(could not read the chat export: {type(e).__name__})", ""
 
 
+GENERIC_PASTE = """Continue Bubble Wash Kingdom exactly where my other Claude account stopped. First read CLAUDE.md, the newest STATE block at the top of
+Captures/handoff/NEXT_ACCOUNT_START.md (just below the AUTO-STATUS block), Captures/handoff/AUTO_STATUS.md and the recent chat in
+Captures/handoff/BWK_CONTINUE_HERE_LATEST.md. Work ONLY on the approved opening screen. My newest orders are the top "OWNER" bullets in
+CLAUDE.md (big visible differences first; rebuild mismatched assets in Blender, render in Unity; after each major correction show my approved
+original beside the actual Unity opening). Do not interrupt or duplicate running workflows / Unity / Blender jobs; resume a cut workflow ONCE
+with its run ID (Captures/handoff/RUNS.json). Keep exactly ONE autosave loop (it rebuilds this file every 5 minutes on the PC). Send me this continue file and the ChatGPT zip in chat
+at milestones and before the usage limit - no 5-minute chat cron unless I ask (it uses Claude usage)."""
+
+
 def main():
     now = time.strftime("%Y-%m-%d %H:%M")
     chat, chat_path = recent_chat()
+    _np = ROOT + "/Captures/handoff/NEXT_PASS_PROMPT.md"  # owner 12-07 ~10:15: a ready next-pass GO prompt replaces the generic paste text (one-time)
+    paste = open(_np, encoding="utf-8").read().strip() if os.path.exists(_np) else GENERIC_PASTE
     text = f"""# BUBBLE WASH KINGDOM - CONTINUE HERE (auto-refreshed every 5 minutes; this copy generated {now} local)
 
 ## How to continue on your other Claude account
@@ -121,13 +132,7 @@ def main():
 3. The new session checks the ONE autosave loop, reads the newest STATE block, resumes cut work ONCE and never starts over.
 
 ----- PASTE START -----
-Continue Bubble Wash Kingdom exactly where my other Claude account stopped. First read CLAUDE.md, the newest STATE block at the top of
-Captures/handoff/NEXT_ACCOUNT_START.md (just below the AUTO-STATUS block), Captures/handoff/AUTO_STATUS.md and the recent chat in
-Captures/handoff/BWK_CONTINUE_HERE_LATEST.md. Work ONLY on the approved opening screen. My newest orders are the top "OWNER" bullets in
-CLAUDE.md (big visible differences first; rebuild mismatched assets in Blender, render in Unity; after each major correction show my approved
-original beside the actual Unity opening). Do not interrupt or duplicate running workflows / Unity / Blender jobs; resume a cut workflow ONCE
-with its run ID (Captures/handoff/RUNS.json). Keep exactly ONE autosave loop (it rebuilds this file every 5 minutes on the PC). Send me this continue file and the ChatGPT zip in chat
-at milestones and before the usage limit - no 5-minute chat cron unless I ask (it uses Claude usage).
+{paste}
 ----- PASTE END -----
 
 ## The two newest owner orders (from CLAUDE.md)
