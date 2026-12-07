@@ -5,7 +5,30 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
-- OWNER 2026-12-07 ~17:15 STRICT MASTER DIRECTIVE (NEWEST; binding for the lead, every specialist, every background task and every later account /
+- OWNER 2026-12-07 ~18:30 STRICT DIRECTIVE - OPENING TUNNEL INTERIOR RECONSTRUCTION (NEWEST; every account / specialist; verbatim
+  Captures/agents/_shared/OWNER_BRIEF_1207_1830_tunnel_interior_reconstruction.txt; his images Captures/owner_uploads_1207/tunnel_interior_1830/: IMAGE1 =
+  his existing opening + the approved phone framing, IMAGE2 = THE construction reference for the tunnel interior, private copy
+  Reference/tunnel_interior_1207/TUNNEL_INTERIOR_REFERENCE_owner_1830.png): the tunnel his mascot travels through at the very beginning must match
+  IMAGE2 as closely as technically possible - a correction of the EXISTING opening tunnel (never a new level / scene / location). Keep the latest
+  verified build, the new phone camera framing, his mascot + the genuine 3D mascot work, controls / jumps / lanes / collisions; no restart, no
+  duplicate agents; recoverable backup before integrating. Tunnel in Blender (existing tunnel geometry where practical = TunnelV7 of
+  Captures/tunnel3d_1207): continuous rounded dimensional lavender / violet / blue-purple walls, genuine recessed black oval vents, smooth curved
+  panels with subtle seams + rounded edges, thick gold + rose-gold bands with individual warm bulbs, reflections / depth / soft shadows, curvature
+  following the waterway; REMOVE the thin pink outline rings, over-bright white rings and flat purple surfaces; never a simplistic ring stack.
+  Every IMAGE2 detail: yellow ceiling stars, pink wall stars, cyan stars (hollow neon shapes, soft coloured spill); LEFT washing-machine window (thick
+  gold round frame, rainbow interior, gold fasteners / ornaments, purple sock with dark-blue cuff / heel / toe + pale pink stripe, white foam below +
+  floating foam); curved transparent liquid tubes (pink + cyan liquid, bubbles, foam at the liquid line, thick gold collars + fittings, liquid
+  motion); wide rich blue waterway + big glowing cyan-white arrows + ripples / reflections; broad glossy pink platforms on both sides (rounded edges,
+  thickness, warm gold reflections, curvature); white foam clusters both sides; iridescent bubbles; bevelled gold coins (paw print where his art has
+  it); splashes. Details outside the opening view appear naturally as he travels. Controlled bloom, real roughness / reflections / contact shadows;
+  no over-saturated purple, harsh neon, flat textures, cheap geometry. Method: Blender procedural (Geometry Nodes, Curve to Mesh, Instance on
+  Points), ONE accurate master section verified first, then repeated along the EXISTING route; shared materials + reusable stars / bulbs / coins /
+  foam / tubes; Context7 / official docs when useful; no purchases / paid credits. Judged through the REAL phone gameplay camera (close framing
+  kept, no clipping / intersections, mascot over the waterway, smooth Android). Proof: IMAGE2 | Blender tunnel; IMAGE2 | Unity tunnel; a
+  character-free Unity inspection render; real portrait Play Mode screenshots with his mascot; a gameplay recording entering + travelling through
+  the tunnel; full inventory of IMAGE2 objects + status; remaining mismatches; Pixelmatch / OpenCV / scikit-image / overlays at matching framing,
+  nothing manipulated; ONE continuous playable opening; never a background picture; not finished before HIS approval of the real mobile gameplay.
+- OWNER 2026-12-07 ~17:15 STRICT MASTER DIRECTIVE (still binding; its P2 tunnel target is refined by the 18:30 IMAGE2 directive; binding for the lead, every specialist, every background task and every later account /
   session; verbatim Captures/agents/_shared/OWNER_BRIEF_1207_1715_STRICT_MASTER_DIRECTIVE.txt): finish the EXISTING opening as a RECONSTRUCTION of his approved
   2.83 s frame 68 (same character, scenery, composition, colours, proportions, materials, atmosphere, depth, light; never a redesign). Protect progress
   (continue it604, no restarts / duplicates, backups before integration, ONE Unity scene writer, specialists prepare separately). Priority 1 = the REAL
