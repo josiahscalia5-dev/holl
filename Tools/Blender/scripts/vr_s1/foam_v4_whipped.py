@@ -28,7 +28,7 @@ rng = np.random.default_rng(1207)
 MASK = np.load(W + "/his_foam.npz")["mask"]; HIS = json.load(open(W + "/his_foam.json"))
 cfg = json.load(open(ROOT + "/Captures/step1_1130/build/snapshots/cfg_it541.json", encoding="utf-8"))["cfg"]
 A = {a["name"]: a for a in cfg["assets"] if isinstance(a, dict) and "name" in a}
-UPV = np.array([0.0, 1.0, 0.0]); Bm = np.array([[-1.0, 0, 0], [0, 0, -1.0], [0, 1.0, 0]])      # Unity -> Blender
+PHONE = np.array([1.3527, 2.633, 5.6678]); UPV = np.array([0.0, 1.0, 0.0]); Bm = np.array([[-1.0, 0, 0], [0, 0, -1.0], [0, 1.0, 0]])      # Unity -> Blender
 
 
 def apos(n):
@@ -95,10 +95,10 @@ def region_sources(R):
 
 
 RULE = {  # grid spacing (m), lateral clamp, natural height range (m), radius clamp (m), max height (m), sink (m), metaball resolution
-    "R": dict(sp=0.17, lat=(1.30, 9.0), nat=(0.20, 0.42), rx=(0.10, 0.42), hmax=1.10, sink=0.04, res=0.024, offscreen=True, chunks=3),
-    "L": dict(sp=0.20, lat=(-9.0, -2.55), nat=(0.25, 0.50), rx=(0.12, 0.42), hmax=1.10, sink=0.06, res=0.028, offscreen=True, chunks=1),
-    "BL": dict(sp=0.12, lat=(-9.0, -0.92), nat=(0.10, 0.22), rx=(0.06, 0.20), hmax=0.45, sink=0.03, res=0.016, offscreen=True, chunks=1),
-    "D": dict(sp=0.22, lat=(-2.6, -1.40), nat=(0.18, 0.34), rx=(0.12, 0.34), hmax=0.70, sink=0.03, res=0.030, offscreen=False, chunks=1),
+    "R": dict(sp=0.055, lat=(1.30, 9.0), rpx=(34, 95), rx=(0.035, 0.40), hmax=1.10, sink=0.04, occl=10, offscreen=True, split=[2.0, 3.6], res=[0.011, 0.02, 0.032]),
+    "L": dict(sp=0.08, lat=(-9.0, -2.55), rpx=(30, 80), rx=(0.06, 0.45), hmax=1.40, sink=0.06, occl=95, offscreen=True, split=[], res=[0.026]),
+    "BL": dict(sp=0.04, lat=(-9.0, -0.92), rpx=(34, 90), rx=(0.025, 0.20), hmax=0.45, sink=0.03, occl=12, offscreen=True, split=[], res=[0.009]),
+    "D": dict(sp=0.10, lat=(-2.6, -1.40), rpx=(14, 34), rx=(0.08, 0.34), hmax=0.70, sink=0.03, occl=18, offscreen=False, split=[], res=[0.026]),
 }
 
 
@@ -112,11 +112,14 @@ def solve_h(P, vtop):
     return (lo + hi) / 2
 
 
-def col_top(u, v0):
-    """walk up from v0 in his mask column u (gap tolerant) -> top row of the contiguous foam column, or None"""
+def col_top(u, v0, occl=0):
+    """walk up from v0 in his mask column u (gap tolerant; an occluded base may start up to occl px higher) -> top row, or None"""
     u = int(round(u)); v = int(min(863, round(v0)))
     if not (0 <= u < 1536) or v < 0: return None
-    if not MASK[max(0, v - 2):v + 3, max(0, u - 2):u + 3].any(): return None
+    k = 0
+    while k <= occl and not MASK[max(0, v - 2):v + 3, max(0, u - 2):u + 3].any():
+        v -= 2; k += 2
+    if k > occl or v < 0: return None
     last, gap = v, 0
     while v > 0:
         if MASK[v, u]: last, gap = v, 0
@@ -149,20 +152,22 @@ def lobes_for(R):
         P = cand[i]; u, v, z = pr[i]
         if z < 0.25: continue
         onscreen = 0 <= u < 1536 and v < 864
-        vt = col_top(u, v) if 0 <= u < 1536 else None
+        vt = col_top(u, v, rule['occl']) if 0 <= u < 1536 else None
         if vt is None:
             if onscreen or not rule["offscreen"]: continue          # visible ground without his foam -> no foam here
-            h = rng.uniform(*rule["nat"])                           # off-frame (phone-only) foam: natural low clouds
+            zp = max(0.5, float(np.linalg.norm(P - PHONE)))         # off-frame (phone-only) foam: lobes sized for the phone camera
+            rxa = float(np.clip(rng.uniform(*rule["rpx"]) * zp / 1371.0, *rule["rx"])); h = rxa * rng.uniform(1.3, 1.9)
         else:
             h_t = min(solve_h(P, vt) * hm, rule["hmax"])
             uu = int(np.clip(u, 0, 1535))
+            rxa = float(np.clip(rng.uniform(*rule["rpx"]) * z / 1066.7, *rule["rx"]))   # his apparent lobe radius at this depth
             if cover[max(0, uu - 6):uu + 7].min() <= vt + 4:         # column already filled by farther foam -> natural height
-                h = min(h_t, rng.uniform(*rule["nat"]))
+                h = min(h_t, rxa * rng.uniform(1.3, 1.9))
             else:
                 h = h_t
-        if h < 0.05: continue
-        rx = float(np.clip(0.55 * h * rng.uniform(0.85, 1.25), *rule["rx"]))
-        if any(np.linalg.norm(P[[0, 2]] - q[0][[0, 2]]) < 0.62 * min(rx, q[1]) for q in kept[-400:]): continue
+        if h < 0.03: continue
+        rx = rxa if h < 2.2 * rxa else float(np.clip(0.5 * h, *rule["rx"]))
+        if any(np.linalg.norm(P[[0, 2]] - q[0][[0, 2]]) < 0.62 * min(rx, q[1]) for q in kept[-900:]): continue
         kept.append((P, rx, h))
         tp = geo.proj(P + UPV * h)[0]
         if 0 <= tp[0] < 1536:
@@ -172,14 +177,20 @@ def lobes_for(R):
     els = []
     for P, rx, h in kept:
         ry = min(0.5 * h, rx * 1.05) * rng.uniform(0.9, 1.1); cy = max(h - ry, ry * 0.35)
-        els.append((P + UPV * cy, (rx, ry, rx * rng.uniform(0.85, 1.15)), rng.uniform(0, 360)))
+        dP = float((P - geo.C) @ geo.FWD)
+        els.append((P + UPV * cy, (rx, ry, rx * rng.uniform(0.85, 1.15)), rng.uniform(0, 360), dP))
+        yb = cy - ry * 0.9
+        while yb > ry * 0.5:                                         # tall column: more lobes underneath (cloud tower, never a pillar)
+            off = rng.normal(0, 0.25, 3) * rx; off[1] = 0
+            rr2 = rx * rng.uniform(0.9, 1.25); els.append((P + UPV * yb + off, (rr2, ry * rng.uniform(0.8, 1.0), rr2), rng.uniform(0, 360), dP))
+            yb -= ry * 1.2
         for _ in range(int(rng.integers(2, 5))):
             r2 = rx * rng.uniform(0.22, 0.5)
             th = rng.uniform(0, 2 * math.pi); ph = rng.uniform(0.25, 1.1)
             dvec = np.array([math.cos(th) * math.cos(ph), math.sin(ph), math.sin(th) * math.cos(ph)])
             dvec = dvec + 0.35 * toward; dvec /= np.linalg.norm(dvec)
             c = P + UPV * cy + dvec * np.array([rx, ry, rx]) * 0.78
-            els.append((c, (r2, r2 * rng.uniform(0.8, 1.0), r2), rng.uniform(0, 360)))
+            els.append((c, (r2, r2 * rng.uniform(0.8, 1.0), r2), rng.uniform(0, 360), dP))
     return names, kept, els
 
 
@@ -198,7 +209,7 @@ sc.render.film_transparent = True; sc.render.image_settings.file_format = 'PNG';
 def to_mesh_from_mball(name, els, res):
     mb = bpy.data.metaballs.new(name); mb.resolution = res; mb.render_resolution = res; mb.threshold = 0.6
     ob = bpy.data.objects.new(name, mb); sc.collection.objects.link(ob)
-    for c, (a, b, cc), yaw in els:
+    for c, (a, b, cc), yaw, *_ in els:
         e = mb.elements.new(); e.type = 'ELLIPSOID'; e.co = Vector(Bm @ c)
         R_ = max(a, b, cc) / KMB; e.radius = R_; e.stiffness = 2.0
         e.size_x, e.size_y, e.size_z = a / (KMB * R_), cc / (KMB * R_), b / (KMB * R_)
@@ -229,72 +240,62 @@ except Exception as e:
     print("CHECK no transfer k", e)
 info = {"tag": TAG, "kmb": KMB, "regions": {}}
 chunk_objs = []
+import bmesh
+Lk = 0.75 * UPV - 0.45 * geo.RIGHT - 0.35 * geo.FWD; Lk /= np.linalg.norm(Lk)
 for R in REGIONS:
     names, kept, els = lobes_for(R)
-    me = to_mesh_from_mball("FoamV4" + R, els, RULE[R]["res"])
-    ob = bpy.data.objects.new("FV4_" + R, me); sc.collection.objects.link(ob)
-    ntri0 = sum(len(p.vertices) - 2 for p in me.polygons)
-    target = 7600 * RULE[R]["chunks"]
-    if ntri0 > target:
-        md = ob.modifiers.new("dec", 'DECIMATE'); md.ratio = target / ntri0; md.use_collapse_triangulate = True
-        dg = bpy.context.evaluated_depsgraph_get(); me2 = bpy.data.meshes.new_from_object(ob.evaluated_get(dg)); ob.modifiers.clear(); ob.data = me2; me = me2
-    me.polygons.foreach_set("use_smooth", np.ones(len(me.polygons), bool)); me.update()
-    nv = len(me.vertices); V = np.empty(nv * 3); me.vertices.foreach_get("co", V); V = V.reshape(-1, 3)
-    Nn = np.empty(nv * 3); me.vertices.foreach_get("normal", Nn); Nn = Nn.reshape(-1, 3)
-    Vu = V @ Bm; Nu = Nn @ Bm                                            # Blender -> Unity (Bm orthogonal: Bm.T inverse; row form V @ Bm)
-    # crease AO: ray casts against the region mesh + the ground plane
-    bvh = BVHTree.FromPolygons([tuple(v) for v in V], [tuple(p.vertices) for p in me.polygons])
-    ymin = float(np.median([k[0][1] for k in kept])) if kept else 0.0
-    scale_r = float(np.median([k[1] for k in kept])) if kept else 0.2
-    dist = 1.4 * scale_r; NR = 20
-    dirs = rng.normal(0, 1, (NR, 3)); dirs /= np.linalg.norm(dirs, axis=1, keepdims=True)
-    ao = np.ones(nv)
-    for i in range(nv):
-        n = Nu[i]; hit = 0.0
-        for d in dirs:
-            if d @ n < 0: d = -d
-            d = 0.6 * d + 0.4 * n; d /= np.linalg.norm(d)
-            o = V[i] + Bm @ (n * 0.004)
-            r = bvh.ray_cast(Vector(o), Vector(Bm @ d), dist)
-            if r[0] is not None: hit += 1 - r[3] / dist * 0.6
-            elif d[1] < -0.05 and (ymin - Vu[i][1]) / d[1] < dist: hit += 0.7
-        ao[i] = 1 - hit / NR
-    Lk = 0.75 * UPV - 0.45 * geo.RIGHT - 0.35 * geo.FWD; Lk /= np.linalg.norm(Lk)
-    ndl = Nu @ Lk; key = smooth(-0.45, 0.9, ndl); sky = 0.5 + 0.5 * Nu[:, 1]
-    s = (0.62 * key + 0.38 * sky) * (0.30 + 0.70 * np.clip(ao, 0, 1) ** 1.2)
-    hs = HIS["BL" if R == "BL" else R]
-    top, mid, shd = (np.array(hs[k]) / 255.0 for k in ("top", "mid", "shadow"))
-    col = shd[None] + (mid - shd)[None] * smooth(0.06, 0.48, s)[:, None]
-    col = col + (top[None] - col) * smooth(0.42, 0.86, s)[:, None]
-    li = np.empty(len(me.loops), np.int32); me.loops.foreach_get("vertex_index", li)
-    for nm, cv in (("Prev", lin(np.clip(col, 0, 1))), ("Col", np.clip(lin(np.clip(col, 0, 1)) * KT[None], 0, 1))):
-        ca = np.ones((len(li), 4), np.float32); ca[:, :3] = cv[li]
-        me.color_attributes.new(nm, 'FLOAT_COLOR', 'CORNER').data.foreach_set("color", ca.ravel())
-    # chunks: split by camera depth (equal face counts), single object per FBX, vertex data relative to the chunk pivot (Unity world)
-    fc = np.array([Vu[list(p.vertices)].mean(0) for p in me.polygons]); dep = (fc - geo.C) @ geo.FWD
-    nch = RULE[R]["chunks"]; edges = np.quantile(dep, np.linspace(0, 1, nch + 1)); edges[-1] += 1
-    rinfo = {"sources": names, "lobes": len(kept), "elements": len(els), "tris_mball": ntri0, "verts": nv, "chunks": [],
-             "ao_mean": round(float(ao.mean()), 3), "colours": hs}
-    for k in range(nch):
-        sel = (dep >= edges[k]) & (dep < edges[k + 1])
-        cname = "VR_FoamV4_%s%d" % (R, k)
-        co = ob.copy(); co.data = me.copy(); co.name = cname; co.data.name = cname; sc.collection.objects.link(co)
-        import bmesh
-        bm = bmesh.new(); bm.from_mesh(co.data); bm.faces.ensure_lookup_table()
-        bmesh.ops.delete(bm, geom=[f for f in bm.faces if not sel[f.index]], context='FACES')
-        bm.to_mesh(co.data); bm.free()
-        cv_ = np.empty(len(co.data.vertices) * 3); co.data.vertices.foreach_get("co", cv_); cv_ = cv_.reshape(-1, 3)
-        piv_u = (cv_ @ Bm).mean(0); piv_u[1] = float((cv_ @ Bm)[:, 1].min())
-        co.data.vertices.foreach_set("co", (cv_ - Bm @ piv_u).ravel()); co.data.update()
-        co.matrix_world = Matrix.Translation(Vector(Bm @ piv_u))
-        ntri = sum(len(p.vertices) - 2 for p in co.data.polygons)
-        rinfo["chunks"].append({"name": cname, "pivot_unity": piv_u.round(4).tolist(), "tris": ntri,
-                                "fbx": "Assets/BubbleWashKingdom/Art/VideoRebuild_S1/FoamV4/%s_%s.fbx" % (cname, TAG)})
-        chunk_objs.append(co)
-    bpy.data.objects.remove(ob)
+    rule = RULE[R]; edges = [-1e9] + rule["split"] + [1e9]
+    rinfo = {"sources": names, "lobes": len(kept), "elements": len(els), "chunks": [], "colours": HIS["BL" if R == "BL" else R]}
+    for j in range(len(edges) - 1):
+        fam = [e for e in els if edges[j] <= e[3] < edges[j + 1]]
+        if len(fam) < 3: continue
+        me = to_mesh_from_mball("FoamV4%s%d" % (R, j), fam, rule["res"][j])
+        cname = "VR_FoamV4_%s%d" % (R, j)
+        ob = bpy.data.objects.new(cname, me); sc.collection.objects.link(ob)
+        ntri0 = sum(len(p.vertices) - 2 for p in me.polygons)
+        if ntri0 > 7600:
+            md = ob.modifiers.new("dec", 'DECIMATE'); md.ratio = 7600 / ntri0; md.use_collapse_triangulate = True
+            dg = bpy.context.evaluated_depsgraph_get(); me2 = bpy.data.meshes.new_from_object(ob.evaluated_get(dg)); ob.modifiers.clear(); ob.data = me2; me = me2
+        me.name = cname
+        me.polygons.foreach_set("use_smooth", np.ones(len(me.polygons), bool)); me.update()
+        nv = len(me.vertices); V = np.empty(nv * 3); me.vertices.foreach_get("co", V); V = V.reshape(-1, 3)
+        Nn = np.empty(nv * 3); me.vertices.foreach_get("normal", Nn); Nn = Nn.reshape(-1, 3)
+        Vu = V @ Bm; Nu = Nn @ Bm
+        bvh = BVHTree.FromPolygons([tuple(v) for v in V], [tuple(p.vertices) for p in me.polygons])
+        ymin = float(np.min([e[0][1] for e in fam]))
+        dist = 1.6 * float(np.median([max(e[1]) for e in fam])); NR = 18
+        dirs = rng.normal(0, 1, (NR, 3)); dirs /= np.linalg.norm(dirs, axis=1, keepdims=True)
+        ao = np.ones(nv)
+        for i in range(nv):
+            n = Nu[i]; hit = 0.0
+            for d in dirs:
+                if d @ n < 0: d = -d
+                d = 0.6 * d + 0.4 * n; d /= np.linalg.norm(d)
+                r = bvh.ray_cast(Vector(V[i] + Bm @ (n * 0.002)), Vector(Bm @ d), dist)
+                if r[0] is not None: hit += 1 - 0.5 * r[3] / dist
+                elif d[1] < -0.05 and (ymin - Vu[i][1]) / d[1] < dist: hit += 0.8
+            ao[i] = 1 - hit / NR
+        ndl = Nu @ Lk; key = smooth(-0.25, 0.8, ndl); sky = 0.5 + 0.5 * Nu[:, 1]
+        s_ = (0.72 * key + 0.28 * sky) * (0.12 + 0.88 * np.clip(ao, 0, 1) ** 1.6)
+        hs = rinfo["colours"]; top, mid, shd = (np.array(hs[k]) / 255.0 for k in ("top", "mid", "shadow"))
+        deep = shd * 0.9 + np.array([0.02, 0.0, 0.04])                  # crease floor slightly deeper lavender than his 20 % shadow mean
+        col = deep[None] + (shd - deep)[None] * smooth(0.02, 0.18, s_)[:, None]
+        col = col + (mid[None] - col) * smooth(0.14, 0.45, s_)[:, None]
+        col = col + (top[None] - col) * smooth(0.45, 0.80, s_)[:, None]
+        li = np.empty(len(me.loops), np.int32); me.loops.foreach_get("vertex_index", li)
+        for nm, cv in (("Prev", lin(np.clip(col, 0, 1))), ("Col", np.clip(lin(np.clip(col, 0, 1)) * KT[None], 0, 1))):
+            ca = np.ones((len(li), 4), np.float32); ca[:, :3] = cv[li]
+            me.color_attributes.new(nm, 'FLOAT_COLOR', 'CORNER').data.foreach_set("color", ca.ravel())
+        piv_u = Vu.mean(0); piv_u[1] = float(Vu[:, 1].min())
+        me.vertices.foreach_set("co", (V - Bm @ piv_u).ravel()); me.update()
+        ob.matrix_world = Matrix.Translation(Vector(Bm @ piv_u))
+        ntri = sum(len(p.vertices) - 2 for p in me.polygons)
+        rinfo["chunks"].append({"name": cname, "pivot_unity": piv_u.round(4).tolist(), "tris": ntri, "tris_mball": ntri0, "elements": len(fam),
+                                "ao_mean": round(float(ao.mean()), 3), "fbx": "Assets/BubbleWashKingdom/Art/VideoRebuild_S1/FoamV4/%s_%s.fbx" % (cname, TAG)})
+        chunk_objs.append(ob)
     info["regions"][R] = rinfo
-    print("CHECK region", R, "lobes", len(kept), "elements", len(els), "mball tris", ntri0, "-> verts", nv, "ao", rinfo["ao_mean"],
-          [(c["name"], c["tris"]) for c in rinfo["chunks"]], round(time.time() - T0, 1))
+    print("CHECK region", R, "lobes", len(kept), "elements", len(els), [(c["name"], c["elements"], c["tris_mball"], c["tris"], c["ao_mean"]) for c in rinfo["chunks"]],
+          round(time.time() - T0, 1))
 
 # ------------------------------------------------------------------ previews (emission of the target colours, transparent film)
 mat = bpy.data.materials.new("VRM_FoamV4")
