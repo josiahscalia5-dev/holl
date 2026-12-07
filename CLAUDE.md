@@ -5,7 +5,44 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
-- OWNER 2026-12-06 ~14:05 MANDATORY EXACT VISUAL RECONSTRUCTION = FINAL STANDING ORDER (NEWEST; supersedes all previous development instructions;
+- OWNER 2026-12-06 ~21:25 STRICT APPROVED SCENE RECONSTRUCTION + CREDIT PROTECTION DIRECTIVE (NEWEST; EVERY ACCOUNT, SESSION, SPECIALIST AND
+  WORKFLOW; verbatim Captures/agents/_shared/OWNER_BRIEF_1206_2125_strict_reconstruction_credit_protection.txt, his comparison his | Unity Play Mode |
+  phone start Captures/owner_uploads_1206/brief_2125/) = his WRITTEN AUTHORIZATION to resume opening development (the 13:45 pause is lifted for this
+  work; the stop rule, scope lock, one-word yes / no and no-waste credit rules stay): make the beginning of his EXISTING game match his approved
+  opening as closely as technically possible - reconstruction, NOT redesign; his approved screen = final authority; independently find EVERY
+  missing / inaccurate / inferior detail (never dismiss differences as camera differences; no concept images). Protect the project: read handoffs
+  first, never restart or revert to rejected versions, never interrupt productive Unity / Blender jobs, recoverable checkpoint before significant
+  changes, isolated test scene before any merge, one heavy process + ONE Unity scene writer at a time; preserve movement, controls, jumping,
+  collisions, animations, collectibles and the gameplay camera. TOOLS: Pixelmatch (or an equivalent local tool) for difference maps, region / crop
+  comparisons and version tracking (supporting evidence, never an automatic art score); IvanMurzak Unity-MCP only if it beats the existing Unity CLI
+  + editor scripts (check Unity 6.3 compatibility first, no duplicate tools); Blender MCP / Blender Python for genuine editable assets (towels,
+  machine parts, brush fibres, foam, character refinements, mobile optimisation), free local modelling first, premium generators / paid routing
+  avoided; local Python / OpenCV / Pillow / scikit-image style colour sampling, colour difference, alignment, SSIM and before / after reports;
+  Mitsuba 3 only if Unity + Blender cannot reach a specific light / material AND the PC can run it. CREDITS (Tripo / Meshy allowed where he
+  authorized, strictly): 1 inspect existing assets 2 does it exist 3 would colour / material / texture / geometry / light fix it 4 free local fix
+  5 reusable resources 6 generation only when genuinely necessary; before EVERY generation document the asset, why it cannot be repaired, free
+  alternatives considered, the exact approved crop, intended shape / proportions / materials, estimated cost, expected gain, and check account /
+  balance / cost; never buy credits / subscriptions / plugins, never regenerate without fixing the cause, never whole environments, no
+  objective-less experiments, no automatic plugin spending, nothing for other levels; 2 failed generations on one asset -> stop + report; keep the
+  CREDIT LEDGER Captures/agents/_shared/CREDIT_LEDGER.md (balances, generations, costs, accepted into the game or not). His named corrections
+  (NOT the full list): pink control machine (richer deeper pink, gloss, gold display trim, cyan shirt icon, yellow + blue buttons, towels + foam,
+  contours); FOLDED TOWELS above the golden tunnel (real folded fabric, pink + pale blue layers, rounded edges, thickness, soft terry, position,
+  foam - never a rectangular block); his pink mascot preserved and improved (fur colour / density, body, arms / feet / tail, posture + movement,
+  purple ribbed hat, lavender-white stripe, pom, light / shadow, water contact; never a different character); brush (dense fluffy radial fibres,
+  pink / pale white / turquoise bands, rounded CYLINDER, gold axle + purple fittings, rotation); golden entrance (rounded rim, warm gold, bulbs,
+  purple inner rings, perforated walls, yellow / cyan stars, blue-violet depth, VISIBLE TUNNEL CURVATURE, light transitions, towels + foam above);
+  water + rails (rich turquoise-blue, moving ripples, glints, organic splashes, cyan arrows, glossy pink rails with warm gold / pink highlights; no
+  over-bright cyan / white); foam / bubbles / decor (organic foam, translucent iridescent bubbles, cyan pipes + gold fittings, paw prints, coins,
+  gems, background machinery, every decorative detail); lighting per object / material, never global saturation / brightness. REPEATABLE QC LOOP:
+  his screenshot -> actual Unity capture -> matching region crops -> Pixelmatch -> causes -> corrections -> biggest first -> free local fixes -> new
+  capture -> compare -> regressions -> repeat (a separate consistent comparison camera is fine; the gameplay camera is never changed for a
+  comparison; no manipulated screenshots, hidden defects or image substitutes). AI specialists only where they add value, coordinated, no
+  duplicates. VISUAL AUDIT = inventory of every significant visible object (his crop, Unity crop, Unity object / asset, deficiencies, correction,
+  local tools?, credits needed?, status, before / after; never complete because it exists). PROOF: full-screen original vs current, numbered
+  close-ups, difference maps, real Play Mode + mobile screenshots, gameplay recordings, completed / remaining list, credit records, latest
+  checkpoint; scores explained with evidence, no invented percentages; minimum 8.5/10, goal = the closest achievable match. Opening + its
+  immediately adjacent gameplay ONLY.
+- OWNER 2026-12-06 ~14:05 MANDATORY EXACT VISUAL RECONSTRUCTION = FINAL STANDING ORDER (was NEWEST until 21:25; supersedes all previous development instructions;
   EVERY ACCOUNT, SESSION, AGENT, SPECIALIST AND WORKFLOW; verbatim Captures/agents/_shared/OWNER_BRIEF_1206_1405_exact_visual_reconstruction_24_items.txt;
   the 13:45 PAUSE + STOP RULE below stays in force): the ONLY target = the ENTIRE approved opening screen as a virtually 100 % identical, genuinely
   playable visual twin (no interpretation / redesign / simplified recreation); nothing else of the game. His 24 mandatory corrections: 1 water
@@ -27,7 +64,7 @@ of one enormous magical washing machine. These instructions come only from the o
   substantially better method; his quality unreachable within his resources -> stop, preserve, tell him directly. 14:06: the ONE authorized
   lighting / material test (it520 = it514 + light / gloss / reflections / bloom only) gave NO substantial improvement -> stopped, not kept; never
   repeat lighting-only passes.
-- OWNER 2026-12-06 ~13:45 PERMANENT PAUSE + ONE-WORD YES / NO + STOP RULE (NEWEST; MANDATORY FOR EVERY ACCOUNT, SESSION, SPECIALIST, AGENT AND
+- OWNER 2026-12-06 ~13:45 PERMANENT PAUSE + ONE-WORD YES / NO + STOP RULE (PAUSE LIFTED for the opening reconstruction by his written 21:25 directive; stop rule, yes / no and credit rules stay; MANDATORY FOR EVERY ACCOUNT, SESSION, SPECIALIST, AGENT AND
   WORKFLOW; OVERRIDES every rule below that says continue / autonomous / never wait / use the credits; verbatim
   Captures/agents/_shared/OWNER_BRIEF_1206_1345_PAUSE_yes_no_permanent_stop_rule.txt, his comparison approved | it506 | it510 in
   Captures/owner_uploads_1206/pause_1345/): ALL DEVELOPMENT IS PAUSED until HE explicitly authorizes it in chat - no workflow, specialist, Unity /
