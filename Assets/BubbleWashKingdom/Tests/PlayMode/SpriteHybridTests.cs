@@ -47,6 +47,30 @@ namespace BubbleWash.Tests
             Object.Destroy(rt); Object.Destroy(tx);
         }
 
+        // pass604cam 2026-12-07: renderers whose world bounds contain the camera (small objects only: < 6 m diagonal, so the tunnel / hall
+        // shells that always surround it are skipped) = "camera inside the mascot / the brush / a coin". Empty string = clear.
+        static string CameraInside(Camera cam)
+        {
+            var sb = new StringBuilder();
+            Vector3 p = cam.transform.position;
+            foreach (var r in Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+            {
+                if (r == null || !r.enabled || r.forceRenderingOff || !r.gameObject.activeInHierarchy) continue;
+                var b = r.bounds;
+                if (b.size.magnitude < 6f && b.Contains(p)) { if (sb.Length > 0) sb.Append('|'); sb.Append(r.name); }
+            }
+            return sb.ToString();
+        }
+
+        /// <summary>His art's screen rectangle (viewport, y from the TOP) + the camera's distance to his art centre, as one log fragment.</summary>
+        static string ArtFraming(BWKPhoneFollowCamera phone, Camera cam, System.Globalization.CultureInfo inv, out Rect r, out bool ok)
+        {
+            r = default; ok = phone != null && phone.MeasureArt(cam, out r);
+            if (!ok) return "art not measurable (sprite hidden / no BWKPhoneFollowCamera)";
+            return string.Format(inv, "art height {0:F3} of the screen (his frame 68: 0.522), centre x {1:F3} y {2:F3} (his: 0.500 / 0.500), top {3:F3} bottom {4:F3}, left {5:F3} right {6:F3}, camera->art {7:F3} m, vfov {8:F3}",
+                r.height, r.center.x, r.center.y, r.yMin, r.yMax, r.xMin, r.xMax, phone.LastDistanceToArt, cam.fieldOfView);
+        }
+
         [UnityTest, Timeout(1200000)]
         public IEnumerator D_SpriteHybridOpeningFromEnv()
         {
@@ -74,6 +98,10 @@ namespace BubbleWash.Tests
             yield return null;
             var intro = introOn ? Object.FindFirstObjectByType<BWKIntroCinematic>() : null;
             if (introOn) Assert.IsNotNull(intro, "BWK_SH_INTRO=1 but no BWKIntroCinematic in " + scenePath + " (run BWKIntroInstaller.InstallBatch)");
+            // pass604cam: the test scene's phone gameplay camera (his frame-68 framing kept during play). The test renders BEFORE LateUpdate,
+            // so before every gameplay render it puts the camera on the pose a phone shows for the runner's current state (no 1-2 frame lag).
+            var phone = Object.FindFirstObjectByType<BWKPhoneFollowCamera>();
+            System.Func<bool> sync = () => phone != null && phone.SyncForCapture();
             var gm = Object.FindFirstObjectByType<GameManager>();
             Assert.IsNotNull(gm, "GameManager missing in " + scenePath);
             var runner = gm.runner;
@@ -85,6 +113,7 @@ namespace BubbleWash.Tests
             if (rigc != null) rigc.enabled = useSprite && useRig;
             gm.autopilot.enabled = Env("BWK_SH_AUTOPILOT", "1") != "0";   // 0 = only the forced jumps / lane changes below steer him
             var summary = new StringBuilder();
+            summary.AppendLine("phone camera=" + (phone != null ? "BWKPhoneFollowCamera (his frame-68 framing kept in play, brain ManualUpdate, capture-synced)" : "none (RunnerCameraRig far follow)"));
             summary.AppendLine("scene=" + scenePath + "\nvariant=" + (useSprite ? (rigc != null && rigc.enabled ? "SPRITE RIG (his art in 8 articulated layers, VRSpriteRig)" : "SPRITE (his approved standalone art, one image)") : "3D (existing it422 mascot)"));
 
             // ---- 1. the opening moment (runner waiting at the opening spot, opening pose; the intro crane is running):
@@ -116,7 +145,8 @@ namespace BubbleWash.Tests
             summary.AppendLine("compare: sprite shown=" + sm.ShowingSprite + " viewYaw=" + sm.ViewYaw.ToString("F1", inv) + " delta=" + sm.ViewYawDelta.ToString("F1", inv) + " roll=" + sm.AppliedRoll.ToString("F2", inv));
             runner.TeleportTo(start, 0f);   // back to the lane the game starts in (no artificial sideways slide at the start)
             yield return null;
-            Shot(cam, 1080, 1920, Path.Combine(outDir, name + "_gameplay_opening_1080x1920.png"));
+            if (intro == null) { sync(); Shot(cam, 1080, 1920, Path.Combine(outDir, name + "_gameplay_opening_1080x1920.png")); }
+            else summary.AppendLine("gameplay_opening: NOT taken here (the intro covers the screen); taken after the hand-over = the first frame without the overlay, see 'gameplay opening' below");
             summary.AppendLine("gameplay camera first view of him: baseline yaw " + sm.BaselineYaw(cam).ToString("F1", inv) + " deg (art drawn at " + sm.refViewYaw.ToString("F1", inv) + " deg in the compare view)");
             {   // lead 04c7e289 12-06: exact phone start + compare camera poses, so the quick pass can render the real phone start view (fast_keep view)
                 var ct = cam.transform; var p = ct.position; var f = ct.forward; var u = ct.up;
@@ -159,7 +189,7 @@ namespace BubbleWash.Tests
             runner.Jumped += onJ; runner.Landed += onL; runner.LaneChanged += onLane; runner.Bumped += onBump;
             int coins0 = gm.items.Coins, gems0 = gm.items.Gems;
             float maxJumpH = 0f, maxYawDelta = 0f, minYawDelta = 0f, maxRoll = float.MinValue, minRoll = float.MaxValue;
-            var csv = new StringBuilder("frame,s,lateral,height,grounded,lane,sprite_shown,view_yaw,view_yaw_delta,roll,anchor_vs_body_m,cam_dot\n");
+            var csv = new StringBuilder("frame,s,lateral,height,grounded,lane,sprite_shown,view_yaw,view_yaw_delta,roll,anchor_vs_body_m,cam_dot,speed,art_h,art_cx,art_cy,cam_art_m\n");
             var recDraw = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Draw Calls Count");
             var recBatch = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Batches Count");
             var recSetPass = ProfilerRecorder.StartNew(ProfilerCategory.Render, "SetPass Calls Count");
@@ -172,6 +202,9 @@ namespace BubbleWash.Tests
             int handoverFrame = -1, dissolveFrames = 0, seamK = -1;
             float seamBest = float.MaxValue; byte[] seamPng = null;
             float glideEndS = -1f;
+            Rect artR = default;
+            float artHMin = float.MaxValue, artHMax = 0f, artCxMin = float.MaxValue, artCxMax = 0f, artTopMin = float.MaxValue, artBotMax = 0f;
+            bool openingShot = false; string insideLog = ""; int insideChecks = 0;
             if (intro != null) { intro.Play(); summary.AppendLine("intro: " + (intro.IsPortrait ? "9:16" : "16:9") + " clip started with the recording"); }
             while ((!gm.RunStarted || runner.Distance < end) && !gm.Celebrating && frames < 30 * 60)
             {
@@ -199,9 +232,14 @@ namespace BubbleWash.Tests
                     maxYawDelta = Mathf.Max(maxYawDelta, sm.ViewYawDelta); minYawDelta = Mathf.Min(minYawDelta, sm.ViewYawDelta);
                     maxRoll = Mathf.Max(maxRoll, sm.AppliedRoll); minRoll = Mathf.Min(minRoll, sm.AppliedRoll);
                 }
+                sync();   // pass604cam: the camera a phone shows for this runner state (the coroutine runs before LateUpdate)
                 float camDot = Vector3.Dot(cam.transform.forward, runner.transform.forward);
-                csv.AppendLine(string.Format(inv, "{0},{1:F3},{2:F3},{3:F3},{4},{5},{6},{7:F2},{8:F2},{9:F2},{10:F3},{11:F3}", frames, runner.Distance, runner.Lateral, runner.Height,
-                    runner.Grounded ? 1 : 0, runner.Lane, sm.ShowingSprite ? 1 : 0, sm.ViewYaw, sm.ViewYawDelta, sm.AppliedRoll, bodyGap, camDot));
+                bool artOk = phone != null && phone.MeasureArt(cam, out artR);
+                float camArt = artOk ? phone.LastDistanceToArt : -1f;
+                if (gm.RunStarted && artOk) { artHMin = Mathf.Min(artHMin, artR.height); artHMax = Mathf.Max(artHMax, artR.height); artCxMin = Mathf.Min(artCxMin, artR.center.x); artCxMax = Mathf.Max(artCxMax, artR.center.x); artTopMin = Mathf.Min(artTopMin, artR.yMin); artBotMax = Mathf.Max(artBotMax, artR.yMax); }
+                csv.AppendLine(string.Format(inv, "{0},{1:F3},{2:F3},{3:F3},{4},{5},{6},{7:F2},{8:F2},{9:F2},{10:F3},{11:F3},{12:F2},{13:F3},{14:F3},{15:F3},{16:F3}", frames, runner.Distance, runner.Lateral, runner.Height,
+                    runner.Grounded ? 1 : 0, runner.Lane, sm.ShowingSprite ? 1 : 0, sm.ViewYaw, sm.ViewYawDelta, sm.AppliedRoll, bodyGap, camDot,
+                    runner.Speed, artOk ? artR.height : -1f, artOk ? artR.center.x : -1f, artOk ? artR.center.y : -1f, camArt));
                 CaptureUtil.RenderHdr(cam, rt);
                 CaptureUtil.ReadBack(rt, tex);
                 if (intro != null)
@@ -220,9 +258,11 @@ namespace BubbleWash.Tests
                         float ang68 = Vector3.Angle(cam.transform.forward, Quaternion.Euler(intro.handover.camPitchDeg, intro.handover.camYawDeg, 0f) * Vector3.forward);
                         var png = tex.EncodeToPNG();
                         File.WriteAllBytes(Path.Combine(outDir, string.Format(inv, "{0}_handover_live_k{1}.png", name, k)), png);
-                        summary.AppendLine(string.Format(inv, "handover live k{0}: frame {1} s={2:F3} lateral={3:F3} camPos={4} camFwd={5} vfov={6:F3} | vs frame-68 camera: {7:F3} m, {8:F2} deg",
-                            k, frames, runner.Distance, runner.Lateral, cam.transform.position.ToString("F4"), cam.transform.forward.ToString("F4"), cam.fieldOfView, gap68, ang68));
-                        if (gap68 + 0.02f * ang68 < seamBest) { seamBest = gap68 + 0.02f * ang68; seamK = k; seamPng = png; }
+                        summary.AppendLine(string.Format(inv, "handover live k{0}: frame {1} s={2:F3} lateral={3:F3} speed={9:F2} camPos={4} camFwd={5} vfov={6:F3} | vs frame-68 camera: {7:F3} m, {8:F2} deg",
+                            k, frames, runner.Distance, runner.Lateral, cam.transform.position.ToString("F4"), cam.transform.forward.ToString("F4"), cam.fieldOfView, gap68, ang68, runner.Speed));
+                        summary.AppendLine("   k" + k + " framing: " + ArtFraming(phone, cam, inv, out _, out _) + "; inside=[" + CameraInside(cam) + "]");
+                        if (phone != null) { if (k == 0) { seamK = 0; seamPng = png; } }   // phone camera: no capture lag -> k0 IS the first live frame
+                        else if (gap68 + 0.02f * ang68 < seamBest) { seamBest = gap68 + 0.02f * ang68; seamK = k; seamPng = png; }
                         if (k == 3 && seamPng != null)
                         {
                             File.WriteAllBytes(Path.Combine(outDir, name + "_handover_first_live_3d.png"), seamPng);
@@ -231,10 +271,20 @@ namespace BubbleWash.Tests
                         }
                     }
                     if (ph == BWKIntroCinematic.Phase.Dissolving) dissolveFrames++;
+                    if (!openingShot && handoverFrame >= 0 && ph == BWKIntroCinematic.Phase.Done)
+                    {   // pass604cam: what a player sees on the first fully live frame (overlay gone), from the real game camera
+                        openingShot = true;
+                        sync();
+                        Shot(cam, 1080, 1920, Path.Combine(outDir, name + "_gameplay_opening_1080x1920.png"));
+                        summary.AppendLine(string.Format(inv, "gameplay opening (first frame without the intro overlay): frame {0} s={1:F3} lateral={2:F3} speed={3:F2} | {4}; inside=[{5}]",
+                            frames, runner.Distance, runner.Lateral, runner.Speed, ArtFraming(phone, cam, inv, out _, out _), CameraInside(cam)));
+                    }
                     if (handoverFrame >= 0 && glideEndS < 0f && frames == handoverFrame + 45)   // 1.5 s at 30 fps: end of the camera glide
                     {
                         glideEndS = runner.Distance;
+                        sync();
                         Shot(cam, 1080, 1920, Path.Combine(outDir, string.Format(inv, "{0}_after_glide_s{1:00.0}.png", name, runner.Distance)));
+                        summary.AppendLine(string.Format(inv, "after glide (1.5 s after the hand-over) s={0:F2}: {1}; inside=[{2}]", runner.Distance, ArtFraming(phone, cam, inv, out _, out _), CameraInside(cam)));
                     }
                     bool comp = intro.CompositeInto(tex);
                     if (comp && handoverFrame < 0 && frames % 6 == 0)
@@ -247,7 +297,11 @@ namespace BubbleWash.Tests
                     File.WriteAllBytes(Path.Combine(outDir, string.Format(inv, "{0}_{1:00}_d{2:000.0}.jpg", name, stills++, runner.Distance)), tex.EncodeToJPG(92));
                 if (gm.RunStarted && stillIdx < stillAt.Count && runner.Distance >= stillAt[stillIdx])
                 {
+                    sync();
                     Shot(cam, 1080, 1920, Path.Combine(outDir, string.Format(inv, "{0}_hi_s{1:00.0}_h{2:F2}_lat{3:F2}.png", name, runner.Distance, runner.Height, runner.Lateral)));
+                    string ins = CameraInside(cam); insideChecks++;
+                    if (ins.Length > 0) insideLog += string.Format(inv, " s{0:F1}:[{1}]", runner.Distance, ins);
+                    summary.AppendLine(string.Format(inv, "still s={0:F2} h={1:F2} lat={2:F2}: {3}; inside=[{4}]", runner.Distance, runner.Height, runner.Lateral, ArtFraming(phone, cam, inv, out _, out _), ins));
                     stillIdx++;
                 }
                 if (runner.State == RunnerState.Running) { rearChecks++; if (camDot < 0.35f) rearViolations++; }
@@ -266,6 +320,12 @@ namespace BubbleWash.Tests
                 frames, frames / 30f, start, runner.Distance, gm.items.Coins - coins0, gm.items.Gems - gems0, jumpAt.Count, jumps, landings, maxJumpH, laneChanges, bumps, rearChecks, rearViolations));
             summary.AppendLine(string.Format(inv, "spriteFrames={0}\nfallbackTo3DFrames={1}\nviewYawDelta range={2:F1}..{3:F1} deg (fallback beyond +-{4:F0})\nappliedRoll range={5:F1}..{6:F1} deg",
                 spriteFrames, fallbackFrames, minYawDelta, maxYawDelta, sm.maxViewYawDelta, minRoll == float.MaxValue ? 0f : minRoll, maxRoll == float.MinValue ? 0f : maxRoll));
+            if (phone != null)
+                summary.AppendLine(artHMax > 0f
+                    ? string.Format(inv, "phone framing during gameplay (every recorded frame): art height {0:F3}..{1:F3} (his 0.522), centre x {2:F3}..{3:F3} (his 0.500), highest top {4:F3} (< 0 = pom cut), lowest bottom {5:F3} (> 1 = soles cut); camera-inside checks at {6} stills:{7}",
+                        artHMin, artHMax, artCxMin, artCxMax, artTopMin, artBotMax, insideChecks, insideLog.Length > 0 ? insideLog : " none")
+                    : "phone framing during gameplay: art never measurable (sprite hidden?)");
+            if (intro != null && !openingShot) summary.AppendLine("gameplay opening: NOT captured (the intro never reached Done)");
             summary.AppendLine("introFrames=" + introFrames + " (intro crane + hand-over to gameplay, recorded before the run starts)");
             if (intro != null)
             {

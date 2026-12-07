@@ -127,9 +127,13 @@ namespace BubbleWash
             return Vector3.SignedAngle(b.normalized, a.normalized, up);
         }
 
-        public void Apply(Camera cam, float dt)
+        /// <summary>
+        /// The sprite's anchor (= the centre of his art at anchorV) for the CURRENT model / runner pose, independent of any camera.
+        /// pass604cam 2026-12-07: extracted unchanged from Apply so BWKPhoneFollowCamera can frame the visible character before this
+        /// component (order 200) places the quad.
+        /// </summary>
+        public Vector3 ComputeAnchor()
         {
-            clock += dt;
             Vector3 up = runner != null ? runner.transform.up : Vector3.up;
             var aRef = anchorRef != null ? anchorRef : model;
             Vector3 anchor = aRef != null ? aRef.TransformPoint(anchorInModel) : transform.position;
@@ -139,6 +143,14 @@ namespace BubbleWash
                 float lat = runner.Lateral, k = Mathf.Clamp01((Mathf.Abs(lat) - railInwardFrom) / Mathf.Max(0.05f, 0.9f - railInwardFrom));
                 anchor -= runner.transform.right * (Mathf.Sign(lat) * railInwardM * k);
             }
+            return anchor;
+        }
+
+        public void Apply(Camera cam, float dt)
+        {
+            clock += dt;
+            Vector3 up = runner != null ? runner.transform.up : Vector3.up;
+            Vector3 anchor = ComputeAnchor();
             Vector3 ray = anchor - cam.transform.position;
             if (ray.sqrMagnitude < 1e-6f) return;
             ray.Normalize();

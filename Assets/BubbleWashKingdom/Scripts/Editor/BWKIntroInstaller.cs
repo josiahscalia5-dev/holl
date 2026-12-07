@@ -18,7 +18,8 @@ namespace BubbleWash.EditorTools
     {
         public const string TestScene = "Assets/BubbleWashKingdom/Scenes/Private/BWK_Opening_SpriteHybridTest.unity";
         const string IntroDir = "Assets/BubbleWashKingdom/Art/Projected/Intro/";
-        const string Cam68JsonDefault = "Captures/umodeler_1207/newstart_2p83/work/cam68_use.json";
+        // pass604cam: default = the frame-68 camera v2 that master602 / w15_ns68v2 used (was cam68_use.json; BWK_NS_CAMJSON still overrides)
+        const string Cam68JsonDefault = "Captures/umodeler_1207/newstart_2p83/work/cam68v2_use.json";
         // xcheck 2026-12-07: the lead is still refining the start camera (work/cand80.json: corrected frame-68 pose / frame-80 target);
         // env BWK_NS_CAMJSON = another json with the same keys (pos, yaw_deg, pitch_deg, vfov_deg, lat0, s_start, runner_pos) overrides it.
         static string Cam68Json => string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("BWK_NS_CAMJSON")) ? Cam68JsonDefault : System.Environment.GetEnvironmentVariable("BWK_NS_CAMJSON");
@@ -135,13 +136,59 @@ namespace BubbleWash.EditorTools
             intro.handoverFrame = (int)clip169.frameCount - 1;
             EditorUtility.SetDirty(hand); EditorUtility.SetDirty(intro);
 
+            // pass604cam (owner ~16:55 "Make the actual mobile gameplay camera your highest priority"): the live phone camera keeps his
+            // frame-68 framing during play (BWKPhoneFollowCamera; replaces the hand-over glide back to the far RunnerCameraRig pose in THIS scene).
+            // env BWK_NS_PHONECAM=0 removes it again (= the w15 behaviour).
+            string phoneNote;
+            var phone = go.GetComponent<BWKPhoneFollowCamera>();
+            if (System.Environment.GetEnvironmentVariable("BWK_NS_PHONECAM") == "0")
+            {
+                if (phone != null) Object.DestroyImmediate(phone);
+                phoneNote = "phone camera OFF (BWK_NS_PHONECAM=0)";
+            }
+            else
+            {
+                if (phone == null) phone = go.AddComponent<BWKPhoneFollowCamera>();
+                phone.runner = gm.runner; phone.rig = rig;
+                phone.sprite = Object.FindFirstObjectByType<VRSpriteMascot>(FindObjectsInactive.Include);
+                phone.refTrackDistance = cam.s_start; phone.refYawDeg = cam.yaw_deg; phone.refPitchDeg = cam.pitch_deg; phone.vfovDeg = cam.vfov_deg;
+                phone.refPosition = hand.camPosition;
+                EditorUtility.SetDirty(phone);
+                phoneNote = "phone camera ON (sprite " + (phone.sprite != null ? phone.sprite.name : "MISSING -> runner-root fallback") + ", target centre " + phone.targetScreen
+                    + " art height " + phone.targetHeightFrac + ", align runner at start " + phone.alignRunnerAtStart + ")";
+            }
+
+            // OPTIONAL start-speed ease (only if BWKStartSpeedEase + the RunnerController.externalSpeedScale patch are installed; looked up by
+            // name so this installer compiles without them). env BWK_NS_SPEEDEASE=0 removes it.
+            string easeNote = "start-speed ease not installed (type BubbleWash.BWKStartSpeedEase absent)";
+            var easeType = System.Type.GetType("BubbleWash.BWKStartSpeedEase, BubbleWash.Runtime");
+            if (easeType != null)
+            {
+                var ease = go.GetComponent(easeType);
+                if (System.Environment.GetEnvironmentVariable("BWK_NS_SPEEDEASE") == "0")
+                {
+                    if (ease != null) Object.DestroyImmediate(ease);
+                    easeNote = "start-speed ease OFF (BWK_NS_SPEEDEASE=0)";
+                }
+                else
+                {
+                    if (ease == null) ease = go.AddComponent(easeType);
+                    var so = new SerializedObject(ease);
+                    var pr = so.FindProperty("runner");
+                    if (pr != null) pr.objectReferenceValue = gm.runner;
+                    so.ApplyModifiedPropertiesWithoutUndo();
+                    var ps = so.FindProperty("startSpeedMps"); var pe = so.FindProperty("easeSeconds");
+                    easeNote = "start-speed ease ON (" + (ps != null ? ps.floatValue.ToString("F1") : "?") + " m/s -> normal over " + (pe != null ? pe.floatValue.ToString("F1") : "?") + " s)";
+                }
+            }
+
             string note = Mathf.Abs(gm.runner.startDistance - cam.s_start) > 0.05f
                 ? " WARNING runner.startDistance " + gm.runner.startDistance.ToString("F3") + " != frame-68 s_start " + cam.s_start.ToString("F3") + " (stage-1 config sets it; the hand-over uses the runner's actual start)"
                 : "";
             EditorSceneManager.MarkSceneDirty(scene);
             if (!EditorSceneManager.SaveScene(scene)) throw new System.IO.IOException("could not save " + TestScene);
             Debug.Log("[BWK] intro installer: installed in " + TestScene + ": clips " + clip916.width + "x" + clip916.height + " / " + clip169.width + "x" + clip169.height
-                + " frames " + clip916.frameCount + "/" + clip169.frameCount + " (hand-over frame " + intro.handoverFrame + "), camera json " + Cam68Json + " pos " + hand.camPosition + " yaw " + hand.camYawDeg + " pitch " + hand.camPitchDeg + " vfov " + hand.camVfovDeg + note);
+                + " frames " + clip916.frameCount + "/" + clip169.frameCount + " (hand-over frame " + intro.handoverFrame + "), camera json " + Cam68Json + " pos " + hand.camPosition + " yaw " + hand.camYawDeg + " pitch " + hand.camPitchDeg + " vfov " + hand.camVfovDeg + note + "; " + phoneNote + "; " + easeNote);
         }
     }
 }

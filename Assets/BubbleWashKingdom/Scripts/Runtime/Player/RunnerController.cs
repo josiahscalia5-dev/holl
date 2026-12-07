@@ -85,6 +85,11 @@ namespace BubbleWash
         public float Steer { get; private set; }
         public float CurveSteer { get; private set; }
         public float BoostTime { get; private set; }
+        /// <summary>
+        /// pass604cam (OPTIONAL start ease, test scene only via BWKStartSpeedEase): scales the forward travel of a running run. Never
+        /// serialized, default 1 = exactly the old behaviour (the main game never changes it).
+        /// </summary>
+        [System.NonSerialized] public float externalSpeedScale = 1f;
         public bool Grounded => Height <= 0f && verticalVel <= 0f;
         public bool Boosting => BoostTime > 0f;
         public bool Stumbling => stumble > 0f;
@@ -245,7 +250,7 @@ namespace BubbleWash
                 Speed += -Mathf.Sin(f.slope * Mathf.Deg2Rad) * 9.81f * slopeFactor * dt;
                 if (stumble > 0f) Speed = Mathf.Min(Speed, baseSpeed * 0.6f);
                 Speed = Mathf.Clamp(Speed, 4f, maxSpeed);
-                Distance += Speed * dt;
+                Distance += Speed * Mathf.Max(0f, externalSpeedScale) * dt;
                 BoostTime = Mathf.Max(0f, BoostTime - dt);
                 stumble = Mathf.Max(0f, stumble - dt);
                 float rest = FinishRestDistance;
