@@ -1,0 +1,145 @@
+{
+  "version": 1,
+  "updated": "2026-12-07",
+  "about": "Secret-free list of every Bubble Wash Kingdom connector on this PC (owner request 2026-12-07 ~12:45, verbatim Captures/agents/_shared/OWNER_BRIEF_1207_1245_persistent_connectors.txt). NEVER put API keys, tokens or passwords in this file: the repo is public. MCP sign-ins (OAuth) live only in ~/.claude/.credentials.json on this PC; they are machine-level and survive Claude account switches. Only the owner signs in, through /mcp -> <server> -> Authenticate (the official provider page). Check: bash Tools/connectors/verify_connectors.sh   Restore a missing entry: python Tools/connectors/restore_connectors.py --apply",
+  "project_dir": "C:/Users/josia/thanksgiving",
+  "mcp_servers": [
+    {
+      "name": "unity-editor-mcp",
+      "scope": "user",
+      "purpose": "Unity CLI MCP (unity status, editor tools through the Unity Pipeline package)",
+      "config": {"type": "stdio", "command": "C:\\Users\\josia\\AppData\\Local\\Unity\\bin\\unity.exe", "args": ["mcp", "--tool-groups", "--cli-tools"], "env": {}},
+      "auth": "none",
+      "credits": "none",
+      "requires": ["file:C:/Users/josia/AppData/Local/Unity/bin/unity.exe", "unity_package:com.unity.pipeline"]
+    },
+    {
+      "name": "blender",
+      "scope": "user",
+      "purpose": "MCP for Blender (uvx mcp-for-blender): drives the Blender window through its add-on on localhost:9876",
+      "config": {"type": "stdio", "command": "C:\\Users\\josia\\DevTools\\uv\\uvx.exe", "args": ["mcp-for-blender"], "env": {"DISABLE_TELEMETRY": "true", "PYTHONIOENCODING": "utf-8"}},
+      "auth": "none",
+      "credits": "generate_3d / generate_image / generate_video / generate_gaussian_world cost credits: never without the owner's OK",
+      "requires": ["file:C:/Users/josia/DevTools/uv/uvx.exe", "file:C:/Users/josia/Blender/blender-5.3.0-windows-x64/blender.exe", "file:C:/Users/josia/AppData/Roaming/Blender Foundation/Blender/5.3/scripts/addons/blender_mcp.py"]
+    },
+    {
+      "name": "aura-unity",
+      "scope": "user",
+      "purpose": "AuraForUnity MCP (talks to the Unity Editor through the MCP For Unity bridge; Editor window -> MCP For Unity -> Stdio -> Start Session)",
+      "config": {"type": "stdio", "command": "C:\\Users\\josia\\AppData\\Local\\Programs\\AuraForUnity\\python\\python.exe", "args": ["-m", "aura_unity_mcp.server"], "env": {"AURA_UNITY_VERCEL_URL": "https://app.tryaura.dev"}},
+      "auth": "none (the Aura app itself is signed in by the owner)",
+      "credits": "generate_images / edit_images / generate_model_* / rig_model_from_mesh / generate_audio_clip / generate_music_clip spend credits: never without the owner's OK",
+      "requires": ["file:C:/Users/josia/AppData/Local/Programs/AuraForUnity/python/python.exe", "unity_package:com.coplaydev.unity-mcp", "unity_package:com.ramenvr.aura-unity"]
+    },
+    {
+      "name": "marso",
+      "scope": "user",
+      "purpose": "Marso Studio (3D asset node graphs)",
+      "config": {"type": "http", "url": "https://mcp.api.marso.app/mcp"},
+      "auth": "oauth",
+      "credits": "every run_* tool spends credits: only get_* / list_* / quote without the owner's OK; keep get_preferences allowance 0"
+    },
+    {
+      "name": "tripo",
+      "scope": "user",
+      "purpose": "Tripo Studio (image / text to 3D)",
+      "config": {"type": "http", "url": "https://msapi.tripo3d.ai/mcp"},
+      "auth": "oauth",
+      "credits": "every generation spends Tripo credits: never without the owner's OK"
+    },
+    {
+      "name": "meshy",
+      "scope": "user",
+      "purpose": "Meshy (image / text to 3D)",
+      "config": {"type": "http", "url": "https://mcp.meshy.ai/mcp"},
+      "auth": "oauth",
+      "credits": "every generation spends Meshy credits: never without the owner's OK"
+    },
+    {
+      "name": "otoy-studio",
+      "scope": "user",
+      "purpose": "OTOY Studio (neural rendering endpoints)",
+      "config": {"type": "http", "url": "https://canvas-mcp.otoy.studio/mcp"},
+      "auth": "oauth",
+      "credits": "run_endpoint spends OTOY credits: never without the owner's OK"
+    },
+    {
+      "name": "scenario",
+      "scope": "user",
+      "purpose": "Scenario (AI image / 3D generation). Added 2026-12-07: before that it existed only as the claude.ai custom connector 'assaaas' on one account. Same URL, so Claude Code hides that connector as a duplicate.",
+      "config": {"type": "http", "url": "https://mcp.scenario.com"},
+      "auth": "oauth",
+      "credits": "model_run / workflow_run spend Scenario credits: never without the owner's OK"
+    },
+    {
+      "name": "makesplat",
+      "scope": "local",
+      "purpose": "MakeSplat (video to Gaussian splat / mesh); configured for this project folder only",
+      "config": {"type": "http", "url": "https://makesplat.com/mcp"},
+      "auth": "oauth",
+      "credits": "create_scan / start_scan cost money: never without the owner's OK"
+    }
+  ],
+  "optional_servers": [
+    {
+      "name": "huggingface",
+      "scope": "user",
+      "purpose": "Hugging Face Hub (was a claude.ai connector on another account; not used for the game so far)",
+      "config": {"type": "http", "url": "https://huggingface.co/mcp"},
+      "auth": "oauth",
+      "credits": "none for search; Spaces may use the owner's quota"
+    },
+    {
+      "name": "cellcog",
+      "scope": "user",
+      "purpose": "CellCog (was a plugin server on another account, never signed in)",
+      "config": {"type": "http", "url": "https://cellcog.ai/mcp"},
+      "auth": "oauth",
+      "credits": "unknown: ask the owner before any use"
+    }
+  ],
+  "user_plugins": [
+    {"id": "worldlabs@worldlabs", "purpose": "World Labs skills + hosted Atlas MCP (plugin:worldlabs:worldlabs, https://api.atlas.worldlabs.ai/mcp)", "auth": "oauth (owner: /mcp -> plugin:worldlabs:worldlabs, only when World Labs is needed)"},
+    {"id": "unity@anthropic-plugin-directory", "purpose": "Unity agent skills (33 skills)", "auth": "none"},
+    {"id": "video-to-blender@video-to-blender", "purpose": "video-to-blender procedural skills", "auth": "none"}
+  ],
+  "desktop_extensions": [
+    {"id": "ant.dir.gh.blender.blender-mcp", "name": "Blender", "purpose": "official Blender Lab MCP (desktop app extension, server name 'Blender')", "requires": ["env_user:BLENDER_PATH"]}
+  ],
+  "unity_packages": {
+    "com.tripolygon.umodeler-x": "UModeler X 1.5.0+f3 (local tgz in UModelerXPackages/); driven by: unity command global umx_*; never umx_picoberry_* (paid)",
+    "com.unity.pipeline": "Unity CLI live Editor bridge (unity status / unity command)",
+    "com.coplaydev.unity-mcp": "MCP For Unity bridge used by aura-unity",
+    "com.ramenvr.aura-unity": "Aura for Unity plugin"
+  },
+  "unity_package_files": ["file:UModelerXPackages/com.tripolygon.umodeler-x-1.5.0+f3.tgz"],
+  "skills": {
+    "project": ["bwk-s2-cinematic-look", "camera-cinematography", "compositing", "gaussian-splat-to-blender-nodes", "geometry-nodes", "hair-groom", "hard-surface", "lighting", "lod-pipeline", "lookdev", "materials", "mobile-post-processing", "mobile-shader-optimization", "procedural-modeling", "qa-review", "reference-analysis-validator", "reference-look-calibration", "shader-graph-best-practices", "source-part-segmentation", "text-to-blender", "texture-packing-variant-stripping", "texture-workflow", "umodelerx", "unity-cinemachine", "unity-graphics", "unity-lighting-vfx", "unity-performance", "urp-hlsl-templates", "uv-workflow", "water-fluid-shaders", "webgl-shader-constraints"],
+    "agents_dir": ["umodelerx"],
+    "user": ["tripo-studio-mcp", "unity-pipeline"]
+  },
+  "project_agents": ["art-director", "asset-critic", "environment-modeler", "level-designer", "lighting-artist", "materials-artist", "performance-analyst", "qa-tester", "technical-artist", "unity-shader-specialist", "water-fx-artist"],
+  "local_tools": [
+    {"name": "Unity Editor 6000.3.29f1", "check": "file:C:/Program Files/Unity/Hub/Editor/6000.3.29f1/Editor/Unity.exe"},
+    {"name": "Unity CLI", "check": "file:C:/Users/josia/AppData/Local/Unity/bin/unity.exe"},
+    {"name": "Blender 5.3 portable", "check": "file:C:/Users/josia/Blender/blender-5.3.0-windows-x64/blender.exe"},
+    {"name": "uv", "check": "file:C:/Users/josia/DevTools/uv/uv.exe"},
+    {"name": "Node.js", "check": "file:C:/Users/josia/DevTools/node-v26.13.1-win-x64/node.exe"},
+    {"name": "Pixelmatch 8 (node)", "check": "file:Tools/qc/node_modules/pixelmatch/package.json"},
+    {"name": "QC script (Pixelmatch + OpenCV + scikit-image)", "check": "file:Tools/qc/bwk_qc.py"},
+    {"name": "AuraForUnity app", "check": "file:C:/Users/josia/AppData/Local/Programs/AuraForUnity/python/python.exe"}
+  ],
+  "python_libs_via_uv": ["opencv-python-headless", "scikit-image", "numpy", "pillow"],
+  "github": {
+    "remote": "https://github.com/josiahscalia5-dev/holl.git",
+    "credential_helper": "Git Credential Manager (Windows Credential Manager, machine-level; not tied to a Claude account)",
+    "autosave": "Tools/autosave.sh 300 pushes github-main -> origin/main; log Logs/autosave.log",
+    "note": "no gh CLI on this PC; the desktop app's own GitHub features are app-level"
+  },
+  "user_settings_env": {"MCP_TIMEOUT": "120000"},
+  "account_level_only": {
+    "note": "These come from the Claude account that is signed in, not from this PC. They can differ per account; nothing local can copy them without creating duplicates. The game work does not depend on them.",
+    "claude_ai_connectors_seen": ["Claude Docs (Anthropic)", "World Labs Atlas (https://api.atlas.worldlabs.ai; the worldlabs plugin gives the same service on every account)", "assaaas = Scenario (now the user-scope 'scenario' server)", "Context7", "Hugging Face", "Marble World Labs", "Thrixel", "Visualize"],
+    "account_plugins_seen": ["superpowers", "context7", "playwright", "parallax-threejs", "feature-dev", "code-review", "claude-code-setup", "frontend-design", "serena", "security-guidance", "engineering", "design", "cellcog", "spaitial-ai"]
+  }
+}
