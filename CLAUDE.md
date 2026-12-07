@@ -5,6 +5,21 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-12-07 ~11:05 MANDATORY SCOPE LOCK = ORIGINAL APPROVED OPENING SCREEN ONLY (NEWEST STANDING INSTRUCTION; EVERY Claude account, agent,
+  specialist, plugin and connector; verbatim Captures/agents/_shared/OWNER_BRIEF_1207_1110_scope_lock_entire_opening.txt; his attached image
+  Captures/owner_uploads_1207/scope_lock_1110/APPROVED_opening_owner_upload_1110.png = pixel-identical to the HIS frame
+  Reference/approved_video_frames_1206/00_opening_exact_f0000_t00.000s.png): his exact approved opening = the ONLY section to work on now.
+  SUBSTANTIAL, immediately noticeable improvements across the ENTIRE opening scene, not small single-object tweaks: his pink character (purple knitted
+  hat, fur, posture, movement), the whole golden entrance + violet-blue tunnel, rich turquoise water / glowing arrows / reflections / waves / splashes,
+  both glossy pink rails, the fluffy pink / white / cyan brush, all folded towels, the pink + purple machinery, gold fittings + glowing cyan pipes,
+  soft white foam + iridescent bubbles, gold paw coins + purple gems, every background decoration; all colours, textures, materials, lighting,
+  proportions, shapes, positions, depth; the ACTUAL portrait mobile composition. Coordinate Aura, Marso, UModeler X, Unity, Blender, Pixelmatch,
+  OpenCV, scikit-image + relevant plugins, each where strongest; no repeated failed methods, no credits on insignificant gains. Never the middle / end
+  of the game, no new sections / levels, no redesign, no restart; preserve his character, gameplay and protected checkpoints; independently find
+  everything missing / inaccurate; his credit + authorization rules stay (the pause between his GOs stays); keep gains, revert regressions. PROOF =
+  his approved screen beside actual Unity Play Mode screenshots + detailed close-ups + genuine portrait gameplay footage; 7.5 -> 8 -> 8.5 SEPARATELY
+  landscape and portrait; never claim completion from modelling, generation or small numbers; the ENTIRE approved opening first, nothing beyond it
+  before his personal approval.
 - OWNER 2026-12-07 ~08:50 MASTER PACKAGE Aura + Marso + UModeler X (NEWEST execution directive; read FIRST:
   Captures/owner_uploads_1207/complete_aura_marso_umx_0850/zip_a/00_SEND_TO_CLAUDIA.md, then 01 Aura / 02 Marso / 03 tool routing + visuals 08-11):
   opening only, his approved frame = sole authority, 7.5 -> 8 -> 8.5 separately landscape + portrait; one lead, one Unity writer; setup checks are
