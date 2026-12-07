@@ -5,6 +5,18 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-12-07 ~05:25 / 05:35 UMODELER X SETUP (DONE 06:13; verbatim Captures/agents/_shared/OWNER_BRIEF_1207_0525_umodeler_x_setup.txt): purpose =
+  compare his approved opening with the current Unity opening and build / insert the missing scenery with UModeler X, FIRST SCENE ONLY, existing
+  progress + checkpoints preserved, no money / generation credits. UModeler X 1.5.0+f3 INSTALLED 2026-12-07 05:55 (owner yes 05:35; free, no account): package com.tripolygon.umodeler-x =
+  file:../UModelerXPackages/com.tripolygon.umodeler-x-1.5.0+f3.tgz (19 MB; installed by its Hub Assets/UModelerX-Hub, UModelerXHub-1.0.5.unitypackage).
+  Driven through the EXISTING Unity CLI / unity-editor-mcp (Pipeline group "global"): unity command global umx_scene_validate | umx_scene_apply |
+  umx_scene_dump | umx_hotspot_apply --script "$(cat file)"; grammar .claude/skills/umodelerx/references/scene-script.md (AI Agent Skill, also
+  .agents/skills/umodelerx). Windowless Editor (unity open <project> --batchmode): FIRST run unity command script eval --code
+  'UnityEditor.EditorWindow.GetWindow<UnityEditor.SceneView>()' - without a Scene view every umx_scene_apply fails "Line 1: Object reference not
+  set". Verified 06:15 in an unsaved empty scene (sphere / box + child cylinder created with params, dumped, discarded). NEVER call
+  umx_picoberry_* (PicoBerry AI generation = paid credits). The 5-min autosave pushed UModelerXPackages/*.tgz + Assets/UModelerX-Hub to the public
+  repo (commits 5c12ebf 05:47, 9145175 05:59). Recovery: Captures/umodeler_1207/backup/ (manifest + lock before the install).
+  Building with it waits for his go (the 05:07 STOP flag stays until he says so).
 - OWNER 2026-12-07 ~05:09 STOP EVERYTHING (NEWEST; EVERY ACCOUNT, SESSION, SPECIALIST AND WORKFLOW; his words "Stop everything. Don't waste my credits"): ALL Bubble Wash
   Kingdom development is STOPPED again - no workflow, agent, Unity / Blender run, generation, session cron or wake-up (the 5-minute continue-file
   cron included); pause flag Captures/agents/OWNER_PAUSE_ALL_DEVELOPMENT.txt SET (heavy_lock refuses runs); the cut best-of pass wf_f8a5173c-b60
