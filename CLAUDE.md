@@ -5,6 +5,23 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-12-07 ~17:15 STRICT MASTER DIRECTIVE (NEWEST; binding for the lead, every specialist, every background task and every later account /
+  session; verbatim Captures/agents/_shared/OWNER_BRIEF_1207_1715_STRICT_MASTER_DIRECTIVE.txt): finish the EXISTING opening as a RECONSTRUCTION of his approved
+  2.83 s frame 68 (same character, scenery, composition, colours, proportions, materials, atmosphere, depth, light; never a redesign). Protect progress
+  (continue it604, no restarts / duplicates, backups before integration, ONE Unity scene writer, specialists prepare separately). Priority 1 = the REAL
+  mobile gameplay camera (his framing / size / position, close framing during play, smooth jumps + lane changes, never inside the mascot / brush / tunnel,
+  intro -> gameplay transition, several Android portrait aspect ratios; never hide problems behind the evaluation camera). Priority 2 = the WHOLE tunnel
+  as genuine dimensional Blender geometry (rounded blue-violet shell, recessed dark slots, thick gold bands with embedded warm bulbs, his stars, soft
+  reflections; remove pink outline rings / harsh neon / flat surfaces; clearance + collisions kept). Priority 3 = finish the genuine 3D mascot of run
+  bwk-mascot3d-f68 (no duplicate builder; layered rig = protected switchable backup; rounded body, connected limbs, fur, knit ribs + stripe, pom, soles +
+  toe beans, face where his refs show it; no inflated images, no seams, no baked lighting that fights Unity; skeleton + natural paddling / bob / lean /
+  jump / pom motion / water contact; test variant until he approves). Then EVERY visible area: waterway (width / length / direction / rich blue, less cyan,
+  reflections, arrows, big white splashes), both broad glossy pink platforms, the round fluffy brush + pink machinery + gold pipe + bubbles + foam + towels,
+  the big right paw coin (front-facing) + the edge-on left coin, no coin overlapping him, palette / soft + contact shadows / reflections, no excess bloom.
+  Tools must WORK (functional tests), no installs / duplicates, no Unity + Blender at once. Each round: real Play Mode screenshot at his framing, 50 %
+  overlay, Pixelmatch, OpenCV + scikit-image, his frame-68 regions, biggest gaps -> causes -> fixes -> gameplay check; never manipulate screenshots or
+  scores; change the method when corrections fail. No paid credits / purchases; save + hand off before the usage limit; verify any auto-resume before
+  claiming it. Acceptance list (section 11) before "finished"; nothing promoted / replaced without his visual approval; ONE scene only.
 - OWNER 2026-12-07 ~15:30 HIS EXACT APPROVED SCREEN = VIDEO FRAME 80 (NEWEST; every account; verbatim Captures/agents/_shared/
   OWNER_BRIEF_1207_1530_exact_approved_screen_frame80.txt): "I want them to look like my exact approved screen ... the original one ... make it look
   exactly like that one" + his upload = Reference/approved_video_frames_1206/06_golden_tunnel_rear_b_f0080_t03.333s.png (frame 80, 3.333 s,
