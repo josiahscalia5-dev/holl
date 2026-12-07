@@ -207,11 +207,11 @@ sc.render.film_transparent = True; sc.render.image_settings.file_format = 'PNG';
 
 
 def to_mesh_from_mball(name, els, res):
-    mb = bpy.data.metaballs.new(name); mb.resolution = res; mb.render_resolution = res; mb.threshold = 0.6
+    mb = bpy.data.metaballs.new(name); mb.resolution = res; mb.render_resolution = res; mb.threshold = FV4_THR
     ob = bpy.data.objects.new(name, mb); sc.collection.objects.link(ob)
     for c, (a, b, cc), yaw, *_ in els:
         e = mb.elements.new(); e.type = 'ELLIPSOID'; e.co = Vector(Bm @ c)
-        R_ = max(a, b, cc) / KMB; e.radius = R_; e.stiffness = 2.0
+        R_ = max(a, b, cc) / KMB; e.radius = R_; e.stiffness = FV4_STIFF
         e.size_x, e.size_y, e.size_z = a / (KMB * R_), cc / (KMB * R_), b / (KMB * R_)
         e.rotation = Matrix.Rotation(math.radians(yaw), 4, 'Z').to_quaternion()
     dg = bpy.context.evaluated_depsgraph_get(); me = bpy.data.meshes.new_from_object(ob.evaluated_get(dg))
@@ -220,6 +220,7 @@ def to_mesh_from_mball(name, els, res):
 
 # calibrate: visible radius of one isolated element of radius 1 (stiffness 2, threshold 0.6)
 KMB = 1.0
+FV4_THR = float(os.environ.get("FV4_THR", "0.1")); FV4_STIFF = float(os.environ.get("FV4_STIFF", "10"))
 _m = to_mesh_from_mball("CalibBall", [(np.zeros(3), (1.0, 1.0, 1.0), 0.0)], 0.05)
 _v = np.empty(len(_m.vertices) * 3); _m.vertices.foreach_get("co", _v); KMB = float(np.abs(_v).max()); bpy.data.meshes.remove(_m)
 print("CHECK metaball visible radius per unit radius", round(KMB, 4))
