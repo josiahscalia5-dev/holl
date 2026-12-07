@@ -77,8 +77,8 @@ def _c(*v):
     return np.array(v, float) / 255.0
 
 
-PINK = [_c(196, 98, 158), _c(232, 128, 188), _c(248, 174, 220)]       # shadow / mid / highlight (his frame + approved still)
-PINK2 = [_c(188, 92, 150), _c(222, 118, 180), _c(244, 166, 214)]
+PINK = [_c(206, 112, 170), _c(240, 142, 200), _c(252, 188, 228)]       # shadow / mid / highlight (his frame + approved still)
+PINK2 = [_c(198, 104, 162), _c(234, 134, 192), _c(250, 180, 222)]
 CYAN = [_c(118, 172, 204), _c(168, 222, 236), _c(218, 246, 251)]
 WHITE = [_c(214, 190, 222), _c(250, 232, 246), _c(255, 248, 254)]
 
@@ -86,7 +86,7 @@ WHITE = [_c(214, 190, 222), _c(250, 232, 246), _c(255, 248, 254)]
 def towel(L, D, T, uoff, voff, z0, bulge, band=None, crease=False):
     """one folded towel: stadium cross-section (u, z) radius T/2 extruded along v with rounded depth edges rv"""
     a = L / 2; r = T / 2; rv = min(0.38 * T, D / 4)
-    NS, NW = 64, 28
+    NS, NW = 64, 22
     # stadium perimeter param: straight top, round right, straight bottom, round left (the FOLD ROLL, screen-left)
     per = 2 * (L - 2 * r) + 2 * math.pi * r
     s = (np.arange(NS) / NS) * per
@@ -117,11 +117,11 @@ def towel(L, D, T, uoff, voff, z0, bulge, band=None, crease=False):
     P[..., 2] += np.where(top, bulge * (1 - (P[..., 0] / a) ** 2) * (1 - (P[..., 1] / (D / 2)) ** 4), 0.0)
     if crease:
         g = np.exp(-((P[..., 2] - 0.0) / (0.12 * T)) ** 2) * np.clip(N[..., 1], 0, 1) * np.clip(1 - np.abs(N[..., 2]), 0, 1)
-        P -= N * (0.10 * T * g)[..., None]
+        P -= N * (0.05 * T * g)[..., None]
     # terry: fine irregular normal displacement (vertex noise smoothed once along both directions)
     nz = rng.normal(0, 1, (NW, NS)); nz = (nz + np.roll(nz, 1, 1) + np.roll(nz, -1, 1)) / 3
     nz[1:-1] = (nz[1:-1] + nz[:-2] + nz[2:]) / 3
-    P += N * (0.012 * T * nz)[..., None]
+    P += N * (0.006 * T * nz)[..., None]
     # colours: base by layer, soft top-front light, darker underside / contact, per-vertex terry value noise, white band
     base = np.empty((NW, NS, 3)); col3 = band
     Ld = nrm_rows(np.array([[-0.25, 0.55, 0.8]]))[0]                 # light from up-front-left (design frame u, v, z)
@@ -143,10 +143,17 @@ def towel(L, D, T, uoff, voff, z0, bulge, band=None, crease=False):
     a0 = (i * NS + k).ravel(); a1 = (i * NS + (k + 1) % NS).ravel(); b0 = a0 + NS; b1 = a1 + NS
     Tt = [np.stack([a0, a1, b1], 1), np.stack([a0, b1, b0], 1)]
     extra_v, extra_c = [], []
-    for ring_i in (0, NW - 1):
-        ctr = P[ring_i].mean(0); ci_ = len(V) + len(extra_v); extra_v.append(ctr); extra_c.append(base[ring_i].mean(0))
-        kk = np.arange(NS)
-        Tt.append(np.stack([np.full(NS, ci_), ring_i * NS + kk, ring_i * NS + (kk + 1) % NS], 1))
+    for ring_i, sgn in ((0, -1.0), (NW - 1, 1.0)):
+        ring = P[ring_i]; spine = ring.copy()
+        spine[:, 0] = np.clip(ring[:, 0], uoff - a + r, uoff + a - r); spine[:, 2] = z0 + r                      # t2c: top + bottom halves meet on the spine (t2b left a 0.3 r slit)
+        prev = ring_i * NS + np.arange(NS)
+        for f in (0.66, 0.33, 0.0):
+            pts = spine + (ring - spine) * f
+            pts[:, 1] += sgn * 0.035 * T * (1 - f) ** 0.5           # soft fabric bulge of the front / back face
+            idx0 = len(V) + len(extra_v); extra_v += list(pts); extra_c += list(base[ring_i] * (1.0 if sgn > 0 else 0.92))
+            cur = idx0 + np.arange(NS); kk = np.arange(NS)
+            Tt.append(np.stack([prev, prev[(kk + 1) % NS], cur[(kk + 1) % NS]], 1)); Tt.append(np.stack([prev, cur[(kk + 1) % NS], cur], 1))
+            prev = cur
     V = np.concatenate([V, np.array(extra_v)]); Cc = np.concatenate([Cc, np.array(extra_c)])
     T_ = np.concatenate(Tt)
     # orientation: outward = away from the towel centre
@@ -159,12 +166,12 @@ def towel(L, D, T, uoff, voff, z0, bulge, band=None, crease=False):
 def stack():
     parts = []
     # bottom pink (thick, a crease across its front), thin pale-cyan towel peeking out LEFT, top pink with a WHITE band on its left third
-    V1, C1, T1, _ = towel(1.00, 0.66, 0.205, 0.00, 0.00, 0.000, 0.012, band=PINK2, crease=True)
-    V2, C2, T2, _ = towel(0.94, 0.62, 0.078, -0.055, 0.015, 0.200, 0.006, band=CYAN)
-    V3, C3, T3, _ = towel(0.97, 0.64, 0.200, 0.025, -0.010, 0.272, 0.018, band=PINK)
+    V1, C1, T1, _ = towel(1.00, 0.66, 0.265, 0.00, 0.00, 0.000, 0.016, band=PINK2, crease=True)
+    V2, C2, T2, _ = towel(0.93, 0.62, 0.090, -0.060, 0.015, 0.258, 0.006, band=CYAN)
+    V3, C3, T3, _ = towel(0.90, 0.64, 0.255, -0.010, -0.012, 0.340, 0.020, band=PINK)
     # white band across the top towel: u in [-0.27, -0.12] (his approved still: 23-38 % of the towel length from the left fold)
-    ub = V3[:, 0] - 0.025
-    wb = np.clip(1 - np.abs((ub - (-0.195)) / 0.075) ** 6, 0, 1)
+    ub = V3[:, 0] + 0.010
+    wb = np.clip(1 - np.abs((ub - (-0.18)) / 0.085) ** 3, 0, 1)
     shade = C3 / np.maximum(_c(232, 128, 188)[None], 1e-3)
     lum = np.clip(shade.mean(1, keepdims=True), 0.6, 1.2)
     C3 = C3 * (1 - wb[:, None]) + (WHITE[1][None] * lum) * wb[:, None]

@@ -182,7 +182,7 @@ RC = {"P": R_TIP - 0.110, "Q": R_TIP - 0.125, "C": R_TIP - 0.110, "L": R_TIP - 0
 r_f0 = float(min(dr_.max() + 0.004, 0.30)); t_f0 = float(dt_.max() - 0.01)
 t_rim = EDGES[0] + 0.085
 t_cap = EDGES[5] - 0.095
-face = []
+face = [(t_f0 + 0.012, 0.06)]   # v9c: closed inner end behind the lavender disc (v9b showed the body interior through the flange gap)
 for u in np.linspace(0, 1, 26):
     face.append((t_f0 + (t_rim - t_f0) * u - FB * math.sin(math.pi * u) ** 0.9, r_f0 + (RC["P"] - r_f0) * u))
 NFACE = len(face)
