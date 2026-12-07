@@ -5,6 +5,11 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-12-07 ~06:30 RECONSTRUCTION PACKAGE (NEWEST execution directive; verbatim Captures/owner_uploads_1207/reconstruction_package/zip/
+  00_SEND_TO_CLAUDIA.md + 02_TOOL_TASKS.md + annotated visuals/ A01-A12 and portrait 1-8): opening only, his approved frame = sole authority,
+  >= 8.5 landscape AND portrait; keep ALL existing plugins / connectors; UModeler X for geometry, Marso only after his approval of one exact
+  job (crop, model, cost, privacy, success criterion); one bounded test at a time, revert if not better; Play Mode proof per substantial gain;
+  no credits / uploads / installs without his OK; never repeat failed methods; stop rule stays.
 - OWNER 2026-12-07 ~05:25 / 05:35 UMODELER X SETUP (DONE 06:13; verbatim Captures/agents/_shared/OWNER_BRIEF_1207_0525_umodeler_x_setup.txt): purpose =
   compare his approved opening with the current Unity opening and build / insert the missing scenery with UModeler X, FIRST SCENE ONLY, existing
   progress + checkpoints preserved, no money / generation credits. UModeler X 1.5.0+f3 INSTALLED 2026-12-07 05:55 (owner yes 05:35; free, no account): package com.tripolygon.umodeler-x =
