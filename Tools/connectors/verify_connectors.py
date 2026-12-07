@@ -337,7 +337,8 @@ def main():
         missing = [n for n in names if not os.path.isfile(os.path.join(bases[kind], n, "SKILL.md"))]
         if missing:
             worst = max(worst, 1)
-        new = sorted(set(os.listdir(bases[kind])) - set(names)) if os.path.isdir(bases[kind]) else []
+        refs = {r.replace("\\", "/").split("/")[2] for r in man.get("reference_folders", []) if r.count("/") >= 3}
+        new = sorted(set(os.listdir(bases[kind])) - set(names) - (refs if kind == "project" else set())) if os.path.isdir(bases[kind]) else []
         rows.append(("skills", kind, kind, "OK" if not missing else "MISSING %d" % len(missing),
                      "%d/%d" % (len(names) - len(missing), len(names)),
                      ("missing: " + ", ".join(missing) if missing else "") + (" | extra (fine): " + ", ".join(new) if new else "")))
@@ -356,6 +357,20 @@ def main():
         if not ok:
             worst = max(worst, 1)
         rows.append(("tool", t["name"], "pc", "OK" if ok else "MISSING", "", "" if ok else what))
+
+    # 6b Python libraries the QC uses through uv (OpenCV, scikit-image, ...): present in the local uv cache = no download needed
+    libs = man.get("python_libs_via_uv") or []
+    if libs:
+        cache = os.path.join(os.environ.get("LOCALAPPDATA", ""), "uv", "cache")
+        have = set()
+        for d in glob.glob(os.path.join(cache, "wheels-v*", "pypi")):
+            have |= {n.lower() for n in os.listdir(d)}
+        miss = [n for n in libs if n.lower() not in have]
+        rows.append(("tool", "Python libs via uv cache", "pc", "OK" if not miss else "NOT CACHED",
+                     "%d/%d" % (len(libs) - len(miss), len(libs)),
+                     ("not cached (the next QC run downloads them): " + ", ".join(miss)) if miss else ", ".join(libs)))
+        if miss:
+            worst = max(worst, 1)
 
     # 7 settings + GitHub
     want_env = man.get("user_settings_env") or {}

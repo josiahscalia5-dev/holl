@@ -116,7 +116,23 @@ Captures/handoff/BWK_CONTINUE_HERE_LATEST.md. Work ONLY on the approved opening 
 CLAUDE.md (big visible differences first; rebuild mismatched assets in Blender, render in Unity; after each major correction show my approved
 original beside the actual Unity opening). Do not interrupt or duplicate running workflows / Unity / Blender jobs; resume a cut workflow ONCE
 with its run ID (Captures/handoff/RUNS.json). Keep exactly ONE autosave loop (it rebuilds this file every 5 minutes on the PC). Send me this continue file and the ChatGPT zip SEPARATELY in chat
-every 5 minutes (my 12-07 11:20 request: session cron "2-59/5 * * * *" running bash Captures/handoff/make_send_files.sh) without interrupting any specialist."""
+every 5 minutes (my 12-07 11:20 request: session cron "2-59/5 * * * *" running bash Captures/handoff/make_send_files.sh) without interrupting any specialist. Connectors are already set up on this PC
+for every Claude account (Tools/connectors/connectors.json): never reinstall, re-add or re-verify them by hand; the SessionStart hook prints a light check
+(bash Tools/connectors/verify_connectors.sh); ask me only for the /mcp sign-ins it lists."""
+
+
+def connectors_status():
+    """Owner 12-07 ~12:45: the newest light connector check (written by Tools/connectors/verify_connectors.sh)."""
+    p = ROOT + "/Captures/handoff/connectors/STATUS_SHORT.md"
+    try:  # refresh it (light: config files only, ~1-2 s, starts nothing); the stored file is the fallback
+        import subprocess
+        subprocess.run([sys.executable, "-I", ROOT + "/Tools/connectors/verify_connectors.py", "--hook"], capture_output=True, timeout=30)
+    except Exception:
+        pass
+    try:
+        return open(p, encoding="utf-8").read().strip()
+    except Exception:
+        return "(no check yet - run: bash Tools/connectors/verify_connectors.sh)"
 
 
 def main():
@@ -137,6 +153,10 @@ def main():
 
 ## The two newest owner orders (from CLAUDE.md)
 {owner_orders(2)}
+
+## Connectors (persistent on this PC for every Claude account - nothing to reinstall; owner 12-07 ~12:45)
+{connectors_status()}
+Sign-ins: only you, through /mcp -> <server> -> Authenticate. Restore a missing entry: python Tools/connectors/restore_connectors.py --apply. Details: CLAUDE.md 'Connectors'.
 
 ## Newest lead STATE blocks (Captures/handoff/NEXT_ACCOUNT_START.md)
 {state_blocks(3)}
