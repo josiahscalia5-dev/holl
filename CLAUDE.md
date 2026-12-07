@@ -5,7 +5,14 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
-- OWNER 2026-12-07 ~13:30 NEW-ACCOUNT MASTER CONTINUATION + ACCELERATED VISUAL RECONSTRUCTION (NEWEST; MANDATORY STANDING RULE for EVERY account,
+- OWNER 2026-12-07 ~14:40 + 14:50 NEW START POINT = HIS CHOSEN NEW BEGINNING (14:50: "I want this to be my new beginning"; build waits for his go; NEWEST; every account; verbatim Captures/agents/_shared/
+  OWNER_BRIEF_1207_1440_new_start_point_2p83s.txt): he is considering starting the PLAYABLE game at his approved video frame 68 (2.83 s, rear view
+  at the golden door = Reference/approved_video_frames_1206/05_golden_tunnel_rear_a_f0068_t02.833s.png), with his Google Flow video as the
+  cinematic before it and a seamless transition into real Unity gameplay (character position, camera, scenery, colours, materials, light).
+  The lead's evaluation + proposed approach: Captures/umodeler_1207/newstart_2p83/NEW_START_2p83s_EVALUATION.md. NOTHING is implemented before
+  his explicit approval; preserve all previous work + checkpoints (it422), never restart or delete anything. Until he decides, Pass 5
+  (Captures/umodeler_1207/pass5_proposal/PASS5_PROPOSAL.md) is on hold too.
+- OWNER 2026-12-07 ~13:30 NEW-ACCOUNT MASTER CONTINUATION + ACCELERATED VISUAL RECONSTRUCTION (MANDATORY STANDING RULE for EVERY account,
   agent and specialist; verbatim Captures/agents/_shared/OWNER_BRIEF_1207_1330_new_account_master_continuation.txt; keeps 13:16 + 12:45 + 11:05):
   continue exactly where the last account stopped (no restart, no repeated work, no reading of unnecessary history); FIRST recover the latest pass
   result (never interrupt a productive job) and verify the newest scores instead of assuming them (pre-pass-4: ~6.6 landscape / ~5.5 portrait);
