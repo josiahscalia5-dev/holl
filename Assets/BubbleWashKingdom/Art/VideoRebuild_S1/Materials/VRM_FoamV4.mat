@@ -26,11 +26,11 @@ Material:
     m_Ints: []
     m_Floats:
     - _Cull: 2
-    - _Gain: 1.8
+    - _Gain: 2
     - _Reflect: 0
     - _RimPower: 2.5
     - _RimStrength: 0.1
-    - _Saturation: 1.4
+    - _Saturation: 1.45
     - _SpecPower: 40
     - _SpecStrength: 0
     - _VCSRGB: 1
@@ -39,6 +39,6 @@ Material:
     - _KeyDir: {r: -0.5, g: 0.7, b: 0.5, a: 0}
     - _RimColor: {r: 1, g: 0.8, b: 1, a: 1}
     - _SpecColor2: {r: 1, g: 0.95, b: 1, a: 1}
-    - _Tint: {r: 0.935, g: 0.98, b: 1.11, a: 1}
+    - _Tint: {r: 0.97, g: 0.985, b: 1.05, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

@@ -113,6 +113,8 @@ def _c(*v): return np.array(v, float) / 255.0
 
 
 ZC = {"ibev": _c(208, 112, 98), "face": _c(241, 186, 102), "obev": _c(236, 190, 140), "oside": _c(196, 120, 80), "iside": _c(150, 70, 70), "back": _c(120, 60, 50)}
+for _zk in ("ibev", "iside", "back", "oside"):   # I3 best-of (lead 4aa64a05 12-07): optional env override RV2_<ZONE>="r,g,b" (absent = r2d colours)
+    if os.environ.get("RV2_" + _zk.upper()): ZC[_zk] = _c(*[float(x) for x in os.environ["RV2_" + _zk.upper()].split(",")])
 col = np.array([ZC[z] for z in Z])
 # within the face: a soft cylindrical highlight band (his face is brightest at its middle, warmer at the edges)
 for i, z in enumerate(Z):
