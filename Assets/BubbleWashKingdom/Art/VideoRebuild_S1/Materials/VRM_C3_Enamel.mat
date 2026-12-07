@@ -32,13 +32,13 @@ Material:
     - _RimStrength: 0.16
     - _Saturation: 1.5
     - _SpecPower: 22
-    - _SpecStrength: 1.05
+    - _SpecStrength: 1.25
     - _VCSRGB: 1
     m_Colors:
     - _FillDir: {r: 0.6, g: 0.35, b: 0.7, a: 0}
     - _KeyDir: {r: -0.5, g: 0.7, b: 0.5, a: 0}
     - _RimColor: {r: 1, g: 0.8, b: 1, a: 1}
     - _SpecColor2: {r: 1, g: 0.95, b: 1, a: 1}
-    - _Tint: {r: 0.9745, g: 0.8735, b: 0.8592, a: 1}
+    - _Tint: {r: 0.9745, g: 0.8456, b: 0.8036, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

@@ -39,6 +39,6 @@ Material:
     - _KeyDir: {r: -0.5, g: 0.7, b: 0.5, a: 0}
     - _RimColor: {r: 1, g: 0.8, b: 1, a: 1}
     - _SpecColor2: {r: 1, g: 0.95, b: 1, a: 1}
-    - _Tint: {r: 0.9324, g: 0.9575, b: 1.9375, a: 1}
+    - _Tint: {r: 1.0713, g: 1.0259, b: 3.4629, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
