@@ -30,7 +30,7 @@ Material:
     - _Reflect: 0.12
     - _RimPower: 3
     - _RimStrength: 0
-    - _Saturation: 1.4
+    - _Saturation: 1.15
     - _SpecPower: 30
     - _SpecStrength: 0.45
     - _VCSRGB: 1
