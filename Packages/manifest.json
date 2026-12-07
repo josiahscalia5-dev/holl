@@ -1,7 +1,7 @@
 {
   "dependencies": {
     "com.coplaydev.unity-mcp": "https://github.com/CoplayDev/unity-mcp.git?path=/MCPForUnity",
-    "com.ramenvr.aura-unity": "https://github.com/ramenvr/AuraForUnityPlugin.git",
+    "com.ramenvr.aura-unity": "git+https://github.com/ramenvr/AuraForUnityPlugin.git#main",
     "com.tripolygon.umodeler-x": "file:../UModelerXPackages/com.tripolygon.umodeler-x-1.5.0+f3.tgz",
     "com.unity.cinemachine": "3.1.8",
     "com.unity.ide.visualstudio": "2.0.26",
