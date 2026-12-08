@@ -140,8 +140,13 @@ namespace BubbleWash.Tests
             summary.AppendLine("opening state=" + runner.State + " s=" + runner.Distance.ToString("F2", inv) + " lateral=" + runner.Lateral.ToString("F2", inv));
             cmp.aspect = 1920f / 1080f; sm.Apply(cmp, 0f); if (rigc != null && rigc.enabled) rigc.BuildFor(cmp);
             Shot(cmp, 1920, 1080, Path.Combine(outDir, name + "_compare_1920x1080.png"));
-            cmp.aspect = 3840f / 2160f; sm.Apply(cmp, 0f); if (rigc != null && rigc.enabled) rigc.BuildFor(cmp);
-            Shot(cmp, 3840, 2160, Path.Combine(outDir, name + "_compare_3840x2160.png"));
+            // lead 12-07 20:10: the 4K MSAA HDR compare shot is the biggest single GPU allocation of the run; on this 7.7 GB iGPU laptop it
+            // failed with d3d12 E_OUTOFMEMORY and crashed Unity (w16, 19:51). BWK_SH_4K=0 skips it (QC uses the 1920x1080 compare).
+            if (Env("BWK_SH_4K", "1") != "0")
+            {
+                cmp.aspect = 3840f / 2160f; sm.Apply(cmp, 0f); if (rigc != null && rigc.enabled) rigc.BuildFor(cmp);
+                Shot(cmp, 3840, 2160, Path.Combine(outDir, name + "_compare_3840x2160.png"));
+            }
             summary.AppendLine("compare: sprite shown=" + sm.ShowingSprite + " viewYaw=" + sm.ViewYaw.ToString("F1", inv) + " delta=" + sm.ViewYawDelta.ToString("F1", inv) + " roll=" + sm.AppliedRoll.ToString("F2", inv));
             runner.TeleportTo(start, 0f);   // back to the lane the game starts in (no artificial sideways slide at the start)
             yield return null;
