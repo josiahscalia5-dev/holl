@@ -458,7 +458,31 @@ def main():
         print((r.stdout or "").strip()[-200:])
     except Exception as e:  # noqa: BLE001 - never break the checkpoint
         print("recovery_checkpoint: continue-here file skipped:", type(e).__name__, e)
-    print(f"recovery_checkpoint {gen}: {len([r for r in runs if r['state'] == 'RUNNING'])} running run(s), {len(watchers)} watcher(s), "
+    # owner 2026-12-08 ~08:50 ("save everything every 5 minutes ... the file for my other Claude account that has credits ... the chat history and
+    # everything ... same for the ChatGPT, but make them 2 separate ones"): BOTH send files are rebuilt every checkpoint by
+    # Captures/handoff/make_send_files.sh (1_FOR_MY_OTHER_CLAUDE_ACCOUNT_continue_here.md = continue file + full chat; 2_FOR_CHATGPT_catch_up.zip)
+    # and mirrored to C:/Users/josia/Downloads (atomic replace). The lead sends them in chat at milestones / before the usage limit (owner 08:12:
+    # no automatic 5-minute chat sending). Light (no Unity / Blender); a failure never breaks this checkpoint.
+    try:
+        import shutil
+        env = dict(os.environ)
+        env["PATH"] = "C:\\Users\\josia\\DevTools\\node-v26.13.1-win-x64;C:\\Users\\josia\\PortableGit\\usr\\bin;" + env.get("PATH", "")
+        t0 = time.time()
+        r = subprocess.run(["C:/Users/josia/PortableGit/bin/bash.exe", "Captures/handoff/make_send_files.sh"], capture_output=True, text=True,
+                           timeout=240, env=env, cwd=ROOT)
+        done = []
+        for name in ("1_FOR_MY_OTHER_CLAUDE_ACCOUNT_continue_here.md", "2_FOR_CHATGPT_catch_up.zip"):
+            src = f"{ROOT}/Captures/handoff/send_1207/{name}"
+            dst = f"C:/Users/josia/Downloads/{name}"
+            if os.path.exists(src) and os.path.getmtime(src) >= t0 - 5:
+                try:
+                    shutil.copy2(src, dst + ".part"); os.replace(dst + ".part", dst); done.append(name.split("_")[0])
+                except Exception as e2:  # noqa: BLE001 - e.g. the owner has the file open
+                    print("recovery_checkpoint: Downloads copy of", name, "skipped:", type(e2).__name__, e2)
+        print("send files rebuilt %s -> Downloads %s (%.0f s)" % (r.returncode, "+".join(done) or "none", time.time() - t0))
+    except Exception as e:  # noqa: BLE001 - never break the checkpoint
+        print("recovery_checkpoint: send files skipped:", type(e).__name__, e)
+    print(f"recovery_checkpoint {gen}:{len([r for r in runs if r['state'] == 'RUNNING'])} running run(s), {len(watchers)} watcher(s), "
           f"{len(autosaves)} autosave loop(s), {n_changed} changed paths")
 
 
