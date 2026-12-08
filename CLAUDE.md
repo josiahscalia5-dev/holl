@@ -5,6 +5,12 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-12-08 ~15:45 HANDOFF FILES IN CHAT EVERY 5 MINUTES AGAIN (NEWEST; reverses his ~15:05 stop; his words: "do this file into the chat
+  automatically every 5 minutes ... can you do it for ChatGPT too? But make them both separate. for my other Claude account that has credits, and for
+  the ChatGPT"): every lead session keeps ONE session cron CronCreate '2-59/5 * * * *' (CronList first, never two) that sends
+  C:/Users/josia/Downloads/1_FOR_MY_OTHER_CLAUDE_ACCOUNT_continue_here.md and 2_FOR_CHATGPT_catch_up.zip SEPARATELY (two SendUserFile calls) + get_usage;
+  at >= 90 % of the 5-hour window one last send, then it deletes itself. He accepted the cost (about 0.5-1 point of the 5-hour window per send).
+  Never interrupt running specialists / sessions for it.
 - OWNER 2026-12-08 ~15:45 ACCELERATED OBJECT-BY-OBJECT RECONSTRUCTION (NEWEST working method for the Kling opening; verbatim Captures/agents/_shared/OWNER_BRIEF_1208_1519_accelerated_object_by_object.txt): no more repeated
   full-frame renders - reconstruct his exact Kling scenery object by object (glass tubes + liquids + bubbles, hot-pink banks, water, foam, violet tunnel,
   vents, neon stars, machinery, every small decoration), extra reference angles from his original MP4 (FFmpeg), Cycles with targeted RENDER REGIONS
