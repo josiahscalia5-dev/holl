@@ -81,7 +81,7 @@ namespace BubbleWash
         [Tooltip("Upper bound for the lateral smoothing (the scene's serialized lateralSmooth 0.15 lagged ~0.6 m behind a lane change).")]
         public float lateralSmoothMax = 0.06f;
         [Tooltip("While he changes lanes / jumps the camera eases back so his art is this fraction of the screen height (at rest: targetHeightFrac).")]
-        public float movingHeightFrac = 0.42f;
+        public float movingHeightFrac = 0.38f;
         [Tooltip("Lateral speed (m/s) that counts as a full lane change for the ease-back.")]
         public float moveLatSpeedRef = 2.5f;
         [Tooltip("Jump height (m) that counts as a full jump for the ease-back.")]
