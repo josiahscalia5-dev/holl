@@ -113,6 +113,18 @@ def v6_coords(X, iters=8):
     return s, np.einsum("ij,ij->i", D, R), D[:, 1]
 
 
+def route_coords(X, route, iters=10):
+    """world points (N,3) -> (s, lat, h) on ANY route (Newton from the nearest grid sample)"""
+    X = np.asarray(X, float).reshape(-1, 3); out = np.zeros((len(X), 3))
+    for k, x in enumerate(X):
+        i = int(np.argmin((route.P[:, 0] - x[0]) ** 2 + (route.P[:, 2] - x[2]) ** 2)); s = float(SG[i])
+        for _ in range(iters):
+            P, F, R = route.frame(np.array([s])); s += float((x - P[0]) @ F[0])
+        P, F, R = route.frame(np.array([s])); D = x - P[0]
+        out[k] = (s, float(D @ R[0]), float(D[1]))
+    return out
+
+
 def deform_points(X, route):
     """v6 world -> v7 world: same (s, lat, h) on the new route"""
     s, lat, h = v6_coords(X); return route.TP(s, lat, h), s
