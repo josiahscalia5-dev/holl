@@ -77,6 +77,19 @@ namespace BubbleWash
         public float maxDutch = 8f;
         public float dutchSmooth = 0.3f;
 
+        [Header("Keep him fully in frame (owner 12-08: no camera swing, pom / soles never leave the screen)")]
+        [Tooltip("Upper bound for the lateral smoothing (the scene's serialized lateralSmooth 0.15 lagged ~0.6 m behind a lane change).")]
+        public float lateralSmoothMax = 0.06f;
+        [Tooltip("While he changes lanes / jumps the camera eases back so his art is this fraction of the screen height (at rest: targetHeightFrac).")]
+        public float movingHeightFrac = 0.42f;
+        [Tooltip("Lateral speed (m/s) that counts as a full lane change for the ease-back.")]
+        public float moveLatSpeedRef = 2.5f;
+        [Tooltip("Jump height (m) that counts as a full jump for the ease-back.")]
+        public float moveJumpRef = 0.3f;
+        public float moveInSmooth = 0.06f, moveOutSmooth = 0.45f;
+        [Tooltip("Screen margin kept free around his art (fraction of the half screen) when the follow lag is clamped.")]
+        public float frameMargin = 0.03f;
+
         [Header("Boost (speed feel, his size held)")]
         public float boostFovKickDeg = 3f;
         public float boostSmooth = 0.35f;
@@ -97,7 +110,7 @@ namespace BubbleWash
         CinemachineBrain.UpdateMethods brainPrev;
         bool brainSwitched, haveState, relReady, aligned;
         Quaternion relRot = Quaternion.identity;
-        float sLat, sUp, sFwd, sJump, latV, upV, fwdV, jumpV, dutch, dutchV, boostW, boostV;
+        float sLat, sUp, sFwd, sJump, latV, upV, fwdV, jumpV, dutch, dutchV, boostW, boostV, moveW, moveV, pLat;
         float weight = 1f, lastLateral, lastDist;
         RunnerState lastState;
 
@@ -198,14 +211,19 @@ namespace BubbleWash
             float targetLat = aLat * lateralFollow, targetUp = aUp - h, targetJump = h * jumpFollow;
             float boostTarget = runner.Boosting && runner.State == RunnerState.Running ? 1f : 0f;
             float dutchTarget = Mathf.Clamp(-f.roll * bankFactor, -maxDutch, maxDutch);
+            float latSpeed = advance && dt > 0f && !snap ? Mathf.Abs(aLat - pLat) / dt : 0f;
+            float moveTarget = Mathf.Max(Mathf.Clamp01(latSpeed / Mathf.Max(0.1f, moveLatSpeedRef)), Mathf.Clamp01(h / Mathf.Max(0.05f, moveJumpRef)));
             if (snap)
             {
                 sLat = targetLat; sUp = targetUp; sFwd = aFwd; sJump = targetJump; latV = upV = fwdV = jumpV = 0f;
                 dutch = dutchTarget; dutchV = 0f; boostW = boostTarget; boostV = 0f;
+                moveW = moveTarget; moveV = 0f; pLat = aLat;
             }
             else if (advance && dt > 0f)
             {
-                sLat = Mathf.SmoothDamp(sLat, targetLat, ref latV, lateralSmooth, Mathf.Infinity, dt);
+                moveW = Mathf.SmoothDamp(moveW, moveTarget, ref moveV, moveTarget > moveW ? moveInSmooth : moveOutSmooth, Mathf.Infinity, dt);
+                pLat = aLat;
+                sLat = Mathf.SmoothDamp(sLat, targetLat, ref latV, Mathf.Min(lateralSmooth, lateralSmoothMax), Mathf.Infinity, dt);
                 sUp = Mathf.SmoothDamp(sUp, targetUp, ref upV, restSmooth, Mathf.Infinity, dt);
                 sFwd = Mathf.SmoothDamp(sFwd, aFwd, ref fwdV, restSmooth, Mathf.Infinity, dt);
                 sJump = Mathf.SmoothDamp(sJump, targetJump, ref jumpV, jumpSmooth, Mathf.Infinity, dt);
@@ -221,14 +239,26 @@ namespace BubbleWash
             dutchOut = dutch;
 
             rot = f.FlatRotation * relRot;
+            // distance along the ray that gives his art targetHeightFrac of the screen with the CURRENT lens: during a boost the wider lens
+            // stretches the tunnel while this push-in keeps his size (dolly-zoom, like RunnerCameraRig.boostSizeHold).
+            // Owner 12-08: while he changes lanes / jumps the camera eases back to movingHeightFrac (at rest exactly his frame-68 size).
+            float tanV = Mathf.Tan(fov * 0.5f * Mathf.Deg2Rad);
+            float heightFrac = Mathf.Lerp(targetHeightFrac, Mathf.Min(targetHeightFrac, movingHeightFrac), Mathf.Clamp01(moveW));
+            float dist = ArtHeight() / (Mathf.Max(0.05f, heightFrac) * 2f * tanV);
+            dist = Mathf.Max(minDistance, dist);
+            // never let the follow lag push his art out of the screen: clamp the lateral / vertical lag to the free margin
+            if (sprite != null)
+            {
+                float artHalfW = 0.5f * Mathf.Abs(artRightU - artLeftU) * sprite.worldHeight * sprite.aspect, artHalfH = 0.5f * ArtHeight();
+                float allowLat = Mathf.Max(0f, tanV * aspect * dist * (1f - frameMargin) - artHalfW);
+                float allowUp = Mathf.Max(0f, tanV * dist * (1f - frameMargin) - artHalfH);
+                sLat = Mathf.Clamp(sLat, aLat - allowLat, aLat + allowLat);
+                float vo = aUp - (sUp + sJump);
+                if (vo > allowUp) sJump += vo - allowUp; else if (vo < -allowUp) sJump += vo + allowUp;
+            }
             Vector3 followed = f.position + f.flatRight * sLat + f.flatUp * (sUp + sJump) + f.forward * sFwd;
             Vector2 off = ArtCentreOffset();
             Vector3 artCentre = followed + rot * new Vector3(off.x, off.y, 0f);
-            // distance along the ray that gives his art targetHeightFrac of the screen with the CURRENT lens: during a boost the wider lens
-            // stretches the tunnel while this push-in keeps his size (dolly-zoom, like RunnerCameraRig.boostSizeHold)
-            float tanV = Mathf.Tan(fov * 0.5f * Mathf.Deg2Rad);
-            float dist = ArtHeight() / (Mathf.Max(0.05f, targetHeightFrac) * 2f * tanV);
-            dist = Mathf.Max(minDistance, dist);
             Vector3 dirCam = new Vector3((2f * targetScreen.x - 1f) * tanV * aspect, (1f - 2f * targetScreen.y) * tanV, 1f).normalized;
             pos = artCentre - rot * dirCam * dist;
             lastDistanceToArt = dist;
