@@ -5,6 +5,22 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-12-08 ~07:50-07:54 STRICT DIRECTIVE - COMPLETE APPROVED TUNNEL RECREATION + MEASURED REFERENCE QC (NEWEST; every account,
+  agent and specialist; applies to the tunnel AND EVERY FUTURE SECTION; verbatim Captures/agents/_shared/OWNER_BRIEF_1208_0750_reference_qc_workflow.txt,
+  OWNER_BRIEF_1208_0752_straight_answer_biggest_first.txt, OWNER_BRIEF_1208_0754_STRICT_complete_tunnel_recreation.txt): his approved image = the
+  EXACT visual blueprint (never "inspired by", never an interpretation / redesign / substitution / resize / recolour). BIGGEST differences first:
+  the naturally curved tunnel + the ACTUAL curved gameplay route and waterway (never just tilting walls or moving the camera - test the real curve
+  in a PROTECTED COPY of the Unity scene with gameplay working), width / height / depth / proportions, broad rounded glossy pink platforms, rich
+  blue water + ripples + reflections, camera perspective + composition, purple wall colours / materials / lighting; THEN every small detail
+  (rainbow window + gold frame + curled ornaments, sock, both glass tubes, every star, rose-gold arches + bulbs, vents + seams + cables, coins,
+  foam, iridescent bubbles, pink banks + embedded gold light, cyan-white arrows, reflections / shadows / textures). MEASURE, never guess: his
+  coordinate grid + 15-item package, Tools/qc/bwk_qc.py (regions Tools/qc/regions_tunnel_img2.json) + Tools/qc/tunnel_structure.py (waterway
+  path, 50 % overlay, edge overlay, big-area colours), Pixelmatch / OpenCV / scikit-image at the matched camera; cheap low-res local previews
+  before full renders or Unity work. Protect credits + progress: no restart, no rebuild of finished assets, no unnecessary agents, no paid
+  generation without his OK, never cancel / steer running work (save new rules, apply at the next checkpoint); a method that cannot reach his
+  accuracy -> stop, name the limitation + a better method BEFORE spending more. Proof at every meaningful checkpoint: his original | previous |
+  improved + the measured comparison (+ real Play Mode stills / recordings once integrated); never "complete" before HIS approval; mascot
+  deferred until the scenery is satisfactory.
 - OWNER 2026-12-07 ~18:30 STRICT DIRECTIVE - OPENING TUNNEL INTERIOR RECONSTRUCTION (NEWEST; every account / specialist; verbatim
   Captures/agents/_shared/OWNER_BRIEF_1207_1830_tunnel_interior_reconstruction.txt; his images Captures/owner_uploads_1207/tunnel_interior_1830/: IMAGE1 =
   his existing opening + the approved phone framing, IMAGE2 = THE construction reference for the tunnel interior, private copy

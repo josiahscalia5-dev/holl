@@ -1,0 +1,29 @@
+{
+ "note": "Tunnel section 1 QC regions (owner 12-08 07:50 reference-QC workflow). Boxes x0,y0,x1,y1 in HIS IMAGE2 space 1672x941 (Reference/tunnel_interior_1207/TUNNEL_INTERIOR_REFERENCE_owner_1830.png). The Blender / Unity inspection renders use the IMAGE2-matched camera (t8 cam_img2, section1_spec.json cam_img2) at the same size, so the same boxes apply and placement errors stay visible. I01-I15 = his 15-item audit (sheets Captures/owner_uploads_1208/tunnel_correction_pack/zip/BWK_02 / BWK_03); S1-S6 = the big structure areas he ranks first (curvature, structure, proportions, water, platforms, colours, lighting).",
+ "space": [1672, 941],
+ "landscape": [
+  {"id": "S1", "name": "STRUCTURE left pink bank (near)", "box": [0, 560, 560, 941], "unity": "VRD3_TP_PlatformWide_L + Unity left rail / bank"},
+  {"id": "S2", "name": "STRUCTURE right pink bank (near)", "box": [1000, 620, 1672, 941], "unity": "VRD3_TP_PlatformWide_R + Unity right rail"},
+  {"id": "S3", "name": "STRUCTURE right wall (panels, vents, stars)", "box": [1280, 0, 1672, 560], "unity": "VR_TunnelV8 shell"},
+  {"id": "S4", "name": "STRUCTURE ceiling + near arch", "box": [450, 0, 1300, 260], "unity": "VR_TunnelV8 shell + bands"},
+  {"id": "S5", "name": "STRUCTURE near water + arrows", "box": [450, 650, 1100, 941], "unity": "VR_Slide_Water (VRM_WaterJewel_S1) + chevrons"},
+  {"id": "S6", "name": "STRUCTURE tunnel depth / far end", "box": [480, 250, 850, 520], "unity": "shell far bays + drum5 + far glow"},
+  {"id": "I01", "name": "1 sock", "box": [0, 230, 170, 500], "unity": "props porthole sock"},
+  {"id": "I02", "name": "2 rainbow window + gold ornaments", "box": [0, 0, 300, 690], "unity": "props porthole (rim, rainbow, latches, scrolls)"},
+  {"id": "I03", "name": "3 large front glass tube", "box": [290, 0, 420, 640], "unity": "props tube A"},
+  {"id": "I04", "name": "4 smaller wavy tube behind", "box": [420, 100, 510, 570], "unity": "props tube B"},
+  {"id": "I05", "name": "5 waterway curvature (path)", "box": [450, 470, 1250, 941], "unity": "track route + water + rails"},
+  {"id": "I06", "name": "6 gold arch + bulbs (near right)", "box": [980, 0, 1300, 500], "unity": "shell bands + bulbs"},
+  {"id": "I07", "name": "7 stars (ceiling + right wall)", "box": [540, 100, 1300, 480], "unity": "shell stars"},
+  {"id": "I08", "name": "8 vents, panels, seams", "box": [1290, 0, 1672, 520], "unity": "shell vents / seams / cables"},
+  {"id": "I09", "name": "9 foam banks (right)", "box": [1100, 520, 1672, 800], "unity": "props foam clouds"},
+  {"id": "I10", "name": "10 bubbles (big near-right)", "box": [1480, 520, 1672, 730], "unity": "props bubbles"},
+  {"id": "I11", "name": "11 side coins", "box": [900, 330, 1380, 620], "unity": "props VRD3_TP_CoinDeco"},
+  {"id": "I12", "name": "12 pink rail + gold strip (right)", "box": [800, 500, 1672, 941], "unity": "props platform lip + Unity rail"},
+  {"id": "I13", "name": "13 blue water", "box": [480, 560, 1060, 941], "unity": "VR_Slide_Water"},
+  {"id": "I14", "name": "14 direction arrows", "box": [600, 520, 1000, 900], "unity": "chevrons"},
+  {"id": "I15", "name": "15 lighting / far end", "box": [480, 280, 800, 520], "unity": "lights, far glow, post"}
+ ],
+ "phone_space": [1080, 1920],
+ "phone": []
+}
