@@ -5,6 +5,11 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-12-08 ~15:05 HANDOFF FILES (NEWEST; supersedes the 11:10 'both files in chat every 5 minutes' bullet below; verbatim in
+  Captures/agents/_shared/OWNER_BRIEF_1208_1505_k1c_correction_no_5min_sends.txt): keep the ONE local 5-minute autosave (backups + both files rebuilt
+  in Downloads) but send NOTHING into the chat every 5 minutes - NO send cron in any session; send the two handoff files (separately) only at
+  meaningful checkpoints, when he asks, or before the account reaches its usage limit. Kling V2 K1: lighting / emission / bloom correction K1c done
+  15:05 (Captures/kling_1208/k1/K1c_THREE_WAY_SHEET.jpg); K2 / K3 / M1 / Unity still only after his approval.
 - OWNER 2026-12-08 ~14:05-14:20 KLING V2 OPENING (NEWEST; every account, agent and specialist; verbatim Captures/agents/_shared/OWNER_BRIEF_1208_1430_kling_v2_strict_directive.txt
   + OWNER_BRIEF_1208_1405_kling_package_00_STRICT_CLAUDE_PROMPT.txt; package Reference/KlingOpening_1208/ (private)): his ORIGINAL Kling video 20261208_130537793.mp4
   (1920x1080, 24 fps, 289 frames, 12.04 s; SHA-256 0485822...0991; NOT on this PC yet - only the REFERENCE_PROXY.mp4, preliminary review only) = the primary visual

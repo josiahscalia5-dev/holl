@@ -119,7 +119,7 @@ detail; measure with Tools/qc (bwk_qc.py, tunnel_structure.py, img2_route_fit.py
 work; show my original | previous | improved + the measurements before more major work; mascot deferred until the scenery is right). Do not
 interrupt, cancel, steer or duplicate running workflows / agents / Unity / Blender jobs (apply new rules at the next checkpoint); resume a cut
 workflow ONCE with its run ID (Captures/handoff/RUNS.json). Keep exactly ONE autosave loop (it rebuilds this file every 5 minutes on the PC). Send
-me this continue file and the ChatGPT zip SEPARATELY in chat EVERY 5 MINUTES (my 12-08 ~11:10 order: ONE session cron CronCreate '2-59/5 * * * *'
+me this continue file and the ChatGPT zip SEPARATELY in chat ONLY at meaningful checkpoints, when he asks, or before the usage limit - owner 12-08 ~15:05 ENDED the 5-minute chat sends: create NO send cron; the local 5-minute autosave backups stay (superseded old note follows: (my 12-08 ~11:10 order: ONE session cron CronCreate '2-59/5 * * * *'
 with two SendUserFile calls for C:/Users/josia/Downloads/1_FOR_MY_OTHER_CLAUDE_ACCOUNT_continue_here.md + 2_FOR_CHATGPT_catch_up.zip; CronList
 first, never two; at >= 90 % of the 5-hour window one last send, then it deletes itself) without interrupting any specialist. Connectors are already set up on this PC
 for every Claude account (Tools/connectors/connectors.json): never reinstall, re-add or re-verify them by hand; the SessionStart hook prints a light check
