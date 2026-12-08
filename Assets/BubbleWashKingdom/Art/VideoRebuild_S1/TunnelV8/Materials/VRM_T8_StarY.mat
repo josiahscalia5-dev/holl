@@ -33,13 +33,13 @@ Material:
     - _CoreWhite: 0.55
     - _EdgeSaturate: 0.5
     - _FogAmount: 0.35
-    - _HaloBoost: 1.4
-    - _Intensity: 2.6
+    - _HaloBoost: 0.8
+    - _Intensity: 2
     - _ProbeBakeDim: 1
     - _PulseAmount: 0
     - _PulseSpeed: 1.2
     m_Colors:
-    - _Color: {r: 1, g: 0.72, b: 0.14, a: 1}
-    - _CoreColor: {r: 1, g: 0.98, b: 0.55, a: 1}
+    - _Color: {r: 1, g: 0.86, b: 0.22, a: 1}
+    - _CoreColor: {r: 1, g: 0.98, b: 0.72, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

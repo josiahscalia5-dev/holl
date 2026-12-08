@@ -27,10 +27,10 @@ Material:
     m_Floats:
     - _Cull: 0
     - _Gain: 1
-    - _GlowAdd: 0.04
+    - _GlowAdd: 0.02
     - _GlowD0: 18
     - _GlowD1: 60
-    - _GlowMul: 1
+    - _GlowMul: 0.8
     - _Pale: 0
     - _Reflect: 0.12
     - _RimPower: 2.5
