@@ -5,6 +5,13 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-12-08 ~15:45 ACCELERATED OBJECT-BY-OBJECT RECONSTRUCTION (NEWEST working method for the Kling opening; verbatim Captures/agents/_shared/OWNER_BRIEF_1208_1519_accelerated_object_by_object.txt): no more repeated
+  full-frame renders - reconstruct his exact Kling scenery object by object (glass tubes + liquids + bubbles, hot-pink banks, water, foam, violet tunnel,
+  vents, neon stars, machinery, every small decoration), extra reference angles from his original MP4 (FFmpeg), Cycles with targeted RENDER REGIONS
+  for materials / transparency, per-object overlays / silhouettes / colour samples / difference maps (numbers never above his eye); keep gains,
+  reject regressions; Blender MCP / video-to-blender / skills where useful; Aura + Unity MCP only once Unity is authorized; no reinstalls, extra
+  agents, purchases or credits without his OK; K1 foundation (Captures/kling_1208/k1/PROTECTED_k1c_foundation.blend) + approved work preserved;
+  every pass still gets his budget GO first (current scope K1 only).
 - OWNER 2026-12-08 ~15:05 HANDOFF FILES (NEWEST; supersedes the 11:10 'both files in chat every 5 minutes' bullet below; verbatim in
   Captures/agents/_shared/OWNER_BRIEF_1208_1505_k1c_correction_no_5min_sends.txt): keep the ONE local 5-minute autosave (backups + both files rebuilt
   in Downloads) but send NOTHING into the chat every 5 minutes - NO send cron in any session; send the two handoff files (separately) only at
