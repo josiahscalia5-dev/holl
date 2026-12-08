@@ -144,6 +144,9 @@ for b in TP["bubbles"]:
     if math.hypot(c[1], c[2] - HAX) > inside_r(c[0], b["r"]):
         t, c2 = hit(pos, d, lambda q, rr=b["r"]: math.hypot(q[1], q[2] - HAX) - inside_r(q[0], rr))
         if t is not None: c = c2; r_new = round(b["r"] * t / dist, 3); how = "inside the wall"
+    CL = G.PP["clear"]; lim = CL["lane"] + CL["drift"] + CL["half_w"]
+    if float(c[2]) - r_new < CL["top"] and abs(float(c[1])) - r_new < lim + 0.02:    # never inside the mascot's lane / jump envelope
+        c = np.array([c[0], math.copysign(lim + r_new + 0.02, float(c[1])), c[2]]); how += " + pushed out of the jump envelope"
     nb.append(dict(b, s=round(float(c[0]) - TDS, 3), lat=round(float(c[1]), 3), h=round(float(c[2]), 3), r=r_new))
     rep["items"].append(dict(item="bubble", target_px=[round(tx), round(ty)], old=[s_act, b["lat"], b["h"], b["r"]], new=[round(float(c[0]), 3), nb[-1]["lat"], nb[-1]["h"], r_new], how=how))
 TPn["bubbles"] = nb
