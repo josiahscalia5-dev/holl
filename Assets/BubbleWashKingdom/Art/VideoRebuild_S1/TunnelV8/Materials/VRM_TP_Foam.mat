@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: VRM_TP_Foam
+  m_Shader: {fileID: 4800000, guid: 9fa527bf5110daf4e800f0bb8ee225c4, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 1
+    - _BumpScale: 5
+    - _BumpStrength: 0.12
+    - _FormBias: -0.25
+    - _FormGamma: 1.5
+    - _GlintAmount: 0.12
+    - _Glow: 0
+    - _HotAmount: 0.25
+    - _HotPow: 8
+    - _KeyWeight: 0.95
+    - _RimPower: 3
+    - _RimStrength: 0.14
+    - _SceneLight: 0.06
+    - _SkyWeight: 0.42
+    - _SpecPow: 9
+    - _SpecStrength: 0.16
+    m_Colors:
+    - _ColorA: {r: 1.32, g: 1.31, b: 1.36, a: 1}
+    - _KeyDir: {r: -0.5, g: 0.62, b: 0.6, a: 0}
+    - _RimColor: {r: 1.05, g: 1.03, b: 1.12, a: 1}
+    - _ShadowColor: {r: 0.7, g: 0.69, b: 0.92, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

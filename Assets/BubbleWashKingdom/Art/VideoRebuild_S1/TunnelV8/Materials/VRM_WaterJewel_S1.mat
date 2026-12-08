@@ -1,0 +1,127 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: VRM_WaterJewel_S1
+  m_Shader: {fileID: 4800000, guid: e518194112018cd4f97a2a6905cf5241, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _Across: 0.38
+    - _BigAmount: 0.6
+    - _BigFreq: 0.9
+    - _BigHi: 0.55
+    - _BigLo: 0.4
+    - _BreakFreq: 0.9
+    - _BreakHi: 0.52
+    - _BreakLo: 0.3
+    - _CausticAlong: 1
+    - _CausticAmount: 0
+    - _CausticPower: 20
+    - _CausticScale: 7
+    - _Contrast: 0.3
+    - _CrestMix: 0.35
+    - _CrestPow: 3
+    - _EdgeAmount: 0.75
+    - _EdgeWidth: 0.12
+    - _FadeEnd: 20
+    - _FadeStart: 7
+    - _FlowSpeed: 1.6
+    - _FrothAlong: 0.35
+    - _FrothAmount: 0.5
+    - _FrothBreakFreq: 0.9
+    - _FrothLat: 3.2
+    - _FrothNear0: 6
+    - _FrothNear1: 15
+    - _FrothWidth: 0.06
+    - _Gain: 1.22
+    - _GlintAmount: 0.8
+    - _HaloAmount: 0.04
+    - _Layer2: 0
+    - _LineBase: 0.55
+    - _LineCell: 0.06
+    - _LineMinPx: 1.1
+    - _Morph: 0.9
+    - _Mottle: 0.9
+    - _NodeAmount: 0
+    - _NodeSharp: 9
+    - _Reflect: 0.2
+    - _Ripple: 0.6
+    - _SparkleAmount: 4.2
+    - _SparkleDensity: 0.7
+    - _SparkleFar: 14
+    - _SparkleFreq: 9
+    - _SparkleSize: 3.2
+    - _Squiggle: 0.012
+    - _StreakAll: 1
+    - _StreakAmount: 1
+    - _StreakBreak: 0.55
+    - _StreakBreakFreq: 2
+    - _SwAmount: 0
+    - _SwFar: 0.4
+    - _SwFreq: 3.4
+    - _SwGain: 0.3
+    - _SwHalo: 0.15
+    - _SwLatFreq: 3.3
+    - _SwLatWarp: 0.3
+    - _SwSoft: 0.1
+    - _SwStretch: 2.5
+    - _SwThresh: 0.94
+    - _SwTrough: 0.3
+    - _SwWeb: 0.15
+    - _SwWobble: 1.2
+    - _TimeOverride: -1
+    - _Trough: 0
+    - _W3Amount: 0
+    - _W3ClAniso: 0.6
+    - _W3ClFreq: 1.1
+    - _W3ClHi: 0.92
+    - _W3ClLo: 0.75
+    - _W3Crinkle: 0.012
+    - _W3CrinkleFreq: 22
+    - _W3Faint: 0
+    - _W3Halo: 0.5
+    - _W3InHi: 0.45
+    - _W3InLo: 0.08
+    - _W3LineGain: 0.15
+    - _W3LineW: 0.032
+    - _W3Node: 1
+    - _W3Trough: 0.3
+    - _W3Web: 0
+    - _Warp: 0.5
+    - _Wave: 0.008
+    - _WaveletAlong: 2.8
+    - _WaveletAmount: 0.45
+    - _WaveletLat: 1.6
+    - _WaveletWidth: 0.09
+    m_Colors:
+    - _BodyColor: {r: 0.1, g: 0.43, b: 0.86, a: 1}
+    - _DeepColor: {r: 0.04, g: 0.25, b: 0.74, a: 1}
+    - _EdgeColor: {r: 0.6, g: 0.5, b: 0.88, a: 1}
+    - _EdgeColor2: {r: 1, g: 0.333, b: 0.859, a: 1}
+    - _FarColor: {r: 0.28, g: 0.36, b: 0.8, a: 1}
+    - _FrothColor: {r: 1, g: 1, b: 1, a: 1}
+    - _LightColor: {r: 0.3, g: 0.64, b: 0.96, a: 1}
+    - _LineColor: {r: 0.8, g: 0.88, b: 0.98, a: 1}
+    - _SwTroughColor: {r: 0.01, g: 0.267, b: 0.86, a: 1}
+    - _W3TroughColor: {r: 0.014, g: 0.28, b: 0.86, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
