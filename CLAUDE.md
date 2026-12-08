@@ -5,6 +5,17 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-12-08 ~10:04 S8 STRICT CONTINUATION (NEWEST; every account, agent and specialist; verbatim Captures/agents/_shared/OWNER_BRIEF_1208_1004_s8_strict_continuation.txt; his annotated
+  8-item guide Captures/owner_uploads_1208/s8_guide_1004/BWK_s8_priority_visual_guide.png = IMAGE2 | s7; numeric QC always on the unmarked IMAGE2): continue exactly; the
+  prepared s8 Blender pass (Captures/handoff/workflows_294159bc/bwk-s8-visual-correction.js) runs ONCE (status / usage / heavy lock / autosave checked first; running -> never interrupt; done -> show
+  its outputs; cut -> resume once). The FIRST preview shows whole-screen progress: near arch + right wall + vents / seams (shape, never camera
+  yaw / route), both broad glossy hot-pink banks + embedded gold strips, jewel-blue water + his cyan-white chevrons, rich violet materials +
+  rose-gold bulbs + controlled glow; then window + sock fitted JOINTLY (the rim-only fit failed), tubes, stars, foam / bubbles / coins, all
+  clear of lanes / jumps / camera. Related structures fitted jointly (bounded scipy least_squares, offline via uv, when useful), cheap projected
+  checks before renders, <= 3 low-res renders per pass, first meaningful checkpoint within ~15 pp of the usage window, failed changes rolled
+  back. Proof = IMAGE2 | round 6 | s7 | s8 (v7/S8_FOUR_WAY_SHEET.jpg) + close-ups + regional numbers + regressions, Blender labelled as
+  Blender. Unity (bwk-v7-unity-copy.js, then with the s8 assets) ON HOLD until HE approves the s8 scenery; not substantially closer ->
+  preserve, name the limitation + the best alternative, no automatic new round; mascot deferred; the same standard for every future section.
 - OWNER 2026-12-08 ~07:50-07:54 STRICT DIRECTIVE - COMPLETE APPROVED TUNNEL RECREATION + MEASURED REFERENCE QC (NEWEST; every account,
   agent and specialist; applies to the tunnel AND EVERY FUTURE SECTION; verbatim Captures/agents/_shared/OWNER_BRIEF_1208_0750_reference_qc_workflow.txt,
   OWNER_BRIEF_1208_0752_straight_answer_biggest_first.txt, OWNER_BRIEF_1208_0754_STRICT_complete_tunnel_recreation.txt): his approved image = the
