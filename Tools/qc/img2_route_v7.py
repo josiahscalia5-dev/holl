@@ -236,10 +236,12 @@ json.dump(out, open(os.path.join(OD, "route_v7_fit.json"), "w"), indent=1)
 print("SHEET", os.path.join(OD, "ROUTE_V7_FIT.jpg"))
 
 if "--write" in sys.argv:
-    p = list(res["C_fit_route_and_camera"]["params"].values())
+    PICK = {"C": "C_fit_route_and_camera", "D": "D_fit_water_only"}[os.environ.get("RV7_PICK", "D")]
+    p = list(res[PICK]["params"].values())
     route = RV.Route.from_params(p[0], p[0] + p[1], p[2], p[0] + p[1] + p[3], p[4])
     os.makedirs(R + "/Captures/step1_1130/layout/v7", exist_ok=True)
-    st = res["C_fit_route_and_camera"]
+    st = res[PICK]
+    print("writing layout v7 from", PICK)
     dev, _ = RV.write_layout_v7(route, R + "/Captures/step1_1130/layout/v7/layout.json",
                                 "v7 (lead 294159bc, 2026-12-08, owner 08:12 'curved layout as a separate protected version'): v6 + a LEFT bend fitted "
                                 "to HIS IMAGE2 waterway + round-6 traced anchors through an honest along-track camera (Tools/qc/img2_route_v7.py); v6 kept",

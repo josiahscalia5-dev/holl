@@ -147,8 +147,11 @@ def write_layout_v7(route, out_path, note, extra=None):
     L = json.loads(json.dumps(L6))
     s_k = np.interp(K6[:, 2], P6[:, 2], SG)        # arc length of every v6 knot
     prm = route.prm; a = prm["a"]; e = prm.get("d", prm["b"])
-    extra_s = [x for x in np.arange(a - 1.8, e + 3.6, 1.8) if all(abs(x - y) > 0.6 for y in s_k)]
-    s_all = np.sort(np.r_[s_k, extra_s])
+    # lead 12-08: knots added between the v6 knots (uneven 1.3 / 2.3 m spacing) made a curvature spike (R 7 m) in the Catmull -> Bezier
+    # re-interpolation; a UNIFORM ~1.2 m spacing from the last v6 knot before the bend to the first one after it keeps the fit (1.2 mm) and
+    # a smooth minimum radius; every v6 knot before the bend (the opening) is kept exactly
+    a0 = s_k[s_k < a - 1.0].max(); b0 = s_k[s_k > e + 4.0].min(); n = int(round((b0 - a0) / 1.2))
+    s_all = np.r_[s_k[s_k < a0 - 1e-6], np.linspace(a0, b0, n + 1), s_k[s_k > b0 + 1e-6]]
     Pk = route.frame(s_all)[0]
     L["version"] = "v7"
     L["note"] = note + " | " + L6.get("note", "")
