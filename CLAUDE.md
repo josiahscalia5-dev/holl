@@ -5,6 +5,20 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-12-08 ~14:05-14:20 KLING V2 OPENING (NEWEST; every account, agent and specialist; verbatim Captures/agents/_shared/OWNER_BRIEF_1208_1430_kling_v2_strict_directive.txt
+  + OWNER_BRIEF_1208_1405_kling_package_00_STRICT_CLAUDE_PROMPT.txt; package Reference/KlingOpening_1208/ (private)): his ORIGINAL Kling video 20261208_130537793.mp4
+  (1920x1080, 24 fps, 289 frames, 12.04 s; SHA-256 0485822...0991; NOT on this PC yet - only the REFERENCE_PROXY.mp4, preliminary review only) = the primary visual
+  authority for the new Level 1 opening: frames 000-119 (0-4.958 s) play UNCHANGED as the beginning of the level (media clock, audio in sync), at exactly 5.000 s
+  the video stops for good and real interactive Unity gameplay starts, matched to frame 120 (no freeze, black, loading, replay, snap or video pretending to be
+  gameplay); frames 120-288 = only the blueprint for real 3D scenery (match 6-12 s on a deterministic hands-off run; player input overrides once live).
+  BLENDER MANDATORY (Blender, Blender MCP, video-to-blender, project skills; real geometry / curved route, no camera / lean / projection tricks); reuse the
+  existing intro (BWKIntroCinematic / BWKStartCameraHandover / BWKIntroInstaller), runner, cameras, AutopilotBrain - no duplicate systems; the same GENUINE 3D
+  controllable mascot (not a sprite). Exact 16:9 reference mode kept; portrait framing only after HIS approval (proposal P1 / P2 sent 14:35). ORDER: 1 read-only
+  audit (DONE 14:35: Captures/kling_1208/audit/KLING_V2_STEP1_READONLY_AUDIT.md) -> 2 his approval -> 3 Blender reconstruction + comparisons (passes K1 f120,
+  K2 6-8 s, K3 9-12 s, M1 mascot; <= 2 low-res renders each; not clearly closer -> stop) -> 4 his approval -> 5 Unity integration + 5.000 s hand-over in a NEW
+  scene copy -> 6 real interactive Play Mode tests -> 7 recordings, comparisons, usage report, handoff files. No paid credits, uploads, extra workflows or
+  agents without his explicit OK; s8 / s9 / IMAGE2 work stays protected (Kling controls the new opening; conflicts raised, never silently undone). Ultimate
+  goal ~5 min of live gameplay after the 5 s intro, only after the source-visible section is accepted. Missing from him (14:35): 05_ACCEPTANCE_TESTS.txt + the original MP4.
 - OWNER 2026-12-08 ~11:10 BOTH HANDOFF FILES IN THE CHAT EVERY 5 MINUTES (NEWEST; supersedes 'milestones only' of 12-07 20:40 / 12-08 08:12 /
   10:04; verbatim Captures/agents/_shared/OWNER_BRIEF_1208_1110_files_in_chat_every_5min.txt): in every lead session ONE session cron CronCreate '2-59/5 * * * *' (CronList first, never two) sends
   C:/Users/josia/Downloads/1_FOR_MY_OTHER_CLAUDE_ACCOUNT_continue_here.md and 2_FOR_CHATGPT_catch_up.zip SEPARATELY (two SendUserFile calls; the ONE
