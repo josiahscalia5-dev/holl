@@ -112,11 +112,15 @@ def recent_chat():
 
 GENERIC_PASTE = """Continue Bubble Wash Kingdom exactly where my other Claude account stopped. First read CLAUDE.md, the newest STATE block at the top of
 Captures/handoff/NEXT_ACCOUNT_START.md (just below the AUTO-STATUS block), Captures/handoff/AUTO_STATUS.md and the recent chat in
-Captures/handoff/BWK_CONTINUE_HERE_LATEST.md. Work ONLY on the approved opening screen. My newest orders are the top "OWNER" bullets in
-CLAUDE.md (big visible differences first; rebuild mismatched assets in Blender, render in Unity; after each major correction show my approved
-original beside the actual Unity opening). Do not interrupt or duplicate running workflows / Unity / Blender jobs; resume a cut workflow ONCE
-with its run ID (Captures/handoff/RUNS.json). Keep exactly ONE autosave loop (it rebuilds this file every 5 minutes on the PC). Send me this continue file and the ChatGPT zip SEPARATELY in chat
-every 5 minutes (my 12-07 11:20 request: session cron "2-59/5 * * * *" running bash Captures/handoff/make_send_files.sh) without interrupting any specialist. Connectors are already set up on this PC
+Captures/handoff/BWK_CONTINUE_HERE_LATEST.md. Work ONLY on the very beginning of my game (the opening tunnel = my IMAGE2, and the opening screen).
+My newest orders are the top "OWNER" bullets in CLAUDE.md (12-08: my approved image = the EXACT blueprint; biggest differences first - the REAL
+curved gameplay route tested in a protected copy of the Unity scene, proportions, glossy pink banks, water, colours, lighting - then every small
+detail; measure with Tools/qc (bwk_qc.py, tunnel_structure.py, img2_route_fit.py) instead of guessing; cheap low-res previews before expensive
+work; show my original | previous | improved + the measurements before more major work; mascot deferred until the scenery is right). Do not
+interrupt, cancel, steer or duplicate running workflows / agents / Unity / Blender jobs (apply new rules at the next checkpoint); resume a cut
+workflow ONCE with its run ID (Captures/handoff/RUNS.json). Keep exactly ONE autosave loop (it rebuilds this file every 5 minutes on the PC). Send
+me this continue file and the ChatGPT zip SEPARATELY in chat at meaningful milestones and before this account nears its limit (bash
+Captures/handoff/make_send_files.sh; my 12-07 20:40 order: no 5-minute send cron) without interrupting any specialist. Connectors are already set up on this PC
 for every Claude account (Tools/connectors/connectors.json): never reinstall, re-add or re-verify them by hand; the SessionStart hook prints a light check
 (bash Tools/connectors/verify_connectors.sh); ask me only for the /mcp sign-ins it lists."""
 
