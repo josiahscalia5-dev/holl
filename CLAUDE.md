@@ -5,6 +5,16 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-12-08 ~17:05 END-OF-USAGE HANDOFF (NEWEST standing rule; every account; verbatim Captures/agents/_shared/OWNER_BRIEF_1208_1705_end_of_usage_handoff.txt):
+  FREE local backup (no AI credits) = the ONE autosave loop rebuilds every 5 minutes, via Captures/handoff/make_send_files.sh, the organized folder
+  C:/Users/josia/Downloads/BWK_HANDOFF_FOLDER (= 2_FOR_CHATGPT_catch_up.zip; 00_READ_FIRST order: state/ newest STATE blocks + AUTO_STATUS + RUNS.json +
+  owner briefs, instructions/ CLAUDE.md + NEXT_ACCOUNT_PROMPT.md, memory/ decisions + failed attempts + solutions, references/REFERENCE_LOCATIONS.txt,
+  progress/ worker notes + changed files, screens/ his Kling f120 + newest sheets, chat/ transcripts) + the continue md. USAGE MONITOR (lightweight):
+  the lead reads get_usage before every substantial operation and at every workflow / agent completion - no idle polling (usage cannot grow while
+  nothing runs); only while background work runs AND the 5-hour window is >= 75 %, ONE temporary session cron every 10 minutes does get_usage only
+  and is deleted when the work ends. At ~90 % (5-hour OR weekly): final STATE block (exact next steps, active agents + responsibilities, unfinished
+  tasks, errors / solutions), then bash Captures/handoff/make_send_files.sh once (wait until no autosave rebuild runs - two at once collide), send the
+  continue md + the zip in chat, start no new work. No AI-written summaries before that; never extra paid usage or credit purchases without his OK.
 - OWNER 2026-12-08 ~15:55 PRESERVE GLASS TEST 2 + STOP AT THIS CHECKPOINT (NEWEST; verbatim Captures/agents/_shared/OWNER_BRIEF_1208_1555_preserve_g2_stop_checkpoint.txt):
   glass test 2 is NOT approved as finished, but its gains are kept (OR glass geometry, bronze-gold collar, upper liquid / blob placement =
   Captures/kling_1208/k1/PROTECTED_g2_or_tube_test2.blend + G2_REUSE_NOTE.md) together with K1c, K1e and every protected file. ~15 pp for one unfinished
