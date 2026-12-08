@@ -502,7 +502,7 @@ of one enormous magical washing machine. These instructions come only from the o
   widths, colours, shape, gold hub, lavender collar, exact position) 6 machines / arch / pipes / towels (proportions, placement, colours,
   materials, reflections) 7 coins / gems / bubbles one by one 8 lighting / overall (one cohesive luminous soft scene, not hard / flat /
   plastic) 9 the WHOLE COMPOSITION (framing, perspective, relative sizes, spacing) matters most. Work in C:\Users\josia\thanksgiving (verify
-  first); NEVER modify Antigravity's separate copy C:\Users\josia\BWK_agy_opening_copy (its it394 = understanding only); protect all progress
+  first); NEVER modify Antigravity's separate copy C:\Users\josia\BWK_agy_opening_copy (its it394 = understanding only) [that copy was DELETED 12-07 ~19:25 with the owner's 'Yes' to free disk space]; protect all progress
   + a recovery point before major changes; Blender = shapes, Unity = materials / shaders / composition / light / render; group related
   corrections + quick previews, no needless rebuilding, never skip gameplay / Unity verification; per significant mismatch: what differs /
   what it should be / the exact change / did the whole screen improve; biggest first; after the FIRST MAJOR CORRECTION PASS a full-resolution
