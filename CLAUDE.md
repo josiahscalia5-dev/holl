@@ -5,6 +5,13 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-12-08 ~15:55 PRESERVE GLASS TEST 2 + STOP AT THIS CHECKPOINT (NEWEST; verbatim Captures/agents/_shared/OWNER_BRIEF_1208_1555_preserve_g2_stop_checkpoint.txt):
+  glass test 2 is NOT approved as finished, but its gains are kept (OR glass geometry, bronze-gold collar, upper liquid / blob placement =
+  Captures/kling_1208/k1/PROTECTED_g2_or_tube_test2.blend + G2_REUSE_NOTE.md) together with K1c, K1e and every protected file. ~15 pp for one unfinished
+  object was unacceptable: the next authorized session reuses the saved scripts + Blender files DIRECTLY (no extensive re-planning, context loading or
+  repeated investigations). His exact approved Kling scenery stays the visual authority (every background object, material, colour, reflection, decorative
+  detail; no redesign / simplification / substitution); the original 5 s Kling cinematic + seamless interactive Unity gameplay goal stay. Development
+  STOPPED (pause flag Captures/agents/OWNER_PAUSE_ALL_DEVELOPMENT.txt) until he authorizes continuation; no reconstruction or render before that.
 - OWNER 2026-12-08 ~15:45 HANDOFF FILES IN CHAT EVERY 5 MINUTES AGAIN (NEWEST; reverses his ~15:05 stop; his words: "do this file into the chat
   automatically every 5 minutes ... can you do it for ChatGPT too? But make them both separate. for my other Claude account that has credits, and for
   the ChatGPT"): every lead session keeps ONE session cron CronCreate '2-59/5 * * * *' (CronList first, never two) that sends
