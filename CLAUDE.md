@@ -5,6 +5,12 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-12-08 ~11:10 BOTH HANDOFF FILES IN THE CHAT EVERY 5 MINUTES (NEWEST; supersedes 'milestones only' of 12-07 20:40 / 12-08 08:12 /
+  10:04; verbatim Captures/agents/_shared/OWNER_BRIEF_1208_1110_files_in_chat_every_5min.txt): in every lead session ONE session cron CronCreate '2-59/5 * * * *' (CronList first, never two) sends
+  C:/Users/josia/Downloads/1_FOR_MY_OTHER_CLAUDE_ACCOUNT_continue_here.md and 2_FOR_CHATGPT_catch_up.zip SEPARATELY (two SendUserFile calls; the ONE
+  autosave loop rebuilds both every 5 minutes incl. the full chat history); at >= 90 % of the 5-hour window it sends once more and deletes itself
+  (protects the running pass). Purpose: when an account runs out of credits he continues on his other Claude account (or ChatGPT) exactly where
+  he left off - the next lead resumes from the newest STATE block + RUNS.json and re-creates the cron.
 - OWNER 2026-12-08 ~10:04 S8 STRICT CONTINUATION (NEWEST; every account, agent and specialist; verbatim Captures/agents/_shared/OWNER_BRIEF_1208_1004_s8_strict_continuation.txt; his annotated
   8-item guide Captures/owner_uploads_1208/s8_guide_1004/BWK_s8_priority_visual_guide.png = IMAGE2 | s7; numeric QC always on the unmarked IMAGE2): continue exactly; the
   prepared s8 Blender pass (Captures/handoff/workflows_294159bc/bwk-s8-visual-correction.js) runs ONCE (status / usage / heavy lock / autosave checked first; running -> never interrupt; done -> show
