@@ -110,29 +110,60 @@ T8n["holes"] = hs
 rep["items"].append(dict(item="porthole", target_px=[round(tx), round(ty)], old=[xf["s"], xf["lat"], xf["h"], xf["yaw_deg"], xf["scale"]],
                          new=list(TPn["porthole"]["xform"].values()), d_s=round(ds, 3), d_theta=round(dth, 2), hole=hs, niche=[s0, s1, t0, t1]))
 
-# ------------------------------------------------------------------ tubes (base point on the platform, 0.3 m up; s stored without TP_DS)
+# ------------------------------------------------------------------ tubes: grounded on the LEFT platform (never toward the lanes: lat <= -1.62, inside the
+# wall by radius + 6 cm); (s, lat) grid-fitted so the projected axis (at 0.5 m and 1.8 m) and the apparent width match where round 6 put them in HIS image
+def wall_lat(s, h): return math.sqrt(max(G.Rw(s) ** 2 - (h - HAX) ** 2, 0.0))
+def pj7(s, lat, h): x, y, z = RV.project(route.TP(np.array([s]), np.array([lat]), np.array([h])), CH, FPX, IW, IH); return float(x[0]), float(y[0]), float(z[0])
 for key in ("A", "B"):
-    tb = TP["tubes"][key]; s_act = tb["s"] + TDS; X6 = G.TP(s_act, tb["lat"], 0.3); tx, ty, _ = proj(X6, C2)
-    pos, d = ray(tx, ty, CH); t, c = hit(pos, d, lambda c: c[2] - 0.3)
-    TPn["tubes"][key] = dict(tb, s=round(float(c[0]) - TDS, 3), lat=round(float(c[1]), 3))
-    rep["items"].append(dict(item="tube_" + key, target_px=[round(tx), round(ty)], old=[s_act, tb["lat"]], new=[round(float(c[0]), 3), round(float(c[1]), 3)]))
+    tb = TP["tubes"][key]; s_act = tb["s"] + TDS; r_ = tb["r"]
+    tg = []
+    for hh in (0.5, 1.8):
+        X6 = G.TP(s_act, tb["lat"], hh); x_, y_, z_ = proj(X6, C2); tg.append((x_, y_, z_))
+    w_t = 2 * r_ * FPX / tg[0][2]
+    best = None
+    for s_ in np.arange(s_act - 4.0, s_act + 4.0, 0.05):
+        lo = -(wall_lat(s_, 0.5) - r_ - 0.06)
+        for lat_ in np.arange(lo, -1.62 + 1e-9, 0.02):
+            e = 0.0
+            for hh, (x_, y_, z_) in zip((0.5, 1.8), tg):
+                mx, my, mz = pj7(s_, lat_, hh); e += (mx - x_) ** 2 + 0.25 * (my - y_) ** 2
+            mx, my, mz = pj7(s_, lat_, 0.5); e += 4.0 * (2 * r_ * FPX / mz - w_t) ** 2
+            if best is None or e < best[0]: best = (e, s_, lat_)
+    e, s_n, lat_n = best
+    TPn["tubes"][key] = dict(tb, s=round(float(s_n) - TDS, 3), lat=round(float(lat_n), 3))
+    rep["items"].append(dict(item="tube_" + key, target_px=[round(tg[0][0]), round(tg[0][1])], old=[s_act, tb["lat"]], new=[round(float(s_n), 3), round(float(lat_n), 3)],
+                             rms_px=round(math.sqrt(e / 3), 1)))
 
-# ------------------------------------------------------------------ bubbles + side coins: same distance from the camera along the honest ray
+# ------------------------------------------------------------------ bubbles: same distance from the camera along the honest ray (same apparent size);
+# if that point is not inside the drum (radius - r - 6 cm), the bubble sits where the ray meets that inner cylinder and shrinks to keep its size
+def inside_r(s, r): return G.Rw(s) * (1.0 + 0.2 * G.sstep(88.0, 95.0, s)) - r - 0.06
 nb = []
 for b in TP["bubbles"]:
     s_act = b["s"] + TDS; X6 = G.TP(s_act, b["lat"], b["h"]); tx, ty, _ = proj(X6, C2); dist = float(np.linalg.norm(X6 - RF.C))
-    pos, d = ray(tx, ty, CH); c = tc7(pos + d * dist)
-    nb.append(dict(b, s=round(float(c[0]) - TDS, 3), lat=round(float(c[1]), 3), h=round(float(c[2]), 3)))
-    rep["items"].append(dict(item="bubble", target_px=[round(tx), round(ty)], old=[s_act, b["lat"], b["h"]], new=[round(float(c[0]), 3), nb[-1]["lat"], nb[-1]["h"]]))
+    pos, d = ray(tx, ty, CH); c = tc7(pos + d * dist); r_new = b["r"]; how = "same distance"
+    if math.hypot(c[1], c[2] - HAX) > inside_r(c[0], b["r"]):
+        t, c2 = hit(pos, d, lambda q, rr=b["r"]: math.hypot(q[1], q[2] - HAX) - inside_r(q[0], rr))
+        if t is not None: c = c2; r_new = round(b["r"] * t / dist, 3); how = "inside the wall"
+    nb.append(dict(b, s=round(float(c[0]) - TDS, 3), lat=round(float(c[1]), 3), h=round(float(c[2]), 3), r=r_new))
+    rep["items"].append(dict(item="bubble", target_px=[round(tx), round(ty)], old=[s_act, b["lat"], b["h"], b["r"]], new=[round(float(c[0]), 3), nb[-1]["lat"], nb[-1]["h"], r_new], how=how))
 TPn["bubbles"] = nb
+# side coins: they STAND at their height on the right side (no floating); (s, lat) grid-fitted inside the wall so the centre lands on his coin,
+# radius scaled so the apparent size stays; view angle kept (yaw follows the change of view direction)
 nc = []
 for cl in TP["coins_deco"]["list"]:
-    s_, lat_, h_, Rr, yaw = cl[:5]; X6 = G.TP(s_, lat_, h_); tx, ty, _ = proj(X6, C2); dist = float(np.linalg.norm(X6 - RF.C))
-    pos, d = ray(tx, ty, CH); c = tc7(pos + d * dist); X7 = route.TP(np.array([c[0]]), np.array([c[1]]), np.array([c[2]]))[0]
-    dyaw = az_to_cam(X7, CH[0], route, c[0]) - az_to_cam(X6, RF.C, RV.V6, s_)
-    sg = 1.0 if lat_ > 0 else -1.0
-    nc.append([round(float(c[0]), 3), round(float(c[1]), 3), round(float(c[2]), 3), Rr, round(yaw + sg * dyaw, 1)] + list(cl[5:]))
-    rep["items"].append(dict(item="coin", target_px=[round(tx), round(ty)], old=cl[:5], new=nc[-1][:5]))
+    s_, lat_, h_, Rr, yaw = cl[:5]; X6 = G.TP(s_, lat_, h_); tx, ty, tz = proj(X6, C2)
+    best = None
+    for s2 in np.arange(s_ - 8.0, s_ + 4.0, 0.05):
+        hi = wall_lat(s2, h_) - Rr - 0.05
+        for lat2 in np.arange(1.75 if h_ > 1.2 else 1.25, hi + 1e-9, 0.02):   # the wall coin stays at the wall (never over the lanes)
+            mx, my, mz = pj7(s2, lat2, h_); e = (mx - tx) ** 2 + (my - ty) ** 2
+            if best is None or e < best[0]: best = (e, s2, lat2, mz)
+    e, s2, lat2, mz = best
+    X7 = route.TP(np.array([s2]), np.array([lat2]), np.array([h_]))[0]
+    dyaw = az_to_cam(X7, CH[0], route, s2) - az_to_cam(X6, RF.C, RV.V6, s_)
+    sg = 1.0 if lat_ > 0 else -1.0; Rn = round(Rr * mz / tz, 3)
+    nc.append([round(float(s2), 3), round(float(lat2), 3), h_, Rn, round(yaw + sg * dyaw, 1)] + list(cl[5:]))
+    rep["items"].append(dict(item="coin", target_px=[round(tx), round(ty)], old=cl[:5], new=nc[-1][:5], err_px=round(math.sqrt(e), 1)))
 TPn["coins_deco"] = dict(TP["coins_deco"], list=nc)
 
 for d_ in (T8n, TPn): d_["_note_s7"] = "lead 294159bc 12-08: s6v7 + round-6 details re-traced through the honest camera onto curved route v7 (Tools/qc/retrace_v7.py)"
