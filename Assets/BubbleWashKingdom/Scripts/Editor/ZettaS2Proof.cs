@@ -26,7 +26,7 @@ namespace BubbleWash.EditorTools
         {
             public float segScale, wallSmooth, wallMetal, clearCoat, goldSmooth, bulbI, starTube, starI, waterSmooth, waterBump, railEmit, chevI, foamScale, foamDrop, foamEmit, foamKeep,
                 fogDensity, exposure, contrast, saturation, bloomI, bloomT, bloomS, warmMul, mascotEmit, splashScale, splashX, mascotH;
-            public int probeRes;
+            public int probeRes; public float starSize = 1f, starR = 0.93f, farFoamStep = 5.5f; public float[] foamBanks; public string mascotTex;
             public float[] segCentre, wallTint, goldBase, bulbCol, pinkCol, yellowCol, cyanCol, waterBase, ambSky, ambEq, ambGround, fogCol, splashTint;
         }
         static S1 Q; static S2 K; static Prm P; static ZettaRouteDef RD; static System.Text.StringBuilder log = new System.Text.StringBuilder();
@@ -83,7 +83,7 @@ namespace BubbleWash.EditorTools
         static GameObject Star(Mesh mesh, Material m, float thDeg, float s, float size, Transform parent)
         {
             float th = thDeg * Mathf.Deg2Rad; var outward = new Vector3(Mathf.Cos(th), Mathf.Sin(th), 0f); var circ = new Vector3(-Mathf.Sin(th), Mathf.Cos(th), 0f); if (circ.y < 0f) circ = -circ;
-            var up = Mathf.Abs(Mathf.Cos(th)) > 0.5f ? circ : Vector3.forward; var lp = outward * (P.R * 0.93f);
+            var up = Mathf.Abs(Mathf.Cos(th)) > 0.5f ? circ : Vector3.forward; var lp = outward * (P.R * K.starR); size *= K.starSize;
             var g = new GameObject("ZS2_NeonStar"); g.transform.SetParent(parent, false); g.AddComponent<MeshFilter>().sharedMesh = mesh; var r = g.AddComponent<MeshRenderer>(); r.sharedMaterial = m; r.shadowCastingMode = ShadowCastingMode.Off;
             g.transform.SetPositionAndRotation(ZettaRoute.Map(RD, new Vector3(lp.x, lp.y, s)), ZettaRoute.Rot(RD, s) * Quaternion.LookRotation(-outward, up)); g.transform.localScale = Vector3.one * size; return g;
         }
@@ -122,7 +122,7 @@ namespace BubbleWash.EditorTools
             var railTex = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/BubbleWashKingdom/Art/Materials/ZettaS1/ZS1_RailGrad.png");
             var mRail = M("ZS2_RailPinkGold", true, Color.white, 0.35f, 0.95f, railTex, null, Color.white * K.railEmit, railTex);
             var mChev = M("ZS2_ChevTurquoise", false, new Color(0.35f, 1f, 0.95f), 0f, 0.8f, null, null, new Color(0.05f, 1f, 0.85f) * K.chevI); mChev.SetFloat("_Cull", 0f);
-            var mtex = AssetDatabase.LoadAssetAtPath<Texture2D>(Z + "Mascot/ZM_Base_s2.png");
+            var mtex = AssetDatabase.LoadAssetAtPath<Texture2D>(Z + "Mascot/" + (string.IsNullOrEmpty(K.mascotTex) ? "ZM_Base_s2.png" : K.mascotTex));
             var mMas = M("ZS2_ZettaMascot", false, Color.white, 0f, 0.2f, mtex, null, Color.white * K.mascotEmit, mtex);
             var ftex = AssetDatabase.LoadAssetAtPath<Texture2D>(Z + "Foam/ZF_Base.jpg"); if (ftex == null) ftex = AssetDatabase.LoadAssetAtPath<Texture2D>(Z + "Foam/ZF_Base.png");
             var mFoam = M("ZS2_FoamSoft", false, new Color(0.93f, 0.91f, 1f), 0f, 0.3f, ftex, null, new Color(0.3f, 0.28f, 0.36f) * K.foamEmit, ftex);
@@ -165,8 +165,38 @@ namespace BubbleWash.EditorTools
             foreach (var g in Find(sc, n => n == "ZS1_Water")) { SetMats(g, mWater); var u = g.GetComponent<BWKUVScroll>() ?? g.AddComponent<BWKUVScroll>(); u.speed = new Vector2(0.02f, -0.45f); }
             foreach (var g in Find(sc, n => n == "ZS1_RailL" || n == "ZS1_RailR")) SetMats(g, mRail);
             foreach (var g in Find(sc, n => n == "ZS1_Chevron")) SetMats(g, mChev);
-            int fk = 0, fr = 0; foreach (var g in Find(sc, n => n == "ZF_Foam")) { if (((fk++ * 7919) % 100) >= K.foamKeep * 100f) { Object.DestroyImmediate(g); fr++; continue; } g.transform.localScale *= K.foamScale; g.transform.position += Vector3.down * K.foamDrop; SetMats(g, mFoam); }
-            log.AppendLine("foam kept " + (fk - fr) + " removed " + fr);
+            int fk = 0, fr = 0;
+            if (K.foamBanks != null && K.foamBanks.Length >= 6)
+            {   // owner foam PLACEMENT correction: distinct banks at the screen positions of his frames 228 / 252 (ray from his camera to the bank height), sparse far banks
+                var fsrc = AssetDatabase.LoadAssetAtPath<GameObject>(Z + "Foam/ZF_Foam.fbx"); var fp = (GameObject)Object.Instantiate(fsrc); var fb = fp.GetComponentInChildren<Renderer>().bounds; Object.DestroyImmediate(fp);
+                foreach (var g in Find(sc, n => n == "ZF_Foam")) { Object.DestroyImmediate(g); fr++; }
+                var froot = new GameObject("ZS2_FoamBanks").transform; var rnd = new System.Random(5); var banks = new List<Vector4>(); float ty = Mathf.Tan(0.5f * 47f * Mathf.Deg2Rad), yP = -0.12f;
+                for (int i = 0; i + 5 < K.foamBanks.Length; i += 6)
+                {
+                    Fr cf = null; foreach (var f in P.frames) if (f.f == (int)K.foamBanks[i]) cf = f; if (cf == null) continue;
+                    var rot = Quaternion.LookRotation(new Vector3(cf.fwd[0], cf.fwd[1], cf.fwd[2]), new Vector3(cf.up[0], cf.up[1], cf.up[2])); var pos = new Vector3(cf.pos[0], cf.pos[1], cf.pos[2]);
+                    var dir = rot * new Vector3((K.foamBanks[i + 1] / 1920f * 2f - 1f) * ty * 16f / 9f, (1f - K.foamBanks[i + 2] / 1080f * 2f) * ty, 1f); if (dir.y > -0.01f) continue;
+                    float t = (yP - pos.y) / dir.y; var hit = pos + dir * t; bool dup = false; foreach (var bk in banks) if (bk.y == K.foamBanks[i + 3] && Mathf.Abs(bk.x - hit.z) < 1.0f) dup = true;
+                    log.AppendLine("foam bank f" + K.foamBanks[i] + " px " + K.foamBanks[i + 1] + "," + K.foamBanks[i + 2] + " -> s " + hit.z.ToString("0.00") + " x " + hit.x.ToString("0.00") + (dup ? " (dup, skipped)" : ""));
+                    if (!dup) banks.Add(new Vector4(hit.z, K.foamBanks[i + 3], K.foamBanks[i + 4], K.foamBanks[i + 5]));
+                }
+                int side0 = 1; for (float s = Q.zStart; s < Q.sMax - 2f; s += K.farFoamStep, side0 = -side0) banks.Add(new Vector4(s + (float)rnd.NextDouble() * 1.5f, side0, 0.34f + (float)rnd.NextDouble() * 0.1f, 2f));
+                foreach (var bk in banks)
+                    for (int c = 0; c < (int)bk.w; c++)
+                    {
+                        float sc2 = bk.z * (0.85f + (float)rnd.NextDouble() * 0.3f), sf = bk.x + (c - 0.5f * (bk.w - 1f)) * 0.55f * bk.z * (0.8f + (float)rnd.NextDouble() * 0.4f);
+                        float xo = 1.0f + 0.5f * fb.size.x * sc2 + 0.03f + (float)rnd.NextDouble() * 0.05f, yaw = bk.y * (12f + (float)rnd.NextDouble() * 20f) + (rnd.Next(2) == 0 ? 0f : 180f);
+                        ZettaRoute.Eval(RD, sf, out var pp2, out var tg2, out var rr2);
+                        var g = (GameObject)Object.Instantiate(fsrc, pp2 + rr2 * (bk.y * xo) + Vector3.up * (-0.24f - K.foamDrop - fb.min.y * sc2), Quaternion.LookRotation(tg2, Vector3.up) * Quaternion.Euler(0f, yaw, 0f), froot);
+                        g.name = "ZF_Foam"; g.transform.localScale = Vector3.one * sc2; SetMats(g, mFoam); fk++;
+                    }
+                log.AppendLine("foam authored banks " + banks.Count + " copies " + fk + " (old copies removed " + fr + ")");
+            }
+            else
+            {
+                foreach (var g in Find(sc, n => n == "ZF_Foam")) { if (((fk++ * 7919) % 100) >= K.foamKeep * 100f) { Object.DestroyImmediate(g); fr++; continue; } g.transform.localScale *= K.foamScale; g.transform.position += Vector3.down * K.foamDrop; SetMats(g, mFoam); }
+                log.AppendLine("foam kept " + (fk - fr) + " removed " + fr);
+            }
             var fol = Object.FindFirstObjectByType<ZettaRouteFollower>(); var cam = fol.cam.GetComponent<Camera>(); var mroot = fol.mascot;
             foreach (var r in mroot.GetComponentsInChildren<Renderer>(true)) if (r.name.Contains("ZettaMascot") || r.transform.parent.name.Contains("ZettaMascot")) { var ms = new Material[r.sharedMaterials.Length]; for (int i = 0; i < ms.Length; i++) ms[i] = mMas; r.sharedMaterials = ms; }
             foreach (var g in Find(sc, n => n == "ZS1_Splash")) g.SetActive(false);
