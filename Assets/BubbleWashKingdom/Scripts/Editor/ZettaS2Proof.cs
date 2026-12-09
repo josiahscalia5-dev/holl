@@ -1,0 +1,213 @@
+using System.Collections.Generic;
+using System.IO;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+
+namespace BubbleWash.EditorTools
+{
+    // Zetta STAGE 2 PART A (12-09, owner-approved, 24 pts): on a COPY of the foam scene (BWK_Zetta_Foam untouched) -> BWK_Zetta_S2A.unity.
+    // Root causes of the washed-out look fixed: bright flat lavender ambient (0.9,0.75,1), lavender exp2 fog + lavender clear colour (washed every far / through-hole
+    // pixel), heavy flat emission on mascot / foam, muted Zetta base colours. NEW: his segmented Zetta tunnel (walls deep violet clear-coat, gold rim, warm emissive
+    // bulbs) bent along the Stage 1 route; thin rounded neon tube stars replace the chunky ones; recoloured mascot texture copy; his Zetta splash; glossy water
+    // (scrolling ripples) / rails; glowing arrows; softer lower foam; box-projected reflection probes; master library prefabs. All values in s2a/s2_params.json.
+    public static class ZettaS2Proof
+    {
+        const string R0 = "C:/Users/josia/thanksgiving/", G = R0 + "Captures/kling_1208/g1/", S1D = R0 + "Captures/zetta_1209/stage1/", ZO = R0 + "Captures/zetta_1209/s2a/";
+        const string Src = "Assets/BubbleWashKingdom/Scenes/Private/BWK_Zetta_Foam.unity", Dst = "Assets/BubbleWashKingdom/Scenes/Private/BWK_Zetta_S2A.unity";
+        const string Z = "Assets/BubbleWashKingdom/Art/Projected/Zetta/", MatDir = "Assets/BubbleWashKingdom/Art/Materials/ZettaS2/", Lib = Z + "Library/", Gen = Z + "S2Gen/";
+        const float LS = 3.3342f;
+        [System.Serializable] class Fr { public int f; public float[] pos, fwd, up; }
+        [System.Serializable] class Prm { public float R, yw; public Fr[] frames; }
+        [System.Serializable] class S1 { public float zStart, radius, turnDeg, sMin, sMax, arch0, archDz; }
+        [System.Serializable] class S2
+        {
+            public float segScale, wallSmooth, wallMetal, clearCoat, goldSmooth, bulbI, starTube, starI, waterSmooth, waterBump, railEmit, chevI, foamScale, foamDrop, foamEmit, foamKeep,
+                fogDensity, exposure, contrast, saturation, bloomI, bloomT, bloomS, warmMul, mascotEmit, splashScale, splashX, mascotH;
+            public int probeRes;
+            public float[] segCentre, wallTint, goldBase, bulbCol, pinkCol, yellowCol, cyanCol, waterBase, ambSky, ambEq, ambGround, fogCol, splashTint;
+        }
+        static S1 Q; static S2 K; static Prm P; static ZettaRouteDef RD; static System.Text.StringBuilder log = new System.Text.StringBuilder();
+        static Color C(float[] a, float m = 1f) => new Color(a[0] * m, a[1] * m, a[2] * m, 1f);
+
+        static Material M(string name, bool complex, Color baseC, float metal, float smooth, Texture baseTex = null, Texture nrm = null, Color? emit = null, Texture emitTex = null)
+        {
+            var sh = Shader.Find(complex ? "Universal Render Pipeline/Complex Lit" : "Universal Render Pipeline/Lit"); string p = MatDir + name + ".mat";
+            var m = AssetDatabase.LoadAssetAtPath<Material>(p); if (m == null) { m = new Material(sh); AssetDatabase.CreateAsset(m, p); }
+            m.shader = sh; m.SetColor("_BaseColor", baseC); m.SetTexture("_BaseMap", baseTex); m.SetFloat("_Metallic", metal); m.SetFloat("_Smoothness", smooth);
+            if (nrm != null) { m.SetTexture("_BumpMap", nrm); m.SetFloat("_BumpScale", 1f); m.EnableKeyword("_NORMALMAP"); } else { m.SetTexture("_BumpMap", null); m.DisableKeyword("_NORMALMAP"); }
+            if (complex && K.clearCoat > 0f) { m.SetFloat("_ClearCoat", 1f); m.SetFloat("_ClearCoatMask", K.clearCoat); m.SetFloat("_ClearCoatSmoothness", 0.95f); m.EnableKeyword("_CLEARCOAT"); }
+            if (emit.HasValue) { m.SetColor("_EmissionColor", emit.Value); m.SetTexture("_EmissionMap", emitTex); m.EnableKeyword("_EMISSION"); m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None; }
+            else { m.SetColor("_EmissionColor", Color.black); m.DisableKeyword("_EMISSION"); }
+            EditorUtility.SetDirty(m); return m;
+        }
+        static Texture2D Tex(string stem, bool normal)
+        {
+            string p = null; foreach (var f in Directory.GetFiles(R0 + Z + "Seg39/", stem + ".*")) if (!f.EndsWith(".meta")) p = Z + "Seg39/" + Path.GetFileName(f);
+            if (p == null) { log.AppendLine("MISSING tex " + stem); return null; }
+            var ti = AssetImporter.GetAtPath(p) as TextureImporter; if (ti != null && normal && ti.textureType != TextureImporterType.NormalMap) { ti.textureType = TextureImporterType.NormalMap; ti.SaveAndReimport(); }
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(p);
+        }
+        static void SetMats(GameObject g, Material m) { foreach (var r in g.GetComponentsInChildren<Renderer>(true)) { var ms = new Material[r.sharedMaterials.Length]; for (int i = 0; i < ms.Length; i++) ms[i] = m; r.sharedMaterials = ms; r.shadowCastingMode = ShadowCastingMode.Off; } }
+
+        static Mesh BendMesh(Mesh src, Matrix4x4 Mx, float s0, float st, string name)
+        {
+            var v = src.vertices; var n = src.normals; var t = src.tangents; var Mn = Mx.inverse.transpose; bool hasN = n.Length == v.Length, hasT = t.Length == v.Length;
+            var nv = new Vector3[v.Length]; var nn = new Vector3[v.Length]; var nt = new Vector4[v.Length];
+            for (int i = 0; i < v.Length; i++)
+            {
+                var p = Mx.MultiplyPoint3x4(v[i]); float s = s0 + p.z * st; ZettaRoute.Eval(RD, s, out var c, out var tg, out var r); nv[i] = c + r * p.x + Vector3.up * p.y;
+                if (hasN) { var a = Mn.MultiplyVector(n[i]); a = new Vector3(a.x, a.y, a.z / st).normalized; nn[i] = (r * a.x + Vector3.up * a.y + tg * a.z).normalized; }
+                if (hasT) { var a = Mx.MultiplyVector(new Vector3(t[i].x, t[i].y, t[i].z)); a = new Vector3(a.x, a.y, a.z * st).normalized; var w = r * a.x + Vector3.up * a.y + tg * a.z; nt[i] = new Vector4(w.x, w.y, w.z, t[i].w); }
+            }
+            var m = new Mesh { name = name, indexFormat = v.Length > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
+            m.vertices = nv; if (hasN) m.normals = nn; if (hasT) m.tangents = nt; m.uv = src.uv; m.subMeshCount = src.subMeshCount;
+            for (int k = 0; k < src.subMeshCount; k++) m.SetTriangles(src.GetTriangles(k), k, false);
+            if (!hasN) m.RecalculateNormals(); m.RecalculateBounds(); return m;
+        }
+        static Mesh StarTube(float tube)
+        {
+            var pts = new List<Vector2>(); for (int i = 0; i < 10; i++) { float a = Mathf.PI / 2f + i * Mathf.PI / 5f, r = i % 2 == 0 ? 0.5f : 0.22f; pts.Add(new Vector2(Mathf.Cos(a) * r, Mathf.Sin(a) * r)); }
+            for (int it = 0; it < 3; it++) { var q = new List<Vector2>(); for (int i = 0; i < pts.Count; i++) { var a = pts[i]; var b = pts[(i + 1) % pts.Count]; q.Add(Vector2.Lerp(a, b, 0.25f)); q.Add(Vector2.Lerp(a, b, 0.75f)); } pts = q; }
+            int n = pts.Count, seg = 8; var v = new List<Vector3>(); var tri = new List<int>();
+            for (int i = 0; i < n; i++)
+            {
+                var p = pts[i]; var d = (pts[(i + 1) % n] - pts[(i + n - 1) % n]).normalized; var nr = new Vector2(d.y, -d.x);
+                for (int j = 0; j < seg; j++) { float a = j * 2f * Mathf.PI / seg; var o = nr * (Mathf.Cos(a) * tube); v.Add(new Vector3(p.x + o.x, p.y + o.y, Mathf.Sin(a) * tube)); }
+            }
+            for (int i = 0; i < n; i++) for (int j = 0; j < seg; j++) { int a = i * seg + j, b = i * seg + (j + 1) % seg, c = ((i + 1) % n) * seg + j, d2 = ((i + 1) % n) * seg + (j + 1) % seg; tri.AddRange(new[] { a, c, b, b, c, d2 }); }
+            var m = new Mesh { name = "ZS2_NeonStarTube" }; m.SetVertices(v); m.SetTriangles(tri, 0); m.RecalculateNormals(); m.RecalculateBounds(); return m;
+        }
+        static GameObject Star(Mesh mesh, Material m, float thDeg, float s, float size, Transform parent)
+        {
+            float th = thDeg * Mathf.Deg2Rad; var outward = new Vector3(Mathf.Cos(th), Mathf.Sin(th), 0f); var circ = new Vector3(-Mathf.Sin(th), Mathf.Cos(th), 0f); if (circ.y < 0f) circ = -circ;
+            var up = Mathf.Abs(Mathf.Cos(th)) > 0.5f ? circ : Vector3.forward; var lp = outward * (P.R * 0.93f);
+            var g = new GameObject("ZS2_NeonStar"); g.transform.SetParent(parent, false); g.AddComponent<MeshFilter>().sharedMesh = mesh; var r = g.AddComponent<MeshRenderer>(); r.sharedMaterial = m; r.shadowCastingMode = ShadowCastingMode.Off;
+            g.transform.SetPositionAndRotation(ZettaRoute.Map(RD, new Vector3(lp.x, lp.y, s)), ZettaRoute.Rot(RD, s) * Quaternion.LookRotation(-outward, up)); g.transform.localScale = Vector3.one * size; return g;
+        }
+        static void Shot(Camera cam, string path)
+        {
+            var rt = new RenderTexture(1920, 1080, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB); cam.aspect = 1920f / 1080f; cam.targetTexture = rt; cam.Render(); var prev = RenderTexture.active; RenderTexture.active = rt;
+            var tex = new Texture2D(1920, 1080, TextureFormat.RGB24, false); tex.ReadPixels(new Rect(0, 0, 1920, 1080), 0, 0); tex.Apply(); RenderTexture.active = prev; cam.targetTexture = null;
+            File.WriteAllBytes(path, tex.EncodeToPNG()); Object.DestroyImmediate(tex); rt.Release(); Object.DestroyImmediate(rt);
+        }
+        static List<GameObject> Find(UnityEngine.SceneManagement.Scene sc, System.Func<string, bool> pred)
+        { var l = new List<GameObject>(); foreach (var g in sc.GetRootGameObjects()) foreach (var t in g.GetComponentsInChildren<Transform>(true)) if (pred(t.name)) l.Add(t.gameObject); return l; }
+
+        public static void BuildAndRenderBatch()
+        {
+            try { Build(); } catch (System.Exception e) { log.AppendLine("EXCEPTION " + e); }
+            File.WriteAllText(ZO + "zs2_unity_log.txt", log.ToString()); EditorApplication.Exit(0);
+        }
+
+        static void Build()
+        {
+            P = JsonUtility.FromJson<Prm>(File.ReadAllText(G + "g1_params.json")); Q = JsonUtility.FromJson<S1>(File.ReadAllText(S1D + "s1_params.json")); K = JsonUtility.FromJson<S2>(File.ReadAllText(ZO + "s2_params.json"));
+            RD = new ZettaRouteDef { zStart = Q.zStart, radius = Q.radius, turnDeg = Q.turnDeg };
+            foreach (var d in new[] { MatDir, Lib, Gen }) Directory.CreateDirectory(R0 + d); AssetDatabase.Refresh();
+            foreach (var fbx in new[] { Z + "Seg39/ZT39_game.fbx", Z + "Splash/ZSP.fbx" }) { var mi = AssetImporter.GetAtPath(fbx) as ModelImporter; if (mi != null && mi.materialImportMode != ModelImporterMaterialImportMode.None) { mi.materialImportMode = ModelImporterMaterialImportMode.None; mi.importAnimation = false; mi.SaveAndReimport(); } }
+            AssetDatabase.DeleteAsset(Dst); log.AppendLine("scene copy " + AssetDatabase.CopyAsset(Src, Dst)); var sc = EditorSceneManager.OpenScene(Dst, OpenSceneMode.Single);
+            int nOld = 0; foreach (var g in Find(sc, n => n.StartsWith("ZS1_Seg_") || n.StartsWith("StarPink") || n.StartsWith("StarYellow") || n.StartsWith("StarCyan") || n == "ZS1_Probe")) if (g != null) { Object.DestroyImmediate(g); nOld++; }
+            log.AppendLine("removed old shell / chunky stars / probe objects " + nOld);
+
+            // master materials (Art/Materials/ZettaS2)
+            var mWall = M("ZS2_WallViolet", true, C(K.wallTint), K.wallMetal, K.wallSmooth, Tex("ZT39_tex0", false), Tex("ZT39_tex2", true));
+            var mGold = M("ZS2_GoldArch", true, C(K.goldBase), 1f, K.goldSmooth, null, Tex("ZT39_tex5", true), C(K.goldBase, 0.12f));
+            var mBulb = M("ZS2_BulbWarm", false, C(K.bulbCol), 0f, 0.7f, null, null, C(K.bulbCol, K.bulbI));
+            var mPink = M("ZS2_NeonPink", false, C(K.pinkCol), 0f, 0.6f, null, null, C(K.pinkCol, K.starI)); var mYel = M("ZS2_NeonYellow", false, C(K.yellowCol), 0f, 0.6f, null, null, C(K.yellowCol, K.starI));
+            var mCyan = M("ZS2_NeonCyan", false, C(K.cyanCol), 0f, 0.6f, null, null, C(K.cyanCol, K.starI)); foreach (var m in new[] { mPink, mYel, mCyan }) m.SetFloat("_Cull", 0f);
+            var mWater = M("ZS2_WaterDeep", false, C(K.waterBase), 0f, K.waterSmooth, null, AssetDatabase.LoadAssetAtPath<Texture2D>(Z + "ZT_WaterSmooth_N.png"), new Color(0f, 0.02f, 0.08f)); mWater.SetFloat("_BumpScale", K.waterBump);
+            var railTex = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/BubbleWashKingdom/Art/Materials/ZettaS1/ZS1_RailGrad.png");
+            var mRail = M("ZS2_RailPinkGold", true, Color.white, 0.35f, 0.95f, railTex, null, Color.white * K.railEmit, railTex);
+            var mChev = M("ZS2_ChevTurquoise", false, new Color(0.35f, 1f, 0.95f), 0f, 0.8f, null, null, new Color(0.05f, 1f, 0.85f) * K.chevI); mChev.SetFloat("_Cull", 0f);
+            var mtex = AssetDatabase.LoadAssetAtPath<Texture2D>(Z + "Mascot/ZM_Base_s2.png");
+            var mMas = M("ZS2_ZettaMascot", false, Color.white, 0f, 0.2f, mtex, null, Color.white * K.mascotEmit, mtex);
+            var ftex = AssetDatabase.LoadAssetAtPath<Texture2D>(Z + "Foam/ZF_Base.jpg"); if (ftex == null) ftex = AssetDatabase.LoadAssetAtPath<Texture2D>(Z + "Foam/ZF_Base.png");
+            var mFoam = M("ZS2_FoamSoft", false, new Color(0.93f, 0.91f, 1f), 0f, 0.3f, ftex, null, new Color(0.3f, 0.28f, 0.36f) * K.foamEmit, ftex);
+            var stex = AssetDatabase.LoadAssetAtPath<Texture2D>(Z + "Splash/ZSP_tex0.png"); if (stex == null) stex = AssetDatabase.LoadAssetAtPath<Texture2D>(Z + "Splash/ZSP_tex0.jpg");
+            var mSplash = M("ZS2_SplashMilky", false, new Color(K.splashTint[0], K.splashTint[1], K.splashTint[2], 0.86f), 0f, 0.92f, stex, null, new Color(0.12f, 0.2f, 0.26f), stex);
+            mSplash.SetFloat("_Surface", 1f); mSplash.SetFloat("_Blend", 0f); mSplash.SetFloat("_SrcBlend", 5f); mSplash.SetFloat("_DstBlend", 10f); mSplash.SetFloat("_ZWrite", 0f); mSplash.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); mSplash.renderQueue = 3000;
+
+            // his segmented Zetta tunnel along the route (rim centre at each calibrated arch position; straight segments = prefab instances, curved = bent meshes)
+            var segSrc = AssetDatabase.LoadAssetAtPath<GameObject>(Z + "Seg39/ZT39_game.fbx"); var troot = new GameObject("ZS2_Tunnel").transform; float st = Q.archDz / LS;
+            var tmp = new GameObject("tmp"); var ti = (GameObject)Object.Instantiate(segSrc, tmp.transform); ti.transform.localRotation = Quaternion.Euler(0f, -90f, 0f); ti.transform.localScale = Vector3.one * K.segScale;
+            ti.transform.localPosition = new Vector3(K.segCentre[0], K.segCentre[1], K.segCentre[2]) * K.segScale; var mfs = ti.GetComponentsInChildren<MeshFilter>(true);
+            float zRim = 0f, zMin = 1e9f, zMax = -1e9f; foreach (var mf in mfs) { var b = mf.GetComponent<MeshRenderer>().bounds; if (mf.name == "Part 2") zRim = b.center.z; zMin = Mathf.Min(zMin, b.min.z); zMax = Mathf.Max(zMax, b.max.z); }
+            var keep = new List<MeshFilter>(); foreach (var mf in mfs) { if (mf.name == "Part 1" || mf.name == "Part 2") keep.Add(mf); else if (Mathf.Abs(mf.GetComponent<MeshRenderer>().bounds.center.z - zRim) < 0.25f * (zMax - zMin)) keep.Add(mf); }
+            log.AppendLine("seg39 parts " + mfs.Length + " kept " + keep.Count + " rim z " + zRim.ToString("0.000") + " seg z " + zMin.ToString("0.00") + ".." + zMax.ToString("0.00"));
+            System.Func<MeshFilter, Material> pick = mf => mf.name == "Part 1" ? mWall : mf.name == "Part 2" ? mGold : mBulb;
+            int k0 = Mathf.FloorToInt((Q.sMin - Q.arch0) / Q.archDz) - 1, k1 = Mathf.CeilToInt((Q.sMax - Q.arch0) / Q.archDz), nb = 0; GameObject firstStraight = null;
+            var starMesh = StarTube(K.starTube); string sp = Gen + "ZS2_NeonStarTube.asset"; AssetDatabase.DeleteAsset(sp); AssetDatabase.CreateAsset(starMesh, sp); var sroot = new GameObject("ZS2_NeonStars").transform;
+            for (int k = k0; k <= k1; k++)
+            {
+                float sA = Q.arch0 + k * Q.archDz, s0 = sA - zRim * st; bool ev = ((k % 2) + 2) % 2 == 0;
+                if (s0 + Q.archDz <= Q.zStart)
+                {
+                    var par = new GameObject("ZS2_Seg_" + k); par.transform.SetParent(troot, false); par.transform.localPosition = new Vector3(0f, 0f, s0); par.transform.localScale = new Vector3(1f, 1f, st);
+                    var inst = (GameObject)Object.Instantiate(ti, par.transform); inst.transform.localPosition = ti.transform.localPosition; inst.transform.localRotation = ti.transform.localRotation; inst.transform.localScale = ti.transform.localScale;
+                    foreach (var mf in inst.GetComponentsInChildren<MeshFilter>(true)) { bool kp = false; foreach (var q in keep) if (q.name == mf.name) kp = true; if (!kp) { Object.DestroyImmediate(mf.gameObject); continue; } SetMats(mf.gameObject, pick(mf)); }
+                    if (firstStraight == null) firstStraight = par;
+                }
+                else foreach (var mf in keep)
+                {
+                    var me = BendMesh(mf.sharedMesh, mf.transform.localToWorldMatrix, s0, st, "ZS2_Seg_" + k + "_" + mf.name.Replace(" ", "")); string p = Gen + me.name + ".asset"; AssetDatabase.DeleteAsset(p); AssetDatabase.CreateAsset(me, p);
+                    var g = new GameObject(me.name); g.transform.SetParent(troot, false); g.AddComponent<MeshFilter>().sharedMesh = me; var r = g.AddComponent<MeshRenderer>(); r.sharedMaterial = pick(mf); r.shadowCastingMode = ShadowCastingMode.Off; nb++;
+                }
+                Star(starMesh, mPink, ev ? 12f : 22f, sA + (ev ? 0.45f : 0.75f) * Q.archDz, ev ? 0.42f : 0.36f, sroot); Star(starMesh, mPink, ev ? 168f : 158f, sA + (ev ? 0.35f : 0.7f) * Q.archDz, ev ? 0.40f : 0.34f, sroot);
+                Star(starMesh, mPink, 48f, sA + 0.6f * Q.archDz, 0.26f, sroot); Star(starMesh, mPink, 132f, sA + 0.25f * Q.archDz, 0.26f, sroot);
+                Star(starMesh, mYel, 92f, sA + 0.5f * Q.archDz, 0.30f, sroot); Star(starMesh, mCyan, ev ? 64f : 116f, sA + 0.2f * Q.archDz, 0.22f, sroot);
+            }
+            Object.DestroyImmediate(tmp); log.AppendLine("segments bent meshes " + nb + " neon stars " + sroot.childCount);
+
+            // water / rails / arrows / foam / mascot / splash
+            foreach (var g in Find(sc, n => n == "ZS1_Water")) { SetMats(g, mWater); var u = g.GetComponent<BWKUVScroll>() ?? g.AddComponent<BWKUVScroll>(); u.speed = new Vector2(0.02f, -0.45f); }
+            foreach (var g in Find(sc, n => n == "ZS1_RailL" || n == "ZS1_RailR")) SetMats(g, mRail);
+            foreach (var g in Find(sc, n => n == "ZS1_Chevron")) SetMats(g, mChev);
+            int fk = 0, fr = 0; foreach (var g in Find(sc, n => n == "ZF_Foam")) { if (((fk++ * 7919) % 100) >= K.foamKeep * 100f) { Object.DestroyImmediate(g); fr++; continue; } g.transform.localScale *= K.foamScale; g.transform.position += Vector3.down * K.foamDrop; SetMats(g, mFoam); }
+            log.AppendLine("foam kept " + (fk - fr) + " removed " + fr);
+            var fol = Object.FindFirstObjectByType<ZettaRouteFollower>(); var cam = fol.cam.GetComponent<Camera>(); var mroot = fol.mascot;
+            foreach (var r in mroot.GetComponentsInChildren<Renderer>(true)) if (r.name.Contains("ZettaMascot") || r.transform.parent.name.Contains("ZettaMascot")) { var ms = new Material[r.sharedMaterials.Length]; for (int i = 0; i < ms.Length; i++) ms[i] = mMas; r.sharedMaterials = ms; }
+            foreach (var g in Find(sc, n => n == "ZS1_Splash")) g.SetActive(false);
+            var spSrc = AssetDatabase.LoadAssetAtPath<GameObject>(Z + "Splash/ZSP.fbx"); GameObject splash0 = null;
+            for (int sd = -1; sd <= 1; sd += 2)
+            {
+                var g = (GameObject)Object.Instantiate(spSrc, mroot); g.name = "ZS2_Splash" + (sd < 0 ? "L" : "R"); g.transform.localPosition = new Vector3(sd * K.splashX * K.mascotH, -0.02f, 0.05f * K.mascotH);
+                g.transform.localRotation = Quaternion.Euler(0f, sd * 35f, 0f); g.transform.localScale = new Vector3(sd, 1f, 1f) * K.splashScale; SetMats(g, mSplash); if (splash0 == null) splash0 = g;
+            }
+
+            // light: deep violet trilight ambient + violet fog / clear colour (root cause of the washed-out look), stronger warm arch lights, new post profile
+            RenderSettings.ambientMode = AmbientMode.Trilight; RenderSettings.ambientSkyColor = C(K.ambSky); RenderSettings.ambientEquatorColor = C(K.ambEq); RenderSettings.ambientGroundColor = C(K.ambGround);
+            RenderSettings.fog = true; RenderSettings.fogMode = FogMode.ExponentialSquared; RenderSettings.fogColor = C(K.fogCol); RenderSettings.fogDensity = K.fogDensity; cam.backgroundColor = C(K.fogCol);
+            foreach (var l in Object.FindObjectsByType<Light>(FindObjectsSortMode.None)) if (l.name.StartsWith("Warm_")) l.intensity *= K.warmMul;
+            var vol = Object.FindFirstObjectByType<Volume>(); string pp = MatDir + "ZS2_Post.asset"; AssetDatabase.DeleteAsset(pp); var pf = ScriptableObject.CreateInstance<VolumeProfile>(); AssetDatabase.CreateAsset(pf, pp);
+            var bl = pf.Add<Bloom>(true); bl.intensity.Override(K.bloomI); bl.threshold.Override(K.bloomT); bl.scatter.Override(K.bloomS); pf.Add<Tonemapping>(true).mode.Override(TonemappingMode.Neutral);
+            var ca = pf.Add<ColorAdjustments>(true); ca.postExposure.Override(K.exposure); ca.contrast.Override(K.contrast); ca.saturation.Override(K.saturation); pf.Add<Vignette>(true).intensity.Override(0.22f);
+            foreach (var c in pf.components) AssetDatabase.AddObjectToAsset(c, pf); vol.sharedProfile = pf; AssetDatabase.SaveAssets();
+            EditorSceneManager.SaveScene(sc, Dst);
+            int pb = 0; foreach (var s in new[] { 11.5f, 17.5f, 24f })
+            {
+                var pg = new GameObject("ZS2_Probe_" + pb); var pr = pg.AddComponent<ReflectionProbe>(); pr.mode = ReflectionProbeMode.Baked; pr.boxProjection = true; pr.resolution = K.probeRes; pr.size = new Vector3(2.7f * P.R, 2.7f * P.R, 7f);
+                pg.transform.SetPositionAndRotation(ZettaRoute.Map(RD, new Vector3(0f, -0.25f * P.R, s)), ZettaRoute.Rot(RD, s)); bool ok = false;
+                try { ok = Lightmapping.BakeReflectionProbe(pr, MatDir + "ZS2_Probe_" + pb + ".exr"); } catch (System.Exception e) { log.AppendLine("probe exc " + e.Message); }
+                log.AppendLine("probe " + pb + " baked " + ok); pb++;
+            }
+
+            // renders at his cameras
+            foreach (var f in P.frames)
+            {
+                if (f.f != 228 && f.f != 252) continue; fol.Apply((f.pos[2] - fol.s0) / fol.speed);
+                cam.transform.SetPositionAndRotation(new Vector3(f.pos[0], f.pos[1], f.pos[2]), Quaternion.LookRotation(new Vector3(f.fwd[0], f.fwd[1], f.fwd[2]), new Vector3(f.up[0], f.up[1], f.up[2])));
+                Shot(cam, ZO + "u" + f.f + ".png"); if (f.f == 252) { mroot.gameObject.SetActive(false); Shot(cam, ZO + "u252_nomascot.png"); mroot.gameObject.SetActive(true); }
+            }
+            fol.Apply(0f); EditorSceneManager.SaveScene(sc, Dst);
+
+            // master library prefabs (reusable optimized Zetta assets)
+            if (firstStraight != null) PrefabUtility.SaveAsPrefabAsset(firstStraight, Lib + "ZS2_TunnelSection.prefab");
+            PrefabUtility.SaveAsPrefabAsset(sroot.GetChild(0).gameObject, Lib + "ZS2_NeonStar.prefab"); if (splash0 != null) PrefabUtility.SaveAsPrefabAsset(splash0, Lib + "ZS2_Splash.prefab");
+            PrefabUtility.SaveAsPrefabAsset(mroot.gameObject, Lib + "ZS2_MascotRoot.prefab"); var foam1 = Find(sc, n => n == "ZF_Foam"); if (foam1.Count > 0) PrefabUtility.SaveAsPrefabAsset(foam1[0], Lib + "ZS2_FoamBank.prefab");
+            AssetDatabase.SaveAssets(); log.AppendLine("ZS2DONE " + Dst);
+        }
+    }
+}

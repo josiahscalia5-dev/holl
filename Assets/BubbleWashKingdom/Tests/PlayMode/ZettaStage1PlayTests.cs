@@ -21,7 +21,7 @@ namespace BubbleWash.Tests
             Directory.CreateDirectory(outDir);
             int fps = 20; int n = Mathf.RoundToInt(fps * 9f);
             Time.captureFramerate = fps;
-            yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/BubbleWashKingdom/Scenes/Private/BWK_Zetta_Stage1.unity", new LoadSceneParameters(LoadSceneMode.Single));
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode(System.Environment.GetEnvironmentVariable("BWK_ZS1_SCENE") ?? "Assets/BubbleWashKingdom/Scenes/Private/BWK_Zetta_Stage1.unity", new LoadSceneParameters(LoadSceneMode.Single));
             yield return null;
             var fol = Object.FindFirstObjectByType<ZettaRouteFollower>(); Assert.IsNotNull(fol, "no ZettaRouteFollower");
             var cam = fol.cam.GetComponent<Camera>(); cam.aspect = 1920f / 1080f;
