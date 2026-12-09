@@ -5,6 +5,11 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-12-09 PERMANENT PROJECT HANDOFF REQUIREMENT (NEWEST; every account; verbatim Captures/agents/_shared/OWNER_BRIEF_1209_*_permanent_handoff.txt): keep
+  1_FOR_MY_OTHER_CLAUDE_ACCOUNT_continue_here.md + 2_FOR_CHATGPT_catch_up.zip (Downloads) complete at every meaningful construction checkpoint and before a session ends (latest scenes,
+  progress, references, Zetta models / textures / materials / shaders, specialists, plugins, MCP, scripts, tools, configs, instructions, comparisons, Play Mode results, decisions,
+  failed methods, remaining tasks, exact next steps; no credentials); portable history in project files (ChatHistory/ exports + Captures/handoff/ZETTA_PIPELINE_INDEX_1209.md);
+  never interrupt running construction; never authorize construction beyond his approvals. Zetta pipeline index: Captures/handoff/ZETTA_PIPELINE_INDEX_1209.md.
 - OWNER 2026-12-08 ~20:59 IMPROVED METHOD FOR THE NEXT AUTHORIZED PASS (NEWEST; every account, agent and specialist; verbatim Captures/agents/_shared/OWNER_BRIEF_1208_2059_next_pass_improved_blender_methods.txt):
   change the METHOD instead of repeating a pass with the same techniques: foam = Metaballs / Geometry Nodes (soft connected cushions); tunnel, golden arch,
   vent slots, pipes, repeated details = Geometry Nodes (instances along curves, editable parameters); glossy purple walls + rich gold = Principled BSDF
