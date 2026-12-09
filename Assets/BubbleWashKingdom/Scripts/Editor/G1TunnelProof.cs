@@ -191,12 +191,12 @@ namespace BubbleWash.EditorTools
             }
 
             // mascot: copy the game's sprite mascot quad (his art) from the sprite-hybrid test scene (source scene is never saved)
-            SceneManager.SetActiveScene(scene); GameObject mascot = null;
+            SceneManager.SetActiveScene(scene); GameObject mascot = null; float mAspect = 1f; bool unitQuad = false;
             var src = EditorSceneManager.OpenScene(MascotScene, OpenSceneMode.Additive);
             foreach (var g in src.GetRootGameObjects())
             {
                 var vr = g.GetComponentInChildren<VRSpriteMascot>(true);
-                if (vr != null && vr.spriteRenderer != null) { mascot = Object.Instantiate(vr.spriteRenderer.gameObject); mascot.name = "G1_Mascot"; break; }
+                if (vr != null && vr.spriteRenderer != null) { mascot = Object.Instantiate(vr.spriteRenderer.gameObject); mascot.name = "G1_Mascot"; mAspect = vr.aspect; break; }
             }
             if (mascot != null) SceneManager.MoveGameObjectToScene(mascot, scene);
             EditorSceneManager.CloseScene(src, true);
@@ -205,14 +205,14 @@ namespace BubbleWash.EditorTools
             {
                 mascot.SetActive(true); var mr = mascot.GetComponent<MeshRenderer>(); mr.enabled = true;
                 foreach (var mb in mascot.GetComponentsInChildren<MonoBehaviour>(true)) Object.DestroyImmediate(mb);
-                var mesh = mascot.GetComponent<MeshFilter>().sharedMesh; var bb = mesh.bounds;
+                var mf = mascot.GetComponent<MeshFilter>(); if (mf == null) mf = mascot.AddComponent<MeshFilter>(); if (mf.sharedMesh == null) { var tq = GameObject.CreatePrimitive(PrimitiveType.Quad); mf.sharedMesh = tq.GetComponent<MeshFilter>().sharedMesh; Object.DestroyImmediate(tq); unitQuad = true; } var mesh = mf.sharedMesh; var bb = mesh.bounds;
                 float Hw = P.mascotH * K.mascotScale, s = Hw / (bb.size.y * K.artFrac);
                 var dirH = paw - V(f0.pos); dirH.y = 0f;
                 mascot.transform.rotation = Quaternion.LookRotation(dirH.normalized, Vector3.up);
-                mascot.transform.localScale = Vector3.one * s;
+                mascot.transform.localScale = unitQuad ? new Vector3(s * mAspect, s, s) : Vector3.one * s;
                 var right = mascot.transform.right;
                 mascot.transform.position = new Vector3(paw.x, paw.y - (bb.center.y - bb.extents.y) * s - K.footDrop * Hw, paw.z) + right * K.mascotDx * Hw - right * bb.center.x * s;
-                log.AppendLine("mascot mesh bounds " + bb + " scale " + s + " shader " + (mr.sharedMaterial ? mr.sharedMaterial.shader.name : "none"));
+                log.AppendLine("mascot unitQuad " + unitQuad + " aspect " + mAspect + " mesh bounds " + bb + " scale " + s + " shader " + (mr.sharedMaterial ? mr.sharedMaterial.shader.name : "none"));
                 splash = Put("G1_Splash", paw + Vector3.up * K.splashDy * Hw, Quaternion.LookRotation(dirH.normalized, Vector3.up), Vector3.one, mSplash);
                 if (splash != null)
                 {
