@@ -112,11 +112,12 @@ def recent_chat():
 
 GENERIC_PASTE = """Continue Bubble Wash Kingdom exactly where my other Claude account stopped. First read CLAUDE.md, the newest STATE block at the top of
 Captures/handoff/NEXT_ACCOUNT_START.md (just below the AUTO-STATUS block), Captures/handoff/AUTO_STATUS.md and the recent chat in
-Captures/handoff/BWK_CONTINUE_HERE_LATEST.md. Work ONLY on the very beginning of my game (the opening tunnel = my IMAGE2, and the opening screen).
-My newest orders are the top "OWNER" bullets in CLAUDE.md (12-08: my approved image = the EXACT blueprint; biggest differences first - the REAL
-curved gameplay route tested in a protected copy of the Unity scene, proportions, glossy pink banks, water, colours, lighting - then every small
-detail; measure with Tools/qc (bwk_qc.py, tunnel_structure.py, img2_route_fit.py) instead of guessing; cheap low-res previews before expensive
-work; show my original | previous | improved + the measurements before more major work; mascot deferred until the scenery is right). Do not
+Captures/handoff/BWK_CONTINUE_HERE_LATEST.md. My NEWEST direction (12-09): the exterior opening-screen reconstruction is CLOSED; the reusable Level 1 KIT method replaces it
+(plan Captures/handoff/LEVEL1_KIT_PLAN_1209.md): my Kling video plays unchanged to about 9.5 s (frame 228, inside the purple tunnel) and real
+interactive Unity gameplay starts inside the tunnel, built from kit pieces. Exact status + next steps = the newest STATE blocks: G1 tunnel proof
+(Unity vs my frames 228 / 252, stop below 6.5) -> G1b 8/10 lever test (pre-approved ONLY if G1 >= 6.5, max 12 points) -> D1 depth-reconstruction
+test (Depth Anything V2 Small + Open3D only, Unity proof at unseen frames 144 / 168 + forward + sideways tests, strict 12 points total; brief
+Captures/handoff/DEPTH_RECON_TEST_BRIEF_1209.md). No G2 / G3 / full-scene work and no extra models or usage without my approval. Do not
 interrupt, cancel, steer or duplicate running workflows / agents / Unity / Blender jobs (apply new rules at the next checkpoint); resume a cut
 workflow ONCE with its run ID (Captures/handoff/RUNS.json). Keep exactly ONE autosave loop (it rebuilds this file every 5 minutes on the PC). Send
 me this continue file and the ChatGPT zip SEPARATELY in chat EVERY 5 MINUTES (my 12-08 ~11:10 order: ONE session cron CronCreate '2-59/5 * * * *'
