@@ -5,6 +5,14 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-12-08 ~20:59 IMPROVED METHOD FOR THE NEXT AUTHORIZED PASS (NEWEST; every account, agent and specialist; verbatim Captures/agents/_shared/OWNER_BRIEF_1208_2059_next_pass_improved_blender_methods.txt):
+  change the METHOD instead of repeating a pass with the same techniques: foam = Metaballs / Geometry Nodes (soft connected cushions); tunnel, golden arch,
+  vent slots, pipes, repeated details = Geometry Nodes (instances along curves, editable parameters); glossy purple walls + rich gold = Principled BSDF
+  clear coat / metallic + bevelled edges; glass tubes + vivid liquids = transmission + volume absorption; reflections, light, shadows, depth = Cycles +
+  light linking. Reuse existing geometry / scripts / materials; a method that repeatedly failed is replaced, not repeated; the four specialists aim at
+  substantial visible gains (>= 7-8/10 first, then his exact scenery); no installs (Material Maker / Krita are not on this PC and not needed), no lengthy
+  investigations or re-preparation; applies from the NEXT authorized pass (his budget GO first). His Kling scenery stays the authority: nothing different,
+  redesigned, simplified or 'better'.
 - OWNER 2026-12-08 ~17:05 END-OF-USAGE HANDOFF (NEWEST standing rule; every account; verbatim Captures/agents/_shared/OWNER_BRIEF_1208_1705_end_of_usage_handoff.txt):
   FREE local backup (no AI credits) = the ONE autosave loop rebuilds every 5 minutes, via Captures/handoff/make_send_files.sh, the organized folder
   C:/Users/josia/Downloads/BWK_HANDOFF_FOLDER (= 2_FOR_CHATGPT_catch_up.zip; 00_READ_FIRST order: state/ newest STATE blocks + AUTO_STATUS + RUNS.json +
