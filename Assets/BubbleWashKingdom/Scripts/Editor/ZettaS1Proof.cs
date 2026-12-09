@@ -218,6 +218,19 @@ namespace BubbleWash.EditorTools
             }
             Place(sm, xm, H); return MBox(cam);
         }
+        // upright from the model itself: centroid -> pom (top 3 % of points) = up; lower quarter (legs / feet stick forward) = forward
+        static Quaternion AutoUpright(List<Vector3> pts)
+        {
+            Vector3 c = Vector3.zero; foreach (var p in pts) c += p; c /= pts.Count;
+            var ys = pts.ConvertAll(p => p.y); ys.Sort(); float yTop = ys[(int)(ys.Count * 0.97f)];
+            Vector3 top = Vector3.zero; int nt = 0; foreach (var p in pts) if (p.y >= yTop) { top += p; nt++; }
+            var u = (top / Mathf.Max(1, nt) - c).normalized;
+            var hs = pts.ConvertAll(p => Vector3.Dot(p - c, u)); hs.Sort(); float hLow = hs[(int)(hs.Count * 0.25f)];
+            Vector3 low = Vector3.zero; int nlw = 0; foreach (var p in pts) if (Vector3.Dot(p - c, u) <= hLow) { low += p; nlw++; }
+            var f = Vector3.ProjectOnPlane(low / Mathf.Max(1, nlw) - c, u).normalized;
+            log.AppendLine("auto upright up " + u.ToString("F3") + " fwd " + f.ToString("F3"));
+            return Quaternion.Inverse(Quaternion.LookRotation(f, u));
+        }
         static void SetCam(Camera cam, Fr fr) { cam.transform.SetPositionAndRotation(V(fr.pos), Quaternion.LookRotation(V(fr.fwd), V(fr.up))); }
 
         public static void BuildAndRenderBatch()
@@ -348,13 +361,14 @@ namespace BubbleWash.EditorTools
             mMas.SetTexture("_EmissionMap", mTex); mMas.SetColor("_EmissionColor", Color.white * S.mascotEmit); mMas.EnableKeyword("_EMISSION"); mMas.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
             mRoot = new GameObject("ZS1_MascotRoot").transform; var mgo = (GameObject)PrefabUtility.InstantiatePrefab(mPrefab); mgo.name = "ZS1_ZettaMascot"; model = mgo.transform; model.SetParent(mRoot, false);
             int nRend = 0; foreach (var r in mgo.GetComponentsInChildren<Renderer>(true)) { var ms = new Material[r.sharedMaterials.Length]; for (int i = 0; i < ms.Length; i++) ms[i] = mMas; r.sharedMaterials = ms; r.enabled = true; r.shadowCastingMode = ShadowCastingMode.Off; nRend++; }
-            mLocal = Quaternion.AngleAxis(S.mascotRoll, Vector3.forward) * Quaternion.AngleAxis(S.mascotPitch, Vector3.right) * Quaternion.AngleAxis(S.mascotYaw, Vector3.up);
             model.localPosition = Vector3.zero; model.localRotation = Quaternion.identity; model.localScale = Vector3.one; rmin = Vector3.one * 1e9f; rmax = -rmin; int nv = 0;
             foreach (var mf in mgo.GetComponentsInChildren<MeshFilter>(true))
             {
                 var M = model.worldToLocalMatrix * mf.transform.localToWorldMatrix; var vv = mf.sharedMesh.vertices; nv += vv.Length;
-                for (int i = 0; i < vv.Length; i += 3) { var p = M.MultiplyPoint3x4(vv[i]); mvs.Add(p); var w = mLocal * p; rmin = Vector3.Min(rmin, w); rmax = Vector3.Max(rmax, w); }
+                for (int i = 0; i < vv.Length; i += 3) mvs.Add(M.MultiplyPoint3x4(vv[i]));
             }
+            mLocal = Quaternion.AngleAxis(S.mascotRoll, Vector3.forward) * Quaternion.AngleAxis(S.mascotPitch, Vector3.right) * Quaternion.AngleAxis(S.mascotYaw, Vector3.up) * AutoUpright(mvs);
+            foreach (var p in mvs) { var w = mLocal * p; rmin = Vector3.Min(rmin, w); rmax = Vector3.Max(rmax, w); }
             log.AppendLine("mascot renderers " + nRend + " verts " + nv + " rotated bounds " + rmin + " .. " + rmax);
             var splash = Put("G1_Splash", Vector3.zero, Quaternion.identity, Vector3.one, mSplash, "ZS1_Splash", mRoot);
             float sm = V(f252.pos).z + 3.1f, xm = 0.1f, H = 1.3f; SetCam(cam, f252); var b252 = Solve(cam, S.box252, true, ref sm, ref xm, ref H); float sm252 = sm, xm252 = xm;
