@@ -26,7 +26,7 @@ namespace BubbleWash.EditorTools
         {
             public float segScale, wallSmooth, wallMetal, clearCoat, goldSmooth, bulbI, starTube, starI, waterSmooth, waterBump, railEmit, chevI, foamScale, foamDrop, foamEmit, foamKeep,
                 fogDensity, exposure, contrast, saturation, bloomI, bloomT, bloomS, warmMul, mascotEmit, splashScale, splashX, mascotH;
-            public int probeRes; public float starSize = 1f, starR = 0.93f, farFoamStep = 5.5f; public float[] foamBanks; public string mascotTex;
+            public int probeRes; public float starSize = 1f, starR = 0.93f, farFoamStep = 5.5f; public float[] foamBanks, foamBase; public string mascotTex, wallTex;
             public float[] segCentre, wallTint, goldBase, bulbCol, pinkCol, yellowCol, cyanCol, waterBase, ambSky, ambEq, ambGround, fogCol, splashTint;
         }
         static S1 Q; static S2 K; static Prm P; static ZettaRouteDef RD; static System.Text.StringBuilder log = new System.Text.StringBuilder();
@@ -113,7 +113,7 @@ namespace BubbleWash.EditorTools
             log.AppendLine("removed old shell / chunky stars / probe objects " + nOld);
 
             // master materials (Art/Materials/ZettaS2)
-            var mWall = M("ZS2_WallViolet", true, C(K.wallTint), K.wallMetal, K.wallSmooth, Tex("ZT39_tex0", false), Tex("ZT39_tex2", true));
+            var mWall = M("ZS2_WallViolet", true, C(K.wallTint), K.wallMetal, K.wallSmooth, Tex(string.IsNullOrEmpty(K.wallTex) ? "ZT39_tex0" : K.wallTex, false), Tex("ZT39_tex2", true));
             var mGold = M("ZS2_GoldArch", true, C(K.goldBase), 1f, K.goldSmooth, null, Tex("ZT39_tex5", true), C(K.goldBase, 0.12f));
             var mBulb = M("ZS2_BulbWarm", false, C(K.bulbCol), 0f, 0.7f, null, null, C(K.bulbCol, K.bulbI));
             var mPink = M("ZS2_NeonPink", false, C(K.pinkCol), 0f, 0.6f, null, null, C(K.pinkCol, K.starI)); var mYel = M("ZS2_NeonYellow", false, C(K.yellowCol), 0f, 0.6f, null, null, C(K.yellowCol, K.starI));
@@ -125,7 +125,7 @@ namespace BubbleWash.EditorTools
             var mtex = AssetDatabase.LoadAssetAtPath<Texture2D>(Z + "Mascot/" + (string.IsNullOrEmpty(K.mascotTex) ? "ZM_Base_s2.png" : K.mascotTex));
             var mMas = M("ZS2_ZettaMascot", false, Color.white, 0f, 0.2f, mtex, null, Color.white * K.mascotEmit, mtex);
             var ftex = AssetDatabase.LoadAssetAtPath<Texture2D>(Z + "Foam/ZF_Base.jpg"); if (ftex == null) ftex = AssetDatabase.LoadAssetAtPath<Texture2D>(Z + "Foam/ZF_Base.png");
-            var mFoam = M("ZS2_FoamSoft", false, new Color(0.93f, 0.91f, 1f), 0f, 0.3f, ftex, null, new Color(0.3f, 0.28f, 0.36f) * K.foamEmit, ftex);
+            var mFoam = M("ZS2_FoamSoft", false, K.foamBase != null && K.foamBase.Length == 3 ? C(K.foamBase) : new Color(0.93f, 0.91f, 1f), 0f, 0.3f, ftex, null, new Color(0.3f, 0.28f, 0.36f) * K.foamEmit, ftex);
             var stex = AssetDatabase.LoadAssetAtPath<Texture2D>(Z + "Splash/ZSP_tex0.png"); if (stex == null) stex = AssetDatabase.LoadAssetAtPath<Texture2D>(Z + "Splash/ZSP_tex0.jpg");
             var mSplash = M("ZS2_SplashMilky", false, new Color(K.splashTint[0], K.splashTint[1], K.splashTint[2], 0.86f), 0f, 0.92f, stex, null, new Color(0.12f, 0.2f, 0.26f), stex);
             mSplash.SetFloat("_Surface", 1f); mSplash.SetFloat("_Blend", 0f); mSplash.SetFloat("_SrcBlend", 5f); mSplash.SetFloat("_DstBlend", 10f); mSplash.SetFloat("_ZWrite", 0f); mSplash.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); mSplash.renderQueue = 3000;
