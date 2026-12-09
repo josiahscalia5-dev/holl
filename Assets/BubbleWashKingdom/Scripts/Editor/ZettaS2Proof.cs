@@ -26,10 +26,10 @@ namespace BubbleWash.EditorTools
         {
             public float segScale, wallSmooth, wallMetal, clearCoat, goldSmooth, bulbI, starTube, starI, waterSmooth, waterBump, railEmit, chevI, foamScale, foamDrop, foamEmit, foamKeep,
                 fogDensity, exposure, contrast, saturation, bloomI, bloomT, bloomS, warmMul, mascotEmit, splashScale, splashX, mascotH;
-            public int probeRes; public float starSize = 1f, starR = 0.93f, farFoamStep = 5.5f; public float[] foamBanks, foamBase; public string mascotTex, wallTex;
+            public int probeRes, bendAll; public float rimZScale = 1f, rimRScale = 1f, waterMetal = 0f, splashAlpha = 0.86f; public float starSize = 1f, starR = 0.93f, farFoamStep = 5.5f; public float[] foamBanks, foamBase; public string mascotTex, wallTex;
             public float[] segCentre, wallTint, goldBase, bulbCol, pinkCol, yellowCol, cyanCol, waterBase, ambSky, ambEq, ambGround, fogCol, splashTint;
         }
-        static S1 Q; static S2 K; static Prm P; static ZettaRouteDef RD; static System.Text.StringBuilder log = new System.Text.StringBuilder();
+        static float bR = 1f, bZ = 1f, bZ0; static S1 Q; static S2 K; static Prm P; static ZettaRouteDef RD; static System.Text.StringBuilder log = new System.Text.StringBuilder();
         static Color C(float[] a, float m = 1f) => new Color(a[0] * m, a[1] * m, a[2] * m, 1f);
 
         static Material M(string name, bool complex, Color baseC, float metal, float smooth, Texture baseTex = null, Texture nrm = null, Color? emit = null, Texture emitTex = null)
@@ -58,9 +58,9 @@ namespace BubbleWash.EditorTools
             var nv = new Vector3[v.Length]; var nn = new Vector3[v.Length]; var nt = new Vector4[v.Length];
             for (int i = 0; i < v.Length; i++)
             {
-                var p = Mx.MultiplyPoint3x4(v[i]); float s = s0 + p.z * st; ZettaRoute.Eval(RD, s, out var c, out var tg, out var r); nv[i] = c + r * p.x + Vector3.up * p.y;
-                if (hasN) { var a = Mn.MultiplyVector(n[i]); a = new Vector3(a.x, a.y, a.z / st).normalized; nn[i] = (r * a.x + Vector3.up * a.y + tg * a.z).normalized; }
-                if (hasT) { var a = Mx.MultiplyVector(new Vector3(t[i].x, t[i].y, t[i].z)); a = new Vector3(a.x, a.y, a.z * st).normalized; var w = r * a.x + Vector3.up * a.y + tg * a.z; nt[i] = new Vector4(w.x, w.y, w.z, t[i].w); }
+                var p = Mx.MultiplyPoint3x4(v[i]); p = new Vector3(p.x * bR, p.y * bR, bZ0 + (p.z - bZ0) * bZ); float s = s0 + p.z * st; ZettaRoute.Eval(RD, s, out var c, out var tg, out var r); nv[i] = c + r * p.x + Vector3.up * p.y;
+                if (hasN) { var a = Mn.MultiplyVector(n[i]); a = new Vector3(a.x / bR, a.y / bR, a.z / (bZ * st)).normalized; nn[i] = (r * a.x + Vector3.up * a.y + tg * a.z).normalized; }
+                if (hasT) { var a = Mx.MultiplyVector(new Vector3(t[i].x, t[i].y, t[i].z)); a = new Vector3(a.x * bR, a.y * bR, a.z * bZ * st).normalized; var w = r * a.x + Vector3.up * a.y + tg * a.z; nt[i] = new Vector4(w.x, w.y, w.z, t[i].w); }
             }
             var m = new Mesh { name = name, indexFormat = v.Length > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
             m.vertices = nv; if (hasN) m.normals = nn; if (hasT) m.tangents = nt; m.uv = src.uv; m.subMeshCount = src.subMeshCount;
@@ -118,7 +118,7 @@ namespace BubbleWash.EditorTools
             var mBulb = M("ZS2_BulbWarm", false, C(K.bulbCol), 0f, 0.7f, null, null, C(K.bulbCol, K.bulbI));
             var mPink = M("ZS2_NeonPink", false, C(K.pinkCol), 0f, 0.6f, null, null, C(K.pinkCol, K.starI)); var mYel = M("ZS2_NeonYellow", false, C(K.yellowCol), 0f, 0.6f, null, null, C(K.yellowCol, K.starI));
             var mCyan = M("ZS2_NeonCyan", false, C(K.cyanCol), 0f, 0.6f, null, null, C(K.cyanCol, K.starI)); foreach (var m in new[] { mPink, mYel, mCyan }) m.SetFloat("_Cull", 0f);
-            var mWater = M("ZS2_WaterDeep", false, C(K.waterBase), 0f, K.waterSmooth, null, AssetDatabase.LoadAssetAtPath<Texture2D>(Z + "ZT_WaterSmooth_N.png"), new Color(0f, 0.02f, 0.08f)); mWater.SetFloat("_BumpScale", K.waterBump);
+            var mWater = M("ZS2_WaterDeep", false, C(K.waterBase), K.waterMetal, K.waterSmooth, null, AssetDatabase.LoadAssetAtPath<Texture2D>(Z + "ZT_WaterSmooth_N.png"), new Color(0f, 0.02f, 0.08f)); mWater.SetFloat("_BumpScale", K.waterBump);
             var railTex = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/BubbleWashKingdom/Art/Materials/ZettaS1/ZS1_RailGrad.png");
             var mRail = M("ZS2_RailPinkGold", true, Color.white, 0.35f, 0.95f, railTex, null, Color.white * K.railEmit, railTex);
             var mChev = M("ZS2_ChevTurquoise", false, new Color(0.35f, 1f, 0.95f), 0f, 0.8f, null, null, new Color(0.05f, 1f, 0.85f) * K.chevI); mChev.SetFloat("_Cull", 0f);
@@ -127,14 +127,14 @@ namespace BubbleWash.EditorTools
             var ftex = AssetDatabase.LoadAssetAtPath<Texture2D>(Z + "Foam/ZF_Base.jpg"); if (ftex == null) ftex = AssetDatabase.LoadAssetAtPath<Texture2D>(Z + "Foam/ZF_Base.png");
             var mFoam = M("ZS2_FoamSoft", false, K.foamBase != null && K.foamBase.Length == 3 ? C(K.foamBase) : new Color(0.93f, 0.91f, 1f), 0f, 0.3f, ftex, null, new Color(0.3f, 0.28f, 0.36f) * K.foamEmit, ftex);
             var stex = AssetDatabase.LoadAssetAtPath<Texture2D>(Z + "Splash/ZSP_tex0.png"); if (stex == null) stex = AssetDatabase.LoadAssetAtPath<Texture2D>(Z + "Splash/ZSP_tex0.jpg");
-            var mSplash = M("ZS2_SplashMilky", false, new Color(K.splashTint[0], K.splashTint[1], K.splashTint[2], 0.86f), 0f, 0.92f, stex, null, new Color(0.12f, 0.2f, 0.26f), stex);
+            var mSplash = M("ZS2_SplashMilky", false, new Color(K.splashTint[0], K.splashTint[1], K.splashTint[2], K.splashAlpha), 0f, 0.92f, stex, null, new Color(0.22f, 0.32f, 0.4f), stex);
             mSplash.SetFloat("_Surface", 1f); mSplash.SetFloat("_Blend", 0f); mSplash.SetFloat("_SrcBlend", 5f); mSplash.SetFloat("_DstBlend", 10f); mSplash.SetFloat("_ZWrite", 0f); mSplash.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); mSplash.renderQueue = 3000;
 
             // his segmented Zetta tunnel along the route (rim centre at each calibrated arch position; straight segments = prefab instances, curved = bent meshes)
             var segSrc = AssetDatabase.LoadAssetAtPath<GameObject>(Z + "Seg39/ZT39_game.fbx"); var troot = new GameObject("ZS2_Tunnel").transform; float st = Q.archDz / LS;
             var tmp = new GameObject("tmp"); var ti = (GameObject)Object.Instantiate(segSrc, tmp.transform); ti.transform.localRotation = Quaternion.Euler(0f, -90f, 0f); ti.transform.localScale = Vector3.one * K.segScale;
             ti.transform.localPosition = new Vector3(K.segCentre[0], K.segCentre[1], K.segCentre[2]) * K.segScale; var mfs = ti.GetComponentsInChildren<MeshFilter>(true);
-            float zRim = 0f, zMin = 1e9f, zMax = -1e9f; foreach (var mf in mfs) { var b = mf.GetComponent<MeshRenderer>().bounds; if (mf.name == "Part 2") zRim = b.center.z; zMin = Mathf.Min(zMin, b.min.z); zMax = Mathf.Max(zMax, b.max.z); }
+            float zRim = 0f, zMin = 1e9f, zMax = -1e9f; foreach (var mf in mfs) { var b = mf.GetComponent<MeshRenderer>().bounds; if (mf.name == "Part 2") { zRim = b.center.z; bZ0 = b.min.z; } zMin = Mathf.Min(zMin, b.min.z); zMax = Mathf.Max(zMax, b.max.z); }
             var keep = new List<MeshFilter>(); foreach (var mf in mfs) { if (mf.name == "Part 1" || mf.name == "Part 2") keep.Add(mf); else if (Mathf.Abs(mf.GetComponent<MeshRenderer>().bounds.center.z - zRim) < 0.25f * (zMax - zMin)) keep.Add(mf); }
             log.AppendLine("seg39 parts " + mfs.Length + " kept " + keep.Count + " rim z " + zRim.ToString("0.000") + " seg z " + zMin.ToString("0.00") + ".." + zMax.ToString("0.00"));
             System.Func<MeshFilter, Material> pick = mf => mf.name == "Part 1" ? mWall : mf.name == "Part 2" ? mGold : mBulb;
@@ -143,7 +143,7 @@ namespace BubbleWash.EditorTools
             for (int k = k0; k <= k1; k++)
             {
                 float sA = Q.arch0 + k * Q.archDz, s0 = sA - zRim * st; bool ev = ((k % 2) + 2) % 2 == 0;
-                if (s0 + Q.archDz <= Q.zStart)
+                if (K.bendAll == 0 && s0 + Q.archDz <= Q.zStart)
                 {
                     var par = new GameObject("ZS2_Seg_" + k); par.transform.SetParent(troot, false); par.transform.localPosition = new Vector3(0f, 0f, s0); par.transform.localScale = new Vector3(1f, 1f, st);
                     var inst = (GameObject)Object.Instantiate(ti, par.transform); inst.transform.localPosition = ti.transform.localPosition; inst.transform.localRotation = ti.transform.localRotation; inst.transform.localScale = ti.transform.localScale;
@@ -152,12 +152,12 @@ namespace BubbleWash.EditorTools
                 }
                 else foreach (var mf in keep)
                 {
-                    var me = BendMesh(mf.sharedMesh, mf.transform.localToWorldMatrix, s0, st, "ZS2_Seg_" + k + "_" + mf.name.Replace(" ", "")); string p = Gen + me.name + ".asset"; AssetDatabase.DeleteAsset(p); AssetDatabase.CreateAsset(me, p);
+                    bR = mf.name == "Part 2" ? K.rimRScale : 1f; bZ = mf.name == "Part 2" ? K.rimZScale : 1f; var me = BendMesh(mf.sharedMesh, mf.transform.localToWorldMatrix, s0, st, "ZS2_Seg_" + k + "_" + mf.name.Replace(" ", "")); string p = Gen + me.name + ".asset"; AssetDatabase.DeleteAsset(p); AssetDatabase.CreateAsset(me, p);
                     var g = new GameObject(me.name); g.transform.SetParent(troot, false); g.AddComponent<MeshFilter>().sharedMesh = me; var r = g.AddComponent<MeshRenderer>(); r.sharedMaterial = pick(mf); r.shadowCastingMode = ShadowCastingMode.Off; nb++;
                 }
                 Star(starMesh, mPink, ev ? 12f : 22f, sA + (ev ? 0.45f : 0.75f) * Q.archDz, ev ? 0.42f : 0.36f, sroot); Star(starMesh, mPink, ev ? 168f : 158f, sA + (ev ? 0.35f : 0.7f) * Q.archDz, ev ? 0.40f : 0.34f, sroot);
-                Star(starMesh, mPink, 48f, sA + 0.6f * Q.archDz, 0.26f, sroot); Star(starMesh, mPink, 132f, sA + 0.25f * Q.archDz, 0.26f, sroot);
-                Star(starMesh, mYel, 92f, sA + 0.5f * Q.archDz, 0.30f, sroot); Star(starMesh, mCyan, ev ? 64f : 116f, sA + 0.2f * Q.archDz, 0.22f, sroot);
+                Star(starMesh, mPink, 48f, sA + 0.6f * Q.archDz, 0.26f, sroot); Star(starMesh, mPink, 132f, sA + 0.42f * Q.archDz, 0.26f, sroot);
+                Star(starMesh, mYel, 92f, sA + 0.5f * Q.archDz, 0.30f, sroot); Star(starMesh, mCyan, ev ? 64f : 116f, sA + 0.36f * Q.archDz, 0.22f, sroot);
             }
             Object.DestroyImmediate(tmp); log.AppendLine("segments bent meshes " + nb + " neon stars " + sroot.childCount);
 
