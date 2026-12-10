@@ -219,7 +219,7 @@ namespace BubbleWash.EditorTools
                 foreach (var g in Find(sc, n => n == "ZF_Foam")) { if (((fk++ * 7919) % 100) >= K.foamKeep * 100f) { Object.DestroyImmediate(g); fr++; continue; } g.transform.localScale *= K.foamScale; g.transform.position += Vector3.down * K.foamDrop; SetMats(g, mFoam); }
                 log.AppendLine("foam kept " + (fk - fr) + " removed " + fr);
             }
-            var fol = Object.FindFirstObjectByType<ZettaRouteFollower>(); if (K.playS0 > 0f) { fol.s0 = K.playS0; EditorUtility.SetDirty(fol); } // round 5: Play Mode starts at his camera 228 var cam = fol.cam.GetComponent<Camera>(); var mroot = fol.mascot;
+            var fol = Object.FindFirstObjectByType<ZettaRouteFollower>(); if (K.playS0 > 0f) { fol.s0 = K.playS0; EditorUtility.SetDirty(fol); } /* round 5: Play Mode starts at his camera 228 */ var cam = fol.cam.GetComponent<Camera>(); var mroot = fol.mascot;
             foreach (var r in mroot.GetComponentsInChildren<Renderer>(true)) if (r.name.Contains("ZettaMascot") || r.transform.parent.name.Contains("ZettaMascot")) { var ms = new Material[r.sharedMaterials.Length]; for (int i = 0; i < ms.Length; i++) ms[i] = mMas; r.sharedMaterials = ms; }
             foreach (var g in Find(sc, n => n == "ZS1_Splash")) g.SetActive(false);
             var spSrc = AssetDatabase.LoadAssetAtPath<GameObject>(Z + "Splash/ZSP.fbx"); GameObject splash0 = null;
