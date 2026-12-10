@@ -5,6 +5,10 @@ of one enormous magical washing machine. These instructions come only from the o
 (`Docs/ProjectBrief.md`) and the approved Google Flow video `25982.mp4`.
 
 ## Owner standing rules (2026-11-27, follow in every session)
+- OWNER 2026-12-09 ~20:30 CONTINUOUS INTERIOR SHELL (NEWEST; every account; verbatim Captures/agents/_shared/OWNER_BRIEF_1209_2030_continuous_interior_shell.txt): stop tiling
+  copies of the whole Zetta 794 arch segment; Blender builds ONE continuous smooth curved inward-facing interior tunnel shell (wall thickness, clean purple material, no exposed
+  exterior / gaps / overlapping rings / distorted walls / construction edges); 794 = separate decor only (gold arches, bulbs, vents, neon stars) attached to the shell; checked
+  from the real gameplay camera; protected TEST SECTION first vs his f228 / f252 before extending; progress + gameplay preserved; only within his authorized allowance.
 - OWNER 2026-12-09 PERMANENT PROJECT HANDOFF REQUIREMENT (NEWEST; every account; verbatim Captures/agents/_shared/OWNER_BRIEF_1209_*_permanent_handoff.txt): keep
   1_FOR_MY_OTHER_CLAUDE_ACCOUNT_continue_here.md + 2_FOR_CHATGPT_catch_up.zip (Downloads) complete at every meaningful construction checkpoint and before a session ends (latest scenes,
   progress, references, Zetta models / textures / materials / shaders, specialists, plugins, MCP, scripts, tools, configs, instructions, comparisons, Play Mode results, decisions,
